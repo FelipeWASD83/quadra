@@ -75,10 +75,14 @@ void FCitySimulation::OnNewDay()
 	Economy.SetTrafficEfficiency(Traffic.GetStats().CommuteEfficiency, Traffic.GetStats().ShoppingEfficiency);
 	Services.Update(Buildings, Zones, Roads, Data);
 	Services.DailyUpdate(Buildings, Zones, Data);
+	const int32 BuildingsBefore = Buildings.Num();
 	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
 		[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); });
-	// Prédio que acabou de crescer já aparece com energia e água.
-	Services.Update(Buildings, Zones, Roads, Data);
+	// Prédio que acabou de crescer já aparece com energia e água (sem prédio novo, nada muda).
+	if (Buildings.Num() != BuildingsBefore)
+	{
+		Services.Update(Buildings, Zones, Roads, Data);
+	}
 }
 
 void FCitySimulation::RefreshServices()

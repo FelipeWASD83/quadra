@@ -276,6 +276,11 @@ Como ficou no M4:
 - Distância pela estrada: Dijkstra a partir das pontas do trecho da usina, mais
   a reta do nó até o prédio; no mesmo trecho, reta entre os dois. Empate
   desfeito pelos índices (determinístico).
+- **Mudou no M5 (desempenho):** cada prédio disputa só as 4 usinas mais perto
+  dele, do mais perto para o mais longe; quem fica sem, numa rede que ainda
+  tem sobra, tenta numa segunda passada todas as usinas com espaço. Antes era
+  cada prédio contra cada usina, numa ordenação só, e engasgava a cidade
+  grande.
 - O cálculo inteiro roda no começo e no fim de cada dia e depois de cada lote
   de comandos. O dia: atendimento, prazos de abandono, crescimento (só onde o
   componente da rua tem energia e água sobrando), atendimento de novo.

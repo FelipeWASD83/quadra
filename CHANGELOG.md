@@ -9,6 +9,9 @@
 - O trânsito pesa no bolso: vaga cujo trabalhador não chega a tempo não rende imposto, e o comércio perde também os clientes que não chegam. O orçamento mostra quanto foi perdido no trânsito e quantos chegam ao trabalho a tempo.
 - Comandos de console `quadra.Veiculos` (solta carros de teste) e `quadra.Rota` (calcula e desenha a rota entre dois pontos); o F3 mostra carros, velocidade média, chegadas, atrasos e desistências.
 
+**Corrigido**
+- Cidade grande engasgava uma vez por dia do jogo (uns 65 ms parados): o cálculo de energia e água comparava cada prédio com cada usina. Agora cada prédio disputa as usinas mais perto, e quem fica sem tenta as mais longe que ainda têm sobra; ficou 4 vezes mais rápido.
+
 ## 1.5.0 (29/10/2026)
 
 **Novo**

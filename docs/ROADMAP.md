@@ -274,16 +274,18 @@ geração de quadros ("é projeto público, quem baixar pode ter, e eu vou pôr 
 - [x] Conferido no PC dele: o Smart App Control deixou as DLLs do plugin
       carregarem; DLSS, DLAA e Reflex ligam na RTX 3060; geração de quadros
       aparece travada ("precisa de RTX série 40 ou 50").
-- [ ] Medir fps com DLAA e com TSR com o PC livre: as duas medições daqui
-      foram com o Wallpaper Engine usando 42% da GPU, e saíram invertidas
-      (60,9 com DLAA, 44,7 com TSR, na grade de 4.845 prédios).
+- [x] Medido no fim do M5 (cena `fps`, 3440 x 1440, 4.823 prédios, 1.793
+      carros, Wallpaper Engine ainda usando uns 20% da GPU): DLAA 65 fps de
+      média (GPU 14,6 ms), TSR nativo 48,7 (GPU 20 ms), DLSS Qualidade 87,6
+      (GPU 10,3 ms). O TSR nativo na qualidade épica pesa mais que o DLAA na
+      3060; o padrão continua DLAA.
 
 ## M5: Tráfego
 
 Feito em 29/10/2026 (versão 1.6.0). Ele testou o M4 ("tá tudo funcionando",
 150 fps de média) e mandou seguir, junto com o pedido de gráficos (1.5.0,
-seção acima). 126 testes de automação passando, compilação limpa sem warning,
-fotos escondidas.
+seção acima). 127 testes de automação passando, compilação limpa sem warning,
+fotos escondidas, fps medido.
 
 - [x] `Data/trafego.json`: tamanho do carro, distância mínima, aceleração,
       pessoas por veículo, intervalo entre viagens, fração de compras, fator
@@ -308,10 +310,17 @@ fotos escondidas.
 - [x] Veículos em ISM (uma instância por vaga), interpolados entre o passo
       anterior e o atual; no desenho o carro para antes da via que cruza;
       `LogTraffic`.
-- [ ] Medir fps com 2.000 veículos em 3440 x 1440: a medição do fim do marco
-      não rodou porque ele estava jogando (GPU em 88% antes de começar). O
-      passo do tráfego foi medido sem tela: 0,34 ms de mediana e 0,49 ms no
-      pior 1% com uns 2.000 veículos (meta: 2 ms).
+- [x] Medido com 2.000 veículos soltos em 3440 x 1440 (1.793 ainda na rua no
+      fim da janela, grade de 441 cruzamentos e 4.823 prédios, DLAA, Wallpaper
+      Engine usando uns 20% da GPU): 69 fps de média, pior 1% em 15,7 ms,
+      passo do tráfego em 0,88 ms (sem tela: 0,34 ms de mediana com 2.000).
+      Meta de 2 ms e de 60 fps cumprida.
+- [x] A primeira medição mostrou o pior 1% em 65 ms: engasgo do cálculo de
+      energia e água do M4 (cada prédio contra cada usina, duas vezes por dia
+      do jogo). Corrigido: cada prédio disputa as 4 usinas mais perto, com uma
+      segunda passada para quem ficou sem enquanto há sobra na rede; tabelas em
+      array; a segunda atualização do dia só roda se algum prédio cresceu. Com
+      1.540 prédios e 50 usinas e estações: de 9,2 para 2,3 ms.
 
 **Comandos:** `quadra.Veiculos`, `quadra.Rota`. Roteiro de fotos
 `-QuadraTeste=trafego`; o roteiro `fps` agora põe usinas e estações (senão a

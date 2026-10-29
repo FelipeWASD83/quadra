@@ -416,6 +416,42 @@ void FQuadraServicesSpec::Define()
 		TestEqual(TEXT("cobrou o custo"), City.Sim->GetMoney(), Money - Type.Cost);
 	});
 
+	It(TEXT("o atendimento de uma cidade grande cabe num quadro"), [this]()
+	{
+		City.Data.Services = QuadraTest::LoadFixture(*this).Services;
+		City.Data.Economy.BuildingsPerDayAtFullDemand = 0.0;
+		City.Start();
+		for (int32 Axis = 0; Axis < 2; ++Axis)
+		{
+			for (int32 i = -5; i <= 5; ++i)
+			{
+				City.Road(Axis == 0 ? FVector2D(-400, i * 80) : FVector2D(i * 80, -400), Axis == 0 ? FVector2D(400, i * 80) : FVector2D(i * 80, 400));
+			}
+		}
+		int32 Plants = 0;
+		for (int32 Row = -4; Row <= 4; Row += 2)
+		{
+			for (int32 Column = -5; Column <= 4; Column += 2)
+			{
+				Plants += City.Place(FVector2D(Column * 80 + 40, Row * 80 + 6), TEXT("usina")) ? 1 : 0;
+				Plants += City.Place(FVector2D(Column * 80 + 40, Row * 80 - 6), TEXT("estacao_agua")) ? 1 : 0;
+			}
+		}
+		City.Paint(FVector2D(-410, -410), FVector2D(410, 410));
+		City.Grow(20000);
+		const int32 Buildings = City.Sim->GetBuildings().Num();
+		TArray<double> Times;
+		for (int32 i = 0; i < 10; ++i)
+		{
+			const double Start = FPlatformTime::Seconds();
+			City.Sim->RefreshServices();
+			Times.Add((FPlatformTime::Seconds() - Start) * 1000.0);
+		}
+		Times.Sort();
+		AddInfo(FString::Printf(TEXT("atendimento com %d prédios e %d usinas/estações: mediana %.2f ms, pior %.2f ms"), Buildings, Plants, Times[5], Times.Last()));
+		TestTrue(FString::Printf(TEXT("mediana %.2f ms"), Times[5]), Times[5] < 8.0);
+	});
+
 	It(TEXT("cabe na beira da avenida também"), [this]()
 	{
 		City.Start();
