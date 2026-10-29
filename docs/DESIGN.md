@@ -39,11 +39,14 @@ projeto herda sem redescobrir:
 1. **Tudo em C++.** Blueprint e `.uasset` são binários; eu não leio nem edito
    com confiança. O que precisar existir como asset (material, mapa vazio) é
    **gerado por script Python do editor** (`pythonscript` commandlet), que é
-   texto, versionado e reproduzível. Nenhum asset é editado à mão.
+   texto, versionado e reproduzível. Nenhum asset é editado à mão. Do M6 em
+   diante vale também para malha, textura, ícone, som e música: tudo gerado
+   por código, nada baixado (seção 17).
 2. **Simulação separada da apresentação**, em módulos diferentes (seção 3). A
    simulação não inclui nada de renderização e roda em teste sem mundo, sem
    GPU e sem `UObject` de cena.
-3. **Data-driven por JSON**, não por DataAsset (seção 6).
+3. **Data-driven por JSON**, não por DataAsset (seção 6; o porquê revisto no
+   M6 está na seção 15).
 4. **Determinismo:** mesmo estado + mesmos comandos + mesma semente = mesmo
    resultado. É isso que torna a simulação testável.
 5. **Tudo verificável sem eu ver a tela:** log, comando de console, despejo de
@@ -608,7 +611,27 @@ usando o PC, uma coisa pesada por vez.
   isso ela fica por último e só entra se o reto estiver sólido, como ele pediu.
 - **Balanço** de demanda e economia não se acerta em teste unitário. Para isso
   o despejo de estado e o `AvancarDias` existem: rodo cenário de centenas de
-  dias e leio os números.
+  dias e leio os números. Desde o antigo M7 há a sonda `Quadra.Sim.Balance`,
+  com os dados de verdade.
+- **Relevo (M7) é o maior risco do plano novo.** Estrada, zona, prédio,
+  pathfinding, save e câmera nasceram num plano. Mitigação: o relevo entra
+  primeiro na simulação com teste (altura, inclinação, rio descendo), depois
+  estradas, depois zonas, por último o visual; mapa plano continua sendo uma
+  semente válida (relevo zero), para os testes antigos rodarem sem mudar.
+- **Erosão e rios por semente custam tempo de geração.** Meta: mapa de 8 km
+  gerado em poucos segundos no início da partida; se passar, a erosão roda
+  numa grade mais grossa e é interpolada.
+- **Geometry Script por Python em massa** (centenas de variantes de prédio) é
+  lento no editor e pode estourar memória. Mitigação: gerar por lote, gravar
+  hash de cada variante e só refazer o que mudou.
+- **Niagara por script** é limitado (montar emissor pelo Python não cobre
+  tudo). Se travar no M11, partícula própria em instâncias com material, dito
+  antes.
+- **Tradução não revisada.** Texto em japonês, coreano e chinês feito por mim
+  vai ter erro de tom; o aviso fica nos `.po` e no README.
+- **Tamanho do M11.** É o marco maior do plano (prédios, veículos, pedestres,
+  árvores, céu, clima, música). Entrego em levas com foto e fps, com parada só
+  no fim, como ele pediu.
 
 ---
 
@@ -636,3 +659,187 @@ Coisas fora da lista dele que eu acho que pagam o custo:
   para teste de regressão de tráfego. Entraria no M3.
 - **Gravação de comandos:** a fila de comandos (4.3) gravada em arquivo e
   reproduzível. Bug que ele achar jogando vira caso de teste. Entraria no M1.
+
+---
+
+## 15. Localização e catálogos (M6)
+
+**Texto.** Todo texto da tela é `FText` com namespace e chave (`LOCTEXT` no
+arquivo, `NSLOCTEXT` em header). `FText` e a localização moram no módulo
+`Core`, então a simulação continua sem `Engine` e passa a devolver `FText`
+nos motivos de recusa e nos avisos (com `FText::Format` para os números).
+Data, dinheiro e número são formatados pela cultura ativa
+(`FText::AsNumber`, `FText::AsDate`), não pelo `QuadraFormat` de hoje, que é
+fixo em pt-BR.
+
+**Texto dos JSON.** Nome de zona, prédio, serviço e marco continua escrito em
+pt-BR no JSON (é onde ele edita). Um script (`Ferramentas/textos_dos_dados.py`)
+gera desses campos uma tabela de textos em CSV (`Data/Localizacao/dados.csv`,
+chave = caminho do campo, como `zonas.residencial.nome`); o jogo registra a
+tabela com `LOCTABLE_FROMFILE_GAME` e a coleta de texto da Unreal reconhece
+essa macro e leva a tabela para os `.po`. Assim nenhum nome existe em dois
+lugares escritos à mão.
+
+**Pipeline.** `Ferramentas\localizar.ps1` roda o `UnrealEditor-Cmd` com os
+`Config/Localization/*.ini`: GatherText (código e tabela), exporta `.po`,
+importa as traduções e compila os `.locres` em `Content/Localization/Game`.
+Os `.po` ficam no git (são a tradução); os `.locres` são gerados. Base pt-BR,
+mais `en`, `es`, `fr`, `de`, `it`, `ja`, `ko`, `zh-Hans` e `ru`; cada `.po`
+começa com o aviso de que a tradução é minha e não foi revisada por nativo.
+
+**Fontes.** Conferido no `cmap` dos arquivos da 5.8 (29/10/2026): Roboto e
+DroidSansMono cobrem latim (inclusive ß, ç, ñ, ã) e cirílico; o
+DroidSansFallback cobre japonês, coreano e chinês e já é a reserva da fonte
+padrão do Slate. Nada a baixar. O fallback tem um peso só e desenha o kanji
+com a forma chinesa da unificação Han: aceitável para um texto não revisado,
+anotado no `ASSETS.md`.
+
+**Estouro.** Botão e painel crescem com o texto até um máximo; o teste do
+roteiro `idiomas` mede a largura de cada texto contra o espaço dele em todos
+os idiomas e falha se passar (alemão e russo são os longos), e confere glifo
+de cada caractere contra o `cmap` das fontes.
+
+**Catálogos em JSON, não DataAsset.** O pedido do M6 fala em DataAsset para
+categorias e itens de menu, e o do M11 em "vaga no DataAsset" para cada tipo
+de asset. Mantenho o princípio 3 desta casa (JSON): `Data/menus.json` (categoria,
+ícone, ferramenta, tipo, ordem, requisito) e `Data/assets.json` (tipo →
+malhas, LODs, materiais, variações) cumprem o que ele quer (acrescentar item
+ou trocar asset sem mexer em código) e continuam texto, versionados, com
+validação na carga e recarga a quente (`quadra.RecarregarDados`). Um
+DataAsset é binário dentro do `Content/`, que é gerado e fica fora do git;
+teria de ser escrito por script a partir de algum texto de qualquer jeito, ou
+editado à mão no editor (o que o princípio 1 proíbe). Se ele quiser DataAsset
+mesmo assim, o caminho é o `criar_conteudo.py` gerar os DataAssets a partir
+desses JSON, mantendo o JSON como fonte.
+
+**Ícones.** SVG escrito por `Ferramentas/desenhar_icones_jogo.py`,
+rasterizado em PNG pelo Edge sem janela, importado como textura. Traço único
+de 2 px num quadro de 48, cor da tinta da prancheta; o item ativo troca para o
+azul de ação por tint no Slate, não por segundo desenho.
+
+**Câmera.** A inclinação deixa de ser função do zoom e vira um eixo próprio
+(15° a 88° do horizonte), com o zoom só mexendo na distância. Colisão por
+amostragem da altura do chão embaixo da câmera e em alguns pontos entre ela e
+o pivô; se a câmera ficaria abaixo do chão mais uma folga, ela sobe (a
+distância encurta), sem empurrar o pivô.
+
+---
+
+## 16. Terreno e água (M7)
+
+**Dono.** O relevo é estado da simulação, não só visual: estrada, zona,
+prédio, rio, recurso e pathfinding dependem dele, e o teste precisa rodar sem
+mundo. `FTerrain` em `QuadraSim`: grade de alturas com o passo da grade de
+zonas (8 m; 1.001 x 1.001 pontos no mapa de 8 km, 4 MB em `float`), consulta
+de altura e inclinação por interpolação bilinear, e uma grade de água (nível,
+tipo rio ou lago, direção do fluxo) no mesmo passo.
+
+**Geração** (`Data/terreno.json`, semente da partida): ruído fractal em
+camadas com uma máscara de cordilheira para montanhas e vales; erosão térmica
+(desmancha encosta acima do ângulo de repouso) e hidráulica por gotas, poucas
+passadas, para os vales ficarem com cara de vale; rios nascem em pontos altos
+com chuva acumulada e descem pela maior queda (com preenchimento de depressão
+para não morrer num buraco: vira lago); lagos onde a água para. Tudo em
+`double`, ordem fixa, sem paralelismo que mude resultado: determinístico como
+o resto.
+
+**Por que não Landscape.** O ator de Landscape é feito para ser criado e
+esculpido no editor; criar e editar em tempo de jogo (relevo novo a cada
+semente, terraplanagem do jogador) depende de código só de editor, que hoje
+funciona porque o jogo roda pelo `UnrealEditor.exe -game`, mas quebraria no
+dia de um pacote. A malha própria custa o nível de detalhe (pedaços de 256 m
+como as estradas, três níveis por distância, costura por saia na borda) e a
+colisão da câmera (consulta na grade, não física). Ganha o mesmo dado da
+simulação na tela, sem conversão.
+
+**Por que não o plugin Water.** Na 5.8 ele é `IsExperimentalVersion` e foi
+feito para corpos de água que recortam Landscape no editor. Solução própria:
+a simulação já sabe onde há água; a apresentação desenha uma malha por pedaço
+na altura do nível, com material de cor por profundidade (lida da diferença
+entre a altura da água e a do fundo, gravada no vértice), ondulação por ruído
+que anda, espuma onde a profundidade é pequena e reflexo do céu pelo próprio
+pós-processamento (sem ray tracing na qualidade padrão).
+
+**Estradas no relevo.** A estrada continua um grafo 2D; cada ponto da
+polilinha ganha altura do terreno, suavizada ao longo do trecho. Inclinação
+acima do limite do tipo é recusada na prévia com o motivo. Onde o trecho
+passa sobre água, ou a altura suavizada fica acima do chão mais o limite de
+aterro, aquela parte vira ponte (custo por metro próprio, pilares por
+instância); o pathfinding usa o mesmo grafo, a ponte é só um atributo do
+pedaço do trecho. Túnel só se o resto estiver firme.
+
+**Zonas em declive: célula inválida acima do limite, fundação abaixo.**
+Célula com inclinação acima do limite (`zonas.json`, proposta 10°) não nasce;
+abaixo dele o prédio senta no canto mais alto e ganha um pedestal até o canto
+mais baixo. Escolhido no lugar de aterro automático porque o crescimento de
+prédio não mexe no relevo (relevo só muda por ação do jogador, a
+terraplanagem), o que mantém a simulação simples, determinística e barata de
+salvar; e porque o declive passa a ter custo de jogo visível (encosta não é
+lote), que é o que dá sentido a terraplanar.
+
+**Material do chão.** Montado pelo `criar_conteudo.py` como os de hoje: pesos
+por altura (areia perto da água, grama, rocha, neve acima de uma cota), por
+inclinação (rocha nas encostas) e por umidade (vinda da distância da água e
+da chuva da geração, gravada no vértice), cores sólidas com ruído de material
+para variar, e a grade de 8 m por cima como já é.
+
+**Aptidão por recurso.** Camadas calculadas na geração a partir de altura,
+inclinação, umidade e um ruído próprio de cada recurso: fertilidade, madeira,
+minério, petróleo, água subterrânea. Ficam na grade de 64 m do valor do
+terreno e aparecem no menu de mapas; o M8 as consome.
+
+---
+
+## 17. Assets gerados por código (M11, ícones no M6)
+
+**Regra dele.** Nada de asset baixado (modelo, textura, som, música, ícone):
+tudo sai de gerador versionado, com semente fixa, regerável a qualquer hora.
+Ferramenta pode (pacote Python, plugin da engine). O que não der para gerar
+vira pergunta para ele antes de baixar.
+
+**Onde gera.** No editor, pelo `preparar.ps1`, como os materiais de hoje: o
+`Content/` é gerado e fica fora do git, os geradores ficam dentro. Malha:
+Python do editor com Geometry Script (estável na 5.8, módulo de jogo e de
+editor) montando `DynamicMesh` e assando em `StaticMesh` com LODs; Nanite nos
+prédios parados quando a medição mostrar ganho. Blender 5.2 está instalado e
+fica de reserva para o que o Geometry Script não fizer bem. Textura
+rasterizada (folha com alpha, máscara de janela): Python com Pillow ou numpy
+se estiverem no Python do editor, senão Python puro escrevendo PNG.
+
+**Prédios.** Gramática de formas: lote → volume (largura, fundo, andares pela
+zona e pelo nível) → fachadas divididas em térreo, andares e coroamento →
+módulos (janela, sacada, porta, vitrine, portão de galpão) → telhado (duas
+águas, plano com platibanda, shed na indústria). Semente por variante; várias
+variantes por tipo e nível, escolhidas pelo índice do prédio. Peças repetidas
+viram instâncias dentro da malha montada, não malhas soltas.
+
+**Veículos e pedestres.** Carroceria por perfil extrudado e afinado (carro,
+moto, caminhão, ônibus) com rodas, vidro e farol; proporção e cor variam por
+instância (custom data). Pedestre humanoide de poucas faces com proporção por
+parâmetro e roupa por material. Animação por textura de vértices (VAT) gerada
+pelo próprio gerador: ele conhece cada vértice e escreve o deslocamento por
+quadro do ciclo de caminhada e do giro da roda numa textura; o material lê a
+textura com o tempo da instância. Nunca skeletal mesh por agente (seção 8).
+O plugin AnimToTexture existe na 5.8 (experimental), mas pede skeletal mesh e
+animação prontos; gerar o VAT direto evita os dois.
+
+**Árvores.** Space colonization para a copa (mais natural que L-system puro
+para árvore de cidade), L-system para coníferas; galhos em tubos, folhas em
+cards com textura alpha gerada; LODs e impostor (cards em octaedro
+renderizados por captura no editor) de longe; HISM.
+
+**Som e música.** O caminho do `gerar_sons.py` de hoje: Python puro escreve
+WAV. Ambiente em camadas (cidade, vento, chuva, mar, pássaros) com mixagem
+pelo zoom, zona, hora e clima no `AQuadraAudio`. Música: gerador de
+progressões e melodias com regras simples de harmonia, tocado num
+sintetizador próprio (osciladores, envelope, filtro, reverb simples),
+renderizado em faixas em laço com variação para dia, noite e chuva; troca
+suave por `AudioComponent` (MetaSounds se a troca precisar ser mais fina).
+
+**Vagas.** `Data/assets.json` liga cada tipo (casa, prédio por nível,
+comércio, indústria, carro, moto, pedestre, árvore, faixa de música) às
+malhas, LODs, materiais e variações geradas. Trocar um asset é mudar o JSON
+ou o gerador, nunca o código do jogo.
+
+**Lista viva.** `docs/ASSETS.md`: o que é gerado, por qual script, e o que
+ficou abaixo da qualidade possível, por prioridade.

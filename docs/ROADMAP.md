@@ -22,7 +22,9 @@ Nada de um marco futuro entra antes da hora. Dívida técnica que aparecer vai
 para a seção "Dívida técnica" no fim deste arquivo, com o marco de origem.
 
 Versões: o M0 fecha em `1.0.0` (primeira entrega que roda); cada marco seguinte
-é uma subida de Y (`1.1.0`, `1.2.0`...), salvo mudança grande.
+é uma subida de Y (`1.1.0`, `1.2.0`...), salvo mudança grande. Do M6 novo em
+diante a regra X.Y.Z da pasta decide (marco de sistema novo de peso, como o
+terreno, pode ser X).
 
 ---
 
@@ -343,11 +345,44 @@ ganhar da célula funda de outra rua.
 
 ---
 
-## M6: Progressão e informação
+## Troca de plano (29/10/2026)
 
-Feito em 29/10/2026 (versão 1.7.0). Ele testou o M5 ("tudo funcionando") e
-mandou seguir. 135 testes de automação passando, compilação limpa sem warning,
-fotos escondidas, fps medido.
+Depois do antigo M7 (1.8.0) ele trocou o plano a partir do M6: entram
+localização, terreno, fronteiras e recursos, política, transporte externo e um
+marco de visual e áudio gerados por código; o fechamento continua por último
+(agora M12). O que os antigos M6 e M7 já entregaram fica registrado logo
+abaixo e foi encaixado nos marcos novos: marcos de população viram o
+desbloqueio de terreno (M8); mapas no chão viram a base dos overlays novos;
+menus, configurações e save completo já estão feitos e o M6 novo só os
+completa; a otimização que não foi medida vai para o M12.
+
+Em cada item dos marcos novos, a auditoria de 29/10/2026 diz o que já existe:
+**já existe** (feito, só conferir), **em parte** (o que falta está escrito) ou
+nada (não existe).
+
+**Regras que valem do M6 ao M12** (pedido dele):
+
+- **Assets gerados por código, nunca baixados.** Modelo, textura, som,
+  música e ícone saem de gerador versionado no repositório, com semente fixa.
+  Se algo não der para gerar, parar e perguntar (o que é, de onde viria, qual
+  a licença) antes de baixar. Ferramenta (pacote Python, plugin da engine)
+  segue as regras normais da pasta. Blender 5.2 está instalado e pode ser
+  usado; o caminho padrão é Geometry Script e Python do editor. Lista viva em
+  `docs/ASSETS.md`.
+- **Texto da interface em FText** a partir do M6: nada de string literal na
+  tela, em nenhum marco seguinte.
+- **Desempenho:** mínimo de 60 fps em 3440 x 1440 na qualidade padrão,
+  medido com a cidade grande (vários terrenos, trânsito cheio; do M11 em
+  diante, chuva e noite também). Ray tracing e path tracing são o "Ultra"
+  rotulado e não contam para a meta.
+
+---
+
+## Antigo M6: Progressão e informação (1.7.0)
+
+Feito em 29/10/2026. Ele testou o M5 ("tudo funcionando") e mandou seguir. 135
+testes de automação passando, compilação limpa sem warning, fotos escondidas,
+fps medido.
 
 - [x] `Data/progressao.json`: Vila (rua, usina, estação), Povoado 300 (lixo,
       saúde), Bairro 800 (delegacia, bombeiros), Cidade 2.000 (avenida). O
@@ -389,10 +424,10 @@ nenhuma poluição. A escala do mapa de valor vai até 80.
 
 ---
 
-## M7: Fechamento
+## Antigo M7: Fechamento, em parte (1.8.0)
 
-Feito em parte em 29/10/2026 (versão 1.8.0), antes de ele trocar o plano. 141
-testes de automação passando, fotos escondidas em 3440 x 1440 e 1080 x 1920.
+Feito em parte em 29/10/2026, antes da troca de plano. 141 testes de automação
+passando, fotos escondidas em 3440 x 1440 e 1080 x 1920.
 
 - [x] Save e load completo (formato 2, uma seção por sistema, migração do
       formato 1, teste de ida e volta de uma cidade de 9 x 9 ruas).
@@ -401,11 +436,278 @@ testes de automação passando, fotos escondidas em 3440 x 1440 e 1080 x 1920.
 - [x] Configurações: resolução da tela, gráficos, volume, velocidade da
       câmera, teclas; gravadas em arquivo.
 - [ ] Passada de otimização com números antes e depois: não medida (a GPU
-      estava ocupada com outro jogo). Os dois candidatos ficaram anotados na
-      dívida técnica.
+      estava ocupada com outro jogo). Foi para o M12.
 - [x] Dívida técnica: profundidade das zonas na recarga, aviso de atraso,
       desfoque de movimento (opção no painel), save só com dinheiro, save sem
       estradas e balanço (teste `Quadra.Sim.Balance` com os dados de verdade).
+
+---
+
+## M6: Localização e interface
+
+Localização vem antes da interface nova para não escrever texto duas vezes.
+
+**Localização**
+
+- [ ] Todo texto que aparece na tela vira `FText` (`LOCTEXT`/`NSLOCTEXT`):
+      HUD, menus, ferramentas, mensagens da simulação (motivo de recusa,
+      aviso de marco). A simulação fica sem `Engine`: `FText` mora no `Core`.
+      *Nada existe: hoje são `FString` em todo lugar.*
+- [ ] Textos dos JSON (nome de zona, de prédio, de marco, de serviço): o JSON
+      continua sendo a fonte em pt-BR, e um script gera deles uma tabela de
+      textos (CSV) que o jogo lê com `LOCTABLE_FROMFILE_GAME`; a coleta da
+      Unreal pega essa tabela junto com o código. Campo de texto novo num JSON
+      entra na tabela sem mexer em C++.
+- [ ] Pipeline da Unreal por linha de comando (`Ferramentas\localizar.ps1`):
+      coleta (GatherText) → `.po` por idioma → compila os `.locres`.
+- [ ] Idiomas: pt-BR (base), inglês, espanhol, francês, alemão, italiano,
+      japonês, coreano, chinês simplificado e russo. Tradução minha, nos
+      `.po`, com um comentário em cada arquivo dizendo que não foi revisada
+      por nativo.
+- [x] Fontes: as da engine cobrem tudo, conferido no `cmap` de cada arquivo
+      em 29/10/2026. Roboto e DroidSansMono cobrem latim e cirílico; o
+      DroidSansFallback, que a fonte padrão da Unreal já usa como reserva,
+      cobre japonês, coreano e chinês. Nada a baixar. Limite conhecido: o
+      fallback só tem um peso (negrito em CJK sai regular) e o kanji usa o
+      desenho chinês da unificação Han; vai para o `ASSETS.md` como abaixo
+      do ideal.
+- [ ] Teste de cada idioma na tela: roteiro `-QuadraTeste=idiomas` fotografa
+      HUD, menus e configurações nos 10 idiomas, nas duas resoluções, e um
+      teste confere que nenhum texto passa da largura do botão ou do painel
+      (alemão e russo são os longos) e que todo caractere tem glifo.
+
+**Interface por menus**
+
+- [ ] Barra de categorias embaixo (Estradas, Zoneamento, Serviços,
+      Utilidades; Terreno e Transporte externo aparecem quando os marcos deles
+      existirem), cada uma abrindo um submenu com os tipos (rua, avenida;
+      residencial, comercial, industrial; usina, estação...). Selecionar e
+      Demolir ficam como botões fixos ao lado. *Em parte: hoje são cinco
+      ferramentas fixas no código e o tipo troca na tecla R.*
+- [ ] Categorias e itens vêm de `Data/menus.json` (categoria, ícone,
+      ferramenta, tipo, ordem), não do HUD: marco futuro acrescenta item sem
+      mexer na interface. Ver a decisão sobre DataAsset no `DESIGN.md`
+      seção 15.
+- [ ] Atalhos continuam (1 a 5, R, C), mas tudo dá para fazer pelo mouse.
+- [ ] Item bloqueado aparece apagado, com o requisito escrito ("libera com
+      Povoado, 300 habitantes"). *Em parte: hoje o bloqueado some da
+      ferramenta.*
+- [ ] Ícones gerados por código: SVG escrito por um script Python e
+      rasterizado em PNG pelo Edge sem janela (o mesmo caminho dos ícones de
+      atalho da pasta), importado como textura pelo `criar_conteudo.py`. Um
+      desenho por item, com a mesma grossura de traço e a cor do papel da
+      prancheta.
+- [ ] Orçamento como janela própria, separada dos menus de construção, com
+      abas Resumo, Impostos e Políticas (Políticas aparece com "chega no M9").
+      *Em parte: hoje é um painel na tecla B com o imposto de cada zona.*
+- [x] Menu principal: novo jogo, carregar, configurações, sair. *Já existe
+      (1.8.0); muda só o texto para FText.*
+- [x] Pausa no Esc pausando a simulação: continuar, salvar, carregar,
+      configurações, sair para o menu, sair do jogo. *Já existe (1.8.0).*
+- [ ] Configurações:
+      - vídeo: resolução, modo de janela, qualidade, upscaler. *Já existe.*
+      - áudio: geral, música, efeitos, ambiente. *Em parte: falta o grupo
+        música; o grupo "interface" que já existe continua.*
+      - idioma. *Não existe; troca na hora, sem reiniciar, e fica gravado.*
+      - controles. *Já existe (troca de tecla e restaurar).*
+- [ ] Câmera com inclinação própria: arrastar com o botão do meio na
+      vertical (e duas teclas no `controles.json`) inclina de uns 15° acima
+      do horizonte até quase de cima; o zoom deixa de mandar na inclinação.
+      Com colisão: a câmera nunca desce abaixo do chão mais uma folga, olhando
+      a altura do terreno embaixo e entre ela e o pivô (no plano de hoje é o
+      chão; no M7 passa a ser o relevo). *Em parte: hoje a inclinação vem do
+      zoom, de 28° perto a 72° longe.*
+
+**Testes:** todo texto da tela tem chave (teste que varre o HUD e os menus e
+recusa texto sem namespace de localização); troca de idioma em tempo de jogo;
+menu montado do `menus.json`, item bloqueado com requisito; câmera não
+atravessa o chão em nenhuma inclinação; roteiro `idiomas` sem estouro.
+
+---
+
+## M7: Terreno
+
+O marco de maior risco: estradas, zonas e prédios nasceram num plano e agora
+tudo tem altura. Nada existe.
+
+- [ ] Relevo procedural por semente (`Data/terreno.json`): ruído em camadas
+      para montanhas e vales, erosão simples (térmica e hidráulica por gotas,
+      poucas passadas) e rios descendo pelo caminho de maior queda até um lago
+      ou a borda. A semente fica no save; mesma semente, mesmo mapa. Mapa de
+      altura importado só se ele pedir.
+- [ ] O relevo e a água moram na simulação (`QuadraSim`, sem `Engine`): grade
+      de alturas no mesmo passo da grade de 8 m, células de água com nível,
+      tipo (rio, lago) e direção do fluxo. Desenho em pedaços com nível de
+      detalhe. Ver `DESIGN.md` seção 16 (por que não o Landscape).
+- [ ] Estradas seguem o relevo: cada ponto da estrada ganha altura,
+      inclinação máxima por tipo no `estradas.json`, prévia vermelha com o
+      motivo quando passa; corte e aterro visuais na beira da estrada.
+- [ ] Pontes sobre água e sobre vale fundo: automáticas quando a estrada
+      cruza água ou fica alta demais sobre o chão, custo por metro próprio,
+      pilares. Túnel só se o resto do marco estiver sólido; senão vira item
+      de marco posterior.
+- [ ] Zonas e prédios em declive: célula com inclinação acima do limite
+      (`zonas.json`) não nasce; abaixo do limite o prédio ganha fundação até o
+      canto mais baixo. Escolhido e justificado no `DESIGN.md` seção 16.
+- [ ] Água: solução própria (malha por pedaço, material com cor por
+      profundidade, ondulação por ruído, espuma na margem, reflexo do céu),
+      porque o plugin Water da 5.8 é Experimental e feito para recortar
+      Landscape no editor. Rios e lagos existem na simulação: não dá para
+      zonear nem construir em cima (só ponte), e a usina e a estação de água
+      do futuro podem exigir margem.
+- [ ] Material do terreno procedural, montado pelo `criar_conteudo.py`:
+      mistura por altura, inclinação e umidade (grama, terra, rocha, areia
+      perto da água, neve no alto), com ruído para quebrar a repetição e a
+      grade de 8 m por cima, sem textura baixada.
+- [ ] Camadas de aptidão por recurso (base do M8): fertilidade, madeira,
+      minério, petróleo e água subterrânea, calculadas do relevo e da
+      umidade, com overlay no menu de mapas.
+- [ ] Terraplanagem no menu Terreno (subir, descer, nivelar com custo), se
+      couber; senão vira item de marco posterior, anotado aqui.
+- [ ] Câmera: a colisão do M6 passa a usar o relevo.
+
+**Testes:** mesma semente dá o mesmo relevo e os mesmos rios; rio sempre
+desce; grafo de estradas e pathfinding cobrem rampa, inclinação recusada e
+ponte (o carro atravessa a ponte e não atravessa o rio sem ela); célula
+íngreme não zoneia; save guarda semente e terraplanagem; fps da cidade grande
+num mapa com relevo.
+
+---
+
+## M8: Fronteiras, recursos e comércio
+
+Nada existe, menos os marcos de população (antigo M6), que viram o desbloqueio
+de terreno.
+
+- [ ] Mapa dividido em grade de terrenos (proposta: 5 x 5 de 1,6 km no mapa
+      de 8 km). O jogador começa com o do meio e compra os vizinhos; custo
+      crescente por terreno comprado e desbloqueio por marco de população
+      (`progressao.json`). Construir fora do que é seu é recusado com o
+      motivo.
+- [ ] Cada terreno tem lugar para pelo menos um vilarejo pequeno e um perfil
+      próprio de relevo e recurso (a geração do M7 recebe o perfil de cada
+      terreno), para comprar terreno ser o jeito de ter recurso novo.
+- [ ] Recursos das camadas do M7: petróleo e minério se esgotam; madeira
+      renova devagar; terra fértil e água não se esgotam, mas a fertilidade
+      cai com poluição. Decisão final e números no `DESIGN.md` neste marco.
+- [ ] Indústria extrativa (fazenda, madeireira, mina, poço de petróleo) só
+      nasce onde a camada do recurso tem valor e consome o recurso; produção
+      local cobre a demanda das indústrias e corta a importação; o que sobra
+      é exportado com receita.
+- [ ] Conexão externa: no mínimo uma rodovia saindo do mapa; importação e
+      exportação passam por ela, e a capacidade dela limita o comércio
+      (excesso fica parado, aparece no orçamento).
+- [ ] Overlays: terrenos comprados e compráveis, recursos.
+
+**Testes:** compra respeita custo e marco; recurso esgotável acaba no prazo
+da fórmula; produção local derruba a importação; exportação limitada pela
+capacidade da conexão; save guarda terrenos, estoques e comércio.
+
+---
+
+## M9: Política e população
+
+Nada existe. Já há imposto por zona (-30% a 99%) e o efeito dele na demanda.
+
+- [ ] Felicidade agregada (como a economia do M3), vinda de serviços,
+      emprego, impostos, poluição e políticas.
+- [ ] Aprovação do governo, separada da felicidade.
+- [ ] Impostos novos, editáveis na aba Impostos do Orçamento: por zona (já
+      existe), por faixa de renda, sobre importação e exportação, e o que
+      mais fizer sentido.
+- [ ] Políticas na aba Políticas, com custo e efeito real na simulação.
+- [ ] Governo: no mínimo república e ditadura, cada um mudando quais
+      políticas existem, como a aprovação reage e como a revolta acontece.
+- [ ] Revolta: aprovação baixa por tempo demais vira protesto, depois greve
+      ou revolta, e pode acabar o jogo com tela de fim de jogo. Sempre com
+      aviso antes, nunca de surpresa.
+- [ ] Exército: custa caro no orçamento; reprime revolta, mais forte na
+      ditadura, às custas de aprovação; mal financiado aumenta o risco de
+      golpe. Não existe guerra com outro país.
+- [ ] Overlays: felicidade e aprovação.
+
+**Testes:** felicidade e aprovação seguem as fórmulas; política muda o que
+promete; a revolta passa pelos avisos antes de acabar o jogo; golpe só com
+exército mal financiado; save guarda tudo.
+
+---
+
+## M10: Transporte externo e migração
+
+- [ ] Conexões externas: aeroporto, estação de trem, porto, heliporto, além
+      da rodovia do M8. Cada uma soma capacidade de comércio e de migração.
+- [ ] Migração: a população entra quando há moradia, emprego e felicidade
+      boa e sai quando não há; a vazão depende das conexões. *Em parte: hoje
+      a casa enche sozinha todo dia (`mudanca_por_dia` no `economia.json`),
+      uma imigração implícita. Ela é substituída por este sistema, não fica
+      lado a lado.*
+
+**Testes:** sem conexão ninguém chega; cidade infeliz perde gente; a vazão
+para no limite das conexões; o balanço de dois anos (`Quadra.Sim.Balance`)
+continua passando com a migração nova.
+
+---
+
+## M11: Visual e áudio
+
+Tudo gerado por código (regras acima). Marco grande: entrego em levas, cada
+uma com foto e fps, mas a parada para o teste manual é no fim do marco.
+Hoje existem só os três materiais simples e os sons placeholder do 1.8.0.
+
+- [ ] Dia e noite: Sky Atmosphere com sol andando; luz de rua e janelas
+      acesas à noite; a simulação reage onde fizer sentido (menos trânsito de
+      madrugada).
+- [ ] Clima: chuva, neve, neblina e tempestade (Niagara, mais parâmetros de
+      material para chão molhado e nevado); afeta a simulação só de leve
+      (trânsito mais lento na neve). Risco: montar sistema Niagara por script
+      é limitado; se não der, partícula própria em instâncias com material,
+      dito antes.
+- [ ] Nuvens volumétricas.
+- [ ] Árvores: gerador procedural (L-system ou space colonization) com várias
+      espécies, folhas em cards com textura alpha gerada por código, LODs e
+      impostor de longe, em HISM.
+- [ ] Prédios por gramática de formas: térreo, andares, janelas, sacadas,
+      telhado, com variação por semente, zona e nível; várias aparências por
+      tipo, nunca um prédio só repetido; Nanite onde fizer sentido.
+- [ ] Janelas com interior falso por shader (interior mapping) e emissivo à
+      noite.
+- [ ] Veículos paramétricos (carro, moto, caminhão, ônibus) com rodas, vidros
+      e faróis, variação de proporção e cor; pedestres low-poly paramétricos
+      com roupa por material. Animação por textura de vértices (VAT) gerada
+      por código (passo de caminhada, giro de roda), nunca skeletal mesh por
+      agente.
+- [ ] Opcionais nas configurações (o "Ultra" rotulado): reflexos com Lumen em
+      ray tracing de hardware; modo foto com o Path Tracer, só captura, com o
+      jogo pausado.
+- [ ] Áudio: ambiente em camadas que mudam com zoom, zona, hora e clima;
+      música com playlist, troca suave e versão por hora do dia e clima,
+      composta por um gerador de progressões e melodias que toca num
+      sintetizador próprio e renderiza faixas em laço; tudo ligado às
+      configurações de áudio do M6.
+- [ ] Cada tipo (carro, moto, pedestre, casa, prédio por nível, comércio,
+      indústria, árvore, faixa de música) tem uma vaga em `Data/assets.json`
+      com malha, LODs, materiais e variações; trocar um asset não mexe em
+      código.
+
+**Testes:** gerador com a mesma semente dá o mesmo asset (hash da malha);
+nenhum agente usa skeletal mesh; fps da cidade grande de noite com chuva,
+nas duas resoluções.
+
+---
+
+## M12: Fechamento
+
+O antigo M7 com o estado novo.
+
+- [ ] Save e load final de tudo que os marcos M6 a M11 criaram (relevo,
+      terraplanagem, terrenos, recursos, comércio, felicidade, governo,
+      migração, hora e clima), com migração do formato 2 e o teste de ida e
+      volta da cidade grande.
+- [ ] Passada de otimização com números antes e depois, na cidade grande do
+      M11 (vários terrenos, trânsito cheio, chuva, noite), 3440 x 1440. Entram
+      os dois candidatos do antigo M7 (sombra dos carros, reconstrução de
+      pedaço por camada com orçamento de tempo).
+- [ ] Limpeza da dívida técnica abaixo.
 
 ---
 
