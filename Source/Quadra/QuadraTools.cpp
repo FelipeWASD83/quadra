@@ -4,6 +4,7 @@
 #include "QuadraSimLog.h"
 #include "RoadCommands.h"
 #include "RoadPlanner.h"
+#include "ZoneCommands.h"
 
 namespace
 {
@@ -62,8 +63,35 @@ namespace
 		}
 		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
 		{
+			Hovered.Reset();
+			if (!City.IsReady() || !Cursor.bOnGround)
+			{
+				return;
+			}
 			const FRoadEdgeId Edge = PickRoad(City, Cursor);
-			Hovered = Edge.IsSet() ? FString::Printf(TEXT("%s (trecho %d)"), *RoadDescription(City, Edge), Edge.Index) : FString();
+			if (Edge.IsSet())
+			{
+				Hovered = FString::Printf(TEXT("%s (trecho %d)"), *RoadDescription(City, Edge), Edge.Index);
+				return;
+			}
+			// Célula de zona sob o mouse: diz a zona e o prédio, se houver.
+			const FCitySimulation& Sim = City.GetSim();
+			const int32 Cell = Sim.GetZones().FindCellContaining(Cursor.WorldM);
+			if (Cell == INDEX_NONE)
+			{
+				return;
+			}
+			const FZoneCell& C = Sim.GetZones().GetCell(Cell);
+			const FString Zone = C.Zone == INDEX_NONE ? FString(TEXT("célula sem zona")) : FString::Printf(TEXT("zona %s"), *Sim.GetData().Zones.Types[C.Zone].Name);
+			if (C.Building != INDEX_NONE)
+			{
+				const FBuildingType& Type = Sim.GetData().Buildings.Types[Sim.GetBuildings().Get(C.Building).Type];
+				Hovered = FString::Printf(TEXT("%s, %s, %d domicílio(s), %d vaga(s)"), *Type.Name, *Zone, Type.Households, Type.Jobs);
+			}
+			else
+			{
+				Hovered = Zone;
+			}
 		}
 		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
 		{
@@ -197,7 +225,7 @@ namespace
 
 		virtual void OnToolKey(EQuadraAction Action) override
 		{
-			if (Action == EQuadraAction::NextRoadType)
+			if (Action == EQuadraAction::NextType)
 			{
 				++TypeIndex;
 			}
@@ -370,28 +398,161 @@ namespace
 		FLinearColor Highlight = FLinearColor::Red;
 	};
 
-	/** Ferramenta cujo trabalho chega num marco seguinte: troca de modo e cursor já funcionam. */
-	class FPendingTool final : public FQuadraTool
+	class FZoneTool final : public FQuadraTool
 	{
 	public:
-		FPendingTool(EQuadraTool InKind, const TCHAR* InName, const TCHAR* InMilestone)
-			: Kind(InKind), Name(InName), Milestone(InMilestone) {}
+		virtual EQuadraTool GetKind() const override { return EQuadraTool::Zone; }
+		virtual FString GetName() const override { return TEXT("Zona"); }
+		virtual bool UsesCellCursor() const override { return false; }
 
-		virtual EQuadraTool GetKind() const override { return Kind; }
-		virtual FString GetName() const override { return Name; }
 		virtual FString GetStatus(const FQuadraCursor& Cursor) const override
 		{
-			return FString::Printf(TEXT("%s: %s (a ação chega no %s)"), *Name, *CellText(Cursor), *Milestone);
+			if (bDragging)
+			{
+				return Changes > 0 ? FString::Printf(TEXT("%s: %d célula(s)"), *ZoneName, Changes)
+					: FString::Printf(TEXT("%s: %s"), *ZoneName, ZoneIndex == INDEX_NONE ? TEXT("nada para apagar aqui") : TEXT("nenhuma célula para zonear aqui"));
+			}
+			return FString::Printf(TEXT("%s: clique e arraste sobre as células ao lado das estradas. R troca (%s)"), *ZoneName, *Cycle);
 		}
+
+		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			Highlight.Reset();
+			if (!City.IsReady())
+			{
+				return;
+			}
+			const FCitySimulation& Sim = City.GetSim();
+			const FZonesConfig& ZoneTypes = Sim.GetData().Zones;
+			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+			// O ciclo é zona 0, 1, ..., e por último "apagar" (INDEX_NONE).
+			if (ZoneIndex >= ZoneTypes.Types.Num())
+			{
+				ZoneIndex = INDEX_NONE;
+			}
+			ZoneName = ZoneIndex == INDEX_NONE ? FString(TEXT("Apagar zona")) : ZoneTypes.Types[ZoneIndex].Name;
+			const FLinearColor* Color = ZoneIndex == INDEX_NONE ? nullptr : Visual.ZoneCellColors.Find(ZoneTypes.Types[ZoneIndex].Id);
+			PaintColor = Color ? *Color : Visual.DemolishHighlight;
+			TArray<FString> Names;
+			for (const FZoneType& Type : ZoneTypes.Types)
+			{
+				Names.Add(Type.Name.ToLower());
+			}
+			Names.Add(TEXT("apagar"));
+			Cycle = FString::Join(Names, TEXT(", "));
+			CellSizeM = Sim.GetZones().GetCellSize();
+			if (!Cursor.bOnGround)
+			{
+				return;
+			}
+			LastCursorM = Cursor.WorldM;
+
+			TArray<int32> Cells;
+			if (bDragging)
+			{
+				Sim.GetZones().QueryCells(Area(Cursor.WorldM, Sim), Cells);
+			}
+			else
+			{
+				const int32 Under = Sim.GetZones().FindCellContaining(Cursor.WorldM);
+				if (Under != INDEX_NONE)
+				{
+					Cells.Add(Under);
+				}
+			}
+			Changes = 0;
+			for (const int32 Cell : Cells)
+			{
+				const FZoneCell& C = Sim.GetZones().GetCell(Cell);
+				if (C.Zone != ZoneIndex)
+				{
+					++Changes;
+					Highlight.Add({ { C.Center - C.Forward * CellSizeM * 0.45, C.Center + C.Forward * CellSizeM * 0.45 }, CellSizeM * 0.9, PaintColor });
+				}
+			}
+		}
+
 		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
 		{
-			UE_LOG(LogCity, Log, TEXT("%s em %s: ação ainda não existe (%s)"), *Name, *CellText(Cursor), *Milestone);
+			if (Cursor.bOnGround)
+			{
+				StartM = Cursor.WorldM;
+				bDragging = true;
+			}
+		}
+
+		virtual void OnRelease(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (!bDragging)
+			{
+				return;
+			}
+			bDragging = false;
+			if (!City.IsReady())
+			{
+				return;
+			}
+			const FBox2D Box = Area(Cursor.bOnGround ? Cursor.WorldM : LastCursorM, City.GetSim());
+			if (FCmdPaintZone::CountChanges(City.GetSim(), Box, ZoneIndex) > 0)
+			{
+				City.Enqueue(MakeUnique<FCmdPaintZone>(Box, ZoneIndex));
+			}
+		}
+
+		virtual bool OnCancel() override
+		{
+			const bool bWasDragging = bDragging;
+			bDragging = false;
+			return bWasDragging;
+		}
+
+		virtual void OnToolKey(EQuadraAction Action) override
+		{
+			if (Action == EQuadraAction::NextType)
+			{
+				ZoneIndex = ZoneIndex == INDEX_NONE ? 0 : ZoneIndex + 1;
+			}
+		}
+
+		virtual void GetPreview(FQuadraToolPreview& Out) const override
+		{
+			Out.Shapes.Append(Highlight);
+			if (bDragging)
+			{
+				// Contorno do retângulo arrastado.
+				const FVector2D A = StartM;
+				const FVector2D B = LastCursorM;
+				const FVector2D Corners[4] = { A, FVector2D(B.X, A.Y), B, FVector2D(A.X, B.Y) };
+				for (int32 i = 0; i < 4; ++i)
+				{
+					Out.Shapes.Add({ { Corners[i], Corners[(i + 1) % 4] }, 0.6, PaintColor });
+				}
+			}
 		}
 
 	private:
-		EQuadraTool Kind;
-		FString Name;
-		FString Milestone;
+		/** Retângulo arrastado; um clique sem arrastar vira a célula sob o mouse. */
+		FBox2D Area(const FVector2D& EndM, const FCitySimulation& Sim) const
+		{
+			if (FVector2D::Distance(StartM, EndM) < CellSizeM * 0.5)
+			{
+				const int32 Cell = Sim.GetZones().FindCellContaining(EndM);
+				const FVector2D Center = Cell == INDEX_NONE ? EndM : Sim.GetZones().GetCell(Cell).Center;
+				return FBox2D(Center, Center).ExpandBy(0.1);
+			}
+			return FBox2D(FVector2D(FMath::Min(StartM.X, EndM.X), FMath::Min(StartM.Y, EndM.Y)), FVector2D(FMath::Max(StartM.X, EndM.X), FMath::Max(StartM.Y, EndM.Y)));
+		}
+
+		int32 ZoneIndex = 0;
+		bool bDragging = false;
+		FVector2D StartM = FVector2D::ZeroVector;
+		FVector2D LastCursorM = FVector2D::ZeroVector;
+		int32 Changes = 0;
+		double CellSizeM = 8.0;
+		FString ZoneName;
+		FString Cycle;
+		FLinearColor PaintColor = FLinearColor::Green;
+		TArray<FQuadraPreviewShape> Highlight;
 	};
 }
 
@@ -402,7 +563,7 @@ TUniquePtr<FQuadraTool> MakeQuadraTool(EQuadraTool Kind)
 	case EQuadraTool::Road:
 		return MakeUnique<FRoadTool>();
 	case EQuadraTool::Zone:
-		return MakeUnique<FPendingTool>(Kind, TEXT("Zona"), TEXT("M2"));
+		return MakeUnique<FZoneTool>();
 	case EQuadraTool::Demolish:
 		return MakeUnique<FDemolishTool>();
 	default:

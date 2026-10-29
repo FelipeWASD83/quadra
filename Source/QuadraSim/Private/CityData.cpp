@@ -7,6 +7,8 @@ namespace
 {
 	const TCHAR* GeneralFile = TEXT("geral.json");
 	const TCHAR* RoadsFile = TEXT("estradas.json");
+	const TCHAR* ZonesFile = TEXT("zonas.json");
+	const TCHAR* BuildingsFile = TEXT("predios.json");
 
 	void ReadSpeeds(FDataReader& R, const TSharedPtr<FJsonObject>& Time, FGeneralConfig& Out)
 	{
@@ -221,6 +223,127 @@ bool FCityData::ParseRoads(const FString& Text, const FGeneralConfig& General, F
 	return true;
 }
 
+bool FCityData::ParseZones(const FString& Text, FZonesConfig& Out, TArray<FString>& OutErrors)
+{
+	FDataReader R(ZonesFile, OutErrors);
+	const TSharedPtr<FJsonObject> Root = R.ParseText(Text);
+	if (!Root.IsValid())
+	{
+		return false;
+	}
+	R.OnlyFields(Root, TEXT(""), { TEXT("profundidade_max_celulas"), TEXT("zonas") });
+	FZonesConfig Config;
+	R.Integer32(Root, TEXT(""), TEXT("profundidade_max_celulas"), 1, 8, Config.MaxDepthCells);
+
+	TArray<TSharedPtr<FJsonValue>> Items;
+	if (R.Array(Root, TEXT(""), TEXT("zonas"), 1, 16, Items))
+	{
+		for (int32 i = 0; i < Items.Num(); ++i)
+		{
+			const FString ItemPath = FDataReader::Index(TEXT("zonas"), i);
+			const TSharedPtr<FJsonObject> Item = Items[i].IsValid() ? Items[i]->AsObject() : nullptr;
+			if (!Item.IsValid())
+			{
+				R.Error(ItemPath, TEXT("esperado objeto"));
+				continue;
+			}
+			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("predios_por_dia") });
+			FZoneType Type;
+			R.String(Item, ItemPath, TEXT("id"), Type.Id);
+			R.String(Item, ItemPath, TEXT("nome"), Type.Name);
+			R.Integer32(Item, ItemPath, TEXT("predios_por_dia"), 0, 1000, Type.BuildingsPerDay);
+			if (!Type.Id.IsEmpty() && Config.FindType(Type.Id) != INDEX_NONE)
+			{
+				R.Error(FDataReader::Join(ItemPath, TEXT("id")), FString::Printf(TEXT("id repetido \"%s\""), *Type.Id));
+				continue;
+			}
+			Config.Types.Add(Type);
+		}
+	}
+
+	if (R.ErrorCount() > 0)
+	{
+		return false;
+	}
+	Out = MoveTemp(Config);
+	return true;
+}
+
+bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, FBuildingsConfig& Out, TArray<FString>& OutErrors)
+{
+	FDataReader R(BuildingsFile, OutErrors);
+	const TSharedPtr<FJsonObject> Root = R.ParseText(Text);
+	if (!Root.IsValid())
+	{
+		return false;
+	}
+	R.OnlyFields(Root, TEXT(""), { TEXT("tipos") });
+	FBuildingsConfig Config;
+
+	TArray<TSharedPtr<FJsonValue>> Items;
+	if (R.Array(Root, TEXT(""), TEXT("tipos"), 1, 256, Items))
+	{
+		TSet<FString> Ids;
+		for (int32 i = 0; i < Items.Num(); ++i)
+		{
+			const FString ItemPath = FDataReader::Index(TEXT("tipos"), i);
+			const TSharedPtr<FJsonObject> Item = Items[i].IsValid() ? Items[i]->AsObject() : nullptr;
+			if (!Item.IsValid())
+			{
+				R.Error(ItemPath, TEXT("esperado objeto"));
+				continue;
+			}
+			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("zona"), TEXT("nivel"), TEXT("largura_celulas"),
+				TEXT("profundidade_celulas"), TEXT("altura_m"), TEXT("domicilios"), TEXT("vagas") });
+			FBuildingType Type;
+			FString ZoneId;
+			R.String(Item, ItemPath, TEXT("id"), Type.Id);
+			R.String(Item, ItemPath, TEXT("nome"), Type.Name);
+			R.Integer32(Item, ItemPath, TEXT("nivel"), 1, 5, Type.Level);
+			R.Integer32(Item, ItemPath, TEXT("largura_celulas"), 1, 8, Type.WidthCells);
+			R.Integer32(Item, ItemPath, TEXT("profundidade_celulas"), 1, 8, Type.DepthCells);
+			R.Number(Item, ItemPath, TEXT("altura_m"), 1.0, 500.0, Type.HeightM);
+			R.Integer32(Item, ItemPath, TEXT("domicilios"), 0, 100000, Type.Households);
+			R.Integer32(Item, ItemPath, TEXT("vagas"), 0, 100000, Type.Jobs);
+			if (R.String(Item, ItemPath, TEXT("zona"), ZoneId))
+			{
+				Type.Zone = Zones.FindType(ZoneId);
+				if (Type.Zone == INDEX_NONE)
+				{
+					R.Error(FDataReader::Join(ItemPath, TEXT("zona")), FString::Printf(TEXT("\"%s\" não está no zonas.json"), *ZoneId));
+				}
+			}
+			if (Type.DepthCells > Zones.MaxDepthCells)
+			{
+				R.Error(FDataReader::Join(ItemPath, TEXT("profundidade_celulas")), TEXT("mais fundo que profundidade_max_celulas do zonas.json"));
+			}
+			bool bRepeated = false;
+			Ids.Add(Type.Id, &bRepeated);
+			if (bRepeated)
+			{
+				R.Error(FDataReader::Join(ItemPath, TEXT("id")), FString::Printf(TEXT("id repetido \"%s\""), *Type.Id));
+				continue;
+			}
+			Config.Types.Add(Type);
+		}
+		// Toda zona precisa de pelo menos um prédio de nível 1 para crescer.
+		for (int32 Zone = 0; Zone < Zones.Types.Num(); ++Zone)
+		{
+			if (!Config.Types.ContainsByPredicate([Zone](const FBuildingType& Type) { return Type.Zone == Zone && Type.Level == 1; }))
+			{
+				R.Error(TEXT("tipos"), FString::Printf(TEXT("a zona \"%s\" não tem prédio de nível 1"), *Zones.Types[Zone].Id));
+			}
+		}
+	}
+
+	if (R.ErrorCount() > 0)
+	{
+		return false;
+	}
+	Out = MoveTemp(Config);
+	return true;
+}
+
 bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors)
 {
 	const int32 ErrorsBefore = OutErrors.Num();
@@ -244,6 +367,16 @@ bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArr
 		if (ReadFile(RoadsFile, RoadsText))
 		{
 			ParseRoads(RoadsText, Loaded.General, Loaded.Roads, OutErrors);
+		}
+	}
+
+	FString ZonesText;
+	if (ReadFile(ZonesFile, ZonesText) && ParseZones(ZonesText, Loaded.Zones, OutErrors))
+	{
+		FString BuildingsText;
+		if (ReadFile(BuildingsFile, BuildingsText))
+		{
+			ParseBuildings(BuildingsText, Loaded.Zones, Loaded.Buildings, OutErrors);
 		}
 	}
 

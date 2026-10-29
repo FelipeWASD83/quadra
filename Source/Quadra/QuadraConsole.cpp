@@ -3,6 +3,7 @@
 #include "QuadraCitySubsystem.h"
 #include "QuadraSimLog.h"
 #include "RoadCommands.h"
+#include "ZoneCommands.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 
@@ -217,14 +218,17 @@ namespace
 		{
 			return;
 		}
-		const FRoadGraph& Roads = City->GetSim().GetRoads();
-		const TArray<FString> Problems = Roads.Validate(City->GetSim().GetData().Roads.Rules.MinLengthM);
+		const FCitySimulation& Sim = City->GetSim();
+		const FRoadGraph& Roads = Sim.GetRoads();
+		TArray<FString> Problems = Roads.Validate(Sim.GetData().Roads.Rules.MinLengthM);
+		Problems.Append(Sim.GetZones().Validate(Roads, Sim.GetData()));
+		Problems.Append(Sim.GetBuildings().Validate(Sim.GetZones()));
 		for (const FString& Problem : Problems)
 		{
 			UE_LOG(LogRoads, Error, TEXT("quadra.ValidarGrafo: %s"), *Problem);
 		}
-		Report(Problems.Num() == 0, FString::Printf(TEXT("quadra.ValidarGrafo: %d nó(s), %d trecho(s), %.2f km, %d problema(s)"),
-			Roads.NumNodes(), Roads.NumEdges(), Roads.TotalLength() / 1000.0, Problems.Num()));
+		Report(Problems.Num() == 0, FString::Printf(TEXT("quadra.ValidarGrafo: %d nó(s), %d trecho(s), %.2f km, %d célula(s) de zona, %d prédio(s), %d problema(s)"),
+			Roads.NumNodes(), Roads.NumEdges(), Roads.TotalLength() / 1000.0, Sim.GetZones().NumCells(), Sim.GetBuildings().Num(), Problems.Num()));
 	}
 
 	void DrawGraph(const TArray<FString>& Args, UWorld* World)
@@ -237,6 +241,68 @@ namespace
 		const bool bDraw = Args.Num() > 0 ? Args[0] != TEXT("0") : !City->IsGraphDrawn();
 		City->SetGraphDrawn(bDraw);
 		Report(true, FString::Printf(TEXT("quadra.DesenharGrafo: %s"), bDraw ? TEXT("ligado") : TEXT("desligado")));
+	}
+
+	int32 ZoneFromArg(const UQuadraCitySubsystem& City, const FString& Arg, bool& bOk)
+	{
+		bOk = true;
+		if (Arg == TEXT("apagar"))
+		{
+			return INDEX_NONE;
+		}
+		const int32 Zone = City.GetSim().GetData().Zones.FindType(Arg);
+		bOk = Zone != INDEX_NONE;
+		return Zone;
+	}
+
+	void Zone(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		const TCHAR* Usage = TEXT("uso: quadra.Zona <id do zonas.json ou apagar> x1 y1 x2 y2 (metros)");
+		if (!City || !City->IsReady() || Args.Num() != 5 || !ParseNumbers(Args, 1, 4, N))
+		{
+			Report(false, Usage);
+			return;
+		}
+		bool bOk = false;
+		const int32 ZoneIndex = ZoneFromArg(*City, Args[0], bOk);
+		if (!bOk)
+		{
+			Report(false, FString::Printf(TEXT("quadra.Zona: zona \"%s\" não existe"), *Args[0]));
+			return;
+		}
+		const FBox2D Area(FVector2D(FMath::Min(N[0], N[2]), FMath::Min(N[1], N[3])), FVector2D(FMath::Max(N[0], N[2]), FMath::Max(N[1], N[3])));
+		const int32 Changes = FCmdPaintZone::CountChanges(City->GetSim(), Area, ZoneIndex);
+		Report(Changes > 0, FString::Printf(TEXT("quadra.Zona: %d célula(s) mudam"), Changes));
+		if (Changes > 0)
+		{
+			City->Enqueue(MakeUnique<FCmdPaintZone>(Area, ZoneIndex));
+		}
+	}
+
+	void Grow(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		int32 Count = 0;
+		if (!City || !City->IsReady() || Args.Num() < 1 || !LexTryParseString(Count, *Args[0]) || Count <= 0)
+		{
+			Report(false, TEXT("uso: quadra.CrescerPredios <n> [zona] (até n prédios em cada zona, ou só na zona dada)"));
+			return;
+		}
+		int32 ZoneIndex = INDEX_NONE;
+		if (Args.Num() > 1)
+		{
+			bool bOk = false;
+			ZoneIndex = ZoneFromArg(*City, Args[1], bOk);
+			if (!bOk || ZoneIndex == INDEX_NONE)
+			{
+				Report(false, FString::Printf(TEXT("quadra.CrescerPredios: zona \"%s\" não existe"), *Args[1]));
+				return;
+			}
+		}
+		City->Enqueue(MakeUnique<FCmdGrowBuildings>(Count, ZoneIndex));
+		Report(true, TEXT("quadra.CrescerPredios: na fila"));
 	}
 
 	FAutoConsoleCommandWithWorldAndArgs CmdMoney(TEXT("quadra.Dinheiro"),
@@ -269,6 +335,12 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdDrawGraph(TEXT("quadra.DesenharGrafo"),
 		TEXT("quadra.DesenharGrafo [0|1]: desenha o grafo cru (linhas amarelas; nós vermelho = ponta, branco = 2, ciano = cruzamento)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&DrawGraph));
+	FAutoConsoleCommandWithWorldAndArgs CmdZone(TEXT("quadra.Zona"),
+		TEXT("quadra.Zona <zona|apagar> x1 y1 x2 y2: pinta (ou apaga) as células de zona com o centro no retângulo."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Zone));
+	FAutoConsoleCommandWithWorldAndArgs CmdGrow(TEXT("quadra.CrescerPredios"),
+		TEXT("quadra.CrescerPredios <n> [zona]: força o crescimento de até n prédios de nível 1 em cada zona (ou só na zona dada)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Grow));
 	FAutoConsoleCommandWithWorldAndArgs CmdReload(TEXT("quadra.RecarregarDados"),
 		TEXT("quadra.RecarregarDados: relê os JSON de Data/ sem fechar o jogo; com erro, nada muda."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Reload));

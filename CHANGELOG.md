@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0 (29/10/2026)
+
+**Novo**
+- Zonas (tecla 3): ao lado de toda estrada surgem células de zona, até quatro de fundo, que acompanham a estrada inclusive em curva. Clique e arraste para pintar um retângulo (um clique pinta uma célula); R troca entre residencial, comercial, industrial e apagar. Com a ferramenta na mão aparecem também as células ainda sem zona, e a prévia mostra quais vão mudar.
+- Prédios crescem sozinhos nas zonas pintadas, de frente para a rua: casas, sobrados e predinhos nas residenciais, lojas e mercados nas comerciais, oficinas e galpões nas industriais. Por enquanto crescem num ritmo fixo por dia (a demanda de verdade chega no M3).
+- Cruzar uma estrada nova por dentro de um bairro mantém a zona e os prédios que não estão no caminho; demolir uma rua leva junto as células e os prédios dela; pintar outra zona por cima de um prédio derruba o prédio.
+- Selecionar mostra a zona da célula e, em cima de um prédio, o tipo, os domicílios e as vagas.
+- Comandos de console `quadra.Zona` e `quadra.CrescerPredios`; `quadra.ValidarGrafo` confere também zonas e prédios, e o painel do F3 mostra células e prédios por zona.
+
+**Mudou**
+- A tecla R virou "próximo tipo": troca o tipo de estrada na ferramenta de estrada e a zona na ferramenta de zona.
+- O `preparar.ps1` não mostra mais as linhas inofensivas da Unreal procurando programas de análise (aqProf, Vtune, Pix), que pareciam erro, e avisa para fechar o editor ou o jogo antes de compilar.
+
 ## 1.1.0 (29/10/2026)
 
 **Novo**

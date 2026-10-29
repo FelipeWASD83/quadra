@@ -7,6 +7,7 @@
 class AQuadraCameraPawn;
 class AQuadraPlayerController;
 class AQuadraRoadRenderer;
+class AQuadraZoneRenderer;
 class UQuadraCitySubsystem;
 
 /**
@@ -31,6 +32,7 @@ private:
 	void TickCamera();
 	void TickFps(float DeltaSeconds);
 	void TickRoads();
+	void TickZones();
 	void Console(const TCHAR* Command) const;
 	void CheckGraph(const TCHAR* When) const;
 
@@ -44,6 +46,7 @@ private:
 	AQuadraPlayerController* Controller() const;
 	AQuadraCameraPawn* Camera() const;
 	AQuadraRoadRenderer* RoadRenderer() const;
+	AQuadraZoneRenderer* ZoneRenderer() const;
 
 	FString Scene;
 	double Clock = 0.0;
@@ -53,6 +56,8 @@ private:
 	int64 SavedMoney = 0;
 	int64 MoneyBeforeCommand = 0;
 	int32 BuiltEdgesBefore = 0;
+	int32 BuildingsBefore = 0;
+	int32 ZonedBefore = 0;
 
 	TArray<float> FrameSeconds;
 	TArray<float> GameThreadMs;

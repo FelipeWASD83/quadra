@@ -3,6 +3,7 @@
 #include "QuadraCitySubsystem.h"
 #include "QuadraPlayerController.h"
 #include "QuadraRoadRenderer.h"
+#include "QuadraZoneRenderer.h"
 #include "QuadraTools.h"
 #include "RoadCommands.h"
 #include "EngineUtils.h"
@@ -74,9 +75,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickRoads();
 	}
+	else if (Scene == TEXT("zonas"))
+	{
+		TickZones();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -197,10 +202,13 @@ void AQuadraTestRunner::CheckGraph(const TCHAR* When) const
 	{
 		return;
 	}
-	const FRoadGraph& Roads = CitySubsystem->GetSim().GetRoads();
-	const TArray<FString> Problems = Roads.Validate(CitySubsystem->GetSim().GetData().Roads.Rules.MinLengthM);
-	Check(Problems.Num() == 0, FString::Printf(TEXT("grafo são %s: %d nós, %d trechos, %.2f km, caixa %lld%s%s"), When,
-		Roads.NumNodes(), Roads.NumEdges(), Roads.TotalLength() / 1000.0, CitySubsystem->GetSim().GetMoney(),
+	const FCitySimulation& Sim = CitySubsystem->GetSim();
+	const FRoadGraph& Roads = Sim.GetRoads();
+	TArray<FString> Problems = Roads.Validate(Sim.GetData().Roads.Rules.MinLengthM);
+	Problems.Append(Sim.GetZones().Validate(Roads, Sim.GetData()));
+	Problems.Append(Sim.GetBuildings().Validate(Sim.GetZones()));
+	Check(Problems.Num() == 0, FString::Printf(TEXT("grafo, zonas e prédios sãos %s: %d nós, %d trechos, %.2f km, %d células, %d prédios, caixa %lld%s%s"), When,
+		Roads.NumNodes(), Roads.NumEdges(), Roads.TotalLength() / 1000.0, Sim.GetZones().NumCells(), Sim.GetBuildings().Num(), Sim.GetMoney(),
 		Problems.Num() ? TEXT(" | ") : TEXT(""), *FString::Join(Problems, TEXT(" | "))));
 }
 
@@ -308,6 +316,92 @@ void AQuadraTestRunner::TickRoads()
 	if (At(19, 9.0)) { Quit(); ++Phase; }
 }
 
+void AQuadraTestRunner::TickZones()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	AQuadraPlayerController* PC = Controller();
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (!Pawn || !PC || !CitySubsystem || !CitySubsystem->IsReady())
+	{
+		return;
+	}
+	const FCitySimulation& Sim = CitySubsystem->GetSim();
+
+	if (At(0, 1.0))
+	{
+		Console(TEXT("quadra.Dinheiro 10000000"));
+		Console(TEXT("quadra.Estrada -240 -160 240 -160"));
+		Console(TEXT("quadra.Estrada -240 0 240 0"));
+		Console(TEXT("quadra.Estrada -240 160 240 160"));
+		Console(TEXT("quadra.Estrada -160 -240 -160 240"));
+		Console(TEXT("quadra.Estrada 0 -240 0 240 avenida"));
+		Console(TEXT("quadra.Estrada 160 -240 160 240"));
+		Pawn->SetView(FVector2D(0.0, 0.0), 35.0, 520.0);
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		Console(TEXT("quadra.Zona residencial -250 -250 0 250"));
+		Console(TEXT("quadra.Zona comercial 0 -250 250 0"));
+		Console(TEXT("quadra.Zona industrial 0 0 250 250"));
+		Console(TEXT("quadra.CrescerPredios 400"));
+		++Phase;
+	}
+	if (At(2, 1.8))
+	{
+		CheckGraph(TEXT("depois de zonear e crescer"));
+		Check(Sim.GetBuildings().CountInZone(0) > 0 && Sim.GetBuildings().CountInZone(1) > 0 && Sim.GetBuildings().CountInZone(2) > 0,
+			FString::Printf(TEXT("prédios nas três zonas (%d, %d, %d)"), Sim.GetBuildings().CountInZone(0), Sim.GetBuildings().CountInZone(1), Sim.GetBuildings().CountInZone(2)));
+		BuildingsBefore = Sim.GetBuildings().Num();
+		++Phase;
+	}
+	if (At(3, 2.6)) { Photo(TEXT("zonas")); ++Phase; }
+	if (At(4, 2.7)) { Pawn->SetView(FVector2D(-80.0, -80.0), 30.0, 110.0); ++Phase; }
+	if (At(5, 3.6)) { Photo(TEXT("zonas-perto")); ++Phase; }
+	if (At(6, 3.7)) { Pawn->SetView(FVector2D(0.0, 0.0), 35.0, 1300.0); ++Phase; }
+	if (At(7, 4.6)) { Photo(TEXT("zonas-longe")); ++Phase; }
+	if (At(8, 4.7))
+	{
+		Console(TEXT("quadra.Demolir -80 0"));
+		Pawn->SetView(FVector2D(0.0, 0.0), 35.0, 520.0);
+		++Phase;
+	}
+	if (At(9, 5.2))
+	{
+		CheckGraph(TEXT("depois de demolir"));
+		Check(Sim.GetBuildings().Num() < BuildingsBefore, FString::Printf(TEXT("demolir levou os prédios da rua (%d -> %d)"), BuildingsBefore, Sim.GetBuildings().Num()));
+		++Phase;
+	}
+	if (At(10, 5.8)) { Photo(TEXT("zonas-demolido")); ++Phase; }
+	if (At(11, 5.9))
+	{
+		PC->SetActiveTool(EQuadraTool::Zone);
+		PC->SetTestCursor(FVector2D(60.0, -220.0));
+		++Phase;
+	}
+	if (At(12, 6.0))
+	{
+		PC->SimulateConfirm(true);
+		PC->SetTestCursor(FVector2D(150.0, -30.0));
+		++Phase;
+	}
+	if (At(13, 6.7))
+	{
+		Photo(TEXT("zona-previa"));
+		Check(PC->GetToolStatus().Contains(TEXT("célula(s)")), FString::Printf(TEXT("status da pintura: %s"), *PC->GetToolStatus()));
+		ZonedBefore = Sim.GetZones().CountZoned(0);
+		++Phase;
+	}
+	if (At(14, 6.8)) { PC->SimulateConfirm(false); ++Phase; }
+	if (At(15, 7.2))
+	{
+		Check(Sim.GetZones().CountZoned(0) > ZonedBefore, FString::Printf(TEXT("soltar pintou residencial (%d -> %d células)"), ZonedBefore, Sim.GetZones().CountZoned(0)));
+		CheckGraph(TEXT("depois da ferramenta de zona"));
+		++Phase;
+	}
+	if (At(16, 7.5)) { Quit(); ++Phase; }
+}
+
 void AQuadraTestRunner::TickFps(float DeltaSeconds)
 {
 	if (Phase == 0 && GEngine)
@@ -350,6 +444,25 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		}
 		++Phase;
 	}
+	if (At(2, 2.2))
+	{
+		Console(TEXT("quadra.Zona residencial -800 -800 0 800"));
+		Console(TEXT("quadra.Zona comercial 0 -800 800 0"));
+		Console(TEXT("quadra.Zona industrial 0 0 800 800"));
+		Console(TEXT("quadra.CrescerPredios 5000"));
+		++Phase;
+	}
+	if (At(3, 3.2))
+	{
+		const UQuadraCitySubsystem* CitySubsystem = City();
+		const AQuadraZoneRenderer* Zones = ZoneRenderer();
+		if (CitySubsystem && Zones)
+		{
+			Check(CitySubsystem->GetSim().GetBuildings().Num() > 2000, FString::Printf(TEXT("grade zoneada: %d células, %d prédios, %d instâncias de prédio, pior pedaço %.2f ms"),
+				CitySubsystem->GetSim().GetZones().NumCells(), CitySubsystem->GetSim().GetBuildings().Num(), Zones->GetBuildingInstances(), Zones->GetWorstChunkMs()));
+		}
+		++Phase;
+	}
 
 	// Câmera passeando sobre a grade: gira, anda em círculo e muda o zoom, como alguém jogando.
 	if (AQuadraCameraPawn* Pawn = Camera())
@@ -366,7 +479,7 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		RenderThreadMs.Add(FPlatformTime::ToMilliseconds(GRenderThreadTime));
 		GpuMs.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0)));
 	}
-	if (At(2, 19.0))
+	if (At(4, 19.0))
 	{
 		Photo(TEXT("fps"));
 		TArray<float> Sorted = FrameSeconds;
@@ -391,7 +504,7 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		UE_LOG(LogCity, Display, TEXT("QUADRA: %s"), *Report.TrimEnd());
 		++Phase;
 	}
-	if (At(3, 20.0))
+	if (At(5, 20.0))
 	{
 		Quit();
 		++Phase;
@@ -435,6 +548,15 @@ AQuadraPlayerController* AQuadraTestRunner::Controller() const
 AQuadraRoadRenderer* AQuadraTestRunner::RoadRenderer() const
 {
 	for (TActorIterator<AQuadraRoadRenderer> It(GetWorld()); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
+AQuadraZoneRenderer* AQuadraTestRunner::ZoneRenderer() const
+{
+	for (TActorIterator<AQuadraZoneRenderer> It(GetWorld()); It; ++It)
 	{
 		return *It;
 	}

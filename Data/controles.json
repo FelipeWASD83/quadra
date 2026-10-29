@@ -15,7 +15,7 @@
 		"ferramenta_estrada": ["Two"],
 		"ferramenta_zona": ["Three"],
 		"ferramenta_demolir": ["Four"],
-		"tipo_de_estrada": ["R"],
+		"proximo_tipo": ["R"],
 		"alternar_curva": ["C"],
 		"pausar": ["SpaceBar"],
 		"acelerar": ["Equals", "Add"],

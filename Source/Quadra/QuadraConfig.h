@@ -21,7 +21,8 @@ enum class EQuadraAction : uint8
 	ToolRoad,
 	ToolZone,
 	ToolDemolish,
-	NextRoadType,
+	/** Próximo tipo da ferramenta: tipo de estrada, tipo de zona. */
+	NextType,
 	ToggleCurve,
 	TogglePause,
 	SpeedUp,
@@ -100,6 +101,14 @@ struct FQuadraVisualConfig
 	FLinearColor DemolishHighlight;
 	double RoadHeightM = 0.05;
 	double RoadChunkM = 256.0;
+
+	/** Por id do zonas.json: cor da célula pintada e cor do prédio. */
+	TMap<FString, FLinearColor> ZoneCellColors;
+	TMap<FString, FLinearColor> ZoneBuildingColors;
+	FLinearColor UnzonedCell;
+	double ZoneTileHeightM = 0.04;
+	double BuildingGapM = 0.8;
+	double BuildingTint = 0.12;
 
 	FLinearColor CursorColors[QuadraToolCount];
 	double CursorHeightM = 0.4;

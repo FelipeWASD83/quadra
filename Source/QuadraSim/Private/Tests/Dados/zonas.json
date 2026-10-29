@@ -1,0 +1,20 @@
+{
+	"profundidade_max_celulas": 4,
+	"zonas": [
+		{
+			"id": "residencial",
+			"nome": "Residencial",
+			"predios_por_dia": 3
+		},
+		{
+			"id": "comercial",
+			"nome": "Comercial",
+			"predios_por_dia": 1
+		},
+		{
+			"id": "industrial",
+			"nome": "Industrial",
+			"predios_por_dia": 1
+		}
+	]
+}

@@ -26,6 +26,17 @@
 		"altura_m": 0.05,
 		"pedaco_m": 256
 	},
+	"zonas": {
+		"tipos": {
+			"residencial": { "celula": "#7FB069", "predio": "#E8D9B5" },
+			"comercial": { "celula": "#6A9FD4", "predio": "#9EC2E6" },
+			"industrial": { "celula": "#D9A441", "predio": "#8F8A84" }
+		},
+		"sem_zona": "#A9B48F",
+		"altura_celula_m": 0.04,
+		"folga_predio_m": 0.8,
+		"variacao_predio": 0.12
+	},
 	"cursor": {
 		"selecionar": "#F4F1E8",
 		"estrada": "#4A8FD9",

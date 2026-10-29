@@ -5,9 +5,9 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 1.1.0: **M0 (base) e M1 (estradas, com curvas) feitos**. Ele mandou
-seguir para o M1 sem testar o M0; o teste manual dos dois está pendente e o M2
-só começa depois que ele confirmar. Marcos e
+Versão 1.2.0: **M0 (base), M1 (estradas, com curvas) e M2 (zoneamento) feitos**.
+Ele rodou o M0 e o M1 ("funcionou, mas precisa de muito acabamento"); o M2
+espera o teste dele, e o M3 só começa depois que ele confirmar. Marcos e
 tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 
 ## Regras do projeto (pedidas por ele)
@@ -73,15 +73,17 @@ tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 
 `Source/QuadraSim`: `FDataReader` (leitor de JSON com validação), `FCityData`,
 `FCityClock`, `FCitySimulation`, comandos (`CityCommands`, `RoadCommands`), save
-(`CitySave`), estradas (`RoadGraph`, `RoadPlanner`, `RoadGeometry`), testes em
+(`CitySave`), estradas (`RoadGraph`, `RoadPlanner`, `RoadGeometry`), zonas e
+prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), testes em
 `Private/Tests` com dados próprios em `Tests/Dados`.
 
 `Source/Quadra`: `UQuadraCitySubsystem` (dono da simulação), `QuadraConfig`
 (camera, controles e visual.json), `AQuadraCameraPawn`,
 `AQuadraPlayerController` (Enhanced Input criado em código, cursor, ferramentas),
-`QuadraTools` (selecionar, estrada, demolir), `AQuadraWorldVisuals` (chão, sol, céu, cursor),
-`AQuadraRoadRenderer` + `QuadraRoadMesh` (malha das estradas em pedaços, prévia, grafo cru), `AQuadraHUD` +
+`QuadraTools` (selecionar, estrada, zona, demolir), `AQuadraWorldVisuals` (chão, sol, céu, cursor),
+`AQuadraRoadRenderer` + `QuadraRoadMesh` (malha das estradas em pedaços, prévia, grafo cru),
+`AQuadraZoneRenderer` (células e prédios em instâncias por pedaço), `AQuadraHUD` +
 `SQuadraHud` (Slate), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas`), testes em `Tests/`.
 
 Versão em `Config/DefaultGame.ini` (`ProjectVersion`) e no `CHANGELOG.md`.

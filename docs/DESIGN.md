@@ -205,6 +205,27 @@ profundidade até 4. Onde faixas de estradas diferentes se sobrepõem, a célula
 fica com quem chegou primeiro e as outras são invalidadas. Prédio ocupa um
 retângulo de células de uma faixa só, com frente para a estrada.
 
+Como ficou no M2 (`QuadraSim`: `ZoneGrid`, `BuildingSet`, `ZoneCommands`):
+
+- Célula = quadrado do tamanho da célula, de frente para o trecho, com coluna
+  e profundidade; segue a estrada também em curva. As colunas começam depois
+  da meia largura das outras estradas do nó, e a célula só existe se não
+  encostar em estrada nem em célula mais antiga; a profundidade é contínua.
+- Quando o grafo muda, as faixas dos trechos em volta da mudança são refeitas.
+  A zona pintada passa para a célula nova que cai no mesmo lugar (centro a
+  menos de 0,3 célula), e o prédio tenta achar todas as suas células de novo;
+  sem elas (ou sem a frente na estrada), some.
+- Pintar é por retângulo no mundo: muda as células com o centro dentro. Prédio
+  em célula que muda de zona some. Zonear é de graça.
+- Prédio de nível 1 nasce numa célula da frente (profundidade 0) livre e cabe
+  inteiro na mesma faixa; célula e tipo sorteados pelo sorteio da simulação
+  (determinístico). Demanda provisória: `predios_por_dia` de cada zona, na
+  virada do dia.
+- Zonas e prédios entram no hash de estado; o save completo é do M7.
+- Desenho (`AQuadraZoneRenderer`): instâncias por pedaço do mapa, cor por
+  dado de instância no `M_Solido`; células sem zona só com a ferramenta de
+  zona na mão.
+
 **População e economia (M3).** Agregada: prédio residencial tem domicílios,
 comercial e industrial têm vagas. Emprego é casado de forma global (sem
 viagem). Demanda R, C e I por fórmulas com coeficientes no JSON. Orçamento
@@ -405,7 +426,7 @@ cada marco ter número, não impressão.
 | Automation Spec | M0 | `Quadra.Sim.*` para lógica, `Quadra.Jogo.*` para o que precisa de mundo |
 | `Ferramentas\testar.ps1` | M0 | roda os testes sem tela (`-nullrhi`), lê o relatório JSON, sai com erro se algo falhou |
 | `Ferramentas\compilar.ps1` | M0 | compila, conta warnings do nosso código e compara com `Ferramentas\warnings-base.txt` (regra "sem warnings novos"; `-Limpo` recompila todos os arquivos dos módulos), e contorna o Smart App Control (seção 12) |
-| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`) com `-QuadraTeste=hud\|camera\|fps\|estradas`, tira fotos, confere o roteiro e mede fps; `-Comandos` passa comandos de console para testar hipótese sem recompilar |
+| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`) com `-QuadraTeste=hud\|camera\|fps\|estradas\|zonas`, tira fotos, confere o roteiro e mede fps; `-Comandos` passa comandos de console para testar hipótese sem recompilar |
 
 Comandos, cada um no marco em que o sistema existe:
 
@@ -415,7 +436,8 @@ Comandos, cada um no marco em que o sistema existe:
 - M1: `quadra.Estrada x1 y1 x2 y2 [tipo] [cx cy]`, `quadra.Demolir x y`,
   `quadra.ValidarGrafo`, `quadra.DesenharGrafo`; roteiro de fotos
   `-QuadraTeste=estradas`
-- M2: `quadra.Zona <tipo> x1 y1 x2 y2`, `quadra.CrescerPredios <n>`
+- M2: `quadra.Zona <zona|apagar> x1 y1 x2 y2`, `quadra.CrescerPredios <n> [zona]`;
+  roteiro de fotos `-QuadraTeste=zonas`
 - M3: `quadra.Cidadaos <n>` (agregados), `quadra.AvancarDias <n>`
 - M4: `quadra.Cobertura <servico>`
 - M5: `quadra.Veiculos <n>`, `quadra.Rota x1 y1 x2 y2`

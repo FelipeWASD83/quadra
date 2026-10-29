@@ -9,7 +9,7 @@ const TCHAR* QuadraActionId(EQuadraAction Action)
 		TEXT("girar_esquerda"), TEXT("girar_direita"), TEXT("aproximar"), TEXT("afastar"),
 		TEXT("girar_com_mouse"), TEXT("confirmar"), TEXT("cancelar"),
 		TEXT("ferramenta_selecionar"), TEXT("ferramenta_estrada"), TEXT("ferramenta_zona"), TEXT("ferramenta_demolir"),
-		TEXT("tipo_de_estrada"), TEXT("alternar_curva"),
+		TEXT("proximo_tipo"), TEXT("alternar_curva"),
 		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay")
 	};
 	return Ids[static_cast<int32>(Action)];
@@ -124,7 +124,7 @@ namespace
 
 	void ReadVisual(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraVisualConfig& C)
 	{
-		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("luz"), TEXT("estradas"), TEXT("cursor"), TEXT("hud") });
+		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("cursor"), TEXT("hud") });
 
 		TSharedPtr<FJsonObject> Ground;
 		if (R.Object(Root, TEXT(""), TEXT("chao"), Ground))
@@ -175,6 +175,36 @@ namespace
 			R.Color(Roads, P, TEXT("demolir"), C.DemolishHighlight);
 			R.Number(Roads, P, TEXT("altura_m"), 0.005, 1.0, C.RoadHeightM);
 			R.Number(Roads, P, TEXT("pedaco_m"), 32.0, 2048.0, C.RoadChunkM);
+		}
+
+		TSharedPtr<FJsonObject> Zones;
+		if (R.Object(Root, TEXT(""), TEXT("zonas"), Zones))
+		{
+			const FString P = TEXT("zonas");
+			R.OnlyFields(Zones, P, { TEXT("tipos"), TEXT("sem_zona"), TEXT("altura_celula_m"), TEXT("folga_predio_m"), TEXT("variacao_predio") });
+			TSharedPtr<FJsonObject> Types;
+			if (R.Object(Zones, P, TEXT("tipos"), Types))
+			{
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Types->Values)
+				{
+					const FString TypePath = FDataReader::Join(TEXT("zonas.tipos"), *Pair.Key);
+					TSharedPtr<FJsonObject> Type;
+					if (R.Object(Types, TEXT("zonas.tipos"), *Pair.Key, Type))
+					{
+						R.OnlyFields(Type, TypePath, { TEXT("celula"), TEXT("predio") });
+						FLinearColor CellColor, BuildingColor;
+						if (R.Color(Type, TypePath, TEXT("celula"), CellColor) && R.Color(Type, TypePath, TEXT("predio"), BuildingColor))
+						{
+							C.ZoneCellColors.Add(Pair.Key, CellColor);
+							C.ZoneBuildingColors.Add(Pair.Key, BuildingColor);
+						}
+					}
+				}
+			}
+			R.Color(Zones, P, TEXT("sem_zona"), C.UnzonedCell);
+			R.Number(Zones, P, TEXT("altura_celula_m"), 0.005, 1.0, C.ZoneTileHeightM);
+			R.Number(Zones, P, TEXT("folga_predio_m"), 0.0, 3.0, C.BuildingGapM);
+			R.Number(Zones, P, TEXT("variacao_predio"), 0.0, 0.5, C.BuildingTint);
 		}
 
 		TSharedPtr<FJsonObject> Cursor;

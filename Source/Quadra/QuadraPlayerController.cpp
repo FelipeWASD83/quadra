@@ -3,6 +3,7 @@
 #include "QuadraCitySubsystem.h"
 #include "QuadraRoadRenderer.h"
 #include "QuadraWorldVisuals.h"
+#include "QuadraZoneRenderer.h"
 #include "QuadraSimLog.h"
 #include "EngineUtils.h"
 #include "EnhancedInputComponent.h"
@@ -82,7 +83,7 @@ void AQuadraPlayerController::SetupInputComponent()
 	};
 	Bind(EQuadraAction::Confirm, &AQuadraPlayerController::OnConfirmPressed);
 	Input->BindAction(Actions[static_cast<int32>(EQuadraAction::Confirm)], ETriggerEvent::Completed, this, &AQuadraPlayerController::OnConfirmReleased);
-	Bind(EQuadraAction::NextRoadType, &AQuadraPlayerController::OnNextRoadType);
+	Bind(EQuadraAction::NextType, &AQuadraPlayerController::OnNextType);
 	Bind(EQuadraAction::ToggleCurve, &AQuadraPlayerController::OnToggleCurve);
 	Bind(EQuadraAction::Cancel, &AQuadraPlayerController::OnCancel);
 	Bind(EQuadraAction::ZoomIn, &AQuadraPlayerController::OnZoomIn);
@@ -158,6 +159,14 @@ void AQuadraPlayerController::PlayerTick(float DeltaTime)
 		for (TActorIterator<AQuadraRoadRenderer> It(GetWorld()); It; ++It)
 		{
 			RoadRenderer = *It;
+			break;
+		}
+	}
+	if (!ZoneRenderer)
+	{
+		for (TActorIterator<AQuadraZoneRenderer> It(GetWorld()); It; ++It)
+		{
+			ZoneRenderer = *It;
 			break;
 		}
 	}
@@ -274,6 +283,10 @@ void AQuadraPlayerController::UpdateTool()
 		Tool.GetPreview(Preview);
 		RoadRenderer->SetPreview(Preview);
 	}
+	if (ZoneRenderer)
+	{
+		ZoneRenderer->SetShowUnzoned(ActiveTool == EQuadraTool::Zone);
+	}
 }
 
 void AQuadraPlayerController::SetActiveTool(EQuadraTool Tool)
@@ -334,11 +347,11 @@ void AQuadraPlayerController::OnCancel()
 	SetActiveTool(EQuadraTool::Select);
 }
 
-void AQuadraPlayerController::OnNextRoadType()
+void AQuadraPlayerController::OnNextType()
 {
 	if (Tools.Num() == QuadraToolCount)
 	{
-		Tools[static_cast<int32>(ActiveTool)]->OnToolKey(EQuadraAction::NextRoadType);
+		Tools[static_cast<int32>(ActiveTool)]->OnToolKey(EQuadraAction::NextType);
 	}
 }
 

@@ -5,6 +5,8 @@
 #include "CityClock.h"
 #include "CityCommands.h"
 #include "RoadGraph.h"
+#include "ZoneGrid.h"
+#include "BuildingSet.h"
 #include "Math/RandomStream.h"
 
 class FJsonObject;
@@ -50,6 +52,11 @@ public:
 	/** Só comandos mexem aqui. */
 	FRoadGraph& GetRoadsMutable() { return Roads; }
 
+	const FZoneGrid& GetZones() const { return Zones; }
+	FZoneGrid& GetZonesMutable() { return Zones; }
+	const FBuildingSet& GetBuildings() const { return Buildings; }
+	FBuildingSet& GetBuildingsMutable() { return Buildings; }
+
 	int64 GetMoney() const { return Money; }
 	void AddMoney(int64 Amount);
 	/** A população de verdade nasce no M3; até lá a cidade não tem morador. */
@@ -74,10 +81,15 @@ public:
 
 private:
 	void LogCommand(bool bOk, const FString& Text);
+	/** Refaz as faixas de zona onde o grafo mudou e religa os prédios. */
+	void SyncZones();
+	void OnNewDay();
 
 	FCityData Data;
 	FCityClock Clock;
 	FRoadGraph Roads;
+	FZoneGrid Zones;
+	FBuildingSet Buildings;
 	int64 Money = 0;
 	FRandomStream Random;
 

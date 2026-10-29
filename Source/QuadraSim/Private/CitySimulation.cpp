@@ -15,6 +15,8 @@ void FCitySimulation::StartNew(const FCityData& InData)
 	Clock.Configure(Data.General);
 	Clock.ResetProgress();
 	Roads.Reset(Data.Roads.Rules.IndexCellM, Data.Roads.Rules.CurveSampleM);
+	Zones.Reset(Data.General.CellSizeM);
+	Buildings.Reset();
 	Money = Data.General.StartMoney;
 	Random.Initialize(Data.General.Seed);
 	Pending.Reset();
@@ -49,7 +51,24 @@ void FCitySimulation::Step()
 	if (Clock.CompleteStep())
 	{
 		UE_LOG(LogCity, Verbose, TEXT("Dia %lld (%s)"), Clock.GetDayIndex(), *Clock.GetDate().ToString(TEXT("%d/%m/%Y")));
+		OnNewDay();
 	}
+}
+
+void FCitySimulation::OnNewDay()
+{
+	// Demanda provisória do M2: um número fixo de prédios por dia em cada zona (o M3 troca pela demanda RCI).
+	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+	{
+		Buildings.Grow(Zones, Data, Random, Zone, Data.Zones.Types[Zone].BuildingsPerDay);
+	}
+}
+
+void FCitySimulation::SyncZones()
+{
+	TArray<FRemovedZoneCell> Removed;
+	Zones.SyncWithRoads(Roads, Data, Removed);
+	Buildings.Relink(Zones, Removed);
 }
 
 void FCitySimulation::Enqueue(TUniquePtr<FCityCommand> Command)
@@ -74,6 +93,7 @@ void FCitySimulation::ApplyPendingCommands()
 {
 	if (Pending.Num() == 0)
 	{
+		SyncZones();
 		return;
 	}
 	// Um comando pode enfileirar outro; o novo fica para a próxima fronteira.
@@ -94,6 +114,8 @@ void FCitySimulation::ApplyPendingCommands()
 		LogCommand(true, Result.Cost > 0
 			? FString::Printf(TEXT("%s: feito, custou %lld"), *Command->Describe(), Result.Cost)
 			: FString::Printf(TEXT("%s: feito"), *Command->Describe()));
+		// O próximo comando do lote (pintar zona logo depois de uma estrada) já vê as faixas novas.
+		SyncZones();
 	}
 }
 
@@ -142,6 +164,17 @@ TSharedRef<FJsonObject> FCitySimulation::DumpState() const
 	RoadState->SetNumberField(TEXT("km"), Roads.TotalLength() / 1000.0);
 	RoadState->SetNumberField(TEXT("versao"), static_cast<double>(Roads.GetVersion()));
 	State->SetObjectField(TEXT("estradas"), RoadState);
+	TSharedRef<FJsonObject> ZoneState = MakeShared<FJsonObject>();
+	ZoneState->SetNumberField(TEXT("celulas"), Zones.NumCells());
+	ZoneState->SetNumberField(TEXT("predios"), Buildings.Num());
+	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+	{
+		TSharedRef<FJsonObject> One = MakeShared<FJsonObject>();
+		One->SetNumberField(TEXT("celulas"), Zones.CountZoned(Zone));
+		One->SetNumberField(TEXT("predios"), Buildings.CountInZone(Zone));
+		ZoneState->SetObjectField(Data.Zones.Types[Zone].Id, One);
+	}
+	State->SetObjectField(TEXT("zonas"), ZoneState);
 	State->SetStringField(TEXT("hash"), FString::Printf(TEXT("%08x"), ComputeStateHash()));
 	return State;
 }
@@ -152,6 +185,8 @@ uint32 FCitySimulation::ComputeStateHash() const
 	TArray<uint8> RoadBytes;
 	FMemoryWriter Writer(RoadBytes);
 	Roads.WriteState(Writer);
+	Zones.WriteState(Writer);
+	Buildings.WriteState(Writer);
 	return HashCombine(QuadraSave::HashState(*this), FCrc::MemCrc32(RoadBytes.GetData(), RoadBytes.Num()));
 }
 

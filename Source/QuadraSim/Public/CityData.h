@@ -78,6 +78,47 @@ struct FRoadsConfig
 	}
 };
 
+/** Um tipo de zona do zonas.json. */
+struct FZoneType
+{
+	FString Id;
+	FString Name;
+	/** Demanda provisória do M2 (prédios novos por dia); o M3 troca pela demanda de verdade. */
+	int32 BuildingsPerDay = 0;
+};
+
+/** Data/zonas.json */
+struct FZonesConfig
+{
+	int32 MaxDepthCells = 4;
+	TArray<FZoneType> Types;
+
+	int32 FindType(const FString& Id) const
+	{
+		return Types.IndexOfByPredicate([&Id](const FZoneType& Type) { return Type.Id == Id; });
+	}
+};
+
+/** Um tipo de prédio do predios.json. */
+struct FBuildingType
+{
+	FString Id;
+	FString Name;
+	int32 Zone = 0;
+	int32 Level = 1;
+	int32 WidthCells = 1;
+	int32 DepthCells = 1;
+	double HeightM = 6.0;
+	int32 Households = 0;
+	int32 Jobs = 0;
+};
+
+/** Data/predios.json */
+struct FBuildingsConfig
+{
+	TArray<FBuildingType> Types;
+};
+
 /**
  * Tudo que a simulação lê dos JSON de Data/. Somente leitura depois de
  * carregado; cada marco acrescenta o arquivo do seu sistema aqui.
@@ -86,6 +127,8 @@ struct QUADRASIM_API FCityData
 {
 	FGeneralConfig General;
 	FRoadsConfig Roads;
+	FZonesConfig Zones;
+	FBuildingsConfig Buildings;
 
 	/** Carrega os JSON da simulação de uma pasta. Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors);
@@ -94,4 +137,7 @@ struct QUADRASIM_API FCityData
 	static bool ParseGeneral(const FString& Text, FGeneralConfig& Out, TArray<FString>& OutErrors);
 	/** Lê o conteúdo de um estradas.json; General serve para conferir contra o tamanho da célula. */
 	static bool ParseRoads(const FString& Text, const FGeneralConfig& General, FRoadsConfig& Out, TArray<FString>& OutErrors);
+	static bool ParseZones(const FString& Text, FZonesConfig& Out, TArray<FString>& OutErrors);
+	/** Os prédios apontam para zonas pelo id, então precisam do zonas.json já lido. */
+	static bool ParseBuildings(const FString& Text, const FZonesConfig& Zones, FBuildingsConfig& Out, TArray<FString>& OutErrors);
 };

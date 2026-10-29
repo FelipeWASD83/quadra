@@ -1,7 +1,7 @@
 # Quadra
 
-City builder original feito na Unreal Engine 5.8, em C++. Prontos: a base (M0) e
-as estradas (M1); o zoneamento chega no M2. O plano inteiro fica em
+City builder original feito na Unreal Engine 5.8, em C++. Prontos: a base (M0),
+as estradas (M1) e o zoneamento (M2); população e economia chegam no M3. O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Preparar e abrir
@@ -22,7 +22,8 @@ e aperte Play.
 | roda do mouse | zoom |
 | 1 2 3 4 | ferramenta: selecionar, estrada, zona, demolir |
 | botão esquerdo | estrada: clique e arraste, ou clique no começo e no fim (continua dali); demolir: clique ou segure e arraste |
-| R | troca o tipo de estrada (rua, avenida) |
+| botão esquerdo (zona) | clique e arraste pinta um retângulo de células; um clique pinta uma célula |
+| R | próximo tipo: rua ou avenida na estrada; residencial, comercial, industrial ou apagar na zona |
 | C | alterna estrada reta e curva (curva: começo, ponto da curva, fim) |
 | botão direito ou Esc | cancela a estrada pela metade; sem nada pela metade, volta para selecionar |
 | espaço | pausa e volta |
@@ -33,7 +34,8 @@ e aperte Play.
 As teclas ficam em `Data/controles.json`; a câmera em `Data/camera.json`; as
 cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 `Data/geral.json`; tipos de estrada, custos e regras de encaixe em
-`Data/estradas.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
+`Data/estradas.json`; zonas em `Data/zonas.json`; tipos de prédio em
+`Data/predios.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
 
 ## Comandos de console
 
@@ -49,3 +51,5 @@ cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 | `quadra.Demolir 0 0` | demole o trecho mais perto do ponto |
 | `quadra.ValidarGrafo` | confere o grafo de estradas e lista qualquer problema |
 | `quadra.DesenharGrafo` | desenha o grafo cru por cima (pontas em vermelho, cruzamentos em ciano) |
+| `quadra.Zona residencial -200 -200 200 200` | pinta (ou `apagar`) as células com o centro no retângulo |
+| `quadra.CrescerPredios 100 comercial` | força até 100 prédios em cada zona (ou só na zona dada) |

@@ -136,29 +136,45 @@ em 8,7 ms, pior 1% dos quadros em 10,7 ms.
 
 ## M2: Zoneamento
 
-- [ ] `FZoneGrid`: faixas de células dos dois lados de cada aresta, até 4 de
+Feito em 29/10/2026 (versão 1.2.0). Ele rodou o M0 e o M1 ("funcionou, mas
+precisa de muito acabamento") e mandou seguir. 83 testes de automação
+passando, compilação limpa sem warning, fotos e fps medidos escondidos.
+
+- [x] `FZoneGrid`: faixas de células dos dois lados de cada aresta, até 4 de
       profundidade; sobreposição entre faixas resolvida (primeira fica).
-- [ ] Faixas acompanham o grafo: criar, dividir e demolir estrada recalculam
+- [x] Faixas acompanham o grafo: criar, dividir e demolir estrada recalculam
       as células afetadas, preservando a zona pintada que continua válida.
-- [ ] `Data/zonas.json` (residencial, comercial, industrial; cores).
-- [ ] Ferramenta de pintura (retângulo arrastado) e de apagar zona; células
+- [x] `Data/zonas.json` (residencial, comercial, industrial); cores das
+      células e dos prédios no `visual.json`.
+- [x] Ferramenta de pintura (retângulo arrastado) e de apagar zona; células
       desenhadas em ISM com cor por zona.
-- [ ] `FBuildingSet` e `Data/predios.json`: prédios de nível 1 com tamanho em
+- [x] `FBuildingSet` e `Data/predios.json`: prédios de nível 1 com tamanho em
       células e capacidade.
-- [ ] Crescimento: prédio surge em células da mesma faixa, com frente para a
+- [x] Crescimento: prédio surge em células da mesma faixa, com frente para a
       estrada, conforme uma demanda **provisória** por zona (número fixo do
       JSON; a demanda de verdade é do M3).
-- [ ] Prédio perde acesso quando a estrada da frente é demolida: some (o
+- [x] Prédio perde acesso quando a estrada da frente é demolida: some (o
       abandono com prazo é do M4).
-- [ ] Prédios em ISM (caixas com altura e cor por tipo); `LogZoning`.
+- [x] Prédios em ISM (caixas com a altura do tipo e a cor da zona, cada um um
+      pouco mais claro ou escuro); `LogZoning`.
 
-**Comandos:** `quadra.Zona`, `quadra.CrescerPredios`.
+**Comandos:** `quadra.Zona`, `quadra.CrescerPredios`; `quadra.ValidarGrafo` passou a
+conferir zonas e prédios também. Roteiro de fotos `-QuadraTeste=zonas`.
 
 **Testes** (`Quadra.Sim.Zoning`): faixa com profundidade certa; cruzamento não
 gera célula dupla; pintar e apagar; prédio só em zona certa e com acesso;
-demolir a estrada remove o prédio; crescimento determinístico com semente.
+demolir a estrada remove o prédio; crescimento determinístico com semente;
+mais: curva com faixa, estrada nova cruzando preserva zona e prédios longe do
+cruzamento, mudar a zona derruba o prédio, virada do dia cresce pela demanda
+provisória, 300 operações aleatórias com tudo validado.
 
 ---
+
+**Medido no fim do M2:** grade de 441 cruzamentos zoneada inteira, 31.232
+células e 4.845 prédios: 70 fps de média em 3440 x 1440, GPU em 14 ms, pior 1%
+em 17 ms. A GPU já estava 47% ocupada por outro programa antes da medição
+(jogo aberto), então o número real deve ser maior; refazer com o PC livre.
+Pedaço de zona refeito em até 0,42 ms.
 
 ## M3: População e economia
 
@@ -276,9 +292,17 @@ ficou.
   próprio modo escondido (sem tela de verdade para apresentar) e o Wallpaper
   Engine dividindo a GPU. Não dá para fechar sem janela; o teste manual dele
   diz se aparece jogando. Rever no M7 com Unreal Insights.
-- **M1, save sem estradas.** O save só ganha as estradas no M7 (decisão do
-  plano). Até lá, carregar um save devolve data e dinheiro e mantém as
-  estradas que estão na tela.
+- **M2, fps com a GPU dividida.** A medição do fim do M2 rodou com outro jogo
+  usando ~47% da GPU; repetir com o PC livre antes de concluir quanto os
+  prédios custam (as sombras deles são o suspeito principal).
+- **M2, crescimento olha a cidade inteira.** A cada dia, o crescimento percorre
+  todas as células da zona para achar candidatas. Hoje é barato; com a demanda
+  de verdade do M3, espalhar em fatias, como o `DESIGN.md` pede.
+- **M2, profundidade nova só vale para faixa refeita.** Trocar
+  `profundidade_max_celulas` e recarregar não refaz as faixas que já existem.
+- **M1, save sem estradas.** O save só ganha estradas, zonas e prédios no M7
+  (decisão do plano). Até lá, carregar um save devolve data e dinheiro e
+  mantém o que está na tela.
 - **M1, motion blur.** O borrão padrão da Unreal aparece quando a câmera anda
   rápido. Em city builder costuma ficar desligado; é escolha de estética, então
   fica para ele decidir (mudança de uma linha no `DefaultEngine.ini`).

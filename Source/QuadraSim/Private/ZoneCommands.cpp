@@ -1,0 +1,86 @@
+#include "ZoneCommands.h"
+#include "CitySimulation.h"
+#include "QuadraSimLog.h"
+
+int32 FCmdPaintZone::CountChanges(const FCitySimulation& Sim, const FBox2D& InArea, int32 InZone)
+{
+	TArray<int32> Cells;
+	Sim.GetZones().QueryCells(InArea, Cells);
+	int32 Changes = 0;
+	for (const int32 Cell : Cells)
+	{
+		Changes += Sim.GetZones().GetCell(Cell).Zone != InZone ? 1 : 0;
+	}
+	return Changes;
+}
+
+FString FCmdPaintZone::Describe() const
+{
+	return FString::Printf(TEXT("%s de (%.0f, %.0f) a (%.0f, %.0f)"), Zone == INDEX_NONE ? TEXT("apagar zona") : TEXT("zonear"),
+		Area.Min.X, Area.Min.Y, Area.Max.X, Area.Max.Y);
+}
+
+FCommandResult FCmdPaintZone::Validate(const FCitySimulation& Sim) const
+{
+	if (Zone != INDEX_NONE && !Sim.GetData().Zones.Types.IsValidIndex(Zone))
+	{
+		return FCommandResult::Fail(TEXT("zona desconhecida"));
+	}
+	if (CountChanges(Sim, Area, Zone) == 0)
+	{
+		return FCommandResult::Fail(Zone == INDEX_NONE ? TEXT("nada para apagar aqui") : TEXT("nenhuma célula para zonear aqui"));
+	}
+	return FCommandResult::Ok();
+}
+
+void FCmdPaintZone::Apply(FCitySimulation& Sim) const
+{
+	FZoneGrid& Zones = Sim.GetZonesMutable();
+	FBuildingSet& Buildings = Sim.GetBuildingsMutable();
+	TArray<int32> Cells;
+	Zones.QueryCells(Area, Cells);
+	int32 Changed = 0;
+	for (const int32 Cell : Cells)
+	{
+		if (Zones.GetCell(Cell).Zone == Zone)
+		{
+			continue;
+		}
+		// Prédio não fica em zona que não é a dele.
+		Buildings.Remove(Zones.GetCell(Cell).Building, Zones);
+		Zones.SetZone(Cell, Zone);
+		++Changed;
+	}
+	UE_LOG(LogZoning, Log, TEXT("%d célula(s) %s"), Changed, Zone == INDEX_NONE ? TEXT("sem zona") : *FString::Printf(TEXT("viraram %s"), *Sim.GetData().Zones.Types[Zone].Name));
+}
+
+FString FCmdGrowBuildings::Describe() const
+{
+	return FString::Printf(TEXT("crescer até %d prédio(s)"), Count);
+}
+
+FCommandResult FCmdGrowBuildings::Validate(const FCitySimulation& Sim) const
+{
+	if (Count <= 0)
+	{
+		return FCommandResult::Fail(TEXT("quantidade precisa ser maior que zero"));
+	}
+	if (Zone != INDEX_NONE && !Sim.GetData().Zones.Types.IsValidIndex(Zone))
+	{
+		return FCommandResult::Fail(TEXT("zona desconhecida"));
+	}
+	return FCommandResult::Ok();
+}
+
+void FCmdGrowBuildings::Apply(FCitySimulation& Sim) const
+{
+	int32 Placed = 0;
+	for (int32 Z = 0; Z < Sim.GetData().Zones.Types.Num(); ++Z)
+	{
+		if (Zone == INDEX_NONE || Zone == Z)
+		{
+			Placed += Sim.GetBuildingsMutable().Grow(Sim.GetZonesMutable(), Sim.GetData(), Sim.GetRandom(), Z, Count);
+		}
+	}
+	UE_LOG(LogZoning, Log, TEXT("Crescimento forçado: %d prédio(s)"), Placed);
+}

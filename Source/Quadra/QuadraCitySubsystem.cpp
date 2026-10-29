@@ -274,6 +274,20 @@ void UQuadraCitySubsystem::CrossCheck(const FCityData& Data, const FQuadraPresen
 			OutErrors.Add(FString::Printf(TEXT("visual.json: estradas.tipos.%s: esse tipo não existe no estradas.json"), *Pair.Key));
 		}
 	}
+	for (const FZoneType& Type : Data.Zones.Types)
+	{
+		if (!InPresentation.Visual.ZoneCellColors.Contains(Type.Id))
+		{
+			OutErrors.Add(FString::Printf(TEXT("visual.json: zonas.tipos: faltam as cores da zona \"%s\" do zonas.json"), *Type.Id));
+		}
+	}
+	for (const TPair<FString, FLinearColor>& Pair : InPresentation.Visual.ZoneCellColors)
+	{
+		if (Data.Zones.FindType(Pair.Key) == INDEX_NONE)
+		{
+			OutErrors.Add(FString::Printf(TEXT("visual.json: zonas.tipos.%s: essa zona não existe no zonas.json"), *Pair.Key));
+		}
+	}
 }
 
 FString UQuadraCitySubsystem::DataDirectory()

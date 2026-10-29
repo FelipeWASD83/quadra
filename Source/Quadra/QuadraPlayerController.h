@@ -9,6 +9,7 @@
 class AQuadraCameraPawn;
 class AQuadraRoadRenderer;
 class AQuadraWorldVisuals;
+class AQuadraZoneRenderer;
 class UInputAction;
 class UInputMappingContext;
 class UQuadraCitySubsystem;
@@ -56,7 +57,7 @@ private:
 
 	void OnConfirmPressed();
 	void OnConfirmReleased();
-	void OnNextRoadType();
+	void OnNextType();
 	void OnToggleCurve();
 	void UpdateTool();
 	void OnCancel();
@@ -82,6 +83,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<AQuadraRoadRenderer> RoadRenderer;
+
+	UPROPERTY()
+	TObjectPtr<AQuadraZoneRenderer> ZoneRenderer;
 
 	/** Pawn que já recebeu a configuração da câmera (o pawn chega depois do BeginPlay). */
 	TWeakObjectPtr<AQuadraCameraPawn> ConfiguredPawn;
