@@ -7,8 +7,8 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 Versão 1.6.0: **M0 a M5 feitos** (base, estradas com curvas, zoneamento,
 população e economia, energia, água e serviços, trânsito) e o painel de
-gráficos com DLSS e geração de quadros. Ele testou até o M4; o M5 espera o
-teste dele, e o M6 só começa depois que ele confirmar. Marcos e
+gráficos com DLSS e geração de quadros. Ele testou até o M5 ("tudo
+funcionando", 29/10/2026); o M6 começa quando ele mandar. Marcos e
 tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 
 ## Regras do projeto (pedidas por ele)
