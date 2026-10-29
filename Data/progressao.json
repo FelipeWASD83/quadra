@@ -2,10 +2,10 @@
 	"marcos": [
 		{ "id": "vila", "nome": "Vila", "populacao": 0, "libera": ["rua", "usina", "estacao_agua"], "terrenos": 1 },
 		{ "id": "povoado", "nome": "Povoado", "populacao": 300, "libera": ["coleta_lixo", "posto_saude"], "terrenos": 2 },
-		{ "id": "bairro", "nome": "Bairro", "populacao": 800, "libera": ["delegacia", "bombeiros"], "terrenos": 3 },
-		{ "id": "cidade", "nome": "Cidade", "populacao": 2000, "libera": ["avenida"], "terrenos": 4 },
-		{ "id": "cidade_media", "nome": "Cidade média", "populacao": 5000, "libera": [], "terrenos": 6 },
-		{ "id": "cidade_grande", "nome": "Cidade grande", "populacao": 12000, "libera": [], "terrenos": 9 },
+		{ "id": "bairro", "nome": "Bairro", "populacao": 800, "libera": ["delegacia", "bombeiros", "heliporto"], "terrenos": 3 },
+		{ "id": "cidade", "nome": "Cidade", "populacao": 2000, "libera": ["avenida", "estacao_trem"], "terrenos": 4 },
+		{ "id": "cidade_media", "nome": "Cidade média", "populacao": 5000, "libera": ["porto"], "terrenos": 6 },
+		{ "id": "cidade_grande", "nome": "Cidade grande", "populacao": 12000, "libera": ["aeroporto"], "terrenos": 9 },
 		{ "id": "metropole", "nome": "Metrópole", "populacao": 30000, "libera": [], "terrenos": 15 },
 		{ "id": "capital", "nome": "Capital", "populacao": 60000, "libera": [], "terrenos": 25 }
 	]

@@ -801,9 +801,18 @@ namespace
 			const FText Upkeep = MoneyText(City, FMath::RoundToInt64(Type.UpkeepPerMonth));
 			const FText Name = PublicTypeName(Sim.GetData(), TypeIndex);
 			const FText Capacity = FText::AsNumber(FMath::RoundToInt64(Type.Capacity));
-			TypeText = IsUtility(Type.Service)
-				? FText::Format(LOCTEXT("UtilidadeInfo", "{0}, {1}, manutenção {2}/mês, capacidade {3}"), Name, Money, Upkeep, Capacity)
-				: FText::Format(LOCTEXT("ServicoInfo", "{0}, {1}, manutenção {2}/mês, atende {3} prédios num raio de {4}"), Name, Money, Upkeep, Capacity, Meters(Type.RadiusM));
+			if (Type.Service == EServiceKind::Transport)
+			{
+				TypeText = FText::Format(LOCTEXT("TransporteInfo", "{0}, {1}, manutenção {2}/mês, traz até {3} pessoas e {4} de carga por dia{5}"), Name, Money, Upkeep,
+					FText::AsNumber(FMath::RoundToInt64(Type.MigrationPerDay)), FText::AsNumber(FMath::RoundToInt64(Type.TradePerDay)),
+					Type.bNeedsWater ? LOCTEXT("NaMargem", ", na beira da água") : FText::GetEmpty());
+			}
+			else
+			{
+				TypeText = IsUtility(Type.Service)
+					? FText::Format(LOCTEXT("UtilidadeInfo", "{0}, {1}, manutenção {2}/mês, capacidade {3}"), Name, Money, Upkeep, Capacity)
+					: FText::Format(LOCTEXT("ServicoInfo", "{0}, {1}, manutenção {2}/mês, atende {3} prédios num raio de {4}"), Name, Money, Upkeep, Capacity, Meters(Type.RadiusM));
+			}
 			if (!Cursor.bOnGround)
 			{
 				return;
@@ -819,7 +828,7 @@ namespace
 			Check = Sim.Preview(FCmdPlacePublicBuilding(Cursor.WorldM, TypeIndex));
 			const FLinearColor Color = Check.bOk ? Visual.PreviewOk : Visual.PreviewBad;
 			AddCellSquares(Sim.GetZones(), Footprint.Num() > 0 ? Footprint : TArray<int32>{ Under }, Color, Shapes);
-			if (Type.RadiusM > 0.0 && Footprint.Num() > 0)
+			if (Type.RadiusM > 0.0 && Type.Service != EServiceKind::Transport && Footprint.Num() > 0)
 			{
 				// O alcance em linha reta, em volta do centro de onde o prédio vai ficar.
 				FVector2D Center = FVector2D::ZeroVector;

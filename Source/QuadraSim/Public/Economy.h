@@ -26,6 +26,20 @@ struct FCityStats
 	double UnemploymentRate() const { return Workforce > 0 ? static_cast<double>(Unemployed) / Workforce : 0.0; }
 };
 
+/** Migração do dia (M10): o portão que a simulação monta antes do dia da economia. */
+struct FMigrationDay
+{
+	/** Pessoas por dia que as conexões deixam passar (cada sentido). */
+	double Capacity = TNumericLimits<double>::Max();
+	/** De 0 (ninguém quer vir) a 1 (vem todo mundo que cabe). */
+	double Attraction = 1.0;
+	/** Quantos querem ir embora hoje. */
+	double Leaving = 0.0;
+	/** O que aconteceu: chegaram e saíram de fato. */
+	int32 Arrived = 0;
+	int32 Left = 0;
+};
+
 /** Impostos além do da zona (M9) e o efeito da política do dia. */
 struct FEconomyExtras
 {
@@ -119,6 +133,9 @@ public:
 	void SetTrafficEfficiency(double Commute, double Shopping) { CommuteEfficiency = FMath::Clamp(Commute, 0.0, 1.0); ShoppingEfficiency = FMath::Clamp(Shopping, 0.0, 1.0); }
 	/** O comércio do dia (M8): entra no mês do jeito que o trânsito entra. */
 	void SetTrade(const FTradeFigures& Figures) { Trade = Figures; }
+	/** Migração do dia (M10): sem chamar, a casa enche como antes (dados de teste). */
+	void SetMigration(const FMigrationDay& Day) { Migration = Day; }
+	const FMigrationDay& GetMigration() const { return Migration; }
 	/** Política do dia (M9): entra na demanda e no mês. */
 	void SetPolicyEffects(const FPolicyEffects& Effects) { Extras.Policy = Effects; }
 	const FEconomyExtras& GetExtras() const { return Extras; }
@@ -158,6 +175,7 @@ private:
 	double ShoppingEfficiency = 1.0;
 	FTradeFigures Trade;
 	FEconomyExtras Extras;
+	FMigrationDay Migration;
 	int32 CurrentMonth = 0;
 	int32 CurrentYear = 0;
 };

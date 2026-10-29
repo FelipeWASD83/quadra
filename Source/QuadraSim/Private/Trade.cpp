@@ -177,7 +177,7 @@ int32 FTrade::BestResourceAt(const FVector2D& PointM, const FCityData& Data) con
 	return Best;
 }
 
-bool FTrade::IsConnectedToIndustry(const FBuildingSet& Buildings, const FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data) const
+bool FTrade::IsConnectedToRole(const FBuildingSet& Buildings, const FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, int32 Role) const
 {
 	if (!bHasConnection)
 	{
@@ -213,7 +213,7 @@ bool FTrade::IsConnectedToIndustry(const FBuildingSet& Buildings, const FZoneGri
 		{
 			return;
 		}
-		if (!Data.Zones.Types.IsValidIndex(Building.Zone) || Data.Zones.Types[Building.Zone].Role != EZoneRole::Industry)
+		if (!Data.Zones.Types.IsValidIndex(Building.Zone) || static_cast<int32>(Data.Zones.Types[Building.Zone].Role) != Role)
 		{
 			return;
 		}
@@ -226,7 +226,7 @@ bool FTrade::IsConnectedToIndustry(const FBuildingSet& Buildings, const FZoneGri
 	return bFound;
 }
 
-void FTrade::DailyUpdate(FBuildingSet& Buildings, const FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, double FilledShare)
+void FTrade::DailyUpdate(FBuildingSet& Buildings, const FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, double FilledShare, double ExtraCapacity)
 {
 	const FTradeConfig& C = Data.Trade;
 	Figures = FTradeFigures();
@@ -292,7 +292,10 @@ void FTrade::DailyUpdate(FBuildingSet& Buildings, const FZoneGrid& Zones, const 
 		}
 	}
 
-	Figures.bConnected = IsConnectedToIndustry(Buildings, Zones, Roads, Data);
+	// Ligada: a rodovia chega na indústria, ou há conexão externa funcionando (aeroporto, trem, porto).
+	const bool bHighway = IsConnectedToRole(Buildings, Zones, Roads, Data, static_cast<int32>(EZoneRole::Industry));
+	Figures.bConnected = bHighway || ExtraCapacity > 0.0;
+	const double Capacity = (bHighway ? C.CapacityPerDay : 0.0) + ExtraCapacity;
 	double Deficit = 0.0, Surplus = 0.0, LocalTotal = 0.0;
 	for (int32 k = 0; k < ResourceCount; ++k)
 	{
@@ -304,7 +307,7 @@ void FTrade::DailyUpdate(FBuildingSet& Buildings, const FZoneGrid& Zones, const 
 	}
 	// A rodovia leva até a capacidade dela, somando o que entra e o que sai; o resto fica parado.
 	const double Wanted = Deficit + Surplus;
-	const double Share = !Figures.bConnected ? 0.0 : (Wanted > C.CapacityPerDay && Wanted > 0.0 ? C.CapacityPerDay / Wanted : 1.0);
+	const double Share = !Figures.bConnected ? 0.0 : (Wanted > Capacity && Wanted > 0.0 ? Capacity / Wanted : 1.0);
 	double ImportedTotal = 0.0;
 	for (int32 k = 0; k < ResourceCount; ++k)
 	{

@@ -77,6 +77,7 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::PopulationText), U.SmallSize, false, FSlateColor(U.Text), 420.f)]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::MilestoneText), U.SmallSize, false, FSlateColor(U.Dim), 420.f)]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::PoliticsText), U.SmallSize, false, FSlateColor(U.Text), 420.f)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::MigrationText), U.SmallSize, false, FSlateColor(U.Dim), 420.f)]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)
 						[
 							SNew(STextBlock)
@@ -1136,6 +1137,25 @@ FText SQuadraHud::PoliticsText() const
 	}
 	const FPolitics& P = City->GetSim().GetPolitics();
 	return FText::Format(LOCTEXT("FelicidadeAprovacao", "Felicidade {0} · Aprovação {1}"), QuadraFormat::Percent(P.GetHappiness()), QuadraFormat::Percent(P.GetApproval()));
+}
+
+FText SQuadraHud::MigrationText() const
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return FText::GetEmpty();
+	}
+	const FMigrationDay& M = City->GetSim().GetEconomy().GetMigration();
+	if (M.Capacity < 1.0)
+	{
+		return LOCTEXT("SemConexaoGente", "Ninguém chega: ligue as casas na rodovia de fora ou construa uma conexão externa.");
+	}
+	if (M.Capacity >= 1e9)
+	{
+		return FText::Format(LOCTEXT("MigracaoLivre", "Hoje chegaram {0} e saíram {1}."), M.Arrived, M.Left);
+	}
+	return FText::Format(LOCTEXT("Migracao", "Hoje chegaram {0} e saíram {1}; as conexões levam até {2} por dia."), M.Arrived, M.Left,
+		FText::AsNumber(FMath::RoundToInt64(M.Capacity)));
 }
 
 FText SQuadraHud::WarningText() const

@@ -222,6 +222,48 @@ def coleta_lixo(d):
         linha(d, [(x, 42), (x, 62)], T // 2)
 
 
+def transporte(d):
+    # seta saindo de uma caixa: o que vai e vem de fora
+    caixa(d, 14, 34, 54, 80)
+    linha(d, [(40, 48), (84, 48)])
+    linha(d, [(70, 34), (84, 48), (70, 62)])
+
+
+def heliporto(d):
+    circulo(d, 48, 48, 34)
+    linha(d, [(34, 30), (34, 66)])
+    linha(d, [(62, 30), (62, 66)])
+    linha(d, [(34, 48), (62, 48)])
+
+
+def estacao_trem(d):
+    # frente de locomotiva sobre trilhos
+    caixa(d, 26, 16, 70, 66)
+    caixa(d, 34, 24, 62, 42, T * 2 // 3)
+    circulo(d, 36, 54, 4, preenchido=True)
+    circulo(d, 60, 54, 4, preenchido=True)
+    linha(d, [(30, 66), (18, 86)])
+    linha(d, [(66, 66), (78, 86)])
+    linha(d, [(24, 78), (72, 78)], T * 2 // 3)
+
+
+def porto(d):
+    # âncora
+    circulo(d, 48, 16, 7)
+    linha(d, [(48, 23), (48, 82)])
+    linha(d, [(32, 34), (64, 34)])
+    arco(d, 48, 56, 28, 0, 180)
+    linha(d, [(20, 56), (14, 48)])
+    linha(d, [(76, 56), (82, 48)])
+
+
+def aeroporto(d):
+    # avião visto de cima
+    linha(d, [(48, 10), (48, 86)])
+    cheio(d, [(48, 34), (12, 56), (12, 62), (48, 50), (84, 62), (84, 56)])
+    cheio(d, [(48, 72), (34, 84), (34, 88), (48, 82), (62, 88), (62, 84)])
+
+
 def terrenos(d):
     # mapa dobrado em três painéis
     linha(d, [(12, 22), (36, 12), (60, 22), (84, 12), (84, 74), (60, 84), (36, 74), (12, 84), (12, 22)])
@@ -246,6 +288,7 @@ ICONES = {
     "utilidades": utilidades, "usina": usina, "estacao_agua": estacao_agua,
     "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo,
     "terrenos": terrenos, "comprar_terreno": comprar_terreno,
+    "transporte": transporte, "heliporto": heliporto, "estacao_trem": estacao_trem, "porto": porto, "aeroporto": aeroporto,
 }
 
 

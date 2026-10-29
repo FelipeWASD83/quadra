@@ -47,6 +47,63 @@
 			"manutencao_mes": 450,
 			"capacidade": 300,
 			"raio_m": 600
+		},
+		{
+			"id": "heliporto",
+			"nome": "Heliporto",
+			"servico": "transporte",
+			"largura_celulas": 2,
+			"profundidade_celulas": 2,
+			"altura_m": 6,
+			"custo": 15000,
+			"manutencao_mes": 600,
+			"capacidade": 1,
+			"raio_m": 8,
+			"comercio_dia": 200,
+			"migracao_dia": 15
+		},
+		{
+			"id": "estacao_trem",
+			"nome": "Estação de trem",
+			"servico": "transporte",
+			"largura_celulas": 3,
+			"profundidade_celulas": 4,
+			"altura_m": 12,
+			"custo": 40000,
+			"manutencao_mes": 1500,
+			"capacidade": 1,
+			"raio_m": 8,
+			"comercio_dia": 2000,
+			"migracao_dia": 80
+		},
+		{
+			"id": "porto",
+			"nome": "Porto",
+			"servico": "transporte",
+			"largura_celulas": 3,
+			"profundidade_celulas": 4,
+			"altura_m": 14,
+			"custo": 60000,
+			"manutencao_mes": 2000,
+			"capacidade": 1,
+			"raio_m": 8,
+			"comercio_dia": 5000,
+			"migracao_dia": 40,
+			"na_margem": true
+		},
+		{
+			"id": "aeroporto",
+			"nome": "Aeroporto",
+			"servico": "transporte",
+			"largura_celulas": 4,
+			"profundidade_celulas": 4,
+			"altura_m": 16,
+			"custo": 120000,
+			"manutencao_mes": 4000,
+			"capacidade": 1,
+			"raio_m": 8,
+			"comercio_dia": 1500,
+			"migracao_dia": 200
 		}
 	]
 }

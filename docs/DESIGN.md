@@ -1007,3 +1007,31 @@ mês). A felicidade sai dos prédios a cada dia; na carga, só a grade do mapa �
 refeita (recalcular o resto mudaria a cidade). Save antigo começa na
 república, do zero.
 
+---
+
+## 20. Transporte externo e migração (M10)
+
+**Conexões externas** são prédios públicos de um serviço novo, `transporte`
+(`servicos.json`): heliporto, estação de trem, porto (só na beira de rio ou
+lago, até três células da água) e aeroporto, liberados por marco. Funcionando
+(com energia e água), cada um soma pessoas por dia na migração e carga por dia
+no comércio do M8; com elas o comércio liga mesmo sem a rodovia chegar na
+indústria. Não há trem, avião nem navio andando: a capacidade é agregada, como
+o resto do comércio. Escolhido assim porque o pedido do marco é a vazão, e
+veículo de fora é trabalho de visual (M11) em cima do mesmo número.
+
+**Migração no lugar da mudança automática.** Antes, toda casa com vaga enchia
+um pedaço por dia (`mudanca_por_dia`), uma imigração implícita. Agora o dia
+da economia recebe um portão (`FMigrationDay`): a capacidade das conexões (a
+rodovia, se chega nas casas, mais as conexões externas), a atração da cidade
+e quantos querem ir embora. Cada casa com vaga continua pedindo o mesmo pedaço
+de antes, vezes a atração, até a capacidade do dia; depois sai quem quer sair,
+igual de cada casa, também até a capacidade.
+- Atração: zero abaixo de 35% de felicidade, cheia a partir de 60%; e o
+  desemprego espanta (cheia até 10%, zero com 20%).
+- Saída: até 1% dos moradores por dia, quanto mais abaixo de 30% de felicidade
+  (ou mais desemprego que o limite), maior.
+- Sem conexão nenhuma, ninguém chega (o HUD diz o que fazer).
+Os dados de teste deixam a migração livre (capacidade enorme, atração sempre
+cheia, ninguém sai): com isso a casa enche exatamente como antes e os testes
+antigos não mudam.

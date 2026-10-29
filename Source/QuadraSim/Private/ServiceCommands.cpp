@@ -36,9 +36,30 @@ FCommandResult FCmdPlacePublicBuilding::Validate(const FCitySimulation& Sim) con
 			FProgression::LockedReason(Sim.GetData(), Sim.GetData().Progression.PublicMilestone[Type])));
 	}
 	FText Reason;
-	if (FootprintAt(Sim, Point, Type, Reason).Num() == 0)
+	const TArray<int32> Footprint = FootprintAt(Sim, Point, Type, Reason);
+	if (Footprint.Num() == 0)
 	{
 		return FCommandResult::Fail(Reason);
+	}
+	if (Sim.GetData().Services.Types[Type].bNeedsWater)
+	{
+		// Porto: alguma célula do lote a até três células da água (em qualquer direção).
+		const FTerrain& Terrain = Sim.GetTerrain();
+		const double Reach = Sim.GetData().General.CellSizeM * 3.0;
+		bool bShore = false;
+		for (const int32 Cell : Footprint)
+		{
+			const FVector2D Center = Sim.GetZones().GetCell(Cell).Center;
+			for (int32 i = 0; i < 16 && !bShore; ++i)
+			{
+				const double Angle = UE_DOUBLE_TWO_PI * i / 16.0;
+				bShore = Terrain.IsWaterAt(Center + FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Reach);
+			}
+		}
+		if (!bShore)
+		{
+			return FCommandResult::Fail(LOCTEXT("PrecisaAgua", "precisa ficar na beira de um rio ou lago"));
+		}
 	}
 	return FCommandResult::Ok(Sim.GetData().Services.Types[Type].Cost);
 }

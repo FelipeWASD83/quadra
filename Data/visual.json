@@ -69,7 +69,11 @@
 			"delegacia": "#3F51A8",
 			"bombeiros": "#C2412F",
 			"posto_saude": "#F0EEE6",
-			"coleta_lixo": "#6E7F3A"
+			"coleta_lixo": "#6E7F3A",
+			"heliporto": "#C9C2B4",
+			"estacao_trem": "#8A4E3B",
+			"porto": "#4D6B80",
+			"aeroporto": "#D8D4CC"
 		},
 		"sem_energia": "#F2A33A",
 		"sem_agua": "#3AA0F2",

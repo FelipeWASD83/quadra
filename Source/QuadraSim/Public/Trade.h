@@ -103,7 +103,9 @@ public:
 	int32 BestResourceAt(const FVector2D& PointM, const FCityData& Data) const;
 
 	/** O dia: estoque volta, extrativas produzem, indústria consome, o resto entra e sai pela rodovia. */
-	void DailyUpdate(FBuildingSet& Buildings, const FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, double FilledShare);
+	void DailyUpdate(FBuildingSet& Buildings, const FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, double FilledShare, double ExtraCapacity = 0.0);
+	/** A rodovia chega, pela rede de estradas, em algum prédio da zona com este papel? */
+	bool IsConnectedToRole(const FBuildingSet& Buildings, const FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, int32 Role) const;
 	const FTradeFigures& GetFigures() const { return Figures; }
 
 	uint32 Hash() const;
@@ -111,7 +113,7 @@ public:
 
 private:
 	int32 CellOf(const FVector2D& PointM) const;
-	bool IsConnectedToIndustry(const FBuildingSet& Buildings, const FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data) const;
+
 
 	const FTerrain* Terrain = nullptr;
 	const FLandValueGrid* LandValue = nullptr;

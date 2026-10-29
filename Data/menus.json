@@ -31,6 +31,17 @@
 			]
 		},
 		{
+			"id": "transporte",
+			"nome": "Transporte externo",
+			"icone": "transporte",
+			"itens": [
+				{ "id": "heliporto", "ferramenta": "servico", "tipo": "heliporto", "icone": "heliporto" },
+				{ "id": "estacao_trem", "ferramenta": "servico", "tipo": "estacao_trem", "icone": "estacao_trem" },
+				{ "id": "porto", "ferramenta": "servico", "tipo": "porto", "icone": "porto" },
+				{ "id": "aeroporto", "ferramenta": "servico", "tipo": "aeroporto", "icone": "aeroporto" }
+			]
+		},
+		{
 			"id": "terrenos",
 			"nome": "Terrenos",
 			"icone": "terrenos",

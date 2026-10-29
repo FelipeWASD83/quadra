@@ -71,6 +71,7 @@ private:
 	FText PopulationText() const;
 	FText MilestoneText() const;
 	FText PoliticsText() const;
+	FText MigrationText() const;
 	FText WarningText() const;
 	int32 SeenWarnings = 0;
 	FText MilestoneToastText() const;

@@ -7,7 +7,8 @@ configurações, a localização em dez idiomas com a interface por menus (M6) e
 o terreno com morros, rios, lagos, pontes e mapas de recurso (M7), e os
 terrenos compráveis com indústria extrativa e comércio pela rodovia de fora
 (M8), e a política com felicidade, aprovação, governo, revolta e exército
-(M9). Vêm aí: transporte externo, visual e áudio gerados por código. O plano inteiro fica em
+(M9), e o transporte externo com migração (M10). Vêm aí: visual e áudio
+gerados por código. O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 Idiomas: português do Brasil, inglês, espanhol, francês, alemão, italiano,

@@ -220,24 +220,57 @@ void FEconomy::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoa
 {
 	const FEconomyConfig& E = Data.Economy;
 
-	// Mudança: cada prédio residencial ocupa parte da vaga que sobra (pelo menos uma pessoa).
+	// Migração (M10): cada casa com vaga recebe parte dela (pelo menos uma pessoa), vezes a atração da cidade,
+	// até a capacidade das conexões no dia. Depois, quem quer ir embora sai, também até a capacidade.
 	TArray<TPair<int32, int32>> MoveIns;
-	Buildings.ForEach([&](int32 Index, const FBuilding& Building)
+	double Budget = Migration.Capacity;
+	Migration.Arrived = Migration.Left = 0;
+	if (Migration.Attraction > 0.0)
 	{
-		if (Building.IsPublic() || Building.bAbandoned)
+		Buildings.ForEach([&](int32 Index, const FBuilding& Building)
 		{
-			return;
-		}
-		const int32 Capacity = CapacityOf(Data.Buildings.Types[Building.Type], E);
-		if (Building.Occupants < Capacity)
-		{
-			const int32 Arriving = FMath::Max(1, FMath::FloorToInt32((Capacity - Building.Occupants) * E.MoveInPerDay));
-			MoveIns.Add({ Index, FMath::Min(Capacity, Building.Occupants + Arriving) });
-		}
-	});
+			if (Building.IsPublic() || Building.bAbandoned || Budget < 1.0)
+			{
+				return;
+			}
+			const int32 Capacity = CapacityOf(Data.Buildings.Types[Building.Type], E);
+			if (Building.Occupants < Capacity)
+			{
+				int32 Arriving = FMath::Max(1, FMath::FloorToInt32((Capacity - Building.Occupants) * E.MoveInPerDay * Migration.Attraction));
+				Arriving = FMath::Min3(Arriving, Capacity - Building.Occupants, FMath::FloorToInt32(FMath::Min(Budget, 1e9)));
+				Budget -= Arriving;
+				Migration.Arrived += Arriving;
+				MoveIns.Add({ Index, Building.Occupants + Arriving });
+			}
+		});
+	}
 	for (const TPair<int32, int32>& MoveIn : MoveIns)
 	{
 		Buildings.SetOccupants(MoveIn.Key, MoveIn.Value);
+	}
+	int32 Leaving = FMath::FloorToInt32(FMath::Min(Migration.Leaving, FMath::Min(Migration.Capacity, 1e9)));
+	if (Leaving > 0)
+	{
+		// Sai de cada casa ocupada uma parte igual, na ordem dos prédios (determinístico).
+		int64 People = 0;
+		Buildings.ForEach([&](int32, const FBuilding& B) { People += !B.IsPublic() && !B.bAbandoned ? B.Occupants : 0; });
+		const double Share = People > 0 ? FMath::Min(1.0, static_cast<double>(Leaving) / People) : 0.0;
+		TArray<TPair<int32, int32>> MoveOuts;
+		Buildings.ForEach([&](int32 Index, const FBuilding& B)
+		{
+			if (B.IsPublic() || B.bAbandoned || B.Occupants <= 0 || Leaving <= 0)
+			{
+				return;
+			}
+			const int32 Out = FMath::Min3(Leaving, B.Occupants, FMath::Max(1, FMath::RoundToInt32(B.Occupants * Share)));
+			Leaving -= Out;
+			Migration.Left += Out;
+			MoveOuts.Add({ Index, B.Occupants - Out });
+		});
+		for (const TPair<int32, int32>& MoveOut : MoveOuts)
+		{
+			Buildings.SetOccupants(MoveOut.Key, MoveOut.Value);
+		}
 	}
 
 	Stats = ComputeStats(Buildings, Data);

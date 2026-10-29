@@ -190,13 +190,39 @@ void FCitySimulation::OnNewDay()
 	Services.DailyUpdate(Buildings, Zones, Data);
 	// Poluição, valor do terreno e níveis, com a cobertura de serviço do dia.
 	LandValue.DailyUpdate(Buildings, Data, Politics.GetEffects().PollutionScale);
+	// Conexões externas (M10) funcionando: somam carga e gente.
+	double ExtraTrade = 0.0, ExtraPeople = 0.0;
+	Buildings.ForEach([&](int32, const FBuilding& B)
+	{
+		if (B.IsPublic() && B.bPower && B.bWater && Data.Services.Types.IsValidIndex(B.PublicType))
+		{
+			ExtraTrade += Data.Services.Types[B.PublicType].TradePerDay;
+			ExtraPeople += Data.Services.Types[B.PublicType].MigrationPerDay;
+		}
+	});
 	// Comércio do dia (M8): extrativas tiram do estoque, a indústria consome, a rodovia leva o resto.
 	const FCityStats& Stats = Economy.GetStats();
-	Trade.DailyUpdate(Buildings, Zones, Roads, Data, Stats.Jobs > 0 ? static_cast<double>(Stats.Employed) / Stats.Jobs : 0.0);
+	Trade.DailyUpdate(Buildings, Zones, Roads, Data, Stats.Jobs > 0 ? static_cast<double>(Stats.Employed) / Stats.Jobs : 0.0, ExtraTrade);
 	Economy.SetTrade(Trade.GetFigures());
 	// Política do dia (M9): felicidade, aprovação, agitação; os efeitos valem para o crescimento e o mês.
 	Politics.DailyUpdate(Buildings, LandValue, Stats, Economy.GetTaxes(), Economy.GetExtras().Brackets, Economy.GetMonthsInRed(), Data);
 	Economy.SetPolicyEffects(Politics.GetEffects());
+	// Migração (M10): vem quem cabe se a cidade é feliz e tem emprego, sai quem não aguenta, tudo pelo limite das conexões.
+	{
+		const FEconomyConfig& E = Data.Economy;
+		const bool bHighway = Trade.HasConnection() && Trade.IsConnectedToRole(Buildings, Zones, Roads, Data, static_cast<int32>(EZoneRole::Housing));
+		FMigrationDay Day;
+		Day.Capacity = E.NoConnectionMigrationPerDay + (bHighway ? E.HighwayMigrationPerDay : 0.0) + ExtraPeople;
+		const double Happy = Politics.GetHappiness();
+		const double HappyAttraction = E.MigrationHappyFull <= E.MigrationHappyMin ? 1.0
+			: FMath::Clamp((Happy - E.MigrationHappyMin) / (E.MigrationHappyFull - E.MigrationHappyMin), 0.0, 1.0);
+		const double Unemployment = Stats.UnemploymentRate();
+		Day.Attraction = HappyAttraction * FMath::Clamp((E.MigrationUnemploymentStop - Unemployment) / (E.MigrationUnemploymentStop * 0.5), 0.0, 1.0);
+		const double Unhappy = E.LeaveBelowHappiness > 0.0 ? FMath::Clamp((E.LeaveBelowHappiness - Happy) / E.LeaveBelowHappiness, 0.0, 1.0) : 0.0;
+		const double Jobless = FMath::Clamp(Unemployment / E.MigrationUnemploymentStop - 1.0, 0.0, 1.0);
+		Day.Leaving = Stats.Residents * E.LeavePerDay * FMath::Max(Unhappy, Jobless);
+		Economy.SetMigration(Day);
+	}
 	const int32 BuildingsBefore = Buildings.Num();
 	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
 		[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); });
@@ -449,6 +475,11 @@ TSharedRef<FJsonObject> FCitySimulation::DumpState() const
 	TradeState->SetNumberField(TEXT("exportado_dia"), FTradeFigures::Sum(F.Exported));
 	TradeState->SetNumberField(TEXT("parado_dia"), FTradeFigures::Sum(F.Stuck));
 	TradeState->SetNumberField(TEXT("insumo_atendido"), F.Satisfaction);
+	const FMigrationDay& M = Economy.GetMigration();
+	TradeState->SetNumberField(TEXT("migracao_capacidade"), M.Capacity >= 1e12 ? -1.0 : M.Capacity);
+	TradeState->SetNumberField(TEXT("migracao_atracao"), M.Attraction);
+	TradeState->SetNumberField(TEXT("chegaram_hoje"), M.Arrived);
+	TradeState->SetNumberField(TEXT("sairam_hoje"), M.Left);
 	State->SetObjectField(TEXT("comercio"), TradeState);
 
 	TSharedRef<FJsonObject> PoliticsState = MakeShared<FJsonObject>();

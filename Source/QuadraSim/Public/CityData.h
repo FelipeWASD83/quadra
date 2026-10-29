@@ -182,6 +182,8 @@ enum class EServiceKind : uint8
 	Fire,
 	Health,
 	Garbage,
+	/** Conexão externa (M10): aeroporto, trem, porto, heliporto. Soma carga e gente na rodovia de fora. */
+	Transport,
 	Count
 };
 constexpr int32 ServiceKindCount = static_cast<int32>(EServiceKind::Count);
@@ -208,6 +210,10 @@ struct FPublicBuildingType
 	double Capacity = 0.0;
 	/** Só serviço: alcance em linha reta. */
 	double RadiusM = 0.0;
+	/** Conexão externa (M10): carga e pessoas por dia que ela soma, e se precisa de água ao lado (porto). */
+	double TradePerDay = 0.0;
+	double MigrationPerDay = 0.0;
+	bool bNeedsWater = false;
 };
 
 /** Data/utilidades.json + Data/servicos.json */
@@ -308,6 +314,18 @@ struct FEconomyConfig
 	double WorkingShare = 0.55;
 	/** Fração da vaga livre de moradia que é ocupada por dia. */
 	double MoveInPerDay = 0.2;
+	/** Migração (M10): quantas pessoas por dia a rodovia de fora traz (e leva), e quantas chegam sem conexão nenhuma. */
+	double HighwayMigrationPerDay = 40.0;
+	double NoConnectionMigrationPerDay = 0.0;
+	/** Felicidade abaixo da mínima: ninguém quer vir; na cheia: vem todo mundo que cabe. */
+	double MigrationHappyMin = 0.35;
+	double MigrationHappyFull = 0.6;
+	/** Desemprego em que ninguém mais quer vir. */
+	double MigrationUnemploymentStop = 0.2;
+	/** Fração dos moradores que vai embora por dia quando a cidade é totalmente infeliz. */
+	double LeavePerDay = 0.01;
+	/** Abaixo desta felicidade (ou com desemprego acima do de parar) gente vai embora. */
+	double LeaveBelowHappiness = 0.3;
 
 	double DemandBase[ZoneRoleCount] = { 0.35, 0.0, 0.15 };
 	double FreeJobsWeight = 1.0;

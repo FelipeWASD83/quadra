@@ -721,17 +721,38 @@ continua no azul com a política ligada.
 
 ## M10: Transporte externo e migração
 
-- [ ] Conexões externas: aeroporto, estação de trem, porto, heliporto, além
-      da rodovia do M8. Cada uma soma capacidade de comércio e de migração.
-- [ ] Migração: a população entra quando há moradia, emprego e felicidade
-      boa e sai quando não há; a vazão depende das conexões. *Em parte: hoje
-      a casa enche sozinha todo dia (`mudanca_por_dia` no `economia.json`),
-      uma imigração implícita. Ela é substituída por este sistema, não fica
-      lado a lado.*
+**Feito em 29/10/2026 (versão 4.1.0), com a verificação visual pendente**
+(ele no PC). Compilação sem warning, 177 testes e as traduções passaram.
+Desenho: `DESIGN.md` seção 20. **Junto das fotos:** as cenas de roteiro que
+esperam crescimento pela demanda com os dados de verdade (economia, serviços,
+fps) agora dependem da migração; se alguma falhar por falta de morador, o
+roteiro liga o bairro na rodovia ou usa `quadra.Cidadaos`.
 
-**Testes:** sem conexão ninguém chega; cidade infeliz perde gente; a vazão
-para no limite das conexões; o balanço de dois anos (`Quadra.Sim.Balance`)
-continua passando com a migração nova.
+- [x] Conexões externas: heliporto (Bairro), estação de trem (Cidade), porto
+      (Cidade média, só na beira da água) e aeroporto (Cidade grande), na
+      categoria Transporte externo da barra. Cada uma soma pessoas e carga por
+      dia; a rodovia do M8 soma 40 pessoas por dia quando chega nas casas.
+- [x] Migração no lugar da mudança automática: vem gente quando há casa,
+      emprego e felicidade, sai quando não há, tudo até a capacidade das
+      conexões. O HUD mostra quem chegou e quem saiu no dia, e avisa quando
+      ninguém chega por falta de conexão.
+
+**Testes (todos passando):** sem conexão ninguém chega; a vazão para no
+limite (sete por dia dão 7, depois 28); o heliporto soma exatamente a
+capacidade dele e liga o comércio; o porto longe da água é recusado; cidade
+infeliz perde gente e para de receber; a sonda de balanço de dois anos passa
+com a migração nova (e cresce mais: 425 moradores, mês no azul).
+
+**Roteiro de teste manual (para quando ele voltar):**
+
+1. Cidade nova, casas e energia e água sem ligar na rodovia: o HUD diz
+   "Ninguém chega" e as casas ficam vazias.
+2. Ligar o bairro na rodovia: começam a chegar até 40 por dia ("Hoje chegaram
+   ... as conexões levam até 40 por dia").
+3. `quadra.Populacao 800` e construir o heliporto (Transporte externo): a
+   capacidade sobe 15. Tentar o porto longe da água: recusado com o motivo.
+4. `quadra.Politica aprovacao 0.05` não mexe na migração; subir muito o
+   imposto até a felicidade cair abaixo de 30%: começa a sair gente.
 
 ---
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.1.0 (29/10/2026)
+
+**Novo**
+- Transporte externo na barra de baixo: heliporto, estação de trem, porto (na beira de rio ou lago) e aeroporto. Cada um traz mais gente e leva mais carga por dia.
+- Migração: a cidade só recebe gente pelas conexões (a rodovia de fora e o transporte externo), e só se tiver casa, emprego e gente feliz. Cidade infeliz ou sem emprego perde moradores.
+- O HUD mostra quantos chegaram e saíram no dia, e avisa quando ninguém chega por falta de conexão.
+
+**Mudou**
+- As casas não enchem mais sozinhas: ligar o bairro na rodovia passa a ser o primeiro passo.
+
 ## 4.0.0 (29/10/2026)
 
 **Novo**

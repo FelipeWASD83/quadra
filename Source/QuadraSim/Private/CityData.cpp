@@ -19,7 +19,7 @@ namespace
 	const TCHAR* PlotsFile = TEXT("terrenos.json");
 	const TCHAR* TradeFile = TEXT("comercio.json");
 	const TCHAR* PoliticsFile = TEXT("politica.json");
-	const TCHAR* ServiceIds[ServiceKindCount] = { TEXT("energia"), TEXT("agua"), TEXT("policia"), TEXT("bombeiro"), TEXT("saude"), TEXT("lixo") };
+	const TCHAR* ServiceIds[ServiceKindCount] = { TEXT("energia"), TEXT("agua"), TEXT("policia"), TEXT("bombeiro"), TEXT("saude"), TEXT("lixo"), TEXT("transporte") };
 
 	/** Lê a lista "predios" de um dos dois arquivos de prédio público. */
 	void ReadPublicBuildings(FDataReader& R, const TSharedPtr<FJsonObject>& Root, bool bUtilities, FServicesConfig& Out)
@@ -46,7 +46,7 @@ namespace
 			else
 			{
 				R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("servico"), TEXT("largura_celulas"), TEXT("profundidade_celulas"),
-					TEXT("altura_m"), TEXT("custo"), TEXT("manutencao_mes"), TEXT("capacidade"), TEXT("raio_m") });
+					TEXT("altura_m"), TEXT("custo"), TEXT("manutencao_mes"), TEXT("capacidade"), TEXT("raio_m"), TEXT("comercio_dia"), TEXT("migracao_dia"), TEXT("na_margem") });
 			}
 			FPublicBuildingType Type;
 			R.String(Item, ItemPath, TEXT("id"), Type.Id);
@@ -60,6 +60,18 @@ namespace
 			if (!bUtilities)
 			{
 				R.Number(Item, ItemPath, TEXT("raio_m"), 8.0, 10000.0, Type.RadiusM);
+			}
+			if (Item->HasField(TEXT("comercio_dia")))
+			{
+				R.Number(Item, ItemPath, TEXT("comercio_dia"), 0.0, 1e9, Type.TradePerDay);
+			}
+			if (Item->HasField(TEXT("migracao_dia")))
+			{
+				R.Number(Item, ItemPath, TEXT("migracao_dia"), 0.0, 1e9, Type.MigrationPerDay);
+			}
+			if (Item->HasField(TEXT("na_margem")))
+			{
+				R.Bool(Item, ItemPath, TEXT("na_margem"), Type.bNeedsWater);
 			}
 			FString Kind;
 			if (R.String(Item, ItemPath, TEXT("servico"), Kind))
@@ -141,6 +153,7 @@ FText ServiceKindName(EServiceKind Kind)
 	case EServiceKind::Police: return NSLOCTEXT("Quadra.Servicos", "TipoPolicia", "polícia");
 	case EServiceKind::Fire: return NSLOCTEXT("Quadra.Servicos", "TipoBombeiros", "bombeiros");
 	case EServiceKind::Health: return NSLOCTEXT("Quadra.Servicos", "TipoSaude", "saúde");
+	case EServiceKind::Transport: return NSLOCTEXT("Quadra.Servicos", "TipoTransporte", "transporte");
 	default: return NSLOCTEXT("Quadra.Servicos", "TipoLixo", "lixo");
 	}
 }
@@ -536,7 +549,7 @@ bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FS
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("populacao"), TEXT("demanda"), TEXT("impostos"), TEXT("falencia") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("populacao"), TEXT("demanda"), TEXT("impostos"), TEXT("falencia") , TEXT("migracao") });
 	FEconomyConfig C;
 
 	TSharedPtr<FJsonObject> Population;
@@ -547,6 +560,20 @@ bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FS
 		R.Number(Population, P, TEXT("pessoas_por_domicilio"), 0.5, 20.0, C.PeoplePerHousehold);
 		R.Number(Population, P, TEXT("fracao_que_trabalha"), 0.0, 1.0, C.WorkingShare);
 		R.Number(Population, P, TEXT("mudanca_por_dia"), 0.001, 1.0, C.MoveInPerDay);
+	}
+	TSharedPtr<FJsonObject> Migration;
+	if (R.Object(Root, TEXT(""), TEXT("migracao"), Migration))
+	{
+		const FString P = TEXT("migracao");
+		R.OnlyFields(Migration, P, { TEXT("rodovia_dia"), TEXT("sem_conexao_dia"), TEXT("felicidade_minima"), TEXT("felicidade_cheia"), TEXT("desemprego_que_para"),
+			TEXT("saida_por_dia"), TEXT("felicidade_que_expulsa") });
+		R.Number(Migration, P, TEXT("rodovia_dia"), 0.0, 1e9, C.HighwayMigrationPerDay);
+		R.Number(Migration, P, TEXT("sem_conexao_dia"), 0.0, 1e12, C.NoConnectionMigrationPerDay);
+		R.Number(Migration, P, TEXT("felicidade_minima"), 0.0, 1.0, C.MigrationHappyMin);
+		R.Number(Migration, P, TEXT("felicidade_cheia"), 0.0, 1.0, C.MigrationHappyFull);
+		R.Number(Migration, P, TEXT("desemprego_que_para"), 0.01, 100.0, C.MigrationUnemploymentStop);
+		R.Number(Migration, P, TEXT("saida_por_dia"), 0.0, 1.0, C.LeavePerDay);
+		R.Number(Migration, P, TEXT("felicidade_que_expulsa"), 0.0, 1.0, C.LeaveBelowHappiness);
 	}
 
 	TSharedPtr<FJsonObject> Demand;

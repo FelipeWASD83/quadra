@@ -1,4 +1,13 @@
 {
+	"migracao": {
+		"rodovia_dia": 40,
+		"sem_conexao_dia": 1000000000000,
+		"felicidade_minima": 0,
+		"felicidade_cheia": 0,
+		"desemprego_que_para": 100,
+		"saida_por_dia": 0,
+		"felicidade_que_expulsa": 0
+	},
 	"populacao": {
 		"pessoas_por_domicilio": 2.6,
 		"fracao_que_trabalha": 0.55,

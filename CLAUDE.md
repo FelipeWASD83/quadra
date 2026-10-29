@@ -5,14 +5,14 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 4.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 4.1.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
 visual e áudio gerados por código, fechamento) e depois mandou seguir sem
 parar entre marcos ("depois disso já faz todo o resto, vou ficar fora do
 PC"): cada marco fecha com commit, backup e roteiro de teste manual anotado
-no `ROADMAP.md`, e os testes manuais ficam para quando ele voltar. **M6 a M9
+no `ROADMAP.md`, e os testes manuais ficam para quando ele voltar. **M6 a M10
 feitos**; deles faltam as fotos e o fps (ele voltou ao PC e pediu nada de
 teste pesado), anotados no `ROADMAP.md`.
 Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
@@ -152,6 +152,11 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   antigos não verem protesto; teste de política liga a taxa no próprio
   `FCityData`. Aviso de agitação e de golpe sai no log como Warning: teste que
   provoca precisa de `AddExpectedMessage`.
+- **Migração (desde o M10):** a casa só enche pela migração. Nos dados de
+  teste ela é livre (`sem_conexao_dia` enorme, atração sempre cheia, ninguém
+  sai), e a casa enche como antes; com `Data/` ninguém chega sem a rodovia
+  ligada nas casas ou uma conexão externa. Roteiro que espera morador com os
+  dados de verdade liga o bairro na rodovia ou usa `quadra.Cidadaos`.
 - `Content/` é gerado e fica fora do git.
 
 ## Código
