@@ -261,3 +261,18 @@ void FLandValueGrid::WriteState(FArchive& Ar) const
 	int64 Downs = LevelDowns;
 	Ar << P << Ups << Downs;
 }
+
+void FLandValueGrid::SerializeSave(FArchive& Ar)
+{
+	Ar << Size << CellM << Origin << Pollution << LevelUps << LevelDowns;
+	if (Ar.IsLoading())
+	{
+		// Valor, cobertura e energia por célula saem do resto: quem lê chama RefreshValues.
+		const int32 Count = Size * Size;
+		Value.Init(0.0, Count);
+		Coverage.Init(0, Count);
+		PowerShare.Init(-1.f, Count);
+		WaterShare.Init(-1.f, Count);
+		++Version;
+	}
+}

@@ -483,3 +483,18 @@ void FZoneGrid::WriteState(FArchive& Ar) const
 		Ar << I << Edge << Side << Column << Depth << Zone << Building;
 	});
 }
+
+static FArchive& operator<<(FArchive& Ar, FZoneCell& Cell)
+{
+	Ar << Cell.Center << Cell.Forward << Cell.Right << Cell.Edge << Cell.Side << Cell.Column << Cell.Depth << Cell.Zone << Cell.Building << Cell.bAlive;
+	return Ar;
+}
+
+void FZoneGrid::SerializeSave(FArchive& Ar)
+{
+	Ar << CellSizeM << Cells << FreeCells << AliveCells << Buckets << ByKey << ByEdge << ZoneCounts;
+	if (Ar.IsLoading())
+	{
+		Changes.Reset();
+	}
+}

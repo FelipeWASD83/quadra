@@ -16,6 +16,26 @@
 
 class FJsonObject;
 
+/** O que um save devolve; o load só troca a partida quando o arquivo inteiro foi lido sem erro. */
+struct FLoadedCity
+{
+	int64 StepIndex = 0;
+	int64 DayIndex = 0;
+	int32 StepInDay = 0;
+	int32 SpeedIndex = 0;
+	int64 Money = 0;
+	int32 Seed = 0;
+	/** false: save do formato 1 (só tinha o dinheiro); a economia começa do padrão. */
+	bool bEconomy = false;
+	FEconomy Economy;
+	FRoadGraph Roads;
+	FZoneGrid Zones;
+	FBuildingSet Buildings;
+	FTrafficSystem Traffic;
+	FLandValueGrid LandValue;
+	FProgression Progression;
+};
+
 struct FCommandLogEntry
 {
 	int64 Step = 0;
@@ -91,9 +111,10 @@ public:
 	/** Impressão digital do estado salvo; dois estados iguais dão o mesmo número. */
 	uint32 ComputeStateHash() const;
 
-	/** Usado pelo load: os valores vêm de um save já validado. */
-	void RestoreEconomy(int64 InMoney);
-	void RestoreRandom(int32 InSeed);
+	/** Prepara uma cidade vazia com os dados desta partida, para o load preencher. */
+	void PrepareEmpty(FLoadedCity& Out) const;
+	/** Usado pelo load: troca a partida inteira pelo que foi lido (já validado). */
+	void RestoreLoaded(FLoadedCity& City);
 
 private:
 	void LogCommand(bool bOk, const FString& Text);

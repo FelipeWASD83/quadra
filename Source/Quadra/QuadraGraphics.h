@@ -7,11 +7,13 @@
 enum class EQuadraGraphicsOption : uint8
 {
 	Window,
+	ScreenResolution,
 	Quality,
 	Shadows,
 	PostProcess,
 	Textures,
 	Effects,
+	MotionBlur,
 	AntiAliasing,
 	Scale,
 	FrameGen,
@@ -45,6 +47,8 @@ public:
 	/** Por que a opção não muda nesta máquina; vazio se muda. */
 	FString GetBlockedReason(EQuadraGraphicsOption Option) const;
 	void Step(EQuadraGraphicsOption Option, int32 Delta);
+	/** Volta ao padrão do graficos.json (menu Configurações). */
+	void ResetToDefaults();
 
 	bool IsDLSSAvailable() const;
 	bool IsFrameGenModeAvailable(EQuadraFrameGen Mode) const;
@@ -62,9 +66,15 @@ private:
 
 	/** O que esta máquina aceita, consultado uma vez no Init (os plugins já subiram). */
 	void QuerySupport();
+	/** A resolução que a tela recebe agora (a escolhida, ou a do monitor). */
+	FIntPoint TargetResolution(const FIntPoint& Desktop) const;
+	/** No modo escondido a janela é do -RenderOffscreen; nada de tela muda. */
+	bool ControlsWindow() const;
 
 	FQuadraGraphicsConfig Config;
 	FQuadraGraphicsSettings Settings;
+	/** Resoluções de tela cheia do monitor, da menor para a maior. */
+	TArray<FIntPoint> Resolutions;
 	bool bPersist = false;
 
 	bool bDLSSSupported = false;

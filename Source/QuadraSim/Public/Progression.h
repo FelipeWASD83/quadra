@@ -28,6 +28,8 @@ public:
 	static FString LockedReason(const FCityData& Data, int32 Milestone);
 
 	void WriteState(FArchive& Ar) const;
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. */
+	void SerializeSave(FArchive& Ar) { Ar << Reached << BestPopulation; }
 
 private:
 	int32 Reached = 0;

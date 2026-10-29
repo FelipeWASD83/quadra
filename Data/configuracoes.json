@@ -1,0 +1,13 @@
+{
+	"volume": {
+		"geral": 0.8,
+		"efeitos": 0.9,
+		"ambiente": 0.45,
+		"interface": 0.7
+	},
+	"camera": {
+		"pan": 1.0,
+		"rotacao": 1.0,
+		"zoom": 1.0
+	}
+}

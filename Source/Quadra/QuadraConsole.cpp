@@ -447,8 +447,8 @@ namespace
 		{
 			return;
 		}
-		static const TCHAR* Ids[QuadraGraphicsOptionCount] = { TEXT("janela"), TEXT("qualidade"), TEXT("sombras"), TEXT("pos_processamento"),
-			TEXT("texturas"), TEXT("efeitos"), TEXT("suavizacao"), TEXT("escala"), TEXT("geracao_de_quadros"), TEXT("reflex"), TEXT("vsync"), TEXT("limite_fps") };
+		static const TCHAR* Ids[QuadraGraphicsOptionCount] = { TEXT("janela"), TEXT("resolucao_tela"), TEXT("qualidade"), TEXT("sombras"), TEXT("pos_processamento"),
+			TEXT("texturas"), TEXT("efeitos"), TEXT("desfoque_movimento"), TEXT("suavizacao"), TEXT("escala"), TEXT("geracao_de_quadros"), TEXT("reflex"), TEXT("vsync"), TEXT("limite_fps") };
 		if (Args.Num() >= 1)
 		{
 			int32 Option = INDEX_NONE;

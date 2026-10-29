@@ -72,11 +72,16 @@ private:
 	void OnToggleBudget();
 	void OnToggleGraphics();
 	void OnNextMap();
-	void OnToolSelect() { SetActiveTool(EQuadraTool::Select); }
-	void OnToolRoad() { SetActiveTool(EQuadraTool::Road); }
-	void OnToolZone() { SetActiveTool(EQuadraTool::Zone); }
-	void OnToolDemolish() { SetActiveTool(EQuadraTool::Demolish); }
-	void OnToolService() { SetActiveTool(EQuadraTool::Service); }
+	void OnMenu();
+	/** Menu aberto: câmera, cursor e ferramentas param. */
+	bool IsBlockedByMenu() const;
+	void OnMenuChanged();
+	void OnToolKey(EQuadraTool Tool) { if (!IsBlockedByMenu()) { SetActiveTool(Tool); } }
+	void OnToolSelect() { OnToolKey(EQuadraTool::Select); }
+	void OnToolRoad() { OnToolKey(EQuadraTool::Road); }
+	void OnToolZone() { OnToolKey(EQuadraTool::Zone); }
+	void OnToolDemolish() { OnToolKey(EQuadraTool::Demolish); }
+	void OnToolService() { OnToolKey(EQuadraTool::Service); }
 
 	UPROPERTY()
 	TObjectPtr<UInputMappingContext> Mapping;
@@ -105,4 +110,6 @@ private:
 	bool bHasLastMouse = false;
 	FVector2D LastMouse = FVector2D::ZeroVector;
 	FDelegateHandle ReloadHandle;
+	FDelegateHandle SettingsHandle;
+	bool bWasMenuOpen = false;
 };

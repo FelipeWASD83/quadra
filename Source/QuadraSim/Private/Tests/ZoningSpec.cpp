@@ -77,6 +77,23 @@ void FQuadraZoningSpec::Define()
 			ExpectClean();
 		});
 
+		It(TEXT("recarregar com outra profundidade refaz as faixas e mantém zona e prédios"), [this]()
+		{
+			Road(FVector2D(-40, 0), FVector2D(40, 0));
+			Paint(FVector2D(-50, 0.1), FVector2D(50, 50), 0);
+			Grow(100);
+			const int32 BuildingsBefore = Sim->GetBuildings().Num();
+			TestTrue(FString::Printf(TEXT("cresceu (%d)"), BuildingsBefore), BuildingsBefore > 0);
+			FCityData Deeper = Data;
+			Deeper.Zones.MaxDepthCells = Data.Zones.MaxDepthCells + 1;
+			Sim->ReplaceData(Deeper);
+			TestEqual(TEXT("células com o fundo novo"), Sim->GetZones().NumCells(), 10 * Deeper.Zones.MaxDepthCells * 2);
+			TestEqual(TEXT("prédios mantidos"), Sim->GetBuildings().Num(), BuildingsBefore);
+			TestEqual(TEXT("zona mantida"), ZoneAt(FVector2D(0, 8)), 0);
+			Data = Deeper;
+			ExpectClean();
+		});
+
 		It(TEXT("cruzamento não gera célula dupla nem em cima da estrada"), [this]()
 		{
 			Road(FVector2D(-160, 0), FVector2D(160, 0));

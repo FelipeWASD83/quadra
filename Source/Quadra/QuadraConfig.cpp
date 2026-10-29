@@ -72,9 +72,30 @@ namespace
 
 void FQuadraGraphicsConfig::ReadSettings(FDataReader& R, const TSharedPtr<FJsonObject>& Object, const FString& Path, FQuadraGraphicsSettings& Out, bool bRequireAll) const
 {
-	R.OnlyFields(Object, Path, { TEXT("janela"), TEXT("qualidade"), TEXT("sombras"), TEXT("pos_processamento"), TEXT("texturas"), TEXT("efeitos"),
+	R.OnlyFields(Object, Path, { TEXT("janela"), TEXT("resolucao_tela"), TEXT("qualidade"), TEXT("sombras"), TEXT("pos_processamento"), TEXT("texturas"), TEXT("efeitos"), TEXT("desfoque_movimento"),
 		TEXT("suavizacao"), TEXT("escala"), TEXT("geracao_de_quadros"), TEXT("reflex"), TEXT("vsync"), TEXT("limite_fps") });
 	ReadEnum(R, Object, Path, TEXT("janela"), &QuadraWindowModeId, Out.Window, bRequireAll);
+	if (bRequireAll || Object->HasField(TEXT("resolucao_tela")))
+	{
+		FString Text;
+		if (R.String(Object, Path, TEXT("resolucao_tela"), Text))
+		{
+			FString W, H;
+			if (Text == TEXT("auto"))
+			{
+				Out.ScreenResolution = FIntPoint::ZeroValue;
+			}
+			else if (Text.Split(TEXT("x"), &W, &H) && W.IsNumeric() && H.IsNumeric() && FCString::Atoi(*W) >= 640 && FCString::Atoi(*H) >= 480
+				&& FCString::Atoi(*W) <= 16384 && FCString::Atoi(*H) <= 16384)
+			{
+				Out.ScreenResolution = FIntPoint(FCString::Atoi(*W), FCString::Atoi(*H));
+			}
+			else
+			{
+				R.Error(FDataReader::Join(Path, TEXT("resolucao_tela")), FString::Printf(TEXT("\"%s\" não é \"auto\" nem LARGURAxALTURA (ex.: 2560x1440)"), *Text));
+			}
+		}
+	}
 	const TPair<const TCHAR*, int32*> Levels[] = { { TEXT("qualidade"), &Out.Quality }, { TEXT("sombras"), &Out.Shadows },
 		{ TEXT("pos_processamento"), &Out.PostProcess }, { TEXT("texturas"), &Out.Textures }, { TEXT("efeitos"), &Out.Effects } };
 	for (const TPair<const TCHAR*, int32*>& Level : Levels)
@@ -83,6 +104,10 @@ void FQuadraGraphicsConfig::ReadSettings(FDataReader& R, const TSharedPtr<FJsonO
 		{
 			R.Integer32(Object, Path, Level.Key, 0, 4, *Level.Value);
 		}
+	}
+	if (bRequireAll || Object->HasField(TEXT("desfoque_movimento")))
+	{
+		R.Bool(Object, Path, TEXT("desfoque_movimento"), Out.bMotionBlur);
 	}
 	ReadEnum(R, Object, Path, TEXT("suavizacao"), &QuadraAntiAliasingId, Out.AntiAliasing, bRequireAll);
 	if (bRequireAll || Object->HasField(TEXT("escala")))
@@ -128,11 +153,14 @@ TSharedRef<FJsonObject> FQuadraGraphicsConfig::WriteSettings(const FQuadraGraphi
 {
 	TSharedRef<FJsonObject> Object = MakeShared<FJsonObject>();
 	Object->SetStringField(TEXT("janela"), QuadraWindowModeId(S.Window));
+	Object->SetStringField(TEXT("resolucao_tela"), S.ScreenResolution == FIntPoint::ZeroValue ? FString(TEXT("auto"))
+		: FString::Printf(TEXT("%dx%d"), S.ScreenResolution.X, S.ScreenResolution.Y));
 	Object->SetNumberField(TEXT("qualidade"), S.Quality);
 	Object->SetNumberField(TEXT("sombras"), S.Shadows);
 	Object->SetNumberField(TEXT("pos_processamento"), S.PostProcess);
 	Object->SetNumberField(TEXT("texturas"), S.Textures);
 	Object->SetNumberField(TEXT("efeitos"), S.Effects);
+	Object->SetBoolField(TEXT("desfoque_movimento"), S.bMotionBlur);
 	Object->SetStringField(TEXT("suavizacao"), QuadraAntiAliasingId(S.AntiAliasing));
 	Object->SetStringField(TEXT("escala"), Scales.IsValidIndex(S.Scale) ? Scales[S.Scale].Id : FString());
 	Object->SetStringField(TEXT("geracao_de_quadros"), QuadraFrameGenId(S.FrameGen));
@@ -150,9 +178,24 @@ const TCHAR* QuadraActionId(EQuadraAction Action)
 		TEXT("girar_com_mouse"), TEXT("confirmar"), TEXT("cancelar"),
 		TEXT("ferramenta_selecionar"), TEXT("ferramenta_estrada"), TEXT("ferramenta_zona"), TEXT("ferramenta_demolir"), TEXT("ferramenta_servico"),
 		TEXT("proximo_tipo"), TEXT("alternar_curva"),
-		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay"), TEXT("orcamento"), TEXT("graficos"), TEXT("mapa")
+		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay"), TEXT("orcamento"), TEXT("graficos"), TEXT("mapa"),
+		TEXT("menu")
 	};
 	return Ids[static_cast<int32>(Action)];
+}
+
+const TCHAR* QuadraActionName(EQuadraAction Action)
+{
+	static const TCHAR* Names[QuadraActionCount] = {
+		TEXT("Mover para a frente"), TEXT("Mover para trás"), TEXT("Mover para a esquerda"), TEXT("Mover para a direita"),
+		TEXT("Girar para a esquerda"), TEXT("Girar para a direita"), TEXT("Aproximar"), TEXT("Afastar"),
+		TEXT("Girar com o mouse (segurar)"), TEXT("Confirmar"), TEXT("Cancelar"),
+		TEXT("Ferramenta Selecionar"), TEXT("Ferramenta Estrada"), TEXT("Ferramenta Zona"), TEXT("Ferramenta Demolir"), TEXT("Ferramenta Serviços"),
+		TEXT("Próximo tipo"), TEXT("Curva ligada ou desligada"),
+		TEXT("Pausar"), TEXT("Acelerar"), TEXT("Desacelerar"), TEXT("Informações técnicas"), TEXT("Orçamento"), TEXT("Gráficos"), TEXT("Próximo mapa"),
+		TEXT("Menu e voltar")
+	};
+	return Names[static_cast<int32>(Action)];
 }
 
 const TCHAR* QuadraToolId(EQuadraTool Tool)
@@ -437,14 +480,22 @@ namespace
 		TSharedPtr<FJsonObject> Hud;
 		if (R.Object(Root, TEXT(""), TEXT("hud"), Hud))
 		{
-			R.OnlyFields(Hud, TEXT("hud"), { TEXT("fundo"), TEXT("fundo_botao"), TEXT("texto"), TEXT("texto_fraco"), TEXT("destaque"), TEXT("erro"), TEXT("tamanho_fonte") });
-			R.Color(Hud, TEXT("hud"), TEXT("fundo"), C.HudBackground);
-			R.Color(Hud, TEXT("hud"), TEXT("fundo_botao"), C.HudButton);
-			R.Color(Hud, TEXT("hud"), TEXT("texto"), C.HudText);
-			R.Color(Hud, TEXT("hud"), TEXT("texto_fraco"), C.HudDim);
-			R.Color(Hud, TEXT("hud"), TEXT("destaque"), C.HudHighlight);
-			R.Color(Hud, TEXT("hud"), TEXT("erro"), C.HudError);
+			R.OnlyFields(Hud, TEXT("hud"), { TEXT("papel"), TEXT("papel_botao"), TEXT("papel_escuro"), TEXT("borda"), TEXT("texto"), TEXT("texto_fraco"),
+				TEXT("rotulo"), TEXT("acao"), TEXT("acao_fundo"), TEXT("erro"), TEXT("sucesso"), TEXT("veu"),
+				TEXT("tamanho_titulo"), TEXT("tamanho_fonte"), TEXT("tamanho_pequeno"), TEXT("tamanho_rotulo") });
+			const TPair<const TCHAR*, FLinearColor*> Colors[] = {
+				{ TEXT("papel"), &C.HudPaper }, { TEXT("papel_botao"), &C.HudButton }, { TEXT("papel_escuro"), &C.HudPaperDark },
+				{ TEXT("borda"), &C.HudBorder }, { TEXT("texto"), &C.HudText }, { TEXT("texto_fraco"), &C.HudDim }, { TEXT("rotulo"), &C.HudLabel },
+				{ TEXT("acao"), &C.HudAction }, { TEXT("acao_fundo"), &C.HudActionFill }, { TEXT("erro"), &C.HudError },
+				{ TEXT("sucesso"), &C.HudSuccess }, { TEXT("veu"), &C.HudVeil } };
+			for (const TPair<const TCHAR*, FLinearColor*>& Color : Colors)
+			{
+				R.Color(Hud, TEXT("hud"), Color.Key, *Color.Value);
+			}
+			R.Integer32(Hud, TEXT("hud"), TEXT("tamanho_titulo"), 8, 64, C.HudTitleSize);
 			R.Integer32(Hud, TEXT("hud"), TEXT("tamanho_fonte"), 8, 48, C.HudFontSize);
+			R.Integer32(Hud, TEXT("hud"), TEXT("tamanho_pequeno"), 8, 48, C.HudSmallSize);
+			R.Integer32(Hud, TEXT("hud"), TEXT("tamanho_rotulo"), 8, 48, C.HudLabelSize);
 		}
 	}
 

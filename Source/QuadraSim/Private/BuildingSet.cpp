@@ -391,3 +391,20 @@ void FBuildingSet::WriteState(FArchive& Ar) const
 		Ar << I << Type << Occupants << Cells << PublicType << bPower << bWater << Coverage << DaysUnserved << bAbandoned << DaysAbandoned << DaysUp << DaysDown;
 	});
 }
+
+static FArchive& operator<<(FArchive& Ar, FBuilding& B)
+{
+	Ar << B.Type << B.Zone << B.Cells << B.CellCenters << B.Center << B.Forward << B.Right << B.WidthM << B.DepthM << B.HeightM << B.Occupants << B.bAlive;
+	Ar << B.PublicType << B.bPower << B.bWater << B.Coverage << B.UsedCapacity << B.DaysUnserved << B.bAbandoned << B.DaysAbandoned;
+	Ar << B.LandValue << B.DaysToLevelUp << B.DaysToLevelDown;
+	return Ar;
+}
+
+void FBuildingSet::SerializeSave(FArchive& Ar)
+{
+	Ar << Buildings << FreeSlots << AliveCount << ZoneCounts;
+	if (Ar.IsLoading())
+	{
+		Changes.Reset();
+	}
+}

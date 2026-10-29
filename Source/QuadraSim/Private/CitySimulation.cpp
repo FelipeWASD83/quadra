@@ -34,10 +34,17 @@ void FCitySimulation::StartNew(const FCityData& InData)
 
 void FCitySimulation::ReplaceData(const FCityData& InData)
 {
+	const int32 OldDepth = Data.Zones.MaxDepthCells;
 	Data = InData;
 	Clock.Configure(Data.General);
 	// A célula do índice espacial só muda numa partida nova; a amostra de curva vale para as próximas curvas.
 	Roads.SetCurveSample(Data.Roads.Rules.CurveSampleM);
+	if (Data.Zones.MaxDepthCells != OldDepth)
+	{
+		// Faixa nova com o fundo novo; zona e prédio passam para a célula refeita no mesmo lugar.
+		Zones.ForceFullSync();
+		SyncZones();
+	}
 	Economy.OnDataChanged(Data);
 	LandValue.OnDataChanged(Data);
 	RefreshServices();
@@ -332,14 +339,43 @@ uint32 FCitySimulation::ComputeStateHash() const
 	return HashCombine(QuadraSave::HashState(*this), FCrc::MemCrc32(RoadBytes.GetData(), RoadBytes.Num()));
 }
 
-void FCitySimulation::RestoreEconomy(int64 InMoney)
+void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 {
-	Money = InMoney;
-	// O save do M0 só tem o dinheiro: a contagem para a falência recomeça a partir dele.
-	Economy.ResetAfterLoad(Clock.GetDate());
+	Out.Roads.Reset(Data.Roads.Rules.IndexCellM, Data.Roads.Rules.CurveSampleM);
+	Out.Zones.Reset(Data.General.CellSizeM);
+	Out.Buildings.Reset();
+	Out.Economy.Reset(Data, Clock.GetDate());
+	Out.Traffic.Reset(Data.General.Seed);
+	Out.LandValue.Reset(Data);
+	Out.Progression.Reset();
+	Out.bEconomy = false;
 }
 
-void FCitySimulation::RestoreRandom(int32 InSeed)
+void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 {
-	Random.Initialize(InSeed);
+	Clock.RestoreProgress(City.StepIndex, City.DayIndex, City.StepInDay, City.SpeedIndex);
+	Money = City.Money;
+	Random.Initialize(City.Seed);
+	Roads = MoveTemp(City.Roads);
+	Zones = MoveTemp(City.Zones);
+	Buildings = MoveTemp(City.Buildings);
+	Traffic = MoveTemp(City.Traffic);
+	LandValue = MoveTemp(City.LandValue);
+	Progression = MoveTemp(City.Progression);
+	if (City.bEconomy)
+	{
+		Economy = MoveTemp(City.Economy);
+	}
+	else
+	{
+		Economy.Reset(Data, Clock.GetDate());
+	}
+	// As faixas e as rotas lidas já valem para o grafo lido: nada de refazer (a cidade seguiria outro caminho).
+	Zones.MarkSyncedWith(Roads);
+	Traffic.MarkSyncedWith(Roads);
+	Pending.Reset();
+	// O que sai do resto: números da economia e a grade do mapa. Energia, água e valor de cada prédio
+	// vieram no save do jeito que o dia deixou; recalcular agora mudaria a cidade.
+	Economy.Refresh(Buildings, Roads, Data);
+	LandValue.RefreshGrid(Buildings, Data);
 }

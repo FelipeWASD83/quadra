@@ -2,13 +2,23 @@
 
 Os materiais são remontados do zero a cada execução, para o .uasset nunca ficar
 diferente do que está escrito aqui. O mapa é um mundo vazio (tudo que aparece
-nele é montado em C++) e só é criado se ainda não existir.
+nele é montado em C++) e só é criado se ainda não existir. Os sons saem do
+gerar_sons.py (sintetizados) e são reimportados a cada execução.
 """
+
+import os
+import sys
 
 import unreal
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gerar_sons  # noqa: E402
+
 PASTA_MATERIAIS = "/Game/Quadra/Materiais"
 PASTA_MAPAS = "/Game/Quadra/Mapas"
+PASTA_SONS = "/Game/Quadra/Sons"
+# Sons que tocam em laço (o resto é tiro único).
+SONS_EM_LACO = {"S_Ambiente"}
 
 ferramentas = unreal.AssetToolsHelpers.get_asset_tools()
 biblioteca = unreal.EditorAssetLibrary
@@ -185,8 +195,32 @@ def criar_mapa():
     unreal.log("QUADRA: mapa Cidade criado")
 
 
+def importar_sons():
+    tarefas = []
+    for nome, caminho in gerar_sons.gerar().items():
+        tarefa = unreal.AssetImportTask()
+        tarefa.set_editor_property("filename", caminho)
+        tarefa.set_editor_property("destination_path", PASTA_SONS)
+        tarefa.set_editor_property("destination_name", nome)
+        tarefa.set_editor_property("automated", True)
+        tarefa.set_editor_property("replace_existing", True)
+        tarefa.set_editor_property("save", False)
+        tarefas.append(tarefa)
+    ferramentas.import_asset_tasks(tarefas)
+    for nome in gerar_sons.SONS:
+        caminho = f"{PASTA_SONS}/{nome}"
+        som = biblioteca.load_asset(caminho)
+        if not isinstance(som, unreal.SoundWave):
+            unreal.log_error(f"QUADRA: som {nome} nao importou")
+            continue
+        som.set_editor_property("looping", nome in SONS_EM_LACO)
+        biblioteca.save_asset(caminho)
+    unreal.log(f"QUADRA: {len(gerar_sons.SONS)} sons importados")
+
+
 criar_material_chao()
 criar_material_solido()
 criar_material_vertice()
 criar_mapa()
+importar_sons()
 unreal.log("QUADRA: conteudo pronto")

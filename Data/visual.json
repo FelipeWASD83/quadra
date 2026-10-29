@@ -84,12 +84,21 @@
 		"altura_m": 0.4
 	},
 	"hud": {
-		"fundo": "#1B2028D9",
-		"fundo_botao": "#2C333D",
-		"texto": "#EEF1F4",
-		"texto_fraco": "#9AA3AD",
-		"destaque": "#F2B544",
-		"erro": "#E5534B",
-		"tamanho_fonte": 15
+		"papel": "#F4F1E8F2",
+		"papel_botao": "#F4F1E8",
+		"papel_escuro": "#E6E1D3",
+		"borda": "#1E22262E",
+		"texto": "#1E2226",
+		"texto_fraco": "#5E646B",
+		"rotulo": "#8A8F95",
+		"acao": "#1F5FAD",
+		"acao_fundo": "#DCE6F2",
+		"erro": "#B3261E",
+		"sucesso": "#2E7D4F",
+		"veu": "#1E222673",
+		"tamanho_titulo": 22,
+		"tamanho_fonte": 15,
+		"tamanho_pequeno": 13,
+		"tamanho_rotulo": 11
 	}
 }

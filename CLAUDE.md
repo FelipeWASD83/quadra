@@ -69,9 +69,15 @@ tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 - **Malha de estrada:** triângulos em ordem anti-horária vista de cima. Na
   ordem contrária a face fica de costas e o `M_Vertice` (dos dois lados) deixa
   tudo preto.
-- **Teste de save compara `QuadraSave::HashState`** (só o que o save guarda),
-  não o hash do estado inteiro: até o M7 o save não leva estradas, zonas,
-  prédios nem economia.
+- **Teste de save compara `QuadraSave::HashState`** (todas as seções do save)
+  e regrava byte a byte: desde o M7 o save leva a cidade inteira. Sistema novo
+  que guarda estado entra numa seção própria do `CitySave.cpp`, com versão, e
+  no teste da cidade grande do `SaveSpec`.
+- **Roteiros e testes de automação não abrem menu nem leem as configurações
+  do jogador** (`-QuadraTeste` ou `-unattended`): usam o padrão dos JSON e não
+  gravam nada. Save de roteiro começa com `_roteiro` e é apagado no fim da cena.
+- **A foto do roteiro pega o quadro seguinte:** troca de tela ou de menu numa
+  fase, foto na fase de depois (senão a foto mostra a tela seguinte).
 - **Ponta de estrada encaixa na grade de 8 m.** Teste e roteiro que põem
   prédio público ou pintam perto de uma rua usam coordenadas múltiplas de 8
   para a rua (y = 96, não 100) e ficam a 6 m dela para cair na célula de
@@ -121,7 +127,8 @@ prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), população e dinheiro
 (`Economy`, `EconomyCommands`), energia, água e serviços (`Services`,
 `ServiceCommands`), trânsito (`Traffic`, `TrafficCommands`), marcos
 (`Progression`), poluição, valor e níveis (`LandValue`), testes em
-`Private/Tests` com dados próprios em `Tests/Dados`.
+`Private/Tests` com dados próprios em `Tests/Dados` (o `BalanceSpec` usa os
+dados de verdade, de `Data/`).
 
 `Source/Quadra`: `UQuadraCitySubsystem` (dono da simulação), `QuadraConfig`
 (camera, controles e visual.json), `AQuadraCameraPawn`,
@@ -129,7 +136,11 @@ prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), população e dinheiro
 `QuadraTools` (selecionar, estrada, zona, demolir, serviços), `QuadraGraphics` (painel F10, TSR, DLSS, geração de quadros, Reflex), `AQuadraWorldVisuals` (chão, sol, céu, cursor),
 `AQuadraRoadRenderer` + `QuadraRoadMesh` (malha das estradas em pedaços, prévia, grafo cru),
 `AQuadraZoneRenderer` (células e prédios em instâncias por pedaço), `AQuadraTrafficRenderer` (carros em instâncias, interpolados), `AQuadraMapRenderer` (mapa no chão), `AQuadraHUD` +
-`SQuadraHud` (Slate), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao`), testes em `Tests/`.
+`SQuadraHud` (HUD) + `SQuadraMenus` (principal, pausa, configurações, carregar,
+salvar), `FQuadraUi` (o sistema visual "prancheta" que os dois dividem),
+`FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
+(sons), `QuadraConsole` (comandos `quadra.*`),
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus`), testes em `Tests/`.
+Sons: `Ferramentas/gerar_sons.py` (sintetizados, sem arquivo de fora).
 
 Versão em `Config/DefaultGame.ini` (`ProjectVersion`) e no `CHANGELOG.md`.

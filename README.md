@@ -1,9 +1,10 @@
 # Quadra
 
-City builder original feito na Unreal Engine 5.8, em C++. Prontos: a base (M0),
-as estradas (M1), o zoneamento (M2), a população e economia (M3) e energia,
-água e serviços (M4), o trânsito (M5) e a progressão com mapas (M6); falta o
-fechamento (M7: save completo, menus, configurações). O plano inteiro fica em
+City builder original feito na Unreal Engine 5.8, em C++. Os sete marcos do
+plano estão prontos: a base (M0), as estradas (M1), o zoneamento (M2), a
+população e economia (M3), energia, água e serviços (M4), o trânsito (M5), a
+progressão com mapas (M6) e o fechamento (M7: save da cidade inteira, menus,
+configurações e sons). O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Preparar e abrir
@@ -12,8 +13,8 @@ fechamento (M7: save completo, menus, configurações). O plano inteiro fica em
 powershell -ExecutionPolicy Bypass -File .\preparar.ps1
 ```
 
-Depois, `jogar.bat` abre direto no jogo. Para o editor, abra `Quadra.uproject`
-e aperte Play.
+Depois, `jogar.bat` abre o jogo no menu principal (cidade nova, carregar,
+configurações, sair). Para o editor, abra `Quadra.uproject` e aperte Play.
 
 ## Controles
 
@@ -28,7 +29,8 @@ e aperte Play.
 | botão esquerdo (serviços) | constrói o prédio público na célula ao lado da rua (a prévia diz se dá) |
 | R | próximo tipo: rua ou avenida na estrada; residencial, comercial, industrial ou apagar na zona; usina, estação de água, delegacia, bombeiros, posto de saúde ou coleta de lixo nos serviços |
 | C | alterna estrada reta e curva (curva: começo, ponto da curva, fim) |
-| botão direito ou Esc | cancela a estrada pela metade; sem nada pela metade, volta para selecionar |
+| botão direito | cancela a estrada pela metade; sem nada pela metade, volta para selecionar |
+| Esc | cancela o que estiver pela metade, depois volta para selecionar, fecha o painel de gráficos e, sem mais nada, abre a pausa (salvar, carregar, configurações, menu principal, sair); nos menus, volta |
 | espaço | pausa e volta |
 | = e - (ou + e - do teclado numérico) | acelera e desacelera |
 | B | orçamento: receita, imposto de cada zona (botões − e +), despesas e saldo |
@@ -37,7 +39,10 @@ e aperte Play.
 | F10 | painel de gráficos |
 | ' (ou ~) | console |
 
-As teclas ficam em `Data/controles.json`; a câmera em `Data/camera.json`; as
+Teclas, volume e velocidade da câmera se trocam pelo menu (Esc, Configurações)
+e ficam em `Saved/QuadraConfiguracoes.json`; o padrão de quem abre pela
+primeira vez fica em `Data/controles.json` e `Data/configuracoes.json`. A
+câmera em `Data/camera.json`; as
 cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 `Data/geral.json`; tipos de estrada, custos e regras de encaixe em
 `Data/estradas.json`; zonas em `Data/zonas.json`; tipos de prédio em
@@ -50,9 +55,10 @@ valor do terreno e níveis em `Data/valor_terreno.json`. Mudou um JSON? No conso
 
 ## Gráficos
 
-F10 (ou o botão ao lado da data) abre o painel: modo de tela, qualidade,
-suavização (TSR ou NVIDIA DLSS), resolução, geração de quadros, Reflex, VSync
-e limite de fps. A escolha fica em `Saved/QuadraGraficos.json`; o padrão de
+F10 (ou o botão ao lado da data, ou a aba Gráficos das configurações) abre o
+painel: modo de tela, resolução da tela, qualidade, desfoque de movimento,
+suavização (TSR ou NVIDIA DLSS), escala de renderização, geração de quadros,
+Reflex, VSync e limite de fps. A escolha fica em `Saved/QuadraGraficos.json`; o padrão de
 quem abre pela primeira vez está em `Data/graficos.json`.
 
 DLSS, geração de quadros e Reflex usam os plugins oficiais da NVIDIA, que não
@@ -79,7 +85,7 @@ por hardware ligado no Windows.
 | `quadra.Estado` / `quadra.Estado arquivo` | mostra o estado da simulação; com `arquivo`, grava em `Saved/QuadraDebug` |
 | `quadra.Overlay` / `quadra.Overlay valor` | sem nada (ou 0/1) liga o painel do F3; com um mapa (`valor`, `poluicao`, `policia`, `bombeiro`, `saude`, `lixo`, `energia`, `agua`, `trafego`, `nenhum`) pinta o chão |
 | `quadra.Populacao` / `quadra.Populacao 2000` | mostra os marcos; com número, conta como se a cidade já tivesse chegado lá (libera o que vem até ali) |
-| `quadra.Salvar nome` / `quadra.Carregar nome` | salva e carrega em `Saved/SaveGames` |
+| `quadra.Salvar nome` / `quadra.Carregar nome` | salva e carrega em `Saved/SaveGames` (o mesmo que o menu faz) |
 | `quadra.RecarregarDados` | relê os JSON sem fechar o jogo |
 | `quadra.Estrada -200 0 200 0 avenida` | constrói uma estrada (metros; `cx cy` no fim faz curva) pelas mesmas regras da ferramenta |
 | `quadra.Demolir 0 0` | demole o prédio público no ponto ou, se não houver, o trecho mais perto |

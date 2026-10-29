@@ -354,6 +354,10 @@ namespace
 			if (!bHasPlan || !Check.bOk)
 			{
 				UE_LOG(LogRoads, Log, TEXT("Estrada recusada: %s"), bHasPlan ? *Check.Reason : TEXT("sem prévia"));
+				if (bHasPlan)
+				{
+					City.PlaySound(EQuadraSound::Refused);
+				}
 				if (Phase == EPhase::Dragging)
 				{
 					Phase = EPhase::Idle;
@@ -755,6 +759,10 @@ namespace
 			if (!bHasCell || !Check.bOk)
 			{
 				UE_LOG(LogServices, Log, TEXT("Prédio público recusado: %s"), bHasCell ? *Check.Reason : TEXT("fora das células"));
+				if (bHasCell)
+				{
+					City.PlaySound(EQuadraSound::Refused);
+				}
 				return;
 			}
 			City.Enqueue(MakeUnique<FCmdPlacePublicBuilding>(Cursor.WorldM, TypeIndex));

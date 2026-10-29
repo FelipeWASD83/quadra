@@ -1,4 +1,5 @@
 #include "QuadraGameMode.h"
+#include "QuadraAudio.h"
 #include "QuadraCameraPawn.h"
 #include "QuadraHUD.h"
 #include "QuadraPlayerController.h"
@@ -27,6 +28,7 @@ void AQuadraGameMode::BeginPlay()
 	GetWorld()->SpawnActor<AQuadraZoneRenderer>(AQuadraZoneRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraTrafficRenderer>(AQuadraTrafficRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraMapRenderer>(AQuadraMapRenderer::StaticClass(), FTransform::Identity, Params);
+	GetWorld()->SpawnActor<AQuadraAudio>(AQuadraAudio::StaticClass(), FTransform::Identity, Params);
 
 	if (AQuadraTestRunner::IsRequested())
 	{

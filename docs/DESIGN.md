@@ -196,8 +196,8 @@ Como ficou no M1 (`QuadraSim`: `RoadGraph`, `RoadPlanner`, `RoadGeometry`,
   fundem.
 - O grafo guarda um registro de mudanças (área + versão). A apresentação lê
   dele o que refazer; quando o histórico não alcança, refaz tudo.
-- O grafo entra no hash de estado (determinismo), mas ainda não no save
-  (decisão: save completo no M7).
+- O grafo entra no hash de estado (determinismo) e no save (seção `ROAD`,
+  desde o M7).
 
 **Zonas (M2).** Cada lado de cada aresta tem uma faixa de células com
 profundidade até 4. Onde faixas de estradas diferentes se sobrepõem, a célula
@@ -220,7 +220,7 @@ Como ficou no M2 (`QuadraSim`: `ZoneGrid`, `BuildingSet`, `ZoneCommands`):
   inteiro na mesma faixa; célula e tipo sorteados pelo sorteio da simulação
   (determinístico). Demanda provisória: `predios_por_dia` de cada zona, na
   virada do dia.
-- Zonas e prédios entram no hash de estado; o save completo é do M7.
+- Zonas e prédios entram no hash de estado e no save (seções `ZONE` e `BLDG`).
 - Desenho (`AQuadraZoneRenderer`): instâncias por pedaço do mapa, cor por
   dado de instância no `M_Solido`; células sem zona só com a ferramenta de
   zona na mão.
@@ -396,11 +396,48 @@ ficou. Medido no M0: GPU em 8,7 ms com VSM e 8,0 ms sem, os dois muito acima
 dos 60 fps; revejo quando houver prédio fazendo sombra.
 
 **HUD e menus em Slate puro** (C++), não UMG: UMG precisa de Widget Blueprint.
-Ancoragem por canto (dinheiro e população à esquerda, data e velocidade à
-direita, ferramentas embaixo no centro), escala por altura da tela, nada
-esticado no meio. Em 3440 x 1440 os cantos ficam nos cantos e o centro fica
-livre. HUD dos marcos M0 a M6 é funcional e neutro; identidade visual entra no
-M7 com o menu.
+Ancoragem por canto (caixa e população à esquerda, data e velocidade à
+direita, ferramentas embaixo no centro, régua de escala embaixo à esquerda),
+nada esticado no meio. Em 3440 x 1440 os cantos ficam nos cantos e o centro
+fica livre; abaixo de 1.400 unidades de largura (o monitor em pé) a data desce
+para baixo do caixa e a régua sobe acima das ferramentas.
+
+**Direção visual (M7): "prancheta de urbanista".** Papel claro (`#F4F1E8`),
+tinta escura (`#1E2226`), borda fina de 1 px a 18%, raio de 3 px, sem sombra;
+azul (`#1F5FAD`) só onde se age (botão principal, item ativo); rótulos em mono
+pequeno e maiúsculo, como legenda de planta. O elemento que só existe aqui é a
+**régua de escala** (0 · meio · total em metros), que acompanha o zoom: dois
+raios do meio da tela até o chão, 100 px um do outro, dão os metros por pixel,
+e a régua escolhe 1, 2 ou 5 vezes uma potência de 10 que caiba entre 90 e 220
+unidades. Escalas: espaço 4/8/12/16/24/32, texto 22/15/13 e mono 11. Tudo no
+`visual.json` (seção `hud`); os pincéis e os botões moram no `FQuadraUi`, que
+o HUD e os menus dividem. Descartadas: painel escuro translúcido no estilo
+Linear (perto demais do HUD que já havia, e escuro por reflexo) e fichas
+arredondadas no estilo Apple (pediriam ícones, que o projeto não tem).
+
+**Menus.** `SQuadraMenus` por cima do HUD: principal (o jogo abre nele; os
+roteiros de teste e os testes de automação vão direto para a cidade), pausa
+(Esc sem nada pela metade), configurações em abas, carregar e salvar. A tela
+aberta mora no subsistema (`EQuadraMenu`); com qualquer uma aberta o tempo
+para e o controle ignora câmera, cursor e teclas do jogo. Salvar pelo menu
+grava a velocidade de antes do menu, não a pausa; carregar pelo menu fecha o
+menu e volta na velocidade em que o jogador estava. Ação que perde coisa (sair,
+cidade nova com partida em andamento, apagar save) pede o segundo clique.
+
+**Configurações do jogador.** Gráficos em `Saved/QuadraGraficos.json`
+(`FQuadraGraphics`); volume, velocidade da câmera e teclas trocadas em
+`Saved/QuadraConfiguracoes.json` (`FQuadraUserSettings`), por cima do padrão do
+`Data/configuracoes.json`. Teclas trocadas valem por ação (id do
+`controles.json`); Esc fica fixo, porque é ele que cancela a troca e fecha o
+menu. Arquivo gravado com erro é ignorado com aviso no log, nunca trava o jogo.
+
+**Som.** Sons placeholder sintetizados pelo `Ferramentas/gerar_sons.py` (só
+biblioteca padrão do Python, mesma semente, mesmos bytes) e importados pelo
+`criar_conteudo.py` em `/Game/Quadra/Sons`. `AQuadraAudio` toca o ambiente em
+laço e os tiros únicos olhando os contadores da simulação (comando aceito,
+recusado, marco novo), sem mudar nada nela; a recusa de prévia vermelha, que
+não vira comando, sai da própria ferramenta. Volume efetivo = geral x grupo
+(efeitos, ambiente, interface).
 
 ---
 
@@ -472,8 +509,24 @@ desconhecida é pulada, seção de versão velha passa por migração. Binário
 porque cidade grande em JSON fica lenta e enorme; para depurar, o comando
 `quadra.Estado arquivo` despeja o estado legível em JSON.
 
-M0 entrega o esqueleto (cabeçalho, relógio, dinheiro, teste de ida e volta).
-O M7 completa. Ver a pergunta 1 da seção 13.
+M0 entregou o esqueleto; o M7 completou (formato 2). Seções: `CLCK` relógio,
+`ECON` dinheiro e economia (versão 1 = só dinheiro, a migração do formato 1),
+`RAND` semente, `ROAD`, `ZONE`, `BLDG` (estradas, zonas e prédios vêm juntos ou
+nenhum), `TRAF` trânsito, `LAND` poluição e valor, `PROG` marcos. Cada sistema
+tem `SerializeSave(FArchive&)`.
+
+A leitura monta tudo num `FLoadedCity` à parte e só troca a cidade quando tudo
+passou: tipos que ainda existem nos dados, mesmo tamanho de mapa, mesmo número
+de zonas. Com qualquer erro a partida em andamento fica como estava. Depois de
+trocar, as versões dos sistemas sobem e os registros de mudança zeram (a
+apresentação refaz tudo), zonas e trânsito ficam marcados como já sincronizados
+com as estradas, e só o derivado é recalculado (resumo da economia e grade de
+valor); o valor de cada prédio e a ligação de energia e água vêm do arquivo.
+Teste: uma cidade de 9 x 9 ruas montada por roteiro grava, lê, grava de novo
+byte a byte igual e segue com o mesmo hash por mais 10 dias.
+
+A lista de saves do menu lê só o cabeçalho, o relógio e o dinheiro
+(`QuadraSave::ReadSummary`), sem montar a cidade.
 
 ---
 
@@ -568,9 +621,9 @@ usando o PC, uma coisa pesada por vez.
    disser.
 2. **Atualizador e atalho no Menu Iniciar.** As regras da pasta pedem as duas
    coisas em app instalado, mas o Quadra não terá `.exe` (Smart App Control) e
-   roda pelo editor, como o `cata-orbes`. Proponho tratar como o `cata-orbes`:
-   sem atualizador e sem atalho; o `jogar.bat` abre o jogo. Se quiser atalho,
-   ele entra no M7.
+   roda pelo editor, como o `cata-orbes`. Ficou como o `cata-orbes`: sem
+   atualizador e sem atalho; o `jogar.bat` abre o jogo. Atalho, se ele quiser,
+   é um pedido à parte.
 3. **Repositório no GitHub privado ou público?** O conteúdo é todo nosso (as
    malhas da engine são referenciadas, não copiadas), então público é possível.
 

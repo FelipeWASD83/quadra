@@ -88,6 +88,12 @@ public:
 	/** Células vivas sem trecho vivo, encostando em estrada, sobrepostas ou com buraco na profundidade. */
 	TArray<FString> Validate(const FRoadGraph& Roads, const FCityData& Data) const;
 	void WriteState(FArchive& Ar) const;
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. */
+	void SerializeSave(FArchive& Ar);
+	/** Depois de ler um save: as faixas já estão em dia com o grafo lido, não há o que refazer. */
+	void MarkSyncedWith(const FRoadGraph& Roads) { RoadVersionSeen = Roads.GetVersion(); }
+	/** A próxima sincronia refaz todas as faixas (a profundidade máxima mudou numa recarga). */
+	void ForceFullSync() { RoadVersionSeen = -1; }
 
 	/** Os quatro cantos da célula, para desenhar e para conferir sobreposição. */
 	void GetCorners(int32 Cell, FVector2D OutCorners[4]) const;
@@ -100,6 +106,7 @@ private:
 		int32 Column = 0;
 		int32 Depth = 0;
 		bool operator==(const FKey& Other) const { return Edge == Other.Edge && Side == Other.Side && Column == Other.Column && Depth == Other.Depth; }
+		friend FArchive& operator<<(FArchive& Ar, FKey& Key) { Ar << Key.Edge; Ar << Key.Side; Ar << Key.Column; Ar << Key.Depth; return Ar; }
 		friend uint32 GetTypeHash(const FKey& Key)
 		{
 			return HashCombine(HashCombine(GetTypeHash(Key.Edge), ::GetTypeHash(Key.Side)), HashCombine(::GetTypeHash(Key.Column), ::GetTypeHash(Key.Depth)));

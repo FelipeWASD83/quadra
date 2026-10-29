@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.8.0 (29/10/2026)
+
+**Novo**
+- O save guarda a cidade inteira: estradas, zonas, prédios, economia (impostos, meses no vermelho), trânsito, poluição, valor do terreno e marcos. Save feito até a versão 1.7.0 ainda abre, com a data e o dinheiro e a cidade vazia. Save de outro tamanho de mapa ou com tipo que não existe mais é recusado sem estragar a partida aberta.
+- Menu principal ao abrir o jogo: cidade nova, carregar, configurações, sair.
+- Pausa no Esc (quando não há nada pela metade): continuar, salvar, carregar, configurações, menu principal, sair do jogo. Com qualquer menu aberto o tempo para.
+- Telas de salvar e carregar: lista dos saves com a data da cidade, o dinheiro, a versão e quando foi salvo; apagar pede confirmação.
+- Configurações em abas: gráficos, áudio (volume geral, efeitos, ambiente, interface), câmera (velocidade de movimento, giro e zoom) e teclas (trocar qualquer tecla, restaurar o padrão). Tudo gravado em arquivo.
+- Gráficos: resolução da tela (tela cheia e janela) e desfoque de movimento, desligado por padrão.
+- Sons: clique, construir, demolir, recusa, marco alcançado e um ambiente de cidade em laço. Todos gerados por código.
+- Visual novo do HUD e dos menus, cor de papel com rótulos de planta, e uma régua de escala embaixo à esquerda que acompanha o zoom.
+
+**Mudou**
+- Esc agora cancela o que está pela metade, depois volta para selecionar, fecha o painel de gráficos e, sem mais nada, abre a pausa. O botão direito continua só cancelando.
+- No monitor em pé a data desce para baixo do caixa e a régua sobe acima das ferramentas.
+- Os nomes das teclas aparecem em português.
+
+**Corrigido**
+- Trocar a profundidade das zonas no `zonas.json` e recarregar os dados agora refaz as faixas que já existem.
+- O aviso de simulação atrasada do F3 não pisca mais a cada engasgo.
+- Clicar com a prévia vermelha (estrada ou prédio público que não cabe) agora toca o som de recusa.
+
 ## 1.7.0 (29/10/2026)
 
 **Novo**

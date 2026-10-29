@@ -5,6 +5,7 @@
 #include "QuadraHUD.generated.h"
 
 class SQuadraHud;
+class SQuadraMenus;
 class SWidget;
 
 /** Põe o SQuadraHud na tela e refaz quando os dados recarregam (as velocidades podem mudar). */
@@ -17,10 +18,15 @@ public:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
+	/** Para o roteiro de teste (régua e menus). */
+	TSharedPtr<SQuadraHud> GetHudWidget() const;
+	TSharedPtr<SQuadraMenus> GetMenusWidget() const;
+
 private:
 	void Rebuild();
 	void RemoveWidget();
 
 	TSharedPtr<SWidget> Container;
+	TSharedPtr<SWidget> Menus;
 	FDelegateHandle ReloadHandle;
 };

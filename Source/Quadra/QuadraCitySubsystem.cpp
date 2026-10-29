@@ -2,8 +2,10 @@
 #include "CitySave.h"
 #include "QuadraSimLog.h"
 #include "QuadraTestRunner.h"
+#include "QuadraAudio.h"
 #include "GeneralProjectSettings.h"
 #include "HAL/FileManager.h"
+#include "Misc/App.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonSerializer.h"
@@ -27,6 +29,12 @@ namespace
 		return true;
 	}
 
+	/** Roteiros de foto e testes de automação usam o padrão dos JSON, não gravam nada e não abrem menu. */
+	bool UsesPlayerSettings()
+	{
+		return !AQuadraTestRunner::IsRequested() && !FApp::IsUnattended();
+	}
+
 	FString SlotPath(const FString& Slot)
 	{
 		return FPaths::Combine(UQuadraCitySubsystem::SaveDirectory(), Slot + TEXT(".quadra"));
@@ -44,7 +52,8 @@ void UQuadraCitySubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 	FCityData Data;
 	const bool bSimOk = FCityData::LoadFromDirectory(DataDirectory(), Data, DataErrors);
-	const bool bPresentationOk = FQuadraPresentationConfig::LoadFromDirectory(DataDirectory(), Presentation, DataErrors);
+	const bool bPresentationOk = FQuadraPresentationConfig::LoadFromDirectory(DataDirectory(), Presentation, DataErrors)
+		&& FQuadraUserSettings::LoadDefaults(DataDirectory(), UserDefaults, DataErrors);
 	if (bSimOk && bPresentationOk)
 	{
 		CrossCheck(Data, Presentation, DataErrors);
@@ -64,6 +73,200 @@ void UQuadraCitySubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	// Os roteiros de teste usam o padrão do graficos.json e não gravam a escolha de ninguém.
 	Graphics.Init(Presentation.Graphics, !AQuadraTestRunner::IsRequested());
 	bGraphicsReady = true;
+	UserSettings = UserDefaults;
+	if (UsesPlayerSettings())
+	{
+		UserSettings.LoadSaved();
+		// O jogo abre no menu principal; os roteiros de teste vão direto para a cidade.
+		OpenMenu(EQuadraMenu::Main);
+	}
+}
+
+void UQuadraCitySubsystem::SetUserSettings(const FQuadraUserSettings& Settings)
+{
+	UserSettings = Settings;
+	if (UsesPlayerSettings())
+	{
+		UserSettings.Save();
+	}
+	OnSettingsChanged.Broadcast();
+}
+
+void UQuadraCitySubsystem::ResetUserSettings()
+{
+	SetUserSettings(UserDefaults);
+}
+
+FQuadraCameraConfig UQuadraCitySubsystem::GetCameraConfig() const
+{
+	return UserSettings.ApplyCamera(Presentation.Camera);
+}
+
+FQuadraInputConfig UQuadraCitySubsystem::GetInputConfig() const
+{
+	return UserSettings.ApplyInput(Presentation.Input);
+}
+
+void UQuadraCitySubsystem::OpenMenu(EQuadraMenu NewMenu)
+{
+	if (NewMenu == EQuadraMenu::None)
+	{
+		CloseMenu();
+		return;
+	}
+	if (Menu == EQuadraMenu::None && Sim.IsValid())
+	{
+		SpeedBeforeMenu = Sim->GetClock().GetSpeedIndex();
+		SetSpeedIndex(Sim->GetClock().FindPauseSpeed());
+	}
+	// Telas de segundo nível lembram de onde vieram.
+	if (NewMenu == EQuadraMenu::Settings || NewMenu == EQuadraMenu::Load || NewMenu == EQuadraMenu::Save)
+	{
+		if (Menu == EQuadraMenu::Main || Menu == EQuadraMenu::Pause)
+		{
+			MenuReturn = Menu;
+		}
+	}
+	Menu = NewMenu;
+}
+
+void UQuadraCitySubsystem::StartNewFromMenu()
+{
+	NewGame();
+	bSessionStarted = true;
+	CloseMenu();
+}
+
+bool UQuadraCitySubsystem::LoadFromMenu(const FString& Slot, FString& OutMessage)
+{
+	if (!LoadGame(Slot, OutMessage))
+	{
+		return false;
+	}
+	bSessionStarted = true;
+	CloseMenu();
+	return true;
+}
+
+bool UQuadraCitySubsystem::SaveFromMenu(const FString& Slot, FString& OutMessage)
+{
+	if (!Sim.IsValid())
+	{
+		OutMessage = TEXT("não há partida rodando");
+		return false;
+	}
+	FCityClock& Clock = Sim->GetClock();
+	const int32 MenuSpeed = Clock.GetSpeedIndex();
+	if (SpeedBeforeMenu != INDEX_NONE)
+	{
+		Clock.SetSpeedIndex(SpeedBeforeMenu);
+	}
+	const bool bSaved = SaveGame(Slot, OutMessage);
+	Clock.SetSpeedIndex(MenuSpeed);
+	return bSaved;
+}
+
+void UQuadraCitySubsystem::CloseMenu()
+{
+	if (Menu != EQuadraMenu::None && Sim.IsValid() && SpeedBeforeMenu != INDEX_NONE)
+	{
+		SetSpeedIndex(SpeedBeforeMenu);
+	}
+	if (Menu == EQuadraMenu::Main)
+	{
+		bSessionStarted = true;
+	}
+	Menu = EQuadraMenu::None;
+	MenuReturn = EQuadraMenu::None;
+	SpeedBeforeMenu = INDEX_NONE;
+}
+
+void UQuadraCitySubsystem::BackFromMenu()
+{
+	if (Menu == EQuadraMenu::Settings || Menu == EQuadraMenu::Load || Menu == EQuadraMenu::Save)
+	{
+		Menu = MenuReturn != EQuadraMenu::None ? MenuReturn : EQuadraMenu::Pause;
+		return;
+	}
+	if (Menu == EQuadraMenu::Pause)
+	{
+		CloseMenu();
+	}
+}
+
+void UQuadraCitySubsystem::NewGame()
+{
+	if (!Sim.IsValid())
+	{
+		return;
+	}
+	const FCityData Data = Sim->GetData();
+	Sim->StartNew(Data);
+	// Partida nova começa na velocidade inicial do geral.json, não na de antes do menu.
+	SpeedBeforeMenu = Sim->GetClock().GetSpeedIndex();
+	UE_LOG(LogCity, Log, TEXT("Partida nova pelo menu"));
+}
+
+TArray<FQuadraSaveInfo> UQuadraCitySubsystem::ListSaves() const
+{
+	TArray<FQuadraSaveInfo> Out;
+	TArray<FString> Files;
+	IFileManager::Get().FindFiles(Files, *FPaths::Combine(SaveDirectory(), TEXT("*.quadra")), true, false);
+	for (const FString& File : Files)
+	{
+		FQuadraSaveInfo Info;
+		Info.Slot = FPaths::GetBaseFilename(File);
+		const FString Path = SlotPath(Info.Slot);
+		Info.Modified = IFileManager::Get().GetTimeStamp(*Path);
+		TArray<uint8> Bytes;
+		QuadraSave::FSummary Summary;
+		FString Error;
+		Info.bReadable = FFileHelper::LoadFileToArray(Bytes, *Path) && QuadraSave::ReadSummary(Bytes, Summary, Error);
+		if (Info.bReadable && Sim.IsValid())
+		{
+			Info.GameVersion = Summary.Header.GameVersion;
+			Info.Money = Summary.Money;
+			Info.CityDate = (Sim->GetData().General.StartDate + FTimespan::FromDays(static_cast<double>(Summary.DayIndex))).ToString(TEXT("%d/%m/%Y"));
+		}
+		Out.Add(Info);
+	}
+	// O mais recente em cima.
+	Out.Sort([](const FQuadraSaveInfo& A, const FQuadraSaveInfo& B) { return A.Modified > B.Modified; });
+	return Out;
+}
+
+bool UQuadraCitySubsystem::DeleteSave(const FString& Slot, FString& OutMessage)
+{
+	if (!IsValidSlot(Slot))
+	{
+		OutMessage = TEXT("nome de save inválido");
+		return false;
+	}
+	if (!IFileManager::Get().Delete(*SlotPath(Slot)))
+	{
+		OutMessage = FString::Printf(TEXT("não consegui apagar %s"), *Slot);
+		return false;
+	}
+	OutMessage = FString::Printf(TEXT("%s apagado"), *Slot);
+	return true;
+}
+
+void UQuadraCitySubsystem::RegisterAudio(AQuadraAudio* InAudio)
+{
+	Audio = InAudio;
+}
+
+AQuadraAudio* UQuadraCitySubsystem::GetAudio() const
+{
+	return Audio.Get();
+}
+
+void UQuadraCitySubsystem::PlaySound(EQuadraSound Sound) const
+{
+	if (Audio.IsValid())
+	{
+		Audio->Play(Sound);
+	}
 }
 
 void UQuadraCitySubsystem::Deinitialize()
@@ -87,6 +290,10 @@ void UQuadraCitySubsystem::Tick(float DeltaTime)
 
 	const double Start = FPlatformTime::Seconds();
 	StepsLastFrame = Sim->Advance(DeltaTime);
+	if (Sim->GetClock().IsLagging())
+	{
+		LastLagSeconds = FPlatformTime::Seconds();
+	}
 	const double Ms = (FPlatformTime::Seconds() - Start) * 1000.0;
 	SimMsSmoothed = FMath::Lerp(SimMsSmoothed, Ms, 0.1);
 
@@ -209,7 +416,9 @@ bool UQuadraCitySubsystem::ReloadData(FString& OutMessage)
 	FCityData Data;
 	FQuadraPresentationConfig NewPresentation;
 	const bool bSimOk = FCityData::LoadFromDirectory(DataDirectory(), Data, Errors);
-	const bool bPresentationOk = FQuadraPresentationConfig::LoadFromDirectory(DataDirectory(), NewPresentation, Errors);
+	FQuadraUserSettings NewDefaults;
+	const bool bPresentationOk = FQuadraPresentationConfig::LoadFromDirectory(DataDirectory(), NewPresentation, Errors)
+		&& FQuadraUserSettings::LoadDefaults(DataDirectory(), NewDefaults, Errors);
 	if (bSimOk && bPresentationOk)
 	{
 		CrossCheck(Data, NewPresentation, Errors);
@@ -230,6 +439,13 @@ bool UQuadraCitySubsystem::ReloadData(FString& OutMessage)
 
 	Presentation = MoveTemp(NewPresentation);
 	DataErrors.Reset();
+	// O que o jogador gravou continua valendo por cima do padrão novo.
+	UserDefaults = NewDefaults;
+	UserSettings = UserDefaults;
+	if (UsesPlayerSettings())
+	{
+		UserSettings.LoadSaved();
+	}
 	if (bGraphicsReady)
 	{
 		Graphics.SetConfig(Presentation.Graphics);

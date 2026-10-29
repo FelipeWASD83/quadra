@@ -106,6 +106,8 @@ public:
 	/** Depois de carregar um save: a contagem de meses no vermelho recomeça. */
 	void ResetAfterLoad(const FDateTime& Today);
 	void WriteState(FArchive& Ar) const;
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. */
+	void SerializeSave(FArchive& Ar);
 
 private:
 	void CloseMonth(int64& Money, const FDateTime& Today, int32 BankruptMonths);

@@ -282,3 +282,15 @@ void FEconomy::WriteState(FArchive& Ar) const
 	TArray<double> Carry = GrowthCarry;
 	Ar << T << Red << bBroke << Month << Year << Carry;
 }
+
+static FArchive& operator<<(FArchive& Ar, FMonthReport& R)
+{
+	Ar << R.Year << R.Month << R.TaxIncome << R.RoadUpkeep << R.BuildingUpkeep << R.ServiceUpkeep << R.TrafficLoss;
+	return Ar;
+}
+
+void FEconomy::SerializeSave(FArchive& Ar)
+{
+	// Números da cidade e projeção do mês saem dos prédios: quem lê chama Refresh depois.
+	Ar << Taxes << Demand << GrowthCarry << LastMonth << MonthsInRed << bBankrupt << CommuteEfficiency << ShoppingEfficiency << CurrentMonth << CurrentYear;
+}

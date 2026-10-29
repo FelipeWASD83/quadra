@@ -14,23 +14,15 @@ namespace QuadraSave
 		constexpr uint32 TagClock = Tag('C', 'L', 'C', 'K');
 		constexpr uint32 TagEconomy = Tag('E', 'C', 'O', 'N');
 		constexpr uint32 TagRandom = Tag('R', 'A', 'N', 'D');
+		constexpr uint32 TagRoads = Tag('R', 'O', 'A', 'D');
+		constexpr uint32 TagZones = Tag('Z', 'O', 'N', 'E');
+		constexpr uint32 TagBuildings = Tag('B', 'L', 'D', 'G');
+		constexpr uint32 TagTraffic = Tag('T', 'R', 'A', 'F');
+		constexpr uint32 TagLand = Tag('L', 'A', 'N', 'D');
+		constexpr uint32 TagProgress = Tag('P', 'R', 'O', 'G');
 		constexpr int32 MaxVersionLength = 64;
-
-		/** Estado lido do arquivo; só vai para a simulação quando tudo foi lido sem erro. */
-		struct FStaged
-		{
-			bool bClock = false;
-			int64 StepIndex = 0;
-			int64 DayIndex = 0;
-			int32 StepInDay = 0;
-			int32 SpeedIndex = 0;
-
-			bool bEconomy = false;
-			int64 Money = 0;
-
-			bool bRandom = false;
-			int32 Seed = 0;
-		};
+		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia. */
+		constexpr int32 EconomyVersion = 2;
 
 		void WriteSection(FArchive& Ar, uint32 SectionTag, int32 Version, const TArray<uint8>& Payload)
 		{
@@ -41,33 +33,53 @@ namespace QuadraSave
 			Ar.Serialize(const_cast<uint8*>(Payload.GetData()), Payload.Num());
 		}
 
-		void WriteSections(const FCitySimulation& Sim, FArchive& Ar)
+		/** Grava uma seção; Fill escreve o conteúdo dela. */
+		template <typename TFill>
+		void Section(FArchive& Ar, uint32 SectionTag, int32 Version, TFill&& Fill)
 		{
+			TArray<uint8> Payload;
+			FMemoryWriter W(Payload);
+			Fill(W);
+			WriteSection(Ar, SectionTag, Version, Payload);
+		}
+
+		void WriteBasics(const FCitySimulation& Sim, FArchive& Ar, int32 MoneyVersion)
+		{
+			Section(Ar, TagClock, 1, [&Sim](FArchive& W)
 			{
-				TArray<uint8> Payload;
-				FMemoryWriter W(Payload);
 				const FCityClock& Clock = Sim.GetClock();
 				int64 Step = Clock.GetStepIndex();
 				int64 Day = Clock.GetDayIndex();
 				int32 InDay = Clock.GetStepInDay();
 				int32 Speed = Clock.GetSpeedIndex();
 				W << Step << Day << InDay << Speed;
-				WriteSection(Ar, TagClock, 1, Payload);
-			}
+			});
+			Section(Ar, TagEconomy, MoneyVersion, [&Sim, MoneyVersion](FArchive& W)
 			{
-				TArray<uint8> Payload;
-				FMemoryWriter W(Payload);
 				int64 Money = Sim.GetMoney();
 				W << Money;
-				WriteSection(Ar, TagEconomy, 1, Payload);
-			}
+				if (MoneyVersion >= 2)
+				{
+					const_cast<FEconomy&>(Sim.GetEconomy()).SerializeSave(W);
+				}
+			});
+			Section(Ar, TagRandom, 1, [&Sim](FArchive& W)
 			{
-				TArray<uint8> Payload;
-				FMemoryWriter W(Payload);
 				int32 Seed = Sim.GetRandomSeed();
 				W << Seed;
-				WriteSection(Ar, TagRandom, 1, Payload);
-			}
+			});
+		}
+
+		void WriteSections(const FCitySimulation& Sim, FArchive& Ar)
+		{
+			// Gravar não muda nada; o const_cast é porque a mesma rotina grava e lê.
+			WriteBasics(Sim, Ar, EconomyVersion);
+			Section(Ar, TagRoads, 1, [&Sim](FArchive& W) { const_cast<FRoadGraph&>(Sim.GetRoads()).SerializeSave(W); });
+			Section(Ar, TagZones, 1, [&Sim](FArchive& W) { const_cast<FZoneGrid&>(Sim.GetZones()).SerializeSave(W); });
+			Section(Ar, TagBuildings, 1, [&Sim](FArchive& W) { const_cast<FBuildingSet&>(Sim.GetBuildings()).SerializeSave(W); });
+			Section(Ar, TagTraffic, 1, [&Sim](FArchive& W) { const_cast<FTrafficSystem&>(Sim.GetTraffic()).SerializeSave(W); });
+			Section(Ar, TagLand, 1, [&Sim](FArchive& W) { const_cast<FLandValueGrid&>(Sim.GetLandValue()).SerializeSave(W); });
+			Section(Ar, TagProgress, 1, [&Sim](FArchive& W) { const_cast<FProgression&>(Sim.GetProgression()).SerializeSave(W); });
 		}
 
 		void WriteShortString(FArchive& Ar, const FString& Text)
@@ -95,6 +107,14 @@ namespace QuadraSave
 			}
 			Out = FString(UTF8_TO_TCHAR(Buffer.GetData()));
 			return true;
+		}
+
+		void WriteHeader(FArchive& Ar, int32 Format, const FString& GameVersion)
+		{
+			uint32 M = Magic;
+			int32 V = Format;
+			Ar << M << V;
+			WriteShortString(Ar, GameVersion);
 		}
 
 		bool ReadHeaderFrom(FArchive& Ar, FHeader& Out, FString& OutError)
@@ -125,29 +145,126 @@ namespace QuadraSave
 			return true;
 		}
 
-		bool ReadSection(uint32 SectionTag, int32 Version, FArchive& Ar, FStaged& Staged, FString& OutError)
+		/** O que já apareceu no arquivo, para conferir no fim. */
+		struct FSeen
 		{
+			bool bClock = false;
+			bool bEconomy = false;
+			bool bRandom = false;
+			int32 CitySections = 0;
+		};
+
+		bool ReadSection(uint32 SectionTag, int32 Version, FArchive& Ar, FLoadedCity& City, FSeen& Seen, bool& bKnown, FString& OutError)
+		{
+			auto Expect = [&](int32 Max, const TCHAR* Name)
+			{
+				if (Version < 1 || Version > Max)
+				{
+					OutError = FString::Printf(TEXT("%s em versão %d desconhecida"), Name, Version);
+					return false;
+				}
+				return true;
+			};
+			bKnown = true;
 			if (SectionTag == TagClock)
 			{
-				if (Version != 1) { OutError = FString::Printf(TEXT("relógio em versão %d desconhecida"), Version); return false; }
-				Ar << Staged.StepIndex << Staged.DayIndex << Staged.StepInDay << Staged.SpeedIndex;
-				Staged.bClock = !Ar.IsError();
+				if (!Expect(1, TEXT("relógio"))) { return false; }
+				Ar << City.StepIndex << City.DayIndex << City.StepInDay << City.SpeedIndex;
+				Seen.bClock = true;
 			}
 			else if (SectionTag == TagEconomy)
 			{
-				if (Version != 1) { OutError = FString::Printf(TEXT("economia em versão %d desconhecida"), Version); return false; }
-				Ar << Staged.Money;
-				Staged.bEconomy = !Ar.IsError();
+				if (!Expect(EconomyVersion, TEXT("economia"))) { return false; }
+				Ar << City.Money;
+				// Versão 1 (até o M6) só tinha o dinheiro: impostos e contas começam do padrão.
+				if (Version >= 2)
+				{
+					City.Economy.SerializeSave(Ar);
+					City.bEconomy = true;
+				}
+				Seen.bEconomy = true;
 			}
 			else if (SectionTag == TagRandom)
 			{
-				if (Version != 1) { OutError = FString::Printf(TEXT("sorteio em versão %d desconhecida"), Version); return false; }
-				Ar << Staged.Seed;
-				Staged.bRandom = !Ar.IsError();
+				if (!Expect(1, TEXT("sorteio"))) { return false; }
+				Ar << City.Seed;
+				Seen.bRandom = true;
+			}
+			else if (SectionTag == TagRoads)
+			{
+				if (!Expect(1, TEXT("estradas"))) { return false; }
+				City.Roads.SerializeSave(Ar);
+				++Seen.CitySections;
+			}
+			else if (SectionTag == TagZones)
+			{
+				if (!Expect(1, TEXT("zonas"))) { return false; }
+				City.Zones.SerializeSave(Ar);
+				++Seen.CitySections;
+			}
+			else if (SectionTag == TagBuildings)
+			{
+				if (!Expect(1, TEXT("prédios"))) { return false; }
+				City.Buildings.SerializeSave(Ar);
+				++Seen.CitySections;
+			}
+			else if (SectionTag == TagTraffic)
+			{
+				if (!Expect(1, TEXT("trânsito"))) { return false; }
+				City.Traffic.SerializeSave(Ar);
+			}
+			else if (SectionTag == TagLand)
+			{
+				if (!Expect(1, TEXT("terreno"))) { return false; }
+				City.LandValue.SerializeSave(Ar);
+			}
+			else if (SectionTag == TagProgress)
+			{
+				if (!Expect(1, TEXT("marcos"))) { return false; }
+				City.Progression.SerializeSave(Ar);
+			}
+			else
+			{
+				bKnown = false;
 			}
 			if (Ar.IsError())
 			{
 				OutError = TEXT("seção cortada no meio");
+				return false;
+			}
+			return true;
+		}
+
+		/** O save aponta para tipos pelo índice dos JSON de agora: confere que todos existem. */
+		bool CheckAgainstData(const FLoadedCity& City, const FCityData& Data, FString& OutError)
+		{
+			bool bOk = true;
+			City.Roads.ForEachEdge([&](FRoadEdgeId, const FRoadEdge& Edge)
+			{
+				bOk &= Data.Roads.Types.IsValidIndex(Edge.Type);
+			});
+			City.Buildings.ForEach([&](int32, const FBuilding& B)
+			{
+				bOk &= B.IsPublic() ? Data.Services.Types.IsValidIndex(B.PublicType) : (Data.Buildings.Types.IsValidIndex(B.Type) && Data.Zones.Types.IsValidIndex(B.Zone));
+			});
+			City.Zones.ForEachCell([&](int32, const FZoneCell& Cell)
+			{
+				bOk &= Cell.Zone == INDEX_NONE || Data.Zones.Types.IsValidIndex(Cell.Zone);
+			});
+			if (!bOk)
+			{
+				OutError = TEXT("o save usa tipos de estrada, zona ou prédio que os dados de agora não têm");
+				return false;
+			}
+			const int32 GridSize = FMath::Max(1, FMath::CeilToInt32(Data.General.MapSizeM() / Data.LandValue.GridM));
+			if (City.LandValue.GetSize() != GridSize)
+			{
+				OutError = TEXT("o save é de um mapa de outro tamanho");
+				return false;
+			}
+			if (City.bEconomy && City.Economy.GetTaxes().Num() != Data.Zones.Types.Num())
+			{
+				OutError = TEXT("o save tem outro número de zonas");
 				return false;
 			}
 			return true;
@@ -158,17 +275,55 @@ namespace QuadraSave
 	{
 		Out.Reset();
 		FMemoryWriter Ar(Out);
-		uint32 M = Magic;
-		int32 V = FormatVersion;
-		Ar << M << V;
-		WriteShortString(Ar, GameVersion);
+		WriteHeader(Ar, FormatVersion, GameVersion);
 		WriteSections(Sim, Ar);
+	}
+
+	void WriteFormat1(const FCitySimulation& Sim, const FString& GameVersion, TArray<uint8>& Out)
+	{
+		Out.Reset();
+		FMemoryWriter Ar(Out);
+		WriteHeader(Ar, 1, GameVersion);
+		WriteBasics(Sim, Ar, 1);
 	}
 
 	bool ReadHeader(const TArray<uint8>& Bytes, FHeader& OutHeader, FString& OutError)
 	{
 		FMemoryReader Ar(Bytes);
 		return ReadHeaderFrom(Ar, OutHeader, OutError);
+	}
+
+	bool ReadSummary(const TArray<uint8>& Bytes, FSummary& Out, FString& OutError)
+	{
+		FMemoryReader Ar(Bytes);
+		if (!ReadHeaderFrom(Ar, Out.Header, OutError))
+		{
+			return false;
+		}
+		while (Ar.Tell() < Ar.TotalSize())
+		{
+			uint32 SectionTag = 0;
+			int32 Version = 0;
+			int64 Size = 0;
+			Ar << SectionTag << Version << Size;
+			const int64 Start = Ar.Tell();
+			if (Ar.IsError() || Size < 0 || Start + Size > Ar.TotalSize())
+			{
+				OutError = TEXT("arquivo cortado");
+				return false;
+			}
+			if (SectionTag == TagClock)
+			{
+				int64 Step = 0;
+				Ar << Step << Out.DayIndex;
+			}
+			else if (SectionTag == TagEconomy)
+			{
+				Ar << Out.Money;
+			}
+			Ar.Seek(Start + Size);
+		}
+		return !Ar.IsError();
 	}
 
 	bool Read(FCitySimulation& Sim, const TArray<uint8>& Bytes, FString& OutError)
@@ -180,7 +335,10 @@ namespace QuadraSave
 			return false;
 		}
 
-		FStaged Staged;
+		// Tudo vai para uma cidade à parte; a partida só muda no fim, se nada falhou.
+		TUniquePtr<FLoadedCity> City = MakeUnique<FLoadedCity>();
+		Sim.PrepareEmpty(*City);
+		FSeen Seen;
 		while (Ar.Tell() < Ar.TotalSize())
 		{
 			uint32 SectionTag = 0;
@@ -195,11 +353,12 @@ namespace QuadraSave
 			}
 
 			FMemoryReaderView Section(MakeArrayView(Bytes.GetData() + Start, static_cast<int32>(Size)));
-			if (!ReadSection(SectionTag, Version, Section, Staged, OutError))
+			bool bKnown = false;
+			if (!ReadSection(SectionTag, Version, Section, *City, Seen, bKnown, OutError))
 			{
 				return false;
 			}
-			if (Section.Tell() != Size && (SectionTag == TagClock || SectionTag == TagEconomy || SectionTag == TagRandom))
+			if (bKnown && Section.Tell() != Size)
 			{
 				OutError = TEXT("seção com sobra de dados");
 				return false;
@@ -207,17 +366,25 @@ namespace QuadraSave
 			Ar.Seek(Start + Size);
 		}
 
-		if (!Staged.bClock || !Staged.bEconomy || !Staged.bRandom)
+		if (!Seen.bClock || !Seen.bEconomy || !Seen.bRandom)
 		{
 			OutError = TEXT("faltam seções obrigatórias (relógio, economia ou sorteio)");
 			return false;
 		}
+		if (Seen.CitySections != 0 && Seen.CitySections != 3)
+		{
+			OutError = TEXT("estradas, zonas e prédios precisam vir juntos");
+			return false;
+		}
+		if (!CheckAgainstData(*City, Sim.GetData(), OutError))
+		{
+			return false;
+		}
 
-		Sim.GetClock().RestoreProgress(Staged.StepIndex, Staged.DayIndex, Staged.StepInDay, Staged.SpeedIndex);
-		Sim.RestoreEconomy(Staged.Money);
-		Sim.RestoreRandom(Staged.Seed);
-		UE_LOG(LogCitySave, Log, TEXT("Save lido (formato %d, jogo %s): dia %lld, dinheiro %lld"),
-			Header.FormatVersion, *Header.GameVersion, Staged.DayIndex, Staged.Money);
+		Sim.RestoreLoaded(*City);
+		UE_LOG(LogCitySave, Log, TEXT("Save lido (formato %d, jogo %s): dia %lld, dinheiro %lld, %d trecho(s), %d prédio(s), %d veículo(s)%s"),
+			Header.FormatVersion, *Header.GameVersion, Sim.GetClock().GetDayIndex(), Sim.GetMoney(), Sim.GetRoads().NumEdges(), Sim.GetBuildings().Num(),
+			Sim.GetTraffic().Num(), Header.FormatVersion < 2 ? TEXT(" (formato antigo: só data e dinheiro, cidade vazia)") : TEXT(""));
 		return true;
 	}
 

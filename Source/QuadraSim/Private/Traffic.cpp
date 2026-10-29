@@ -1073,3 +1073,48 @@ void FTrafficSystem::WriteState(FArchive& Ar) const
 	int32 Seed = Random.GetCurrentSeed();
 	Ar << Spawned << Arrived << GaveUp << NoRoute << Commute << Shopping << Seed;
 }
+
+void FTrafficSystem::SerializeSave(FArchive& Ar)
+{
+	Ar << Alive << VEdge << VGen << VDir << VLane;
+	// O enum vai como byte.
+	TArray<uint8> Kinds;
+	if (Ar.IsSaving())
+	{
+		for (const ETripKind Kind : VKind)
+		{
+			Kinds.Add(static_cast<uint8>(Kind));
+		}
+	}
+	Ar << Kinds;
+	if (Ar.IsLoading())
+	{
+		VKind.Reset(Kinds.Num());
+		for (const uint8 Kind : Kinds)
+		{
+			VKind.Add(static_cast<ETripKind>(FMath::Min<uint8>(Kind, static_cast<uint8>(ETripKind::Test))));
+		}
+	}
+	Ar << VPos << VSpeed << VWait << VAge << VFree << VArrive << VStep << VRoute << VDestAlong << VDestPoint << VPrevXY << VXY << VPrevYaw << VYaw << FreeSlots;
+	Ar << Lanes << LaneOrder << NodeCarry << NodePasses << Occupancy << CongestionClock;
+	Ar << Homes << Jobs << Shops << HomeWeights << JobWeights << ShopWeights << TripWeightsClock << CommuteCarry << ShoppingCarry << Now;
+	int32 Seed = Random.GetCurrentSeed();
+	Ar << Seed;
+	Ar << Stats.Vehicles << Stats.MeanSpeedKmh << Stats.Spawned << Stats.Arrived << Stats.Late << Stats.GaveUp << Stats.NoRoute << Stats.Removed << Stats.Rerouted;
+	Ar << Stats.NodePasses << Stats.CacheHits << Stats.CacheMisses << Stats.CommuteEfficiency << Stats.ShoppingEfficiency;
+	if (Ar.IsLoading())
+	{
+		Random.Initialize(Seed);
+		PathCache.Reset();
+	}
+}
+
+void FTrafficSystem::MarkSyncedWith(const FRoadGraph& Roads)
+{
+	// A ocupação lida do save continua valendo: o EnsureGraph a zeraria por ver uma versão nova.
+	const TMap<uint64, double> Kept = Occupancy;
+	CacheRoadVersion = -1;
+	EnsureGraph(Roads);
+	Occupancy = Kept;
+	SeenRoadVersion = Roads.GetVersion();
+}

@@ -629,3 +629,26 @@ void FRoadGraph::WriteState(FArchive& Ar) const
 		}
 	}
 }
+
+static FArchive& operator<<(FArchive& Ar, FRoadNode& Node)
+{
+	Ar << Node.Position << Node.Edges << Node.Generation << Node.bAlive;
+	return Ar;
+}
+
+static FArchive& operator<<(FArchive& Ar, FRoadEdge& Edge)
+{
+	Ar << Edge.A << Edge.B << Edge.Type << Edge.bCurved << Edge.Control << Edge.Points << Edge.Length << Edge.Bounds << Edge.Generation << Edge.bAlive;
+	return Ar;
+}
+
+void FRoadGraph::SerializeSave(FArchive& Ar)
+{
+	Ar << Nodes << Edges << FreeNodes << FreeEdges << AliveNodes << AliveEdges << IndexCellM << CurveSampleM << EdgeCells << NodeCells;
+	if (Ar.IsLoading())
+	{
+		// A versão não vai no arquivo: quem desenha precisa ver uma versão nova e sem histórico para refazer tudo.
+		++Version;
+		Changes.Reset();
+	}
+}

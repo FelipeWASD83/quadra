@@ -4,6 +4,7 @@
 #include "Engine/Engine.h"
 #include "GameFramework/GameUserSettings.h"
 #include "HAL/IConsoleManager.h"
+#include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -22,7 +23,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogQuadraGraphics, Log, All);
 namespace
 {
 	const TCHAR* LevelNames[] = { TEXT("Baixa"), TEXT("Média"), TEXT("Alta"), TEXT("Épica"), TEXT("Cinemática") };
-	constexpr int32 LevelCount = UE_ARRAY_COUNT(LevelNames);
+	constexpr int32 QualityLevelCount = UE_ARRAY_COUNT(LevelNames);
 	/** A janela, quando não é tela cheia, ocupa esta fração da tela. */
 	constexpr float WindowedShare = 0.75f;
 
@@ -105,8 +106,43 @@ FString FQuadraGraphics::SavePath()
 	return FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("QuadraGraficos.json")));
 }
 
+bool FQuadraGraphics::ControlsWindow() const
+{
+	return bPersist && !FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen"));
+}
+
+FIntPoint FQuadraGraphics::TargetResolution(const FIntPoint& Desktop) const
+{
+	const FIntPoint Chosen = Settings.ScreenResolution;
+	const bool bValid = Chosen.X > 0 && Chosen.Y > 0 && Chosen.X <= Desktop.X && Chosen.Y <= Desktop.Y;
+	switch (Settings.Window)
+	{
+	case EQuadraWindowMode::Fullscreen:
+		return bValid ? Chosen : Desktop;
+	case EQuadraWindowMode::Windowed:
+		return bValid ? Chosen : FIntPoint(FMath::RoundToInt32(Desktop.X * WindowedShare), FMath::RoundToInt32(Desktop.Y * WindowedShare));
+	default:
+		return Desktop;
+	}
+}
+
 void FQuadraGraphics::QuerySupport()
 {
+	Resolutions.Reset();
+	TArray<FIntPoint> Found;
+	if (UKismetSystemLibrary::GetSupportedFullscreenResolutions(Found))
+	{
+		for (const FIntPoint& Res : Found)
+		{
+			Resolutions.AddUnique(Res);
+		}
+	}
+	if (const UGameUserSettings* User = GEngine ? GEngine->GetGameUserSettings() : nullptr)
+	{
+		Resolutions.AddUnique(User->GetDesktopResolution());
+	}
+	Resolutions.Sort([](const FIntPoint& A, const FIntPoint& B) { return A.X != B.X ? A.X < B.X : A.Y < B.Y; });
+
 	const FString NoPlugins = TEXT("plugins da NVIDIA não instalados (veja o README)");
 	bDLSSSupported = false;
 	bReflexSupported = false;
@@ -253,14 +289,11 @@ void FQuadraGraphics::Apply()
 	User->SetFrameRateLimit(static_cast<float>(Settings.FrameLimit));
 	// Nos roteiros escondidos a janela e a resolução são do -RenderOffscreen e do -ForceRes;
 	// aplicar a resolução guardada da Unreal por cima muda o tamanho da foto.
-	if (bPersist && !FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")))
+	if (ControlsWindow())
 	{
-		const FIntPoint Desktop = User->GetDesktopResolution();
 		static const EWindowMode::Type Modes[] = { EWindowMode::WindowedFullscreen, EWindowMode::Fullscreen, EWindowMode::Windowed };
 		User->SetFullscreenMode(Modes[static_cast<int32>(Settings.Window)]);
-		User->SetScreenResolution(Settings.Window == EQuadraWindowMode::Windowed
-			? FIntPoint(FMath::RoundToInt32(Desktop.X * WindowedShare), FMath::RoundToInt32(Desktop.Y * WindowedShare))
-			: Desktop);
+		User->SetScreenResolution(TargetResolution(User->GetDesktopResolution()));
 		User->ApplyResolutionSettings(false);
 	}
 	User->ApplyNonResolutionSettings();
@@ -271,6 +304,8 @@ void FQuadraGraphics::Apply()
 
 	SetCVar(TEXT("r.AntiAliasingMethod"), Settings.AntiAliasing == EQuadraAntiAliasing::Off ? 0 : 4);
 	SetCVar(TEXT("r.ScreenPercentage"), static_cast<float>(EffectivePercent()));
+	// Prioridade de configuração do jogo: o grupo de pós-processamento da qualidade não religa por cima.
+	SetCVar(TEXT("r.MotionBlurQuality"), Settings.bMotionBlur ? 4 : 0);
 #if QUADRA_COM_NVIDIA
 	if (bDLSSSupported)
 	{
@@ -292,15 +327,15 @@ void FQuadraGraphics::Apply()
 FString FQuadraGraphics::GetLabel(EQuadraGraphicsOption Option) const
 {
 	static const TCHAR* Labels[QuadraGraphicsOptionCount] = {
-		TEXT("Tela"), TEXT("Qualidade geral"), TEXT("Sombras"), TEXT("Pós-processamento"), TEXT("Texturas"), TEXT("Efeitos"),
-		TEXT("Suavização"), TEXT("Resolução"), TEXT("Geração de quadros"), TEXT("NVIDIA Reflex"), TEXT("VSync"), TEXT("Limite de fps")
+		TEXT("Tela"), TEXT("Resolução da tela"), TEXT("Qualidade geral"), TEXT("Sombras"), TEXT("Pós-processamento"), TEXT("Texturas"), TEXT("Efeitos"),
+		TEXT("Desfoque de movimento"), TEXT("Suavização"), TEXT("Escala de renderização"), TEXT("Geração de quadros"), TEXT("NVIDIA Reflex"), TEXT("VSync"), TEXT("Limite de fps")
 	};
 	return Labels[static_cast<int32>(Option)];
 }
 
 FString FQuadraGraphics::GetValue(EQuadraGraphicsOption Option) const
 {
-	auto Level = [](int32 Value) { return FString(LevelNames[FMath::Clamp(Value, 0, LevelCount - 1)]); };
+	auto Level = [](int32 Value) { return FString(LevelNames[FMath::Clamp(Value, 0, QualityLevelCount - 1)]); };
 	switch (Option)
 	{
 	case EQuadraGraphicsOption::Window:
@@ -308,11 +343,20 @@ FString FQuadraGraphics::GetValue(EQuadraGraphicsOption Option) const
 		static const TCHAR* Names[] = { TEXT("Tela cheia sem borda"), TEXT("Tela cheia"), TEXT("Janela") };
 		return Names[static_cast<int32>(Settings.Window)];
 	}
+	case EQuadraGraphicsOption::ScreenResolution:
+	{
+		const UGameUserSettings* User = GEngine ? GEngine->GetGameUserSettings() : nullptr;
+		const FIntPoint Desktop = User ? User->GetDesktopResolution() : FIntPoint::ZeroValue;
+		const FIntPoint Target = TargetResolution(Desktop);
+		const bool bAuto = Settings.ScreenResolution == FIntPoint::ZeroValue || Settings.Window == EQuadraWindowMode::Borderless;
+		return FString::Printf(TEXT("%s%d x %d"), bAuto ? TEXT("Automática, ") : TEXT(""), Target.X, Target.Y);
+	}
 	case EQuadraGraphicsOption::Quality: return Level(Settings.Quality);
 	case EQuadraGraphicsOption::Shadows: return Level(Settings.Shadows);
 	case EQuadraGraphicsOption::PostProcess: return Level(Settings.PostProcess);
 	case EQuadraGraphicsOption::Textures: return Level(Settings.Textures);
 	case EQuadraGraphicsOption::Effects: return Level(Settings.Effects);
+	case EQuadraGraphicsOption::MotionBlur: return Settings.bMotionBlur ? TEXT("Ligado") : TEXT("Desligado");
 	case EQuadraGraphicsOption::AntiAliasing:
 	{
 		static const TCHAR* Names[] = { TEXT("Desligada"), TEXT("TSR"), TEXT("NVIDIA DLSS") };
@@ -343,6 +387,12 @@ FString FQuadraGraphics::GetBlockedReason(EQuadraGraphicsOption Option) const
 {
 	switch (Option)
 	{
+	case EQuadraGraphicsOption::ScreenResolution:
+		if (!ControlsWindow())
+		{
+			return TEXT("a janela do teste escondido é fixa");
+		}
+		return Settings.Window == EQuadraWindowMode::Borderless ? FString(TEXT("sem borda usa a do monitor; escolha Tela cheia ou Janela")) : FString();
 	case EQuadraGraphicsOption::Scale:
 		return Settings.AntiAliasing == EQuadraAntiAliasing::Off ? FString(TEXT("precisa de TSR ou DLSS")) : FString();
 	case EQuadraGraphicsOption::FrameGen:
@@ -361,12 +411,29 @@ void FQuadraGraphics::Step(EQuadraGraphicsOption Option, int32 Delta)
 	{
 		return;
 	}
-	auto StepLevel = [Delta](int32& Value) { Value = FMath::Clamp(Value + Delta, 0, LevelCount - 1); };
+	auto StepLevel = [Delta](int32& Value) { Value = FMath::Clamp(Value + Delta, 0, QualityLevelCount - 1); };
 	switch (Option)
 	{
 	case EQuadraGraphicsOption::Window:
 		Settings.Window = Cycle(Settings.Window, Delta);
 		break;
+	case EQuadraGraphicsOption::ScreenResolution:
+	{
+		// "Automática" é a posição 0; depois as do monitor, da menor para a maior.
+		const UGameUserSettings* User = GEngine ? GEngine->GetGameUserSettings() : nullptr;
+		const FIntPoint Desktop = User ? User->GetDesktopResolution() : FIntPoint(1920, 1080);
+		TArray<FIntPoint> Choices = { FIntPoint::ZeroValue };
+		for (const FIntPoint& Res : Resolutions)
+		{
+			if (Res.X <= Desktop.X && Res.Y <= Desktop.Y)
+			{
+				Choices.Add(Res);
+			}
+		}
+		const int32 Index = FMath::Max(0, Choices.IndexOfByKey(Settings.ScreenResolution));
+		Settings.ScreenResolution = Choices[((Index + Delta) % Choices.Num() + Choices.Num()) % Choices.Num()];
+		break;
+	}
 	case EQuadraGraphicsOption::Quality:
 		StepLevel(Settings.Quality);
 		// A qualidade geral leva os grupos junto; depois cada um se ajusta sozinho.
@@ -376,6 +443,7 @@ void FQuadraGraphics::Step(EQuadraGraphicsOption Option, int32 Delta)
 	case EQuadraGraphicsOption::PostProcess: StepLevel(Settings.PostProcess); break;
 	case EQuadraGraphicsOption::Textures: StepLevel(Settings.Textures); break;
 	case EQuadraGraphicsOption::Effects: StepLevel(Settings.Effects); break;
+	case EQuadraGraphicsOption::MotionBlur: Settings.bMotionBlur = !Settings.bMotionBlur; break;
 	case EQuadraGraphicsOption::AntiAliasing:
 		do
 		{
@@ -412,6 +480,14 @@ void FQuadraGraphics::Step(EQuadraGraphicsOption Option, int32 Delta)
 	Save();
 }
 
+void FQuadraGraphics::ResetToDefaults()
+{
+	Settings = Config.Defaults;
+	Sanitize();
+	Apply();
+	Save();
+}
+
 void FQuadraGraphics::Save() const
 {
 	if (!bPersist)
@@ -428,7 +504,7 @@ void FQuadraGraphics::Save() const
 
 FString FQuadraGraphics::Describe() const
 {
-	FString Text = FString::Printf(TEXT("%s, resolução %s, geração %s, Reflex %s | qualidade %d (sombras %d), vsync %s, limite %d | r.ScreenPercentage %s, r.AntiAliasingMethod %s"),
+	FString Text = FString::Printf(TEXT("%s, escala %s, geração %s, Reflex %s | qualidade %d (sombras %d), vsync %s, limite %d | r.ScreenPercentage %s, r.AntiAliasingMethod %s"),
 		*GetValue(EQuadraGraphicsOption::AntiAliasing), *GetValue(EQuadraGraphicsOption::Scale), *GetValue(EQuadraGraphicsOption::FrameGen),
 		*GetValue(EQuadraGraphicsOption::Reflex), Settings.Quality, Settings.Shadows, Settings.bVSync ? TEXT("sim") : TEXT("não"), Settings.FrameLimit,
 		*CVarText(TEXT("r.ScreenPercentage")), *CVarText(TEXT("r.AntiAliasingMethod")));

@@ -1,0 +1,92 @@
+#include "QuadraTestData.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "CitySimulation.h"
+#include "RoadCommands.h"
+#include "ZoneCommands.h"
+#include "Misc/Paths.h"
+
+/**
+ * Sonda do balanço com os dados de verdade (Data/, não os de teste): uma
+ * cidade inicial montada como um jogador faria, com o dinheiro inicial, o
+ * imposto padrão e sem nenhum atalho de crescimento, rodando dois anos. O
+ * relatório leva o mês a mês; os testes conferem só o que tem que valer para
+ * qualquer ajuste razoável dos JSON.
+ */
+BEGIN_DEFINE_SPEC(FQuadraBalanceSpec, "Quadra.Sim.Balance", QUADRA_TEST_FLAGS)
+END_DEFINE_SPEC(FQuadraBalanceSpec)
+
+void FQuadraBalanceSpec::Define()
+{
+	It(TEXT("cidade inicial com o dinheiro do começo cresce e não quebra em dois anos"), [this]()
+	{
+		FCityData Data;
+		TArray<FString> Errors;
+		if (!FCityData::LoadFromDirectory(FPaths::Combine(FPaths::ProjectDir(), TEXT("Data")), Data, Errors))
+		{
+			AddError(FString::Join(Errors, TEXT(" | ")));
+			return;
+		}
+		FCitySimulation City;
+		City.StartNew(Data);
+		const int64 StartMoney = City.GetMoney();
+		int32 Rejected = 0;
+		auto Run = [&City, &Rejected](TUniquePtr<FCityCommand> Command)
+		{
+			const int64 Before = City.GetRejectedCount();
+			City.Enqueue(MoveTemp(Command));
+			City.ApplyPendingCommands();
+			Rejected += static_cast<int32>(City.GetRejectedCount() - Before);
+		};
+
+		// Grade de 4 x 4 ruas a cada 80 m: o primeiro bairro de quem começa.
+		for (int32 Axis = 0; Axis < 2; ++Axis)
+		{
+			for (int32 i = 0; i < 4; ++i)
+			{
+				FRoadRequest Request;
+				const double Line = -120.0 + i * 80.0;
+				Request.From = Axis == 0 ? FVector2D(-120.0, Line) : FVector2D(Line, -120.0);
+				Request.To = Axis == 0 ? FVector2D(120.0, Line) : FVector2D(Line, 120.0);
+				Run(MakeUnique<FCmdBuildRoad>(Request));
+			}
+		}
+		const int64 AfterRoads = City.GetMoney();
+		QuadraTest::PlaceUtilities(City, FVector2D(-100.0, -126.0), FVector2D(-20.0, -126.0));
+		const int64 AfterUtilities = City.GetMoney();
+		Run(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(-130.0, -130.0), FVector2D(0.0, 130.0)), 0));
+		Run(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(0.0, 0.0), FVector2D(130.0, 130.0)), 1));
+		Run(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(0.0, -130.0), FVector2D(130.0, 0.0)), 2));
+		AddInfo(FString::Printf(TEXT("começo %lld; estradas custaram %lld, energia e água %lld, zonas %lld; recusados %d"),
+			StartMoney, StartMoney - AfterRoads, AfterRoads - AfterUtilities, AfterUtilities - City.GetMoney(), Rejected));
+		TestEqual(TEXT("nada do bairro inicial foi recusado"), Rejected, 0);
+
+		int64 LowestMoney = City.GetMoney();
+		const int32 Days = 730;
+		for (int32 Day = 1; Day <= Days; ++Day)
+		{
+			for (int32 s = 0; s < Data.General.StepsPerDay; ++s)
+			{
+				City.Step();
+			}
+			LowestMoney = FMath::Min(LowestMoney, City.GetMoney());
+			if (Day % 60 == 0)
+			{
+				const FCityStats& Stats = City.GetEconomy().GetStats();
+				AddInfo(FString::Printf(TEXT("dia %3d: caixa %8lld, mês passado %+6lld, moradores %5lld, vagas %5lld, desemprego %3.0f%%, prédios %4d, marco %d"),
+					Day, City.GetMoney(), City.GetEconomy().GetLastMonth().Balance(), Stats.Residents, Stats.Jobs, Stats.UnemploymentRate() * 100.0,
+					City.GetBuildings().Num(), City.GetProgression().GetReached()));
+			}
+		}
+		const FCityStats& Stats = City.GetEconomy().GetStats();
+		TestFalse(TEXT("não faliu"), City.GetEconomy().IsBankrupt());
+		TestTrue(FString::Printf(TEXT("o caixa nunca ficou negativo (menor %lld)"), LowestMoney), LowestMoney >= 0);
+		TestTrue(FString::Printf(TEXT("passou do primeiro marco (%lld moradores)"), Stats.Residents), City.GetProgression().GetReached() >= 1);
+		TestTrue(FString::Printf(TEXT("o bairro se paga: o mês fecha no azul (%+lld)"), City.GetEconomy().GetLastMonth().Balance()),
+			City.GetEconomy().GetLastMonth().Balance() > 0);
+		TestTrue(FString::Printf(TEXT("o caixa não explode (%lld, começo %lld)"), City.GetMoney(), StartMoney), City.GetMoney() < StartMoney * 20);
+	});
+}
+
+#endif

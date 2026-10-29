@@ -50,6 +50,7 @@ void AQuadraPlayerController::BeginPlay()
 	if (UQuadraCitySubsystem* CitySubsystem = City())
 	{
 		ReloadHandle = CitySubsystem->OnDataReloaded.AddUObject(this, &AQuadraPlayerController::ApplyConfig, false);
+		SettingsHandle = CitySubsystem->OnSettingsChanged.AddUObject(this, &AQuadraPlayerController::ApplyConfig, false);
 	}
 	ApplyConfig(true);
 
@@ -64,6 +65,7 @@ void AQuadraPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 	if (UQuadraCitySubsystem* CitySubsystem = City())
 	{
 		CitySubsystem->OnDataReloaded.Remove(ReloadHandle);
+		CitySubsystem->OnSettingsChanged.Remove(SettingsHandle);
 	}
 	Super::EndPlay(Reason);
 }
@@ -100,6 +102,7 @@ void AQuadraPlayerController::SetupInputComponent()
 	Bind(EQuadraAction::ToggleBudget, &AQuadraPlayerController::OnToggleBudget);
 	Bind(EQuadraAction::ToggleGraphics, &AQuadraPlayerController::OnToggleGraphics);
 	Bind(EQuadraAction::NextMap, &AQuadraPlayerController::OnNextMap);
+	Bind(EQuadraAction::Menu, &AQuadraPlayerController::OnMenu);
 }
 
 void AQuadraPlayerController::ApplyConfig(bool bResetView)
@@ -114,7 +117,7 @@ void AQuadraPlayerController::ApplyConfig(bool bResetView)
 	const FGeneralConfig& General = CitySubsystem->GetSim().GetData().General;
 	if (AQuadraCameraPawn* CamPawn = CameraPawn())
 	{
-		CamPawn->ApplyConfig(CitySubsystem->GetPresentation().Camera, General.MapSizeM() * 0.5, bResetView);
+		CamPawn->ApplyConfig(CitySubsystem->GetCameraConfig(), General.MapSizeM() * 0.5, bResetView);
 		ConfiguredPawn = CamPawn;
 	}
 	if (Visuals)
@@ -131,7 +134,7 @@ void AQuadraPlayerController::RebuildKeyMappings()
 		return;
 	}
 	Mapping->UnmapAll();
-	const FQuadraInputConfig& InputConfig = CitySubsystem->GetPresentation().Input;
+	const FQuadraInputConfig InputConfig = CitySubsystem->GetInputConfig();
 	for (int32 i = 0; i < QuadraActionCount; ++i)
 	{
 		for (const FKey& Key : InputConfig.Keys[i])
@@ -179,9 +182,27 @@ void AQuadraPlayerController::PlayerTick(float DeltaTime)
 		ApplyConfig(true);
 	}
 
+	OnMenuChanged();
 	UpdateCamera(DeltaTime);
 	UpdateCursor();
 	UpdateTool();
+}
+
+bool AQuadraPlayerController::IsBlockedByMenu() const
+{
+	const UQuadraCitySubsystem* CitySubsystem = City();
+	return CitySubsystem && CitySubsystem->IsMenuOpen();
+}
+
+void AQuadraPlayerController::OnMenuChanged()
+{
+	const bool bOpen = IsBlockedByMenu();
+	if (bOpen && !bWasMenuOpen && Tools.Num() == QuadraToolCount)
+	{
+		// Nada fica pela metade atrás do menu (estrada sendo puxada, pintura de zona).
+		Tools[static_cast<int32>(ActiveTool)]->OnCancel();
+	}
+	bWasMenuOpen = bOpen;
 }
 
 bool AQuadraPlayerController::IsDown(EQuadraAction Action) const
@@ -198,7 +219,12 @@ void AQuadraPlayerController::UpdateCamera(float DeltaTime)
 	{
 		return;
 	}
-	const FQuadraCameraConfig& Config = CitySubsystem->GetPresentation().Camera;
+	if (IsBlockedByMenu())
+	{
+		bHasLastMouse = false;
+		return;
+	}
+	const FQuadraCameraConfig Config = CitySubsystem->GetCameraConfig();
 
 	FVector2D Direction = FVector2D::ZeroVector;
 	Direction.X += IsDown(EQuadraAction::MoveForward) ? 1.0 : 0.0;
@@ -238,7 +264,7 @@ void AQuadraPlayerController::UpdateCursor()
 {
 	Cursor = FQuadraCursor();
 	const UQuadraCitySubsystem* CitySubsystem = City();
-	if (CitySubsystem && CitySubsystem->IsReady())
+	if (CitySubsystem && CitySubsystem->IsReady() && !IsBlockedByMenu())
 	{
 		FVector Origin, Direction;
 		bool bHit = false;
@@ -277,6 +303,14 @@ void AQuadraPlayerController::UpdateTool()
 	UQuadraCitySubsystem* CitySubsystem = City();
 	if (!CitySubsystem || !CitySubsystem->IsReady() || Tools.Num() != QuadraToolCount)
 	{
+		return;
+	}
+	if (IsBlockedByMenu())
+	{
+		if (RoadRenderer)
+		{
+			RoadRenderer->SetPreview(FQuadraToolPreview());
+		}
 		return;
 	}
 	FQuadraTool& Tool = *Tools[static_cast<int32>(ActiveTool)];
@@ -321,6 +355,10 @@ AQuadraCameraPawn* AQuadraPlayerController::CameraPawn() const
 
 void AQuadraPlayerController::OnConfirmPressed()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	UE_LOG(LogCity, Verbose, TEXT("Confirmar apertado (ferramenta %d)"), static_cast<int32>(ActiveTool));
 	UQuadraCitySubsystem* CitySubsystem = City();
 	if (CitySubsystem && CitySubsystem->IsReady() && Tools.Num() == QuadraToolCount)
@@ -333,6 +371,10 @@ void AQuadraPlayerController::OnConfirmPressed()
 
 void AQuadraPlayerController::OnConfirmReleased()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	UQuadraCitySubsystem* CitySubsystem = City();
 	if (CitySubsystem && CitySubsystem->IsReady() && Tools.Num() == QuadraToolCount)
 	{
@@ -343,6 +385,10 @@ void AQuadraPlayerController::OnConfirmReleased()
 
 void AQuadraPlayerController::OnCancel()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	// Primeiro cancela o que a ferramenta tem pela metade; sem nada pela metade, volta para Selecionar.
 	if (Tools.Num() == QuadraToolCount && Tools[static_cast<int32>(ActiveTool)]->OnCancel())
 	{
@@ -351,8 +397,42 @@ void AQuadraPlayerController::OnCancel()
 	SetActiveTool(EQuadraTool::Select);
 }
 
+void AQuadraPlayerController::OnMenu()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (!CitySubsystem || !CitySubsystem->IsReady())
+	{
+		return;
+	}
+	if (CitySubsystem->IsMenuOpen())
+	{
+		CitySubsystem->BackFromMenu();
+		return;
+	}
+	// Esc é cancelar antes de ser menu: estrada pela metade, depois a ferramenta, depois o painel aberto.
+	if (Tools.Num() == QuadraToolCount && Tools[static_cast<int32>(ActiveTool)]->OnCancel())
+	{
+		return;
+	}
+	if (ActiveTool != EQuadraTool::Select)
+	{
+		SetActiveTool(EQuadraTool::Select);
+		return;
+	}
+	if (CitySubsystem->IsGraphicsPanelVisible())
+	{
+		CitySubsystem->SetGraphicsPanelVisible(false);
+		return;
+	}
+	CitySubsystem->OpenMenu(EQuadraMenu::Pause);
+}
+
 void AQuadraPlayerController::OnNextType()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	if (Tools.Num() == QuadraToolCount)
 	{
 		Tools[static_cast<int32>(ActiveTool)]->OnToolKey(EQuadraAction::NextType);
@@ -361,6 +441,10 @@ void AQuadraPlayerController::OnNextType()
 
 void AQuadraPlayerController::OnToggleCurve()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	if (Tools.Num() == QuadraToolCount)
 	{
 		Tools[static_cast<int32>(ActiveTool)]->OnToolKey(EQuadraAction::ToggleCurve);
@@ -369,6 +453,10 @@ void AQuadraPlayerController::OnToggleCurve()
 
 void AQuadraPlayerController::OnZoomIn()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	if (AQuadraCameraPawn* CamPawn = CameraPawn())
 	{
 		CamPawn->Zoom(1);
@@ -377,6 +465,10 @@ void AQuadraPlayerController::OnZoomIn()
 
 void AQuadraPlayerController::OnZoomOut()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	if (AQuadraCameraPawn* CamPawn = CameraPawn())
 	{
 		CamPawn->Zoom(-1);
@@ -385,6 +477,10 @@ void AQuadraPlayerController::OnZoomOut()
 
 void AQuadraPlayerController::OnTogglePause()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	if (UQuadraCitySubsystem* CitySubsystem = City())
 	{
 		CitySubsystem->TogglePause();
@@ -393,6 +489,10 @@ void AQuadraPlayerController::OnTogglePause()
 
 void AQuadraPlayerController::OnSpeedUp()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	if (UQuadraCitySubsystem* CitySubsystem = City())
 	{
 		CitySubsystem->ChangeSpeed(1);
@@ -401,6 +501,10 @@ void AQuadraPlayerController::OnSpeedUp()
 
 void AQuadraPlayerController::OnSpeedDown()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	if (UQuadraCitySubsystem* CitySubsystem = City())
 	{
 		CitySubsystem->ChangeSpeed(-1);
@@ -409,6 +513,10 @@ void AQuadraPlayerController::OnSpeedDown()
 
 void AQuadraPlayerController::OnToggleOverlay()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	if (UQuadraCitySubsystem* CitySubsystem = City())
 	{
 		CitySubsystem->SetOverlayVisible(!CitySubsystem->IsOverlayVisible());
@@ -417,6 +525,10 @@ void AQuadraPlayerController::OnToggleOverlay()
 
 void AQuadraPlayerController::OnToggleBudget()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	if (UQuadraCitySubsystem* CitySubsystem = City())
 	{
 		CitySubsystem->SetBudgetVisible(!CitySubsystem->IsBudgetVisible());
@@ -425,6 +537,10 @@ void AQuadraPlayerController::OnToggleBudget()
 
 void AQuadraPlayerController::OnToggleGraphics()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	if (UQuadraCitySubsystem* CitySubsystem = City())
 	{
 		CitySubsystem->SetGraphicsPanelVisible(!CitySubsystem->IsGraphicsPanelVisible());
@@ -433,6 +549,10 @@ void AQuadraPlayerController::OnToggleGraphics()
 
 void AQuadraPlayerController::OnNextMap()
 {
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
 	if (UQuadraCitySubsystem* CitySubsystem = City())
 	{
 		CitySubsystem->CycleMapMode();

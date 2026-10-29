@@ -10,6 +10,7 @@ struct FRoadNodeId
 
 	bool IsSet() const { return Index != INDEX_NONE; }
 	bool operator==(const FRoadNodeId& Other) const { return Index == Other.Index && Generation == Other.Generation; }
+	friend FArchive& operator<<(FArchive& Ar, FRoadNodeId& Id) { Ar << Id.Index; Ar << Id.Generation; return Ar; }
 	bool operator!=(const FRoadNodeId& Other) const { return !(*this == Other); }
 	friend uint32 GetTypeHash(const FRoadNodeId& Id) { return HashCombine(::GetTypeHash(Id.Index), ::GetTypeHash(Id.Generation)); }
 };
@@ -21,6 +22,7 @@ struct FRoadEdgeId
 
 	bool IsSet() const { return Index != INDEX_NONE; }
 	bool operator==(const FRoadEdgeId& Other) const { return Index == Other.Index && Generation == Other.Generation; }
+	friend FArchive& operator<<(FArchive& Ar, FRoadEdgeId& Id) { Ar << Id.Index; Ar << Id.Generation; return Ar; }
 	bool operator!=(const FRoadEdgeId& Other) const { return !(*this == Other); }
 	friend uint32 GetTypeHash(const FRoadEdgeId& Id) { return HashCombine(::GetTypeHash(Id.Index), ::GetTypeHash(Id.Generation)); }
 };
@@ -135,6 +137,8 @@ public:
 
 	/** Usado pelo hash de estado (determinismo); o save completo é do M7. */
 	void WriteState(FArchive& Ar) const;
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. */
+	void SerializeSave(FArchive& Ar);
 
 private:
 	FIntPoint CellOf(const FVector2D& Point) const;

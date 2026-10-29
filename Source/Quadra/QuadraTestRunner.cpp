@@ -7,6 +7,10 @@
 #include "QuadraTools.h"
 #include "QuadraTrafficRenderer.h"
 #include "QuadraMapRenderer.h"
+#include "QuadraAudio.h"
+#include "QuadraHUD.h"
+#include "SQuadraHud.h"
+#include "SQuadraMenus.h"
 #include "RoadCommands.h"
 #include "ServiceCommands.h"
 #include "EngineUtils.h"
@@ -98,9 +102,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickProgression();
 	}
+	else if (Scene == TEXT("menus"))
+	{
+		TickMenus();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -141,7 +149,7 @@ void AQuadraTestRunner::TickHud()
 		Photo(TEXT("overlay-4x"));
 		Check(Sim.GetClock().GetDayIndex() > 0, FString::Printf(TEXT("o tempo andou em 4x (dia %lld, passo %lld)"), Sim.GetClock().GetDayIndex(), Sim.GetClock().GetStepIndex()));
 		FString Message;
-		const bool bSaved = CitySubsystem->SaveGame(TEXT("teste-auto"), Message);
+		const bool bSaved = CitySubsystem->SaveGame(TEXT("_roteiro-hud"), Message);
 		Check(bSaved, FString::Printf(TEXT("salvar (%s)"), *Message));
 		SavedMoney = Sim.GetMoney();
 		MoneyBeforeCommand = Sim.GetMoney();
@@ -152,8 +160,10 @@ void AQuadraTestRunner::TickHud()
 	{
 		Check(Sim.GetMoney() == MoneyBeforeCommand + 12345, FString::Printf(TEXT("quadra.Dinheiro pela fila (%lld -> %lld)"), MoneyBeforeCommand, Sim.GetMoney()));
 		FString Message;
-		const bool bLoaded = CitySubsystem->LoadGame(TEXT("teste-auto"), Message);
+		const bool bLoaded = CitySubsystem->LoadGame(TEXT("_roteiro-hud"), Message);
 		Check(bLoaded && Sim.GetMoney() == SavedMoney, FString::Printf(TEXT("carregar volta o dinheiro (%s, %lld)"), *Message, Sim.GetMoney()));
+		// O save do roteiro não fica na lista do jogador.
+		CitySubsystem->DeleteSave(TEXT("_roteiro-hud"), Message);
 		FString Path;
 		CitySubsystem->DumpState(true, Path);
 		Check(FPaths::FileExists(Path), FString::Printf(TEXT("quadra.Estado arquivo gravou %s"), *Path));
@@ -198,6 +208,138 @@ void AQuadraTestRunner::TickHud()
 		Quit();
 		++Phase;
 	}
+}
+
+void AQuadraTestRunner::TickMenus()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	AQuadraPlayerController* PC = Controller();
+	UQuadraCitySubsystem* C = City();
+	const AQuadraHUD* Hud = PC ? Cast<AQuadraHUD>(PC->GetHUD()) : nullptr;
+	if (!Pawn || !PC || !C || !C->IsReady() || !Hud || !Hud->GetMenusWidget().IsValid())
+	{
+		if (Phase == 0 && Clock > 3.0)
+		{
+			Check(false, TEXT("a cidade, o HUD ou os menus não ficaram prontos"));
+			Quit();
+			Phase = 99;
+		}
+		return;
+	}
+	const TSharedPtr<SQuadraMenus> Menus = Hud->GetMenusWidget();
+	const TSharedPtr<SQuadraHud> HudWidget = Hud->GetHudWidget();
+	const AQuadraAudio* Audio = C->GetAudio();
+	FCityClock& SimClock = C->GetSim().GetClock();
+	// Saves do roteiro: nome com _ na frente para não confundir com os do jogador, e apagados no fim.
+	static const TCHAR* SlotA = TEXT("_roteiro-a");
+	static const TCHAR* SlotB = TEXT("_roteiro-b");
+
+	if (At(0, 1.0))
+	{
+		Check(!C->IsMenuOpen(), TEXT("roteiro de teste começa sem menu"));
+		Console(TEXT("quadra.Dinheiro 1000000"));
+		Console(TEXT("quadra.Estrada -200 0 200 0"));
+		Console(TEXT("quadra.Estrada 0 -160 0 160"));
+		// Repetida: a simulação recusa (o console só confere o formato) e toca o som de recusa.
+		FRoadRequest Repeated;
+		Repeated.From = FVector2D(-200.0, 0.0);
+		Repeated.To = FVector2D(200.0, 0.0);
+		C->Enqueue(MakeUnique<FCmdBuildRoad>(Repeated));
+		Pawn->SetView(FVector2D(0.0, 0.0), 40.0, 520.0);
+		++Phase;
+	}
+	if (At(1, 1.8))
+	{
+		Check(Audio && Audio->GetPlayCount(EQuadraSound::Build) > 0, FString::Printf(TEXT("som de construir tocou (%d)"), Audio ? Audio->GetPlayCount(EQuadraSound::Build) : -1));
+		Check(Audio && Audio->GetPlayCount(EQuadraSound::Refused) > 0, FString::Printf(TEXT("som de recusa tocou (%d)"), Audio ? Audio->GetPlayCount(EQuadraSound::Refused) : -1));
+		Check(HudWidget.IsValid() && HudWidget->GetRulerMeters() > 0.0, FString::Printf(TEXT("régua de escala: %.0f m"), HudWidget.IsValid() ? HudWidget->GetRulerMeters() : -1.0));
+		Photo(TEXT("hud-prancheta"));
+		++Phase;
+	}
+	// A foto pega o quadro seguinte: cada troca de tela fica numa fase própria, depois da foto anterior.
+	if (At(2, 2.2))
+	{
+		FString Message;
+		Check(C->SaveGame(SlotA, Message) && C->SaveGame(SlotB, Message), FString::Printf(TEXT("dois saves para a lista (%s)"), *Message));
+		RunningSpeedBefore = SimClock.GetSpeedIndex();
+		PC->SetActiveTool(EQuadraTool::Road);
+		C->OpenMenu(EQuadraMenu::Main);
+		++Phase;
+	}
+	if (At(3, 2.6))
+	{
+		Photo(TEXT("menu-principal"));
+		Check(SimClock.IsPaused(), TEXT("menu aberto para o tempo"));
+		++Phase;
+	}
+	if (At(4, 3.0)) { C->OpenMenu(EQuadraMenu::Pause); ++Phase; }
+	if (At(5, 3.4)) { Photo(TEXT("menu-pausa")); ++Phase; }
+	if (At(6, 3.8)) { C->OpenMenu(EQuadraMenu::Settings); Menus->SetTab(EQuadraSettingsTab::Graphics); ++Phase; }
+	if (At(7, 4.2)) { Photo(TEXT("config-graficos")); ++Phase; }
+	if (At(8, 4.6)) { Menus->SetTab(EQuadraSettingsTab::Audio); ++Phase; }
+	if (At(9, 5.0)) { Photo(TEXT("config-audio")); ++Phase; }
+	if (At(10, 5.4))
+	{
+		Menus->SetTab(EQuadraSettingsTab::Camera);
+		const double BasePan = C->GetPresentation().Camera.PanSpeedPerDistance;
+		FQuadraUserSettings Settings = C->GetUserSettings();
+		Settings.PanSpeed = 2.f;
+		C->SetUserSettings(Settings);
+		Check(FMath::IsNearlyEqual(C->GetCameraConfig().PanSpeedPerDistance, BasePan * 2.0), TEXT("velocidade da câmera 2x chega na câmera"));
+		++Phase;
+	}
+	if (At(11, 5.8)) { Photo(TEXT("config-camera")); ++Phase; }
+	if (At(12, 6.2))
+	{
+		Menus->SetTab(EQuadraSettingsTab::Keys);
+		Menus->SimulateRebind(EQuadraAction::NextMap, EKeys::N);
+		const TArray<FKey>& Keys = C->GetInputConfig().Keys[static_cast<int32>(EQuadraAction::NextMap)];
+		Check(Keys.Num() == 1 && Keys[0] == EKeys::N, TEXT("trocar a tecla do mapa para N"));
+		++Phase;
+	}
+	if (At(13, 6.6)) { Photo(TEXT("config-teclas")); ++Phase; }
+	if (At(14, 7.0))
+	{
+		C->ResetUserSettings();
+		const TArray<FKey>& Keys = C->GetInputConfig().Keys[static_cast<int32>(EQuadraAction::NextMap)];
+		Check(Keys.Num() == 1 && Keys[0] == EKeys::M, TEXT("restaurar volta a tecla do mapa para M"));
+		Check(FMath::IsNearlyEqual(C->GetUserSettings().PanSpeed, C->GetUserDefaults().PanSpeed), TEXT("restaurar volta a velocidade da câmera"));
+		C->BackFromMenu();
+		Check(C->GetMenu() == EQuadraMenu::Pause, TEXT("voltar das configurações cai na pausa"));
+		C->OpenMenu(EQuadraMenu::Load);
+		++Phase;
+	}
+	if (At(15, 7.4))
+	{
+		Photo(TEXT("menu-carregar"));
+		Check(Menus->GetSaveRows() >= 2, FString::Printf(TEXT("a lista de saves mostra os do roteiro (%d linhas)"), Menus->GetSaveRows()));
+		++Phase;
+	}
+	if (At(16, 7.8)) { C->BackFromMenu(); C->OpenMenu(EQuadraMenu::Save); ++Phase; }
+	if (At(17, 8.2))
+	{
+		Photo(TEXT("menu-salvar"));
+		++Phase;
+	}
+	if (At(18, 8.6))
+	{
+		FString Message;
+		Check(C->SaveFromMenu(SlotA, Message), FString::Printf(TEXT("salvar pelo menu (%s)"), *Message));
+		Check(SimClock.IsPaused(), TEXT("salvar pelo menu não solta a pausa"));
+		Check(C->LoadFromMenu(SlotA, Message), FString::Printf(TEXT("carregar pelo menu (%s)"), *Message));
+		++Phase;
+	}
+	if (At(19, 9.0))
+	{
+		Check(!C->IsMenuOpen(), TEXT("carregar fecha o menu"));
+		Check(SimClock.GetSpeedIndex() == RunningSpeedBefore, FString::Printf(TEXT("a partida volta na velocidade de antes do menu (%d, esperado %d)"), SimClock.GetSpeedIndex(), RunningSpeedBefore));
+		FString Message;
+		const bool bDeleted = C->DeleteSave(SlotA, Message) && C->DeleteSave(SlotB, Message);
+		Check(bDeleted && !C->ListSaves().ContainsByPredicate([](const FQuadraSaveInfo& Info) { return Info.Slot.StartsWith(TEXT("_roteiro")); }),
+			FString::Printf(TEXT("saves do roteiro apagados (%s)"), *Message));
+		++Phase;
+	}
+	if (At(20, 9.4)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickCamera()
@@ -785,7 +927,7 @@ void AQuadraTestRunner::TickProgression()
 	}
 	FCitySimulation& Sim = CitySubsystem->GetSim();
 	const FCityData& Data = Sim.GetData();
-	auto LevelCount = [&Sim, &Data](int32 Level)
+	auto CountAtLevel = [&Sim, &Data](int32 Level)
 	{
 		int32 Count = 0;
 		Sim.GetBuildings().ForEach([&](int32, const FBuilding& B) { Count += !B.IsPublic() && Data.Buildings.Types[B.Type].Level == Level ? 1 : 0; });
@@ -857,8 +999,8 @@ void AQuadraTestRunner::TickProgression()
 	if (At(8, 3.4))
 	{
 		const FLandValueGrid& Land = Sim.GetLandValue();
-		Check(Land.GetLevelUps() > 0 && LevelCount(2) + LevelCount(3) > 0,
-			FString::Printf(TEXT("prédios subiram de nível: %lld subidas, nível 1 %d, nível 2 %d, nível 3 %d"), Land.GetLevelUps(), LevelCount(1), LevelCount(2), LevelCount(3)));
+		Check(Land.GetLevelUps() > 0 && CountAtLevel(2) + CountAtLevel(3) > 0,
+			FString::Printf(TEXT("prédios subiram de nível: %lld subidas, nível 1 %d, nível 2 %d, nível 3 %d"), Land.GetLevelUps(), CountAtLevel(1), CountAtLevel(2), CountAtLevel(3)));
 		Check(Land.GetMaxPollution() > 0.0, FString::Printf(TEXT("a indústria poluiu (máximo %.2f)"), Land.GetMaxPollution()));
 		Pawn->SetView(FVector2D(0.0, 0.0), 70.0, 640.0);
 		CitySubsystem->SetMapMode(EQuadraMap::LandValue);

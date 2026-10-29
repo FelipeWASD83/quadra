@@ -123,6 +123,8 @@ public:
 	const FAreaChangeLog& GetChanges() const { return Changes; }
 	TArray<FString> Validate(const FZoneGrid& Zones) const;
 	void WriteState(FArchive& Ar) const;
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. */
+	void SerializeSave(FArchive& Ar);
 
 private:
 	bool TryPlace(FZoneGrid& Zones, const FCityData& Data, int32 FrontCell, int32 TypeIndex);

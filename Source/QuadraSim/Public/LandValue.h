@@ -27,6 +27,8 @@ public:
 	int32 DailyUpdate(FBuildingSet& Buildings, const FCityData& Data);
 	/** Só o valor (depois de construir ou demolir um serviço), sem passar o dia. */
 	void RefreshValues(FBuildingSet& Buildings, const FCityData& Data);
+	/** Só a grade do mapa (valor, cobertura, energia por célula); o valor de cada prédio fica como está. */
+	void RefreshGrid(const FBuildingSet& Buildings, const FCityData& Data) { ComputeGrid(Buildings, Data); }
 
 	/** As duas partes da poluição do dia, separadas para os testes. */
 	void AddPollution(int32 Cell, double Amount);
@@ -59,6 +61,8 @@ public:
 	int64 GetVersion() const { return Version; }
 
 	void WriteState(FArchive& Ar) const;
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. */
+	void SerializeSave(FArchive& Ar);
 
 private:
 	void ComputeGrid(const FBuildingSet& Buildings, const FCityData& Data);

@@ -36,6 +36,8 @@ enum class EQuadraAction : uint8
 	ToggleGraphics,
 	/** Próximo mapa no chão (valor, poluição, cobertura, trânsito...). */
 	NextMap,
+	/** Esc: cancela o que a ferramenta tem pela metade; sem nada, abre a pausa; no menu, volta. */
+	Menu,
 	Count
 };
 
@@ -95,6 +97,8 @@ constexpr int32 QuadraToolCount = static_cast<int32>(EQuadraTool::Count);
 
 /** Nome da ação no controles.json. */
 const TCHAR* QuadraActionId(EQuadraAction Action);
+/** Nome da ação para o jogador (aba Teclas). */
+const TCHAR* QuadraActionName(EQuadraAction Action);
 /** Nome da ferramenta nos JSON ("estrada", "zona"...). */
 const TCHAR* QuadraToolId(EQuadraTool Tool);
 
@@ -183,13 +187,23 @@ struct FQuadraVisualConfig
 	FLinearColor CursorColors[QuadraToolCount];
 	double CursorHeightM = 0.4;
 
-	FLinearColor HudBackground;
+	/** HUD e menus ("prancheta"): papel claro, tinta escura, azul só para ação. */
+	FLinearColor HudPaper;
 	FLinearColor HudButton;
+	FLinearColor HudPaperDark;
+	FLinearColor HudBorder;
 	FLinearColor HudText;
 	FLinearColor HudDim;
-	FLinearColor HudHighlight;
+	FLinearColor HudLabel;
+	FLinearColor HudAction;
+	FLinearColor HudActionFill;
 	FLinearColor HudError;
+	FLinearColor HudSuccess;
+	FLinearColor HudVeil;
+	int32 HudTitleSize = 22;
 	int32 HudFontSize = 15;
+	int32 HudSmallSize = 13;
+	int32 HudLabelSize = 11;
 };
 
 enum class EQuadraWindowMode : uint8
@@ -248,11 +262,15 @@ struct FQuadraScaleOption
 struct FQuadraGraphicsSettings
 {
 	EQuadraWindowMode Window = EQuadraWindowMode::Borderless;
+	/** Tela cheia e janela; (0, 0) = a do monitor (janela: 75% dela). Sem borda usa sempre a do monitor. */
+	FIntPoint ScreenResolution = FIntPoint::ZeroValue;
 	int32 Quality = 3;
 	int32 Shadows = 3;
 	int32 PostProcess = 3;
 	int32 Textures = 3;
 	int32 Effects = 3;
+	/** Borrão da câmera andando rápido; em city builder costuma atrapalhar ler a cidade. */
+	bool bMotionBlur = false;
 	EQuadraAntiAliasing AntiAliasing = EQuadraAntiAliasing::TSR;
 	/** Índice em FQuadraGraphicsConfig::Scales. */
 	int32 Scale = 0;

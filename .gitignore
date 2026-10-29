@@ -20,3 +20,6 @@ Source/QuadraCarimbo/
 Plugins/DLSS/
 Plugins/Streamline*/
 Plugins/_nvidia/
+
+# Cache do Python (criar_conteudo.py importa o gerar_sons.py)
+__pycache__/

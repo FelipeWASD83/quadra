@@ -15,6 +15,7 @@ struct FDirectedEdge
 	uint8 Dir = 0;
 
 	bool operator==(const FDirectedEdge& Other) const { return Edge == Other.Edge && Dir == Other.Dir; }
+	friend FArchive& operator<<(FArchive& Ar, FDirectedEdge& Step) { Ar << Step.Edge; Ar << Step.Dir; return Ar; }
 };
 
 enum class ETripKind : uint8
@@ -122,6 +123,10 @@ public:
 	/** Ordem e distância em cada faixa, faixa coerente com o veículo, trecho vivo. Vazio = são. */
 	TArray<FString> Validate(const FRoadGraph& Roads, const FCityData& Data) const;
 	void WriteState(FArchive& Ar) const;
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. */
+	void SerializeSave(FArchive& Ar);
+	/** Depois de ler um save: rotas e faixas já valem para o grafo lido. */
+	void MarkSyncedWith(const FRoadGraph& Roads);
 
 private:
 	struct FPathResult
@@ -198,6 +203,8 @@ private:
 		FRoadEdgeId Edge;
 		double AlongA = 0.0;
 		double Weight = 0.0;
+
+		friend FArchive& operator<<(FArchive& Ar, FTripPoint& Point) { Ar << Point.Edge; Ar << Point.AlongA; Ar << Point.Weight; return Ar; }
 	};
 	TArray<FTripPoint> Homes;
 	TArray<FTripPoint> Jobs;

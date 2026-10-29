@@ -5,7 +5,43 @@
 #include "CitySimulation.h"
 #include "QuadraConfig.h"
 #include "QuadraGraphics.h"
+#include "QuadraUserSettings.h"
 #include "QuadraCitySubsystem.generated.h"
+
+/** Telas por cima do jogo. Com qualquer uma aberta o tempo para e as ferramentas não respondem. */
+enum class EQuadraMenu : uint8
+{
+	None,
+	Main,
+	Pause,
+	Settings,
+	Load,
+	Save
+};
+
+/** Sons de interface e da cidade (Content/Quadra/Sons, gerados pelo preparar.ps1). */
+enum class EQuadraSound : uint8
+{
+	Click,
+	Build,
+	Demolish,
+	Refused,
+	Milestone,
+	Count
+};
+
+/** Um save da pasta, para a lista do menu. */
+struct FQuadraSaveInfo
+{
+	FString Slot;
+	FDateTime Modified;
+	FString GameVersion;
+	FString CityDate;
+	int64 Money = 0;
+	bool bReadable = true;
+};
+
+class AQuadraAudio;
 
 /**
  * Dono da simulação no mundo do jogo. Só faz três coisas: avança o relógio no
@@ -67,9 +103,45 @@ public:
 	double GetStepsPerSecond() const { return StepsPerSecond; }
 	double GetTargetStepsPerSecond() const;
 	int32 GetStepsLastFrame() const { return StepsLastFrame; }
+	/** A simulação jogou passo fora em algum quadro do último segundo (o aviso do F3 não pisca mais por quadro). */
+	bool LaggedRecently() const { return FPlatformTime::Seconds() - LastLagSeconds < 1.0; }
 
 	/** Dispara depois de uma recarga de dados bem-sucedida, para câmera, entrada e HUD relerem. */
 	FSimpleMulticastDelegate OnDataReloaded;
+	/** Dispara quando o jogador muda as configurações (câmera, teclas, volume). */
+	FSimpleMulticastDelegate OnSettingsChanged;
+
+	const FQuadraUserSettings& GetUserSettings() const { return UserSettings; }
+	const FQuadraUserSettings& GetUserDefaults() const { return UserDefaults; }
+	void SetUserSettings(const FQuadraUserSettings& Settings);
+	/** Volta tudo ao padrão do configuracoes.json e do controles.json. */
+	void ResetUserSettings();
+	/** Câmera e teclas do JSON com o que o jogador mudou por cima. */
+	FQuadraCameraConfig GetCameraConfig() const;
+	FQuadraInputConfig GetInputConfig() const;
+
+	EQuadraMenu GetMenu() const { return Menu; }
+	bool IsMenuOpen() const { return Menu != EQuadraMenu::None; }
+	/** Abre uma tela; a primeira pausa o tempo, fechar a última devolve a velocidade. */
+	void OpenMenu(EQuadraMenu NewMenu);
+	void CloseMenu();
+	/** Configurações, carregar e salvar voltam para quem as abriu (principal ou pausa). */
+	void BackFromMenu();
+	/** Partida nova com os dados de agora. */
+	void NewGame();
+	/** Botões dos menus: fecham o menu quando dá certo e a partida segue na velocidade de antes. */
+	void StartNewFromMenu();
+	bool LoadFromMenu(const FString& Slot, FString& OutMessage);
+	/** Grava a velocidade de antes do menu, não a pausa que o menu pôs. */
+	bool SaveFromMenu(const FString& Slot, FString& OutMessage);
+	/** Já houve partida nesta sessão (o menu principal mostra "Continuar"). */
+	bool HasSessionStarted() const { return bSessionStarted; }
+	TArray<FQuadraSaveInfo> ListSaves() const;
+	bool DeleteSave(const FString& Slot, FString& OutMessage);
+
+	void RegisterAudio(AQuadraAudio* InAudio);
+	AQuadraAudio* GetAudio() const;
+	void PlaySound(EQuadraSound Sound) const;
 
 	static FString DataDirectory();
 	static FString SaveDirectory();
@@ -87,6 +159,13 @@ private:
 	TArray<FString> DataErrors;
 	FQuadraGraphics Graphics;
 	bool bGraphicsReady = false;
+	FQuadraUserSettings UserDefaults;
+	FQuadraUserSettings UserSettings;
+	EQuadraMenu Menu = EQuadraMenu::None;
+	EQuadraMenu MenuReturn = EQuadraMenu::None;
+	int32 SpeedBeforeMenu = INDEX_NONE;
+	bool bSessionStarted = false;
+	TWeakObjectPtr<AQuadraAudio> Audio;
 
 	int32 LastRunningSpeed = INDEX_NONE;
 	bool bOverlay = false;
@@ -96,6 +175,7 @@ private:
 	EQuadraMap MapMode = EQuadraMap::None;
 
 	double SimMsSmoothed = 0.0;
+	double LastLagSeconds = -1000.0;
 	int32 StepsLastFrame = 0;
 	double StepsPerSecond = 0.0;
 	double RateWindowSeconds = 0.0;

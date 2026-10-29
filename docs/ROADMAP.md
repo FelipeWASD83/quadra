@@ -391,15 +391,21 @@ nenhuma poluição. A escala do mapa de valor vai até 80.
 
 ## M7: Fechamento
 
-- [ ] Save e load completo (todos os sistemas, migração de versão, teste de
-      ida e volta de uma cidade grande gerada por cenário).
-- [ ] Menu principal (novo jogo, carregar, configurações, sair) e menu de
-      pausa. Direção visual do HUD e dos menus decidida aqui.
-- [ ] Configurações: resolução, qualidade, volume, velocidade de câmera,
-      teclas; gravadas em arquivo.
-- [ ] Passada de otimização com números antes e depois (cidade de teste
-      grande, 3440 x 1440).
-- [ ] Limpeza da dívida técnica abaixo.
+Feito em parte em 29/10/2026 (versão 1.8.0), antes de ele trocar o plano. 141
+testes de automação passando, fotos escondidas em 3440 x 1440 e 1080 x 1920.
+
+- [x] Save e load completo (formato 2, uma seção por sistema, migração do
+      formato 1, teste de ida e volta de uma cidade de 9 x 9 ruas).
+- [x] Menu principal e menu de pausa, direção visual "prancheta de urbanista"
+      (`DESIGN.md` seção 7).
+- [x] Configurações: resolução da tela, gráficos, volume, velocidade da
+      câmera, teclas; gravadas em arquivo.
+- [ ] Passada de otimização com números antes e depois: não medida (a GPU
+      estava ocupada com outro jogo). Os dois candidatos ficaram anotados na
+      dívida técnica.
+- [x] Dívida técnica: profundidade das zonas na recarga, aviso de atraso,
+      desfoque de movimento (opção no painel), save só com dinheiro, save sem
+      estradas e balanço (teste `Quadra.Sim.Balance` com os dados de verdade).
 
 ---
 
@@ -434,6 +440,11 @@ ficou.
 - **M1, motion blur.** O borrão padrão da Unreal aparece quando a câmera anda
   rápido. Em city builder costuma ficar desligado; é escolha de estética, então
   fica para ele decidir (mudança de uma linha no `DefaultEngine.ini`).
-- **M0, aviso "ATRASADA" do overlay.** Acende no quadro em que a simulação
-  descartou passo, então pisca a cada engasgo. Trocar por "atrasou no último
-  segundo" quando o M5 tiver simulação pesada de verdade.
+- **M7, otimização sem medir.** Candidatos: os carros projetam sombra e se
+  mexem todo quadro (com sombra virtual, cada carro andando invalida páginas
+  de sombra); e um prédio subindo de nível refaz as três camadas de
+  instâncias do pedaço inteiro no mesmo quadro (refazer só a camada que mudou
+  e espalhar em quadros com orçamento de tempo). Medir antes e depois com a
+  GPU livre.
+- **M2, rua feita depois das transversais fica sem frente** (achado do M5,
+  acima). Continua aberto.
