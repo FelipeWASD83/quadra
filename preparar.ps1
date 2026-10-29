@@ -5,21 +5,39 @@ param(
 	[string]$Engine = "C:\Program Files\Epic Games\UE_5.8"
 )
 
-$ErrorActionPreference = "Stop"
 $projeto = $PSScriptRoot
 $uproject = Join-Path $projeto "Quadra.uproject"
 
 if (-not (Test-Path (Join-Path $Engine "Engine\Binaries\Win64\UnrealEditor.exe"))) {
-	Write-Error "Unreal 5.8 nao encontrada em $Engine (passe -Engine <pasta>)."
+	Write-Host "Unreal 5.8 nao encontrada em $Engine (passe -Engine <pasta>)." -ForegroundColor Red
+	exit 1
+}
+
+# Com o editor ou o jogo do Quadra aberto, a DLL fica presa e a compilacao falha.
+$aberto = Get-CimInstance Win32_Process -Filter "Name LIKE 'UnrealEditor%'" | Where-Object { $_.CommandLine -match "Quadra\.uproject" }
+if ($aberto) {
+	Write-Host "Feche o editor ou o jogo do Quadra antes (processo $($aberto[0].ProcessId) aberto)." -ForegroundColor Red
+	exit 1
 }
 
 & (Join-Path $projeto "Ferramentas\compilar.ps1") -Engine $Engine
-if ($LASTEXITCODE -ne 0) { Write-Error "A compilacao nao passou (codigo $LASTEXITCODE)." }
+if ($LASTEXITCODE -ne 0) {
+	Write-Host "A compilacao nao passou (codigo $LASTEXITCODE); o motivo esta logo acima." -ForegroundColor Red
+	exit 1
+}
 
 Write-Host "Gerando materiais e mapa..."
 $script = Join-Path $projeto "Ferramentas\criar_conteudo.py"
 $cmd = Join-Path $Engine "Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
-& $cmd $uproject -run=pythonscript "-script=$script" -unattended -nosplash -nopause -nullrhi -stdout -FullStdOutLogOutput | Select-String "QUADRA:|Error" | ForEach-Object { $_.Line }
-if ($LASTEXITCODE -ne 0) { Write-Error "Script de conteudo falhou (codigo $LASTEXITCODE)." }
+# A Unreal escreve no log coisas como "Failed to load 'aqProf.dll'" (procura de
+# profiler que nao esta instalado, inofensivo). So interessa o que e do Quadra,
+# erro do Python e o resumo final.
+$saida = & $cmd $uproject -run=pythonscript "-script=$script" -unattended -nosplash -nopause -nullrhi -stdout -FullStdOutLogOutput 2>&1 | ForEach-Object { "$_" }
+$codigo = $LASTEXITCODE
+$saida | Select-String -CaseSensitive -Pattern "QUADRA:|LogPython: Error|Traceback|Error: |Success - |Failure - " | ForEach-Object { $_.Line -replace "^\[[^\]]*\]\[[^\]]*\]", "" }
+if ($codigo -ne 0 -or ($saida | Select-String -CaseSensitive -Pattern "LogPython: Error|Failure - ")) {
+	Write-Host "A geracao de materiais e mapa falhou (codigo $codigo); veja as linhas acima." -ForegroundColor Red
+	exit 1
+}
 
-Write-Host "Pronto. Para jogar: jogar.bat. Para abrir no editor: Quadra.uproject."
+Write-Host "Pronto. Para jogar: jogar.bat. Para abrir no editor: Quadra.uproject." -ForegroundColor Green
