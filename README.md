@@ -1,7 +1,8 @@
 # Quadra
 
 City builder original feito na Unreal Engine 5.8, em C++. Prontos: a base (M0),
-as estradas (M1) e o zoneamento (M2); população e economia chegam no M3. O plano inteiro fica em
+as estradas (M1), o zoneamento (M2) e a população e economia (M3); energia,
+água e serviços chegam no M4. O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Preparar e abrir
@@ -28,6 +29,7 @@ e aperte Play.
 | botão direito ou Esc | cancela a estrada pela metade; sem nada pela metade, volta para selecionar |
 | espaço | pausa e volta |
 | = e - (ou + e - do teclado numérico) | acelera e desacelera |
+| B | orçamento: receita, imposto de cada zona (botões − e +), despesas e saldo |
 | F3 | painel de números da simulação |
 | ' (ou ~) | console |
 
@@ -35,7 +37,8 @@ As teclas ficam em `Data/controles.json`; a câmera em `Data/camera.json`; as
 cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 `Data/geral.json`; tipos de estrada, custos e regras de encaixe em
 `Data/estradas.json`; zonas em `Data/zonas.json`; tipos de prédio em
-`Data/predios.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
+`Data/predios.json`; população, demanda, impostos e falência em
+`Data/economia.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
 
 ## Comandos de console
 
@@ -53,3 +56,6 @@ cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 | `quadra.DesenharGrafo` | desenha o grafo cru por cima (pontas em vermelho, cruzamentos em ciano) |
 | `quadra.Zona residencial -200 -200 200 200` | pinta (ou `apagar`) as células com o centro no retângulo |
 | `quadra.CrescerPredios 100 comercial` | força até 100 prédios em cada zona (ou só na zona dada) |
+| `quadra.Cidadaos 500` | põe até 500 moradores de uma vez nas casas com vaga |
+| `quadra.AvancarDias 30` | roda 30 dias de simulação na hora |
+| `quadra.Imposto residencial 12` | muda o imposto de uma zona |

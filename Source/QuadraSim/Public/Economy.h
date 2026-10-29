@@ -1,0 +1,109 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "CityData.h"
+
+class FBuildingSet;
+class FRoadGraph;
+class FZoneGrid;
+struct FRandomStream;
+
+/** Números da cidade num instante (agregados, sem cidadão individual). */
+struct FCityStats
+{
+	int64 Residents = 0;
+	int64 HousingCapacity = 0;
+	int64 Households = 0;
+	int64 OccupiedHouseholds = 0;
+	int64 Workforce = 0;
+	int64 Jobs = 0;
+	int64 JobsByRole[ZoneRoleCount] = { 0, 0, 0 };
+	int64 Employed = 0;
+	int64 Unemployed = 0;
+	int64 FreeJobs = 0;
+
+	double UnemploymentRate() const { return Workforce > 0 ? static_cast<double>(Unemployed) / Workforce : 0.0; }
+};
+
+/** Um mês do orçamento: receita por zona (índice do zonas.json) e despesas. */
+struct FMonthReport
+{
+	int32 Year = 0;
+	int32 Month = 0;
+	TArray<int64> TaxIncome;
+	int64 RoadUpkeep = 0;
+	int64 BuildingUpkeep = 0;
+
+	int64 Income() const
+	{
+		int64 Total = 0;
+		for (const int64 Value : TaxIncome)
+		{
+			Total += Value;
+		}
+		return Total;
+	}
+	int64 Expenses() const { return RoadUpkeep + BuildingUpkeep; }
+	int64 Balance() const { return Income() - Expenses(); }
+};
+
+/**
+ * População, emprego, demanda e dinheiro da cidade. Tudo agregado: o prédio
+ * residencial guarda quantos moram nele; vagas e trabalhadores se casam no
+ * total da cidade. Roda uma vez por dia (mudança, demanda, crescimento) e
+ * fecha o orçamento na virada do mês.
+ */
+class QUADRASIM_API FEconomy
+{
+public:
+	void Reset(const FCityData& Data, const FDateTime& Today);
+	/** Recarga de dados: mantém os impostos que ainda fazem sentido. */
+	void OnDataChanged(const FCityData& Data);
+
+	/** Fórmulas puras, separadas para os testes. */
+	static FCityStats ComputeStats(const FBuildingSet& Buildings, const FCityData& Data);
+	static void ComputeDemand(const FCityStats& Stats, const FCityData& Data, const TArray<int32>& Taxes, TArray<double>& OutDemandByZone);
+	static FMonthReport ComputeMonth(const FCityStats& Stats, const FRoadGraph& Roads, const FBuildingSet& Buildings, const FCityData& Data, const TArray<int32>& Taxes);
+
+	/**
+	 * O dia da cidade: gente se muda para os prédios com vaga, a demanda é
+	 * recalculada, prédios crescem pela demanda e, se o mês virou, o orçamento
+	 * fecha (Money recebe o saldo).
+	 */
+	void DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, FRandomStream& Random, const FDateTime& Today, int64& Money);
+	/** Recalcula números e projeção do mês sem passar o dia (depois de construir ou demolir). */
+	void Refresh(const FBuildingSet& Buildings, const FRoadGraph& Roads, const FCityData& Data);
+
+	/** quadra.Cidadaos: põe moradores nos prédios com vaga, até Count. Devolve quantos couberam. */
+	int32 AddResidents(FBuildingSet& Buildings, const FCityData& Data, int32 Count);
+
+	int32 GetTax(int32 Zone) const { return Taxes.IsValidIndex(Zone) ? Taxes[Zone] : 0; }
+	const TArray<int32>& GetTaxes() const { return Taxes; }
+	void SetTax(int32 Zone, int32 Percent);
+
+	double GetDemand(int32 Zone) const { return Demand.IsValidIndex(Zone) ? Demand[Zone] : 0.0; }
+	const FCityStats& GetStats() const { return Stats; }
+	const FMonthReport& GetLastMonth() const { return LastMonth; }
+	const FMonthReport& GetProjection() const { return Projection; }
+	int32 GetMonthsInRed() const { return MonthsInRed; }
+	bool IsBankrupt() const { return bBankrupt; }
+
+	/** Depois de carregar um save: a contagem de meses no vermelho recomeça. */
+	void ResetAfterLoad(const FDateTime& Today);
+	void WriteState(FArchive& Ar) const;
+
+private:
+	void CloseMonth(int64& Money, const FDateTime& Today, int32 BankruptMonths);
+
+	TArray<int32> Taxes;
+	TArray<double> Demand;
+	/** Fração de prédio que sobrou de um dia para o outro, por zona (demanda 0,3 x 6 = 1,8 prédio). */
+	TArray<double> GrowthCarry;
+	FCityStats Stats;
+	FMonthReport LastMonth;
+	FMonthReport Projection;
+	int32 MonthsInRed = 0;
+	bool bBankrupt = false;
+	int32 CurrentMonth = 0;
+	int32 CurrentYear = 0;
+};

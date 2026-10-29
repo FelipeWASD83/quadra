@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.0 (29/10/2026)
+
+**Novo**
+- População: as casas enchem de moradores aos poucos, parte deles trabalha, e os empregos das lojas e indústrias são preenchidos por eles. O topo mostra a população e quantos empregos estão ocupados.
+- Demanda R, C e I: três barras ao lado do dinheiro mostram o quanto a cidade quer de casa, comércio e indústria. Faltou emprego, sobe comércio e indústria e cai moradia; sobrou vaga, o contrário. Os prédios agora crescem pela demanda, não mais num ritmo fixo.
+- Orçamento (tecla B ou botão): receita de cada zona no mês, imposto de cada uma com botões de menos e mais, manutenção das estradas e dos prédios, saldo do mês e do mês passado. Imposto alto derruba a demanda daquela zona.
+- O saldo do mês entra no caixa na virada do mês. Com o caixa negativo não dá para construir; três meses seguidos no vermelho e a cidade quebra: aparece o aviso, o tempo para, e é preciso carregar um save.
+- Comandos de console `quadra.Cidadaos`, `quadra.AvancarDias` e `quadra.Imposto`; o painel do F3 mostra moradores, vagas, desemprego e a demanda em números.
+
+**Mudou**
+- O dinheiro fica vermelho quando está negativo.
+- A manutenção das estradas subiu (rua 0,5 e avenida 1,2 por metro por mês) para o orçamento fazer sentido.
+
 ## 1.2.0 (29/10/2026)
 
 **Novo**

@@ -178,25 +178,39 @@ Pedaço de zona refeito em até 0,42 ms.
 
 ## M3: População e economia
 
-- [ ] `FPopulation` agregada: moradores por prédio residencial, vagas por
+Feito em 29/10/2026 (versão 1.3.0). Ele testou o M2 ("funcionou") e mandou
+seguir. 97 testes de automação passando, compilação limpa sem warning, fotos
+escondidas. Medição de fps não refeita: a GPU estava 58% ocupada por outro
+programa (ver dívida técnica).
+
+- [x] `FPopulation` agregada: moradores por prédio residencial, vagas por
       comercial e industrial, emprego casado de forma global.
-- [ ] Demanda R, C e I com fórmulas e coeficientes em `Data/economia.json`;
+- [x] Demanda R, C e I com fórmulas e coeficientes em `Data/economia.json`;
       substitui a demanda provisória do M2.
-- [ ] Indicador RCI no HUD; população de verdade no HUD.
-- [ ] Impostos por tipo de zona (ajustáveis no painel de orçamento),
+- [x] Indicador RCI no HUD; população de verdade no HUD.
+- [x] Impostos por tipo de zona (ajustáveis no painel de orçamento),
       manutenção de estradas e de prédios, fechamento mensal; `LogEconomy`.
-- [ ] Painel de orçamento simples (receitas, despesas, saldo do mês).
-- [ ] Falência: dinheiro negativo bloqueia construção; negativo por N meses
+- [x] Painel de orçamento simples (receitas, despesas, saldo do mês).
+- [x] Falência: dinheiro negativo bloqueia construção; negativo por N meses
       encerra a partida com aviso.
 
-**Comandos:** `quadra.Cidadaos`, `quadra.AvancarDias`.
+**Comandos:** `quadra.Cidadaos`, `quadra.AvancarDias`, `quadra.Imposto`. Painel de
+orçamento na tecla B. Roteiro de fotos `-QuadraTeste=economia`.
 
 **Testes** (`Quadra.Sim.Economy`, `Quadra.Sim.Demand`): moradia e emprego
 somam certo; desemprego alto puxa demanda C/I e derruba R (e o contrário);
 imposto e manutenção batem no mês; falência no prazo certo e não antes;
-imposto zero e imposto máximo não geram número absurdo.
+imposto zero e imposto máximo não geram número absurdo; mais: casas enchem aos
+poucos, dinheiro negativo bloqueia construção, sair do vermelho zera a
+contagem, carregar save depois da falência volta a partida, crescimento segue
+a demanda.
 
 ---
+
+**Balanço provisório (medido com `quadra.AvancarDias 90` no roteiro):** bairro
+de 2,9 km de estrada chega a 1.151 moradores e 633 empregos; o mês fecha com
+receita de 11,7 mil e despesa de 1,8 mil. Ainda folgado de propósito: o M4
+traz a manutenção dos serviços e é aí que o balanço aperta.
 
 ## M4: Utilidades e serviços
 
@@ -295,9 +309,14 @@ ficou.
 - **M2, fps com a GPU dividida.** A medição do fim do M2 rodou com outro jogo
   usando ~47% da GPU; repetir com o PC livre antes de concluir quanto os
   prédios custam (as sombras deles são o suspeito principal).
-- **M2, crescimento olha a cidade inteira.** A cada dia, o crescimento percorre
-  todas as células da zona para achar candidatas. Hoje é barato; com a demanda
-  de verdade do M3, espalhar em fatias, como o `DESIGN.md` pede.
+- **M2/M3, trabalho diário de uma vez só.** A cada dia, mudança, demanda e
+  crescimento percorrem todos os prédios e células de uma vez. Hoje é barato;
+  quando pesar (M5), espalhar em fatias, como o `DESIGN.md` pede.
+- **M3, save só com dinheiro.** Impostos, população por prédio e meses no
+  vermelho não vão para o save até o M7; carregar mantém os impostos atuais,
+  e a contagem para a falência recomeça.
+- **M3, balanço provisório.** Fechar o balanço depois do M4 (serviços), com
+  `quadra.AvancarDias` em cenários maiores.
 - **M2, profundidade nova só vale para faixa refeita.** Trocar
   `profundidade_max_celulas` e recarregar não refaz as faixas que já existem.
 - **M1, save sem estradas.** O save só ganha estradas, zonas e prédios no M7

@@ -1,0 +1,255 @@
+#include "Economy.h"
+#include "BuildingSet.h"
+#include "RoadGraph.h"
+#include "ZoneGrid.h"
+#include "QuadraSimLog.h"
+#include "Math/RandomStream.h"
+#include "Serialization/Archive.h"
+
+namespace
+{
+	EZoneRole RoleOf(const FCityData& Data, int32 Zone)
+	{
+		return Data.Zones.Types.IsValidIndex(Zone) ? Data.Zones.Types[Zone].Role : EZoneRole::Housing;
+	}
+
+	int32 CapacityOf(const FBuildingType& Type, const FEconomyConfig& Economy)
+	{
+		return FMath::FloorToInt32(Type.Households * Economy.PeoplePerHousehold);
+	}
+}
+
+void FEconomy::Reset(const FCityData& Data, const FDateTime& Today)
+{
+	Taxes.Init(Data.Economy.DefaultTax, Data.Zones.Types.Num());
+	Demand.Init(0.0, Data.Zones.Types.Num());
+	GrowthCarry.Init(0.0, Data.Zones.Types.Num());
+	Stats = FCityStats();
+	LastMonth = FMonthReport();
+	LastMonth.TaxIncome.Init(0, Data.Zones.Types.Num());
+	Projection = LastMonth;
+	MonthsInRed = 0;
+	bBankrupt = false;
+	CurrentMonth = Today.GetMonth();
+	CurrentYear = Today.GetYear();
+}
+
+void FEconomy::OnDataChanged(const FCityData& Data)
+{
+	const int32 Zones = Data.Zones.Types.Num();
+	const int32 OldCount = Taxes.Num();
+	Taxes.SetNum(Zones);
+	for (int32 i = 0; i < Zones; ++i)
+	{
+		Taxes[i] = i < OldCount ? FMath::Clamp(Taxes[i], Data.Economy.MinTax, Data.Economy.MaxTax) : Data.Economy.DefaultTax;
+	}
+	Demand.SetNumZeroed(Zones);
+	GrowthCarry.SetNumZeroed(Zones);
+}
+
+FCityStats FEconomy::ComputeStats(const FBuildingSet& Buildings, const FCityData& Data)
+{
+	FCityStats S;
+	Buildings.ForEach([&](int32, const FBuilding& Building)
+	{
+		const FBuildingType& Type = Data.Buildings.Types[Building.Type];
+		S.Residents += Building.Occupants;
+		S.Households += Type.Households;
+		S.HousingCapacity += CapacityOf(Type, Data.Economy);
+		const int32 Role = static_cast<int32>(RoleOf(Data, Building.Zone));
+		S.JobsByRole[Role] += Type.Jobs;
+		S.Jobs += Type.Jobs;
+	});
+	S.OccupiedHouseholds = FMath::Min<int64>(S.Households, FMath::CeilToInt64(S.Residents / Data.Economy.PeoplePerHousehold));
+	S.Workforce = FMath::RoundToInt64(S.Residents * Data.Economy.WorkingShare);
+	S.Employed = FMath::Min(S.Workforce, S.Jobs);
+	S.Unemployed = S.Workforce - S.Employed;
+	S.FreeJobs = S.Jobs - S.Employed;
+	return S;
+}
+
+void FEconomy::ComputeDemand(const FCityStats& S, const FCityData& Data, const TArray<int32>& InTaxes, TArray<double>& OutDemand)
+{
+	const FEconomyConfig& E = Data.Economy;
+	const double Unemployment = S.Unemployed / FMath::Max(static_cast<double>(S.Workforce), E.MinScale);
+	const double FreeJobs = S.FreeJobs / FMath::Max(static_cast<double>(S.Jobs), E.MinScale);
+
+	// Moradia: sobe com vaga sobrando, cai com desemprego.
+	double ByRole[ZoneRoleCount];
+	ByRole[0] = E.DemandBase[0] + E.FreeJobsWeight * FreeJobs - E.UnemploymentWeight * Unemployment;
+	// Comércio: falta de loja para os moradores, e emprego para quem está sem.
+	const double WantedCommerceJobs = S.Residents / E.ResidentsPerCommercialJob;
+	const double CommerceGap = (WantedCommerceJobs - S.JobsByRole[1]) / FMath::Max(WantedCommerceJobs, E.MinScale);
+	ByRole[1] = E.DemandBase[1] + CommerceGap + E.UnemploymentWeight * Unemployment - E.FreeJobsWeight * FreeJobs;
+	// Indústria: a parte das vagas que a força de trabalho quer na indústria.
+	const double WantedIndustryJobs = S.Workforce * E.IndustryShareOfJobs;
+	const double IndustryGap = (WantedIndustryJobs - S.JobsByRole[2]) / FMath::Max(WantedIndustryJobs, E.MinScale);
+	ByRole[2] = E.DemandBase[2] + IndustryGap + E.UnemploymentWeight * Unemployment - E.FreeJobsWeight * FreeJobs;
+
+	OutDemand.SetNum(Data.Zones.Types.Num());
+	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+	{
+		const int32 Tax = InTaxes.IsValidIndex(Zone) ? InTaxes[Zone] : E.DefaultTax;
+		const double TaxEffect = (Tax - E.DefaultTax) * E.DemandPerTaxPoint;
+		OutDemand[Zone] = FMath::Clamp(ByRole[static_cast<int32>(RoleOf(Data, Zone))] - TaxEffect, -1.0, 1.0);
+	}
+}
+
+FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads, const FBuildingSet& Buildings, const FCityData& Data, const TArray<int32>& InTaxes)
+{
+	const FEconomyConfig& E = Data.Economy;
+	FMonthReport Report;
+	Report.TaxIncome.Init(0, Data.Zones.Types.Num());
+	// Vaga ocupada em proporção: com metade dos empregos preenchidos, cada prédio paga metade.
+	const double FilledShare = S.Jobs > 0 ? static_cast<double>(S.Employed) / S.Jobs : 0.0;
+	TArray<double> Income;
+	Income.Init(0.0, Data.Zones.Types.Num());
+	double BuildingUpkeep = 0.0;
+	Buildings.ForEach([&](int32, const FBuilding& Building)
+	{
+		const FBuildingType& Type = Data.Buildings.Types[Building.Type];
+		const double Tax = (InTaxes.IsValidIndex(Building.Zone) ? InTaxes[Building.Zone] : E.DefaultTax) / 100.0;
+		const double OccupiedHouseholds = FMath::Min<double>(Type.Households, Building.Occupants / E.PeoplePerHousehold);
+		Income[Building.Zone] += OccupiedHouseholds * E.TaxableIncomePerHousehold * Tax;
+		Income[Building.Zone] += Type.Jobs * FilledShare * E.TaxableIncomePerJob * Tax;
+		BuildingUpkeep += Type.UpkeepPerMonth;
+	});
+	for (int32 Zone = 0; Zone < Income.Num(); ++Zone)
+	{
+		Report.TaxIncome[Zone] = FMath::RoundToInt64(Income[Zone]);
+	}
+	double RoadUpkeep = 0.0;
+	Roads.ForEachEdge([&](FRoadEdgeId, const FRoadEdge& Edge)
+	{
+		if (Data.Roads.Types.IsValidIndex(Edge.Type))
+		{
+			RoadUpkeep += Edge.Length * Data.Roads.Types[Edge.Type].UpkeepPerMMonth;
+		}
+	});
+	Report.RoadUpkeep = FMath::RoundToInt64(RoadUpkeep);
+	Report.BuildingUpkeep = FMath::RoundToInt64(BuildingUpkeep);
+	return Report;
+}
+
+void FEconomy::Refresh(const FBuildingSet& Buildings, const FRoadGraph& Roads, const FCityData& Data)
+{
+	Stats = ComputeStats(Buildings, Data);
+	ComputeDemand(Stats, Data, Taxes, Demand);
+	Projection = ComputeMonth(Stats, Roads, Buildings, Data, Taxes);
+	Projection.Year = CurrentYear;
+	Projection.Month = CurrentMonth;
+}
+
+void FEconomy::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, FRandomStream& Random, const FDateTime& Today, int64& Money)
+{
+	const FEconomyConfig& E = Data.Economy;
+
+	// Mudança: cada prédio residencial ocupa parte da vaga que sobra (pelo menos uma pessoa).
+	TArray<TPair<int32, int32>> MoveIns;
+	Buildings.ForEach([&](int32 Index, const FBuilding& Building)
+	{
+		const int32 Capacity = CapacityOf(Data.Buildings.Types[Building.Type], E);
+		if (Building.Occupants < Capacity)
+		{
+			const int32 Arriving = FMath::Max(1, FMath::FloorToInt32((Capacity - Building.Occupants) * E.MoveInPerDay));
+			MoveIns.Add({ Index, FMath::Min(Capacity, Building.Occupants + Arriving) });
+		}
+	});
+	for (const TPair<int32, int32>& MoveIn : MoveIns)
+	{
+		Buildings.SetOccupants(MoveIn.Key, MoveIn.Value);
+	}
+
+	Stats = ComputeStats(Buildings, Data);
+	ComputeDemand(Stats, Data, Taxes, Demand);
+
+	// Crescimento pela demanda: com demanda cheia, BuildingsPerDayAtFullDemand prédios por dia.
+	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+	{
+		GrowthCarry[Zone] += FMath::Max(0.0, Demand[Zone]) * E.BuildingsPerDayAtFullDemand;
+		const int32 Wanted = FMath::FloorToInt32(GrowthCarry[Zone]);
+		GrowthCarry[Zone] -= Wanted;
+		if (Wanted > 0)
+		{
+			Buildings.Grow(Zones, Data, Random, Zone, Wanted);
+		}
+	}
+
+	Refresh(Buildings, Roads, Data);
+	if (Today.GetMonth() != CurrentMonth || Today.GetYear() != CurrentYear)
+	{
+		CloseMonth(Money, Today, E.BankruptMonths);
+	}
+}
+
+void FEconomy::CloseMonth(int64& Money, const FDateTime& Today, int32 BankruptMonths)
+{
+	// A projeção do dia que virou é o mês que fechou.
+	LastMonth = Projection;
+	Money += LastMonth.Balance();
+	MonthsInRed = Money < 0 ? MonthsInRed + 1 : 0;
+	UE_LOG(LogEconomy, Log, TEXT("Mês %02d/%d fechado: receita %lld, despesas %lld, saldo %lld, caixa %lld%s"),
+		LastMonth.Month, LastMonth.Year, LastMonth.Income(), LastMonth.Expenses(), LastMonth.Balance(), Money,
+		MonthsInRed > 0 ? *FString::Printf(TEXT(", %d mês(es) no vermelho"), MonthsInRed) : TEXT(""));
+	if (!bBankrupt && MonthsInRed >= BankruptMonths)
+	{
+		bBankrupt = true;
+		UE_LOG(LogEconomy, Warning, TEXT("A cidade faliu: %d meses seguidos no vermelho"), MonthsInRed);
+	}
+	CurrentMonth = Today.GetMonth();
+	CurrentYear = Today.GetYear();
+	Projection.Year = CurrentYear;
+	Projection.Month = CurrentMonth;
+}
+
+int32 FEconomy::AddResidents(FBuildingSet& Buildings, const FCityData& Data, int32 Count)
+{
+	int32 Placed = 0;
+	TArray<TPair<int32, int32>> Changes;
+	Buildings.ForEach([&](int32 Index, const FBuilding& Building)
+	{
+		if (Placed >= Count)
+		{
+			return;
+		}
+		const int32 Free = CapacityOf(Data.Buildings.Types[Building.Type], Data.Economy) - Building.Occupants;
+		if (Free > 0)
+		{
+			const int32 Moving = FMath::Min(Free, Count - Placed);
+			Changes.Add({ Index, Building.Occupants + Moving });
+			Placed += Moving;
+		}
+	});
+	for (const TPair<int32, int32>& Change : Changes)
+	{
+		Buildings.SetOccupants(Change.Key, Change.Value);
+	}
+	return Placed;
+}
+
+void FEconomy::SetTax(int32 Zone, int32 Percent)
+{
+	if (Taxes.IsValidIndex(Zone))
+	{
+		Taxes[Zone] = Percent;
+	}
+}
+
+void FEconomy::ResetAfterLoad(const FDateTime& Today)
+{
+	MonthsInRed = 0;
+	bBankrupt = false;
+	CurrentMonth = Today.GetMonth();
+	CurrentYear = Today.GetYear();
+}
+
+void FEconomy::WriteState(FArchive& Ar) const
+{
+	TArray<int32> T = Taxes;
+	int32 Red = MonthsInRed;
+	bool bBroke = bBankrupt;
+	int32 Month = CurrentMonth;
+	int32 Year = CurrentYear;
+	TArray<double> Carry = GrowthCarry;
+	Ar << T << Red << bBroke << Month << Year << Carry;
+}

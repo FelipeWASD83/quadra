@@ -232,6 +232,30 @@ viagem). Demanda R, C e I por fórmulas com coeficientes no JSON. Orçamento
 mensal: impostos por tipo de zona menos manutenção. Dinheiro negativo por
 tempo demais (no JSON) = falência.
 
+Como ficou no M3 (`QuadraSim`: `Economy`, `EconomyCommands`):
+
+- Cada zona tem um papel no `zonas.json` (moradia, comércio, indústria); as
+  fórmulas trabalham por papel. A demanda provisória do M2 saiu.
+- Prédio residencial guarda os moradores e enche um pouco por dia
+  (`mudanca_por_dia` da vaga que sobra). Força de trabalho = moradores vezes
+  `fracao_que_trabalha`; empregados = mínimo entre força de trabalho e vagas.
+- Demanda, de -1 a 1: moradia sobe com vaga livre e cai com desemprego;
+  comércio sobe com falta de loja para os moradores e com desemprego;
+  indústria sobe com a parte das vagas que a força de trabalho quer na
+  indústria e com desemprego. Imposto acima do padrão tira demanda por ponto.
+  Divisores têm mínimo (`escala_minima`) para cidade pequena não oscilar.
+- Crescimento por dia = demanda positiva vezes
+  `predios_por_dia_com_demanda_cheia`, com a fração guardada para o dia
+  seguinte.
+- Receita do mês: domicílio ocupado e vaga preenchida (na proporção de
+  empregados por vaga) vezes a renda tributável vezes o imposto da zona.
+  Despesa: manutenção por metro de estrada e por prédio. O saldo entra no
+  caixa na virada do mês.
+- Falência: caixa negativo no fechamento conta um mês no vermelho; com
+  `meses_no_vermelho` seguidos, o tempo para e só comando de depuração passa
+  até carregar um save. Caixa negativo já bloqueia qualquer construção (o
+  custo não cabe).
+
 **Utilidades e serviços (M4).** Energia e água **pela rede de estradas**:
 usina e estação de água atendem os prédios do mesmo componente conexo do
 grafo, até a capacidade, do mais perto (BFS) para o mais longe. Escolhi isso
@@ -419,14 +443,14 @@ cada marco ter número, não impressão.
 
 | Ferramenta | Nasce no | O que faz |
 |---|---|---|
-| Categorias de log | M0 (cada marco cria a sua) | `LogCity`, `LogRoads`, `LogZoning`, `LogEconomy`, `LogServices`, `LogTraffic`, `LogCitySave` |
+| Categorias de log | M0 (cada marco cria a sua) | `LogCity`, `LogRoads`, `LogZoning`, `LogEconomy`, `LogServices`, `LogTraffic`, `LogCitySave` (até o M3 existem as cinco primeiras e a de save) |
 | Comandos `quadra.*` | M0 a infraestrutura; cada comando no marco do sistema dele | ver lista abaixo |
 | Overlay de debug | M0 | painel de texto com números da simulação, liga e desliga por tecla (F3) e comando |
 | Despejo de estado | M0 | `quadra.Estado` no log; `quadra.Estado arquivo` grava JSON em `Saved/QuadraDebug/` |
 | Automation Spec | M0 | `Quadra.Sim.*` para lógica, `Quadra.Jogo.*` para o que precisa de mundo |
 | `Ferramentas\testar.ps1` | M0 | roda os testes sem tela (`-nullrhi`), lê o relatório JSON, sai com erro se algo falhou |
 | `Ferramentas\compilar.ps1` | M0 | compila, conta warnings do nosso código e compara com `Ferramentas\warnings-base.txt` (regra "sem warnings novos"; `-Limpo` recompila todos os arquivos dos módulos), e contorna o Smart App Control (seção 12) |
-| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`) com `-QuadraTeste=hud\|camera\|fps\|estradas\|zonas`, tira fotos, confere o roteiro e mede fps; `-Comandos` passa comandos de console para testar hipótese sem recompilar |
+| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`) com `-QuadraTeste=hud\|camera\|fps\|estradas\|zonas\|economia`, tira fotos, confere o roteiro e mede fps; `-Comandos` passa comandos de console para testar hipótese sem recompilar |
 
 Comandos, cada um no marco em que o sistema existe:
 
@@ -438,7 +462,8 @@ Comandos, cada um no marco em que o sistema existe:
   `-QuadraTeste=estradas`
 - M2: `quadra.Zona <zona|apagar> x1 y1 x2 y2`, `quadra.CrescerPredios <n> [zona]`;
   roteiro de fotos `-QuadraTeste=zonas`
-- M3: `quadra.Cidadaos <n>` (agregados), `quadra.AvancarDias <n>`
+- M3: `quadra.Cidadaos <n>` (agregados), `quadra.AvancarDias <n>`,
+  `quadra.Imposto <zona> <percentual>`; roteiro de fotos `-QuadraTeste=economia`
 - M4: `quadra.Cobertura <servico>`
 - M5: `quadra.Veiculos <n>`, `quadra.Rota x1 y1 x2 y2`
 - M6: `quadra.Overlay <mapa>`, `quadra.Populacao <n>`

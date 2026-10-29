@@ -252,7 +252,8 @@ void FBuildingSet::WriteState(FArchive& Ar) const
 	{
 		int32 I = Index;
 		int32 Type = Building.Type;
+		int32 Occupants = Building.Occupants;
 		TArray<int32> Cells = Building.Cells;
-		Ar << I << Type << Cells;
+		Ar << I << Type << Occupants << Cells;
 	});
 }

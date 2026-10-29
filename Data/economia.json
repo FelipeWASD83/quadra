@@ -1,0 +1,27 @@
+{
+	"populacao": {
+		"pessoas_por_domicilio": 2.6,
+		"fracao_que_trabalha": 0.55,
+		"mudanca_por_dia": 0.2
+	},
+	"demanda": {
+		"base": { "moradia": 0.35, "comercio": 0.0, "industria": 0.15 },
+		"peso_vagas_livres": 1.2,
+		"peso_desemprego": 1.2,
+		"moradores_por_vaga_comercial": 5,
+		"fracao_das_vagas_na_industria": 0.6,
+		"escala_minima": 20,
+		"predios_por_dia_com_demanda_cheia": 6
+	},
+	"impostos": {
+		"padrao_percentual": 9,
+		"minimo_percentual": 0,
+		"maximo_percentual": 29,
+		"renda_tributavel_por_domicilio_mes": 150,
+		"renda_tributavel_por_vaga_mes": 100,
+		"efeito_na_demanda_por_ponto": 0.03
+	},
+	"falencia": {
+		"meses_no_vermelho": 3
+	}
+}

@@ -31,8 +31,14 @@ private:
 	TSharedRef<SWidget> MakeButton(const FString& Label, TFunction<bool()> IsActive, TFunction<void()> OnClick);
 	TSharedRef<SWidget> MakeSpeedButtons();
 	TSharedRef<SWidget> MakeToolButtons();
+	/** Barras R, C e I: sobem com demanda positiva, descem com negativa. */
+	TSharedRef<SWidget> MakeDemandBars();
+	TSharedRef<SWidget> MakeBudgetPanel();
+	void ChangeTax(int32 Zone, int32 Delta);
 
 	FText MoneyText() const;
+	FText BudgetSummaryText() const;
+	FText BankruptText() const;
 	FText PopulationText() const;
 	FText DateText() const;
 	FText ToolStatusText() const;
@@ -50,6 +56,8 @@ private:
 	int32 FontSize = 15;
 
 	FSlateRoundedBoxBrush PanelBrush = FSlateRoundedBoxBrush(FLinearColor::Black, 6.f);
+	FSlateRoundedBoxBrush BarBrush = FSlateRoundedBoxBrush(FLinearColor::White, 2.f);
+	TArray<FLinearColor> ZoneColors;
 	FButtonStyle ButtonStyle;
 	mutable double SmoothedFrameSeconds = 1.0 / 60.0;
 };

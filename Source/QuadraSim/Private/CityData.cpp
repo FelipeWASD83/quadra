@@ -9,6 +9,8 @@ namespace
 	const TCHAR* RoadsFile = TEXT("estradas.json");
 	const TCHAR* ZonesFile = TEXT("zonas.json");
 	const TCHAR* BuildingsFile = TEXT("predios.json");
+	const TCHAR* EconomyFile = TEXT("economia.json");
+	const TCHAR* RoleIds[ZoneRoleCount] = { TEXT("moradia"), TEXT("comercio"), TEXT("industria") };
 
 	void ReadSpeeds(FDataReader& R, const TSharedPtr<FJsonObject>& Time, FGeneralConfig& Out)
 	{
@@ -247,17 +249,40 @@ bool FCityData::ParseZones(const FString& Text, FZonesConfig& Out, TArray<FStrin
 				R.Error(ItemPath, TEXT("esperado objeto"));
 				continue;
 			}
-			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("predios_por_dia") });
+			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("papel") });
 			FZoneType Type;
 			R.String(Item, ItemPath, TEXT("id"), Type.Id);
 			R.String(Item, ItemPath, TEXT("nome"), Type.Name);
-			R.Integer32(Item, ItemPath, TEXT("predios_por_dia"), 0, 1000, Type.BuildingsPerDay);
+			FString Role;
+			if (R.String(Item, ItemPath, TEXT("papel"), Role))
+			{
+				int32 Found = INDEX_NONE;
+				for (int32 k = 0; k < ZoneRoleCount; ++k)
+				{
+					Found = Role == RoleIds[k] ? k : Found;
+				}
+				if (Found == INDEX_NONE)
+				{
+					R.Error(FDataReader::Join(ItemPath, TEXT("papel")), FString::Printf(TEXT("\"%s\" não é moradia, comercio nem industria"), *Role));
+				}
+				else
+				{
+					Type.Role = static_cast<EZoneRole>(Found);
+				}
+			}
 			if (!Type.Id.IsEmpty() && Config.FindType(Type.Id) != INDEX_NONE)
 			{
 				R.Error(FDataReader::Join(ItemPath, TEXT("id")), FString::Printf(TEXT("id repetido \"%s\""), *Type.Id));
 				continue;
 			}
 			Config.Types.Add(Type);
+		}
+	}
+	for (int32 k = 0; k < ZoneRoleCount && Config.Types.Num() > 0; ++k)
+	{
+		if (!Config.Types.ContainsByPredicate([k](const FZoneType& Type) { return static_cast<int32>(Type.Role) == k; }))
+		{
+			R.Error(TEXT("zonas"), FString::Printf(TEXT("nenhuma zona com papel \"%s\" (a demanda precisa dos três)"), RoleIds[k]));
 		}
 	}
 
@@ -294,7 +319,7 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 				continue;
 			}
 			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("zona"), TEXT("nivel"), TEXT("largura_celulas"),
-				TEXT("profundidade_celulas"), TEXT("altura_m"), TEXT("domicilios"), TEXT("vagas") });
+				TEXT("profundidade_celulas"), TEXT("altura_m"), TEXT("domicilios"), TEXT("vagas"), TEXT("manutencao_mes") });
 			FBuildingType Type;
 			FString ZoneId;
 			R.String(Item, ItemPath, TEXT("id"), Type.Id);
@@ -305,6 +330,7 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 			R.Number(Item, ItemPath, TEXT("altura_m"), 1.0, 500.0, Type.HeightM);
 			R.Integer32(Item, ItemPath, TEXT("domicilios"), 0, 100000, Type.Households);
 			R.Integer32(Item, ItemPath, TEXT("vagas"), 0, 100000, Type.Jobs);
+			R.Number(Item, ItemPath, TEXT("manutencao_mes"), 0.0, 1000000.0, Type.UpkeepPerMonth);
 			if (R.String(Item, ItemPath, TEXT("zona"), ZoneId))
 			{
 				Type.Zone = Zones.FindType(ZoneId);
@@ -344,6 +370,83 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 	return true;
 }
 
+bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FString>& OutErrors)
+{
+	FDataReader R(EconomyFile, OutErrors);
+	const TSharedPtr<FJsonObject> Root = R.ParseText(Text);
+	if (!Root.IsValid())
+	{
+		return false;
+	}
+	R.OnlyFields(Root, TEXT(""), { TEXT("populacao"), TEXT("demanda"), TEXT("impostos"), TEXT("falencia") });
+	FEconomyConfig C;
+
+	TSharedPtr<FJsonObject> Population;
+	if (R.Object(Root, TEXT(""), TEXT("populacao"), Population))
+	{
+		const FString P = TEXT("populacao");
+		R.OnlyFields(Population, P, { TEXT("pessoas_por_domicilio"), TEXT("fracao_que_trabalha"), TEXT("mudanca_por_dia") });
+		R.Number(Population, P, TEXT("pessoas_por_domicilio"), 0.5, 20.0, C.PeoplePerHousehold);
+		R.Number(Population, P, TEXT("fracao_que_trabalha"), 0.0, 1.0, C.WorkingShare);
+		R.Number(Population, P, TEXT("mudanca_por_dia"), 0.001, 1.0, C.MoveInPerDay);
+	}
+
+	TSharedPtr<FJsonObject> Demand;
+	if (R.Object(Root, TEXT(""), TEXT("demanda"), Demand))
+	{
+		const FString P = TEXT("demanda");
+		R.OnlyFields(Demand, P, { TEXT("base"), TEXT("peso_vagas_livres"), TEXT("peso_desemprego"), TEXT("moradores_por_vaga_comercial"),
+			TEXT("fracao_das_vagas_na_industria"), TEXT("escala_minima"), TEXT("predios_por_dia_com_demanda_cheia") });
+		TSharedPtr<FJsonObject> Base;
+		if (R.Object(Demand, P, TEXT("base"), Base))
+		{
+			R.OnlyFields(Base, TEXT("demanda.base"), { RoleIds[0], RoleIds[1], RoleIds[2] });
+			for (int32 k = 0; k < ZoneRoleCount; ++k)
+			{
+				R.Number(Base, TEXT("demanda.base"), RoleIds[k], -1.0, 1.0, C.DemandBase[k]);
+			}
+		}
+		R.Number(Demand, P, TEXT("peso_vagas_livres"), 0.0, 10.0, C.FreeJobsWeight);
+		R.Number(Demand, P, TEXT("peso_desemprego"), 0.0, 10.0, C.UnemploymentWeight);
+		R.Number(Demand, P, TEXT("moradores_por_vaga_comercial"), 0.5, 100.0, C.ResidentsPerCommercialJob);
+		R.Number(Demand, P, TEXT("fracao_das_vagas_na_industria"), 0.0, 1.0, C.IndustryShareOfJobs);
+		R.Number(Demand, P, TEXT("escala_minima"), 1.0, 100000.0, C.MinScale);
+		R.Number(Demand, P, TEXT("predios_por_dia_com_demanda_cheia"), 0.0, 1000.0, C.BuildingsPerDayAtFullDemand);
+	}
+
+	TSharedPtr<FJsonObject> Taxes;
+	if (R.Object(Root, TEXT(""), TEXT("impostos"), Taxes))
+	{
+		const FString P = TEXT("impostos");
+		R.OnlyFields(Taxes, P, { TEXT("padrao_percentual"), TEXT("minimo_percentual"), TEXT("maximo_percentual"),
+			TEXT("renda_tributavel_por_domicilio_mes"), TEXT("renda_tributavel_por_vaga_mes"), TEXT("efeito_na_demanda_por_ponto") });
+		R.Integer32(Taxes, P, TEXT("minimo_percentual"), 0, 100, C.MinTax);
+		R.Integer32(Taxes, P, TEXT("maximo_percentual"), 0, 100, C.MaxTax);
+		R.Integer32(Taxes, P, TEXT("padrao_percentual"), 0, 100, C.DefaultTax);
+		R.Number(Taxes, P, TEXT("renda_tributavel_por_domicilio_mes"), 0.0, 1000000.0, C.TaxableIncomePerHousehold);
+		R.Number(Taxes, P, TEXT("renda_tributavel_por_vaga_mes"), 0.0, 1000000.0, C.TaxableIncomePerJob);
+		R.Number(Taxes, P, TEXT("efeito_na_demanda_por_ponto"), 0.0, 1.0, C.DemandPerTaxPoint);
+		if (C.MinTax > C.DefaultTax || C.DefaultTax > C.MaxTax)
+		{
+			R.Error(TEXT("impostos.padrao_percentual"), TEXT("precisa ficar entre o mínimo e o máximo"));
+		}
+	}
+
+	TSharedPtr<FJsonObject> Bankruptcy;
+	if (R.Object(Root, TEXT(""), TEXT("falencia"), Bankruptcy))
+	{
+		R.OnlyFields(Bankruptcy, TEXT("falencia"), { TEXT("meses_no_vermelho") });
+		R.Integer32(Bankruptcy, TEXT("falencia"), TEXT("meses_no_vermelho"), 1, 120, C.BankruptMonths);
+	}
+
+	if (R.ErrorCount() > 0)
+	{
+		return false;
+	}
+	Out = C;
+	return true;
+}
+
 bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors)
 {
 	const int32 ErrorsBefore = OutErrors.Num();
@@ -378,6 +481,12 @@ bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArr
 		{
 			ParseBuildings(BuildingsText, Loaded.Zones, Loaded.Buildings, OutErrors);
 		}
+	}
+
+	FString EconomyText;
+	if (ReadFile(EconomyFile, EconomyText))
+	{
+		ParseEconomy(EconomyText, Loaded.Economy, OutErrors);
 	}
 
 	if (OutErrors.Num() > ErrorsBefore)

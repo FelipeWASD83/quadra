@@ -78,13 +78,22 @@ struct FRoadsConfig
 	}
 };
 
+/** O que a zona é para a economia: as fórmulas da demanda trabalham por papel. */
+enum class EZoneRole : uint8
+{
+	Housing,
+	Commerce,
+	Industry,
+	Count
+};
+constexpr int32 ZoneRoleCount = static_cast<int32>(EZoneRole::Count);
+
 /** Um tipo de zona do zonas.json. */
 struct FZoneType
 {
 	FString Id;
 	FString Name;
-	/** Demanda provisória do M2 (prédios novos por dia); o M3 troca pela demanda de verdade. */
-	int32 BuildingsPerDay = 0;
+	EZoneRole Role = EZoneRole::Housing;
 };
 
 /** Data/zonas.json */
@@ -111,12 +120,40 @@ struct FBuildingType
 	double HeightM = 6.0;
 	int32 Households = 0;
 	int32 Jobs = 0;
+	double UpkeepPerMonth = 0.0;
 };
 
 /** Data/predios.json */
 struct FBuildingsConfig
 {
 	TArray<FBuildingType> Types;
+};
+
+/** Data/economia.json */
+struct FEconomyConfig
+{
+	double PeoplePerHousehold = 2.6;
+	double WorkingShare = 0.55;
+	/** Fração da vaga livre de moradia que é ocupada por dia. */
+	double MoveInPerDay = 0.2;
+
+	double DemandBase[ZoneRoleCount] = { 0.35, 0.0, 0.15 };
+	double FreeJobsWeight = 1.0;
+	double UnemploymentWeight = 1.0;
+	double ResidentsPerCommercialJob = 5.0;
+	double IndustryShareOfJobs = 0.6;
+	/** Divisor mínimo das contas de demanda, para cidade minúscula não oscilar de -1 a 1. */
+	double MinScale = 20.0;
+	double BuildingsPerDayAtFullDemand = 6.0;
+
+	int32 DefaultTax = 9;
+	int32 MinTax = 0;
+	int32 MaxTax = 29;
+	double TaxableIncomePerHousehold = 400.0;
+	double TaxableIncomePerJob = 300.0;
+	double DemandPerTaxPoint = 0.03;
+
+	int32 BankruptMonths = 3;
 };
 
 /**
@@ -129,6 +166,7 @@ struct QUADRASIM_API FCityData
 	FRoadsConfig Roads;
 	FZonesConfig Zones;
 	FBuildingsConfig Buildings;
+	FEconomyConfig Economy;
 
 	/** Carrega os JSON da simulação de uma pasta. Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors);
@@ -140,4 +178,5 @@ struct QUADRASIM_API FCityData
 	static bool ParseZones(const FString& Text, FZonesConfig& Out, TArray<FString>& OutErrors);
 	/** Os prédios apontam para zonas pelo id, então precisam do zonas.json já lido. */
 	static bool ParseBuildings(const FString& Text, const FZonesConfig& Zones, FBuildingsConfig& Out, TArray<FString>& OutErrors);
+	static bool ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FString>& OutErrors);
 };

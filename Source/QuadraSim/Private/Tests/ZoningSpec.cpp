@@ -172,7 +172,7 @@ void FQuadraZoningSpec::Define()
 			ExpectClean();
 		});
 
-		It(TEXT("a virada do dia faz crescer pela demanda provisória"), [this]()
+		It(TEXT("a virada do dia faz crescer pela demanda"), [this]()
 		{
 			Road(FVector2D(-80, 0), FVector2D(80, 0));
 			Paint(FVector2D(-90, -50), FVector2D(90, 50), 0);
@@ -180,8 +180,10 @@ void FQuadraZoningSpec::Define()
 			{
 				Sim->Step();
 			}
+			// Cidade vazia: só a demanda base de moradia, vezes o ritmo de demanda cheia.
 			const int32 Grown = Sim->GetBuildings().Num();
-			TestTrue(FString::Printf(TEXT("cresceu até o limite do dia (%d)"), Grown), Grown > 0 && Grown <= Data.Zones.Types[0].BuildingsPerDay);
+			const int32 Limit = FMath::CeilToInt32(Data.Economy.DemandBase[0] * Data.Economy.BuildingsPerDayAtFullDemand);
+			TestTrue(FString::Printf(TEXT("cresceu até o limite do dia (%d de %d)"), Grown, Limit), Grown > 0 && Grown <= Limit);
 		});
 
 		It(TEXT("o crescimento é determinístico"), [this]()

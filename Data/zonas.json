@@ -4,17 +4,17 @@
 		{
 			"id": "residencial",
 			"nome": "Residencial",
-			"predios_por_dia": 3
+			"papel": "moradia"
 		},
 		{
 			"id": "comercial",
 			"nome": "Comercial",
-			"predios_por_dia": 1
+			"papel": "comercio"
 		},
 		{
 			"id": "industrial",
 			"nome": "Industrial",
-			"predios_por_dia": 1
+			"papel": "industria"
 		}
 	]
 }

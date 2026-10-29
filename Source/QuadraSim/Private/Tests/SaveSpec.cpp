@@ -55,7 +55,7 @@ void FQuadraSaveSpec::Define()
 	{
 		FString Error;
 		TestTrue(FString::Printf(TEXT("leu o save (%s)"), *Error), QuadraSave::Read(*Fresh, Bytes, Error));
-		TestEqual(TEXT("hash"), Fresh->ComputeStateHash(), Played->ComputeStateHash());
+		TestEqual(TEXT("hash do que o save guarda"), QuadraSave::HashState(*Fresh), QuadraSave::HashState(*Played));
 		TestEqual(TEXT("dinheiro"), Fresh->GetMoney(), int64(679));
 		TestEqual(TEXT("passo"), Fresh->GetClock().GetStepIndex(), int64(37));
 		TestEqual(TEXT("dia"), Fresh->GetClock().GetDayIndex(), int64(3));
@@ -109,7 +109,7 @@ void FQuadraSaveSpec::Define()
 
 		FString Error;
 		TestTrue(FString::Printf(TEXT("leu com seção extra (%s)"), *Error), QuadraSave::Read(*Fresh, Bytes, Error));
-		TestEqual(TEXT("hash"), Fresh->ComputeStateHash(), Played->ComputeStateHash());
+		TestEqual(TEXT("hash do que o save guarda"), QuadraSave::HashState(*Fresh), QuadraSave::HashState(*Played));
 	});
 
 	It(TEXT("grava e lê de arquivo"), [this]()
@@ -118,7 +118,7 @@ void FQuadraSaveSpec::Define()
 		FString Error;
 		TestTrue(FString::Printf(TEXT("gravou (%s)"), *Error), QuadraSave::SaveToFile(*Played, TEXT("1.2.3"), Path, Error));
 		TestTrue(FString::Printf(TEXT("leu (%s)"), *Error), QuadraSave::LoadFromFile(*Fresh, Path, Error));
-		TestEqual(TEXT("hash"), Fresh->ComputeStateHash(), Played->ComputeStateHash());
+		TestEqual(TEXT("hash do que o save guarda"), QuadraSave::HashState(*Fresh), QuadraSave::HashState(*Played));
 		IFileManager::Get().Delete(*Path);
 	});
 }

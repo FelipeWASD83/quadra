@@ -10,7 +10,7 @@ const TCHAR* QuadraActionId(EQuadraAction Action)
 		TEXT("girar_com_mouse"), TEXT("confirmar"), TEXT("cancelar"),
 		TEXT("ferramenta_selecionar"), TEXT("ferramenta_estrada"), TEXT("ferramenta_zona"), TEXT("ferramenta_demolir"),
 		TEXT("proximo_tipo"), TEXT("alternar_curva"),
-		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay")
+		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay"), TEXT("orcamento")
 	};
 	return Ids[static_cast<int32>(Action)];
 }

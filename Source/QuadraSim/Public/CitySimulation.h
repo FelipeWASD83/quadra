@@ -7,6 +7,7 @@
 #include "RoadGraph.h"
 #include "ZoneGrid.h"
 #include "BuildingSet.h"
+#include "Economy.h"
 #include "Math/RandomStream.h"
 
 class FJsonObject;
@@ -59,8 +60,9 @@ public:
 
 	int64 GetMoney() const { return Money; }
 	void AddMoney(int64 Amount);
-	/** A população de verdade nasce no M3; até lá a cidade não tem morador. */
-	int64 GetPopulation() const { return 0; }
+	int64 GetPopulation() const { return Economy.GetStats().Residents; }
+	const FEconomy& GetEconomy() const { return Economy; }
+	FEconomy& GetEconomyMutable() { return Economy; }
 
 	int32 GetPendingCount() const { return Pending.Num(); }
 	int64 GetAppliedCount() const { return AppliedCount; }
@@ -90,6 +92,7 @@ private:
 	FRoadGraph Roads;
 	FZoneGrid Zones;
 	FBuildingSet Buildings;
+	FEconomy Economy;
 	int64 Money = 0;
 	FRandomStream Random;
 

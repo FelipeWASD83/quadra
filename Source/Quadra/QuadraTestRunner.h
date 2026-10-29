@@ -33,6 +33,7 @@ private:
 	void TickFps(float DeltaSeconds);
 	void TickRoads();
 	void TickZones();
+	void TickEconomy();
 	void Console(const TCHAR* Command) const;
 	void CheckGraph(const TCHAR* When) const;
 
@@ -58,6 +59,7 @@ private:
 	int32 BuiltEdgesBefore = 0;
 	int32 BuildingsBefore = 0;
 	int32 ZonedBefore = 0;
+	double DemandBefore = 0.0;
 
 	TArray<float> FrameSeconds;
 	TArray<float> GameThreadMs;

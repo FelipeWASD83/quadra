@@ -5,9 +5,9 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 1.2.0: **M0 (base), M1 (estradas, com curvas) e M2 (zoneamento) feitos**.
-Ele rodou o M0 e o M1 ("funcionou, mas precisa de muito acabamento"); o M2
-espera o teste dele, e o M3 só começa depois que ele confirmar. Marcos e
+Versão 1.3.0: **M0 a M3 feitos** (base, estradas com curvas, zoneamento,
+população e economia). Ele testou até o M2; o M3 espera o teste dele, e o M4
+só começa depois que ele confirmar. Marcos e
 tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 
 ## Regras do projeto (pedidas por ele)
@@ -67,6 +67,9 @@ tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 - **Malha de estrada:** triângulos em ordem anti-horária vista de cima. Na
   ordem contrária a face fica de costas e o `M_Vertice` (dos dois lados) deixa
   tudo preto.
+- **Teste de save compara `QuadraSave::HashState`** (só o que o save guarda),
+  não o hash do estado inteiro: até o M7 o save não leva estradas, zonas,
+  prédios nem economia.
 - `Content/` é gerado e fica fora do git.
 
 ## Código
@@ -74,7 +77,8 @@ tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 `Source/QuadraSim`: `FDataReader` (leitor de JSON com validação), `FCityData`,
 `FCityClock`, `FCitySimulation`, comandos (`CityCommands`, `RoadCommands`), save
 (`CitySave`), estradas (`RoadGraph`, `RoadPlanner`, `RoadGeometry`), zonas e
-prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), testes em
+prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), população e dinheiro
+(`Economy`, `EconomyCommands`), testes em
 `Private/Tests` com dados próprios em `Tests/Dados`.
 
 `Source/Quadra`: `UQuadraCitySubsystem` (dono da simulação), `QuadraConfig`
@@ -84,6 +88,6 @@ prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), testes em
 `AQuadraRoadRenderer` + `QuadraRoadMesh` (malha das estradas em pedaços, prévia, grafo cru),
 `AQuadraZoneRenderer` (células e prédios em instâncias por pedaço), `AQuadraHUD` +
 `SQuadraHud` (Slate), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia`), testes em `Tests/`.
 
 Versão em `Config/DefaultGame.ini` (`ProjectVersion`) e no `CHANGELOG.md`.

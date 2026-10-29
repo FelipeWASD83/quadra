@@ -4,6 +4,7 @@
 #include "QuadraSimLog.h"
 #include "RoadCommands.h"
 #include "ZoneCommands.h"
+#include "EconomyCommands.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 
@@ -305,6 +306,51 @@ namespace
 		Report(true, TEXT("quadra.CrescerPredios: na fila"));
 	}
 
+	void Residents(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		int32 Count = 0;
+		if (!City || !City->IsReady() || Args.Num() != 1 || !LexTryParseString(Count, *Args[0]) || Count <= 0)
+		{
+			Report(false, TEXT("uso: quadra.Cidadaos <n> (põe até n moradores nas casas com vaga)"));
+			return;
+		}
+		City->Enqueue(MakeUnique<FCmdAddResidents>(Count));
+		Report(true, TEXT("quadra.Cidadaos: na fila"));
+	}
+
+	void AdvanceDays(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		int32 Days = 0;
+		if (!City || !City->IsReady() || Args.Num() != 1 || !LexTryParseString(Days, *Args[0]) || Days <= 0)
+		{
+			Report(false, TEXT("uso: quadra.AvancarDias <n> (roda n dias de simulação agora)"));
+			return;
+		}
+		City->Enqueue(MakeUnique<FCmdAdvanceDays>(Days));
+		Report(true, TEXT("quadra.AvancarDias: na fila"));
+	}
+
+	void Tax(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		int32 Percent = 0;
+		if (!City || !City->IsReady() || Args.Num() != 2 || !LexTryParseString(Percent, *Args[1]))
+		{
+			Report(false, TEXT("uso: quadra.Imposto <zona> <percentual>"));
+			return;
+		}
+		const int32 Zone = City->GetSim().GetData().Zones.FindType(Args[0]);
+		if (Zone == INDEX_NONE)
+		{
+			Report(false, FString::Printf(TEXT("quadra.Imposto: zona \"%s\" não existe"), *Args[0]));
+			return;
+		}
+		City->Enqueue(MakeUnique<FCmdSetTax>(Zone, Percent));
+		Report(true, TEXT("quadra.Imposto: na fila"));
+	}
+
 	FAutoConsoleCommandWithWorldAndArgs CmdMoney(TEXT("quadra.Dinheiro"),
 		TEXT("quadra.Dinheiro <valor>: põe (ou tira, se negativo) dinheiro do caixa, pela fila de comandos."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Money));
@@ -341,6 +387,15 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdGrow(TEXT("quadra.CrescerPredios"),
 		TEXT("quadra.CrescerPredios <n> [zona]: força o crescimento de até n prédios de nível 1 em cada zona (ou só na zona dada)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Grow));
+	FAutoConsoleCommandWithWorldAndArgs CmdResidents(TEXT("quadra.Cidadaos"),
+		TEXT("quadra.Cidadaos <n>: põe até n moradores de uma vez nas casas com vaga (população agregada)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Residents));
+	FAutoConsoleCommandWithWorldAndArgs CmdAdvanceDays(TEXT("quadra.AvancarDias"),
+		TEXT("quadra.AvancarDias <n>: roda n dias de simulação agora (mudança, crescimento, orçamento)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&AdvanceDays));
+	FAutoConsoleCommandWithWorldAndArgs CmdTax(TEXT("quadra.Imposto"),
+		TEXT("quadra.Imposto <zona> <percentual>: muda o imposto da zona (limites no economia.json)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Tax));
 	FAutoConsoleCommandWithWorldAndArgs CmdReload(TEXT("quadra.RecarregarDados"),
 		TEXT("quadra.RecarregarDados: relê os JSON de Data/ sem fechar o jogo; com erro, nada muda."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Reload));

@@ -21,6 +21,8 @@ struct FBuilding
 	double WidthM = 8.0;
 	double DepthM = 8.0;
 	double HeightM = 6.0;
+	/** Moradores (prédio residencial); nasce vazio e enche aos poucos. */
+	int32 Occupants = 0;
 	bool bAlive = false;
 };
 
@@ -44,6 +46,13 @@ public:
 	void Relink(FZoneGrid& Zones, const TArray<FRemovedZoneCell>& Removed);
 
 	void Remove(int32 Building, FZoneGrid& Zones);
+	void SetOccupants(int32 Building, int32 Count)
+	{
+		if (IsAlive(Building))
+		{
+			Buildings[Building].Occupants = FMath::Max(0, Count);
+		}
+	}
 
 	bool IsAlive(int32 Building) const { return Buildings.IsValidIndex(Building) && Buildings[Building].bAlive; }
 	const FBuilding& Get(int32 Building) const { return Buildings[Building]; }

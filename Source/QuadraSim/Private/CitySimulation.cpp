@@ -19,6 +19,8 @@ void FCitySimulation::StartNew(const FCityData& InData)
 	Buildings.Reset();
 	Money = Data.General.StartMoney;
 	Random.Initialize(Data.General.Seed);
+	Economy.Reset(Data, Clock.GetDate());
+	Economy.Refresh(Buildings, Roads, Data);
 	Pending.Reset();
 	AppliedCount = 0;
 	RejectedCount = 0;
@@ -32,12 +34,19 @@ void FCitySimulation::ReplaceData(const FCityData& InData)
 	Clock.Configure(Data.General);
 	// A célula do índice espacial só muda numa partida nova; a amostra de curva vale para as próximas curvas.
 	Roads.SetCurveSample(Data.Roads.Rules.CurveSampleM);
+	Economy.OnDataChanged(Data);
+	Economy.Refresh(Buildings, Roads, Data);
 }
 
 int32 FCitySimulation::Advance(double RealSeconds)
 {
 	// Entre quadros é sempre fronteira de passo, inclusive pausado: dá para construir com o jogo parado.
 	ApplyPendingCommands();
+	if (Economy.IsBankrupt())
+	{
+		// Partida encerrada: o tempo não anda mais (carregar um save recomeça).
+		return 0;
+	}
 	const int32 Steps = Clock.ConsumeRealTime(RealSeconds);
 	for (int32 i = 0; i < Steps; ++i)
 	{
@@ -57,11 +66,7 @@ void FCitySimulation::Step()
 
 void FCitySimulation::OnNewDay()
 {
-	// Demanda provisória do M2: um número fixo de prédios por dia em cada zona (o M3 troca pela demanda RCI).
-	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
-	{
-		Buildings.Grow(Zones, Data, Random, Zone, Data.Zones.Types[Zone].BuildingsPerDay);
-	}
+	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money);
 }
 
 void FCitySimulation::SyncZones()
@@ -81,6 +86,10 @@ void FCitySimulation::Enqueue(TUniquePtr<FCityCommand> Command)
 
 FCommandResult FCitySimulation::Preview(const FCityCommand& Command) const
 {
+	if (Economy.IsBankrupt() && !Command.AllowedWhenBankrupt())
+	{
+		return FCommandResult::Fail(TEXT("a cidade faliu; carregue um save para continuar"));
+	}
 	FCommandResult Result = Command.Validate(*this);
 	if (Result.bOk && Result.Cost > 0 && Result.Cost > Money)
 	{
@@ -117,6 +126,8 @@ void FCitySimulation::ApplyPendingCommands()
 		// O próximo comando do lote (pintar zona logo depois de uma estrada) já vê as faixas novas.
 		SyncZones();
 	}
+	// População, demanda e projeção do mês em dia com o que acabou de mudar.
+	Economy.Refresh(Buildings, Roads, Data);
 }
 
 void FCitySimulation::LogCommand(bool bOk, const FString& Text)
@@ -175,6 +186,31 @@ TSharedRef<FJsonObject> FCitySimulation::DumpState() const
 		ZoneState->SetObjectField(Data.Zones.Types[Zone].Id, One);
 	}
 	State->SetObjectField(TEXT("zonas"), ZoneState);
+
+	const FCityStats& Stats = Economy.GetStats();
+	TSharedRef<FJsonObject> EconomyState = MakeShared<FJsonObject>();
+	EconomyState->SetNumberField(TEXT("moradores"), static_cast<double>(Stats.Residents));
+	EconomyState->SetNumberField(TEXT("capacidade_moradia"), static_cast<double>(Stats.HousingCapacity));
+	EconomyState->SetNumberField(TEXT("forca_de_trabalho"), static_cast<double>(Stats.Workforce));
+	EconomyState->SetNumberField(TEXT("vagas"), static_cast<double>(Stats.Jobs));
+	EconomyState->SetNumberField(TEXT("empregados"), static_cast<double>(Stats.Employed));
+	EconomyState->SetNumberField(TEXT("desempregados"), static_cast<double>(Stats.Unemployed));
+	TSharedRef<FJsonObject> DemandState = MakeShared<FJsonObject>();
+	TSharedRef<FJsonObject> TaxState = MakeShared<FJsonObject>();
+	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+	{
+		DemandState->SetNumberField(Data.Zones.Types[Zone].Id, Economy.GetDemand(Zone));
+		TaxState->SetNumberField(Data.Zones.Types[Zone].Id, Economy.GetTax(Zone));
+	}
+	EconomyState->SetObjectField(TEXT("demanda"), DemandState);
+	EconomyState->SetObjectField(TEXT("impostos"), TaxState);
+	EconomyState->SetNumberField(TEXT("receita_mes_projetada"), static_cast<double>(Economy.GetProjection().Income()));
+	EconomyState->SetNumberField(TEXT("despesa_mes_projetada"), static_cast<double>(Economy.GetProjection().Expenses()));
+	EconomyState->SetNumberField(TEXT("saldo_ultimo_mes"), static_cast<double>(Economy.GetLastMonth().Balance()));
+	EconomyState->SetNumberField(TEXT("meses_no_vermelho"), Economy.GetMonthsInRed());
+	EconomyState->SetBoolField(TEXT("faliu"), Economy.IsBankrupt());
+	State->SetObjectField(TEXT("economia"), EconomyState);
+
 	State->SetStringField(TEXT("hash"), FString::Printf(TEXT("%08x"), ComputeStateHash()));
 	return State;
 }
@@ -187,12 +223,15 @@ uint32 FCitySimulation::ComputeStateHash() const
 	Roads.WriteState(Writer);
 	Zones.WriteState(Writer);
 	Buildings.WriteState(Writer);
+	Economy.WriteState(Writer);
 	return HashCombine(QuadraSave::HashState(*this), FCrc::MemCrc32(RoadBytes.GetData(), RoadBytes.Num()));
 }
 
 void FCitySimulation::RestoreEconomy(int64 InMoney)
 {
 	Money = InMoney;
+	// O save do M0 só tem o dinheiro: a contagem para a falência recomeça a partir dele.
+	Economy.ResetAfterLoad(Clock.GetDate());
 }
 
 void FCitySimulation::RestoreRandom(int32 InSeed)

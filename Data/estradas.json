@@ -19,7 +19,7 @@
 			"faixas_por_sentido": 1,
 			"velocidade_kmh": 40,
 			"custo_por_m": 12,
-			"manutencao_por_m_mes": 0.08
+			"manutencao_por_m_mes": 0.5
 		},
 		{
 			"id": "avenida",
@@ -28,7 +28,7 @@
 			"faixas_por_sentido": 2,
 			"velocidade_kmh": 60,
 			"custo_por_m": 30,
-			"manutencao_por_m_mes": 0.2
+			"manutencao_por_m_mes": 1.2
 		}
 	],
 	"tipo_inicial": "rua"

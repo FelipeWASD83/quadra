@@ -46,6 +46,9 @@ public:
 	bool IsOverlayVisible() const { return bOverlay; }
 	void SetOverlayVisible(bool bVisible) { bOverlay = bVisible; }
 
+	bool IsBudgetVisible() const { return bBudget; }
+	void SetBudgetVisible(bool bVisible) { bBudget = bVisible; }
+
 	/** quadra.DesenharGrafo: linhas e pontos do grafo cru por cima das estradas. */
 	bool IsGraphDrawn() const { return bDrawGraph; }
 	void SetGraphDrawn(bool bDraw) { bDrawGraph = bDraw; }
@@ -76,6 +79,7 @@ private:
 	int32 LastRunningSpeed = INDEX_NONE;
 	bool bOverlay = false;
 	bool bDrawGraph = false;
+	bool bBudget = false;
 
 	double SimMsSmoothed = 0.0;
 	int32 StepsLastFrame = 0;

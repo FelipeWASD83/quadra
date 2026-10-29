@@ -28,6 +28,8 @@ public:
 	virtual FCommandResult Validate(const FCitySimulation& Sim) const = 0;
 	/** Só é chamado depois de Validate passar e o custo já ter saído do caixa. */
 	virtual void Apply(FCitySimulation& Sim) const = 0;
+	/** Depois da falência só passa comando de depuração. */
+	virtual bool AllowedWhenBankrupt() const { return false; }
 };
 
 /** Depuração (quadra.Dinheiro): põe ou tira dinheiro do caixa. */
@@ -39,6 +41,7 @@ public:
 	virtual FString Describe() const override;
 	virtual FCommandResult Validate(const FCitySimulation& Sim) const override;
 	virtual void Apply(FCitySimulation& Sim) const override;
+	virtual bool AllowedWhenBankrupt() const override { return true; }
 
 private:
 	int64 Amount;

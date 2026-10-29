@@ -1,11 +1,11 @@
 {
 	"tipos": [
-		{ "id": "casa", "nome": "Casa", "zona": "residencial", "nivel": 1, "largura_celulas": 1, "profundidade_celulas": 2, "altura_m": 6, "domicilios": 1, "vagas": 0 },
-		{ "id": "sobrado", "nome": "Sobrado", "zona": "residencial", "nivel": 1, "largura_celulas": 2, "profundidade_celulas": 2, "altura_m": 9, "domicilios": 3, "vagas": 0 },
-		{ "id": "predinho", "nome": "Predinho", "zona": "residencial", "nivel": 1, "largura_celulas": 2, "profundidade_celulas": 3, "altura_m": 14, "domicilios": 8, "vagas": 0 },
-		{ "id": "loja", "nome": "Loja", "zona": "comercial", "nivel": 1, "largura_celulas": 1, "profundidade_celulas": 2, "altura_m": 5, "domicilios": 0, "vagas": 4 },
-		{ "id": "mercado", "nome": "Mercado", "zona": "comercial", "nivel": 1, "largura_celulas": 3, "profundidade_celulas": 3, "altura_m": 7, "domicilios": 0, "vagas": 15 },
-		{ "id": "oficina", "nome": "Oficina", "zona": "industrial", "nivel": 1, "largura_celulas": 2, "profundidade_celulas": 2, "altura_m": 7, "domicilios": 0, "vagas": 8 },
-		{ "id": "galpao", "nome": "Galpão", "zona": "industrial", "nivel": 1, "largura_celulas": 3, "profundidade_celulas": 4, "altura_m": 10, "domicilios": 0, "vagas": 20 }
+		{ "id": "casa", "nome": "Casa", "zona": "residencial", "nivel": 1, "largura_celulas": 1, "profundidade_celulas": 2, "altura_m": 6, "domicilios": 1, "vagas": 0, "manutencao_mes": 0 },
+		{ "id": "sobrado", "nome": "Sobrado", "zona": "residencial", "nivel": 1, "largura_celulas": 2, "profundidade_celulas": 2, "altura_m": 9, "domicilios": 3, "vagas": 0, "manutencao_mes": 0 },
+		{ "id": "predinho", "nome": "Predinho", "zona": "residencial", "nivel": 1, "largura_celulas": 2, "profundidade_celulas": 3, "altura_m": 14, "domicilios": 8, "vagas": 0, "manutencao_mes": 0 },
+		{ "id": "loja", "nome": "Loja", "zona": "comercial", "nivel": 1, "largura_celulas": 1, "profundidade_celulas": 2, "altura_m": 5, "domicilios": 0, "vagas": 4, "manutencao_mes": 0 },
+		{ "id": "mercado", "nome": "Mercado", "zona": "comercial", "nivel": 1, "largura_celulas": 3, "profundidade_celulas": 3, "altura_m": 7, "domicilios": 0, "vagas": 15, "manutencao_mes": 0 },
+		{ "id": "oficina", "nome": "Oficina", "zona": "industrial", "nivel": 1, "largura_celulas": 2, "profundidade_celulas": 2, "altura_m": 7, "domicilios": 0, "vagas": 8, "manutencao_mes": 0 },
+		{ "id": "galpao", "nome": "Galpão", "zona": "industrial", "nivel": 1, "largura_celulas": 3, "profundidade_celulas": 4, "altura_m": 10, "domicilios": 0, "vagas": 20, "manutencao_mes": 0 }
 	]
 }

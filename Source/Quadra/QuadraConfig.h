@@ -28,6 +28,7 @@ enum class EQuadraAction : uint8
 	SpeedUp,
 	SpeedDown,
 	ToggleOverlay,
+	ToggleBudget,
 	Count
 };
 

@@ -79,9 +79,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickZones();
 	}
+	else if (Scene == TEXT("economia"))
+	{
+		TickEconomy();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -400,6 +404,77 @@ void AQuadraTestRunner::TickZones()
 		++Phase;
 	}
 	if (At(16, 7.5)) { Quit(); ++Phase; }
+}
+
+void AQuadraTestRunner::TickEconomy()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (!Pawn || !CitySubsystem || !CitySubsystem->IsReady())
+	{
+		return;
+	}
+	const FCitySimulation& Sim = CitySubsystem->GetSim();
+	const FEconomy& Economy = Sim.GetEconomy();
+
+	if (At(0, 1.0))
+	{
+		Console(TEXT("quadra.Dinheiro 100000"));
+		Console(TEXT("quadra.Estrada -240 -160 240 -160"));
+		Console(TEXT("quadra.Estrada -240 0 240 0"));
+		Console(TEXT("quadra.Estrada -240 160 240 160"));
+		Console(TEXT("quadra.Estrada -160 -240 -160 240"));
+		Console(TEXT("quadra.Estrada 0 -240 0 240 avenida"));
+		Console(TEXT("quadra.Estrada 160 -240 160 240"));
+		Pawn->SetView(FVector2D(0.0, 0.0), 35.0, 520.0);
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		Console(TEXT("quadra.Zona residencial -250 -250 0 250"));
+		Console(TEXT("quadra.Zona comercial 0 -250 250 0"));
+		Console(TEXT("quadra.Zona industrial 0 0 250 250"));
+		++Phase;
+	}
+	if (At(2, 1.5))
+	{
+		Console(TEXT("quadra.AvancarDias 90"));
+		++Phase;
+	}
+	if (At(3, 2.0))
+	{
+		const FCityStats& S = Economy.GetStats();
+		Check(S.Residents > 0 && S.Employed > 0, FString::Printf(TEXT("a cidade cresceu sozinha em 90 dias: %lld moradores, %lld empregados de %lld vagas, %d prédios (R %d, C %d, I %d)"),
+			S.Residents, S.Employed, S.Jobs, Sim.GetBuildings().Num(), Sim.GetBuildings().CountInZone(0), Sim.GetBuildings().CountInZone(1), Sim.GetBuildings().CountInZone(2)));
+		Check(Economy.GetLastMonth().Month > 0 && Economy.GetLastMonth().Income() > 0, FString::Printf(TEXT("o mês fechou com receita (%lld) e despesa (%lld)"),
+			Economy.GetLastMonth().Income(), Economy.GetLastMonth().Expenses()));
+		CheckGraph(TEXT("depois de 90 dias"));
+		CitySubsystem->SetBudgetVisible(true);
+		DemandBefore = Economy.GetDemand(0);
+		++Phase;
+	}
+	if (At(4, 2.6)) { Photo(TEXT("economia")); ++Phase; }
+	if (At(5, 2.7)) { Console(TEXT("quadra.Imposto residencial 25")); ++Phase; }
+	if (At(6, 3.0))
+	{
+		Check(Economy.GetTax(0) == 25 && Economy.GetDemand(0) < DemandBefore,
+			FString::Printf(TEXT("imposto residencial em 25%% derrubou a demanda R (%.2f -> %.2f)"), DemandBefore, Economy.GetDemand(0)));
+		++Phase;
+	}
+	if (At(7, 3.5)) { Photo(TEXT("economia-imposto")); ++Phase; }
+	if (At(8, 3.6))
+	{
+		Console(TEXT("quadra.Dinheiro -100000000"));
+		Console(TEXT("quadra.AvancarDias 150"));
+		++Phase;
+	}
+	if (At(9, 4.0))
+	{
+		Check(Economy.IsBankrupt(), FString::Printf(TEXT("a cidade faliu depois de %d meses no vermelho"), Economy.GetMonthsInRed()));
+		++Phase;
+	}
+	if (At(10, 4.6)) { Photo(TEXT("falencia")); ++Phase; }
+	if (At(11, 5.0)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickFps(float DeltaSeconds)

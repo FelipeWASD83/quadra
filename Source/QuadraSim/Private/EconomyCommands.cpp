@@ -1,0 +1,83 @@
+#include "EconomyCommands.h"
+#include "CitySimulation.h"
+#include "QuadraSimLog.h"
+
+namespace
+{
+	/** Dez anos: mais que isso num comando só trava o jogo sem motivo. */
+	constexpr int32 MaxDaysAtOnce = 3650;
+}
+
+FString FCmdSetTax::Describe() const
+{
+	return FString::Printf(TEXT("imposto da zona %d em %d%%"), Zone, Percent);
+}
+
+FCommandResult FCmdSetTax::Validate(const FCitySimulation& Sim) const
+{
+	const FCityData& Data = Sim.GetData();
+	if (!Data.Zones.Types.IsValidIndex(Zone))
+	{
+		return FCommandResult::Fail(TEXT("zona desconhecida"));
+	}
+	if (Percent < Data.Economy.MinTax || Percent > Data.Economy.MaxTax)
+	{
+		return FCommandResult::Fail(FString::Printf(TEXT("o imposto vai de %d%% a %d%%"), Data.Economy.MinTax, Data.Economy.MaxTax));
+	}
+	return FCommandResult::Ok();
+}
+
+void FCmdSetTax::Apply(FCitySimulation& Sim) const
+{
+	Sim.GetEconomyMutable().SetTax(Zone, Percent);
+	UE_LOG(LogEconomy, Log, TEXT("Imposto %s: %d%%"), *Sim.GetData().Zones.Types[Zone].Name, Percent);
+}
+
+FString FCmdAddResidents::Describe() const
+{
+	return FString::Printf(TEXT("pôr %d morador(es)"), Count);
+}
+
+FCommandResult FCmdAddResidents::Validate(const FCitySimulation& Sim) const
+{
+	if (Count <= 0)
+	{
+		return FCommandResult::Fail(TEXT("quantidade precisa ser maior que zero"));
+	}
+	const FCityStats& Stats = Sim.GetEconomy().GetStats();
+	if (Stats.Residents >= Stats.HousingCapacity)
+	{
+		return FCommandResult::Fail(TEXT("não há casa com vaga (zoneie residencial e espere crescer)"));
+	}
+	return FCommandResult::Ok();
+}
+
+void FCmdAddResidents::Apply(FCitySimulation& Sim) const
+{
+	const int32 Placed = Sim.GetEconomyMutable().AddResidents(Sim.GetBuildingsMutable(), Sim.GetData(), Count);
+	UE_LOG(LogEconomy, Log, TEXT("%d morador(es) chegaram de uma vez"), Placed);
+}
+
+FString FCmdAdvanceDays::Describe() const
+{
+	return FString::Printf(TEXT("avançar %d dia(s)"), Days);
+}
+
+FCommandResult FCmdAdvanceDays::Validate(const FCitySimulation& Sim) const
+{
+	if (Days <= 0 || Days > MaxDaysAtOnce)
+	{
+		return FCommandResult::Fail(FString::Printf(TEXT("de 1 a %d dias"), MaxDaysAtOnce));
+	}
+	return FCommandResult::Ok();
+}
+
+void FCmdAdvanceDays::Apply(FCitySimulation& Sim) const
+{
+	const int64 Steps = static_cast<int64>(Days) * Sim.GetClock().GetStepsPerDay();
+	for (int64 i = 0; i < Steps && !Sim.GetEconomy().IsBankrupt(); ++i)
+	{
+		Sim.Step();
+	}
+	UE_LOG(LogEconomy, Log, TEXT("Avançou até %s"), *Sim.GetClock().GetDate().ToString(TEXT("%d/%m/%Y")));
+}

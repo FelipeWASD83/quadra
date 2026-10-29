@@ -2,6 +2,8 @@
 #include "QuadraCitySubsystem.h"
 #include "QuadraFormat.h"
 #include "QuadraPlayerController.h"
+#include "EconomyCommands.h"
+#include "Widgets/Images/SImage.h"
 #include "Misc/App.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
@@ -71,9 +73,37 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 			.Visibility(bReady ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed)
 			+ SVerticalBox::Slot().AutoHeight()
 			[
-				MakePanel(SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[MakeText(Text(&SQuadraHud::MoneyText), 6, true, TextColor)]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[MakeText(Text(&SQuadraHud::PopulationText), 0, false, DimColor)])
+				MakePanel(SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight()
+						[
+							SNew(STextBlock)
+							.Text(Text(&SQuadraHud::MoneyText))
+							.Font(FCoreStyle::GetDefaultFontStyle("Bold", FontSize + 6))
+							.ColorAndOpacity_Lambda([this]() { return FSlateColor(City.IsValid() && City->IsReady() && City->GetSim().GetMoney() < 0 ? ErrorColor : TextColor); })
+						]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[MakeText(Text(&SQuadraHud::PopulationText), 0, false, DimColor)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, Gap, 0.f, 0.f).HAlign(HAlign_Left)
+						[
+							MakeButton(TEXT("Orçamento (B)"),
+								[this]() { return City.IsValid() && City->IsBudgetVisible(); },
+								[this]() { if (City.IsValid()) { City->SetBudgetVisible(!City->IsBudgetVisible()); } })
+						]
+					]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(Gap * 3.f, 0.f, 0.f, 0.f)
+					[
+						bReady ? MakeDemandBars() : SNullWidget::NullWidget
+					])
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, Gap * 2.f, 0.f, 0.f)
+			[
+				SNew(SBox)
+				.Visibility_Lambda([this]() { return City.IsValid() && City->IsBudgetVisible() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+				[
+					bReady ? MakeBudgetPanel() : SNullWidget::NullWidget
+				]
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, Gap * 2.f, 0.f, 0.f)
 			[
@@ -124,7 +154,166 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 				MakePanel(MakeText(Text(&SQuadraHud::ErrorText), 0, false, ErrorColor))
 			]
 		]
+
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(ScreenMargin)
+		[
+			SNew(SBox)
+			.Visibility_Lambda([this]() { return City.IsValid() && City->IsReady() && City->GetSim().GetEconomy().IsBankrupt() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			[
+				MakePanel(MakeText(Text(&SQuadraHud::BankruptText), 4, true, ErrorColor))
+			]
+		]
 	];
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeDemandBars()
+{
+	constexpr float BarWidth = 20.f;
+	constexpr float HalfHeight = 36.f;
+	const FCityData& Data = City->GetSim().GetData();
+	const FQuadraVisualConfig& Visual = City->GetPresentation().Visual;
+	ZoneColors.Reset();
+	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+	{
+		const FLinearColor* Found = Visual.ZoneCellColors.Find(Data.Zones.Types[Zone].Id);
+		ZoneColors.Add(Found ? *Found : FLinearColor::White);
+		auto Height = [this, Zone, HalfHeight](bool bPositive)
+		{
+			const double Demand = City.IsValid() && City->IsReady() ? City->GetSim().GetEconomy().GetDemand(Zone) : 0.0;
+			return FOptionalSize(static_cast<float>(FMath::Max(0.0, bPositive ? Demand : -Demand)) * HalfHeight);
+		};
+		Row->AddSlot().AutoWidth().Padding(Zone > 0 ? Gap : 0.f, 0.f, 0.f, 0.f)
+		[
+			SNew(SOverlay)
+			// Trilho apagado da altura toda, para a barra ser lida como medidor.
+			+ SOverlay::Slot().VAlign(VAlign_Top)
+			[
+				SNew(SBox).WidthOverride(BarWidth).HeightOverride(HalfHeight * 2.f + 2.f)
+				[
+					SNew(SImage).Image(&BarBrush).ColorAndOpacity(FSlateColor(DimColor.CopyWithNewOpacity(0.18f)))
+				]
+			]
+			+ SOverlay::Slot()
+			[
+			SNew(SVerticalBox)
+			// Metade de cima: demanda positiva, cresce para cima a partir do meio.
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SBox).WidthOverride(BarWidth).HeightOverride(HalfHeight).VAlign(VAlign_Bottom)
+				[
+					SNew(SBox).HeightOverride_Lambda([Height]() { return Height(true); })
+					[
+						SNew(SImage).Image(&BarBrush).ColorAndOpacity(FSlateColor(ZoneColors[Zone]))
+					]
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SBox).WidthOverride(BarWidth).HeightOverride(2.f)
+				[
+					SNew(SImage).Image(&BarBrush).ColorAndOpacity(FSlateColor(DimColor))
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SBox).WidthOverride(BarWidth).HeightOverride(HalfHeight).VAlign(VAlign_Top)
+				[
+					SNew(SBox).HeightOverride_Lambda([Height]() { return Height(false); })
+					[
+						SNew(SImage).Image(&BarBrush).ColorAndOpacity(FSlateColor(ZoneColors[Zone] * 0.55f))
+					]
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 0.f)
+			[
+				MakeText(FText::FromString(Data.Zones.Types[Zone].Name.Left(1)), -3, true, DimColor)
+			]
+			]
+		];
+	}
+	return Row;
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeBudgetPanel()
+{
+	const FCityData& Data = City->GetSim().GetData();
+	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, Gap)[MakeText(FText::FromString(TEXT("Orçamento do mês (projeção)")), 0, true, TextColor)];
+	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+	{
+		auto ZoneLine = [this, Zone]()
+		{
+			if (!City.IsValid() || !City->IsReady())
+			{
+				return FText::GetEmpty();
+			}
+			const FCitySimulation& Sim = City->GetSim();
+			const TArray<int64>& Income = Sim.GetEconomy().GetProjection().TaxIncome;
+			return FText::FromString(FString::Printf(TEXT("%s: %s   imposto %d%%"), *Sim.GetData().Zones.Types[Zone].Name,
+				*QuadraFormat::Money(Income.IsValidIndex(Zone) ? Income[Zone] : 0, Sim.GetData().General.Currency), Sim.GetEconomy().GetTax(Zone)));
+		};
+		Rows->AddSlot().AutoHeight().Padding(0.f, 2.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(0.f, 0.f, Gap * 2.f, 0.f)
+			[
+				SNew(STextBlock).Text_Lambda(ZoneLine).Font(FCoreStyle::GetDefaultFontStyle("Regular", FontSize - 1)).ColorAndOpacity(FSlateColor(TextColor))
+			]
+			+ SHorizontalBox::Slot().AutoWidth()[MakeButton(TEXT("−"), []() { return false; }, [this, Zone]() { ChangeTax(Zone, -1); })]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(Gap * 0.5f, 0.f, 0.f, 0.f)[MakeButton(TEXT("+"), []() { return false; }, [this, Zone]() { ChangeTax(Zone, 1); })]
+		];
+	}
+	Rows->AddSlot().AutoHeight().Padding(0.f, Gap, 0.f, 0.f)
+	[
+		SNew(STextBlock).Text(TAttribute<FText>::CreateSP(this, &SQuadraHud::BudgetSummaryText))
+		.Font(FCoreStyle::GetDefaultFontStyle("Regular", FontSize - 1)).ColorAndOpacity(FSlateColor(DimColor))
+	];
+	return MakePanel(Rows);
+}
+
+void SQuadraHud::ChangeTax(int32 Zone, int32 Delta)
+{
+	if (City.IsValid() && City->IsReady())
+	{
+		City->Enqueue(MakeUnique<FCmdSetTax>(Zone, City->GetSim().GetEconomy().GetTax(Zone) + Delta));
+	}
+}
+
+FText SQuadraHud::BudgetSummaryText() const
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return FText::GetEmpty();
+	}
+	const FCitySimulation& Sim = City->GetSim();
+	const FEconomy& Economy = Sim.GetEconomy();
+	const FString& Currency = Sim.GetData().General.Currency;
+	const FMonthReport& Now = Economy.GetProjection();
+	const FMonthReport& Last = Economy.GetLastMonth();
+	TArray<FString> Lines;
+	Lines.Add(FString::Printf(TEXT("Manutenção das estradas: %s"), *QuadraFormat::Money(Now.RoadUpkeep, Currency)));
+	Lines.Add(FString::Printf(TEXT("Manutenção dos prédios: %s"), *QuadraFormat::Money(Now.BuildingUpkeep, Currency)));
+	Lines.Add(FString::Printf(TEXT("Saldo do mês: %s"), *QuadraFormat::Money(Now.Balance(), Currency)));
+	if (Last.Month > 0)
+	{
+		Lines.Add(FString::Printf(TEXT("Mês passado (%02d/%d): %s"), Last.Month, Last.Year, *QuadraFormat::Money(Last.Balance(), Currency)));
+	}
+	if (Economy.GetMonthsInRed() > 0)
+	{
+		Lines.Add(FString::Printf(TEXT("No vermelho há %d mês(es); com %d a cidade quebra"), Economy.GetMonthsInRed(), Sim.GetData().Economy.BankruptMonths));
+	}
+	return FText::FromString(FString::Join(Lines, TEXT("\n")));
+}
+
+FText SQuadraHud::BankruptText() const
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return FText::GetEmpty();
+	}
+	return FText::FromString(FString::Printf(TEXT("A cidade faliu: %d meses seguidos no vermelho. O tempo parou; carregue um save (quadra.Carregar nome)."),
+		City->GetSim().GetEconomy().GetMonthsInRed()));
 }
 
 TSharedRef<SWidget> SQuadraHud::MakePanel(const TSharedRef<SWidget>& Content)
@@ -212,7 +401,9 @@ FText SQuadraHud::PopulationText() const
 	{
 		return FText::GetEmpty();
 	}
-	return FText::FromString(FString::Printf(TEXT("População %s"), *QuadraFormat::Integer(City->GetSim().GetPopulation())));
+	const FCityStats& S = City->GetSim().GetEconomy().GetStats();
+	return FText::FromString(FString::Printf(TEXT("População %s · empregos %s de %s"), *QuadraFormat::Integer(S.Residents),
+		*QuadraFormat::Integer(S.Employed), *QuadraFormat::Integer(S.Jobs)));
 }
 
 FText SQuadraHud::DateText() const
@@ -247,6 +438,15 @@ FText SQuadraHud::OverlayText() const
 	Lines.Add(FString::Printf(TEXT("passos descartados %lld"), Clock.GetDroppedStepsTotal()));
 	Lines.Add(FString::Printf(TEXT("dinheiro %lld  população %lld"), Sim.GetMoney(), Sim.GetPopulation()));
 	Lines.Add(FString::Printf(TEXT("comandos: %d pendentes, %lld feitos, %lld recusados"), Sim.GetPendingCount(), Sim.GetAppliedCount(), Sim.GetRejectedCount()));
+	const FCityStats& Stats = Sim.GetEconomy().GetStats();
+	Lines.Add(FString::Printf(TEXT("moradores %lld/%lld  trabalhadores %lld  vagas %lld  desemprego %.0f%%"),
+		Stats.Residents, Stats.HousingCapacity, Stats.Workforce, Stats.Jobs, Stats.UnemploymentRate() * 100.0));
+	TArray<FString> DemandParts;
+	for (int32 Zone = 0; Zone < Sim.GetData().Zones.Types.Num(); ++Zone)
+	{
+		DemandParts.Add(FString::Printf(TEXT("%s %+.2f"), *Sim.GetData().Zones.Types[Zone].Id.Left(3), Sim.GetEconomy().GetDemand(Zone)));
+	}
+	Lines.Add(FString::Printf(TEXT("demanda: %s  mês: %+lld"), *FString::Join(DemandParts, TEXT(", ")), Sim.GetEconomy().GetProjection().Balance()));
 	const FRoadGraph& Roads = Sim.GetRoads();
 	Lines.Add(FString::Printf(TEXT("estradas: %d nós, %d trechos, %.2f km (versão %lld)"), Roads.NumNodes(), Roads.NumEdges(), Roads.TotalLength() / 1000.0, Roads.GetVersion()));
 	TArray<FString> PerZone;
