@@ -6,6 +6,7 @@
 
 class AQuadraCameraPawn;
 class AQuadraPlayerController;
+class AQuadraRoadRenderer;
 class UQuadraCitySubsystem;
 
 /**
@@ -29,8 +30,12 @@ private:
 	void TickHud();
 	void TickCamera();
 	void TickFps(float DeltaSeconds);
+	void TickRoads();
+	void Console(const TCHAR* Command) const;
+	void CheckGraph(const TCHAR* When) const;
 
-	bool At(int32 Index, double Seconds) const { return Phase == Index && Clock >= Seconds; }
+	/** Uma fase por quadro: depois de um quadro lento (foto), o relógio pula e várias fases rodariam juntas. */
+	bool At(int32 Index, double Seconds) const { return Phase == Index && PhaseAtTickStart == Index && Clock >= Seconds; }
 	void Photo(const FString& Name) const;
 	void Check(bool bOk, const FString& What) const;
 	void Quit();
@@ -38,13 +43,16 @@ private:
 	UQuadraCitySubsystem* City() const;
 	AQuadraPlayerController* Controller() const;
 	AQuadraCameraPawn* Camera() const;
+	AQuadraRoadRenderer* RoadRenderer() const;
 
 	FString Scene;
 	double Clock = 0.0;
 	int32 Phase = 0;
+	int32 PhaseAtTickStart = 0;
 
 	int64 SavedMoney = 0;
 	int64 MoneyBeforeCommand = 0;
+	int32 BuiltEdgesBefore = 0;
 
 	TArray<float> FrameSeconds;
 	TArray<float> GameThreadMs;

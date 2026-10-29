@@ -2,6 +2,10 @@
 #include "QuadraCameraPawn.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraPlayerController.h"
+#include "QuadraRoadRenderer.h"
+#include "QuadraTools.h"
+#include "RoadCommands.h"
+#include "EngineUtils.h"
 #include "QuadraSimLog.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -48,6 +52,7 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	Clock += DeltaSeconds;
+	PhaseAtTickStart = Phase;
 	if (AQuadraPlayerController* PC = Controller())
 	{
 		PC->SetEdgeScrollAllowed(false);
@@ -65,9 +70,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickFps(DeltaSeconds);
 	}
+	else if (Scene == TEXT("estradas"))
+	{
+		TickRoads();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -176,6 +185,129 @@ void AQuadraTestRunner::TickCamera()
 	if (At(6, 5.0)) { Quit(); ++Phase; }
 }
 
+void AQuadraTestRunner::Console(const TCHAR* Command) const
+{
+	IConsoleManager::Get().ProcessUserConsoleInput(Command, *GLog, GetWorld());
+}
+
+void AQuadraTestRunner::CheckGraph(const TCHAR* When) const
+{
+	const UQuadraCitySubsystem* CitySubsystem = City();
+	if (!CitySubsystem || !CitySubsystem->IsReady())
+	{
+		return;
+	}
+	const FRoadGraph& Roads = CitySubsystem->GetSim().GetRoads();
+	const TArray<FString> Problems = Roads.Validate(CitySubsystem->GetSim().GetData().Roads.Rules.MinLengthM);
+	Check(Problems.Num() == 0, FString::Printf(TEXT("grafo são %s: %d nós, %d trechos, %.2f km, caixa %lld%s%s"), When,
+		Roads.NumNodes(), Roads.NumEdges(), Roads.TotalLength() / 1000.0, CitySubsystem->GetSim().GetMoney(),
+		Problems.Num() ? TEXT(" | ") : TEXT(""), *FString::Join(Problems, TEXT(" | "))));
+}
+
+void AQuadraTestRunner::TickRoads()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	AQuadraPlayerController* PC = Controller();
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (!Pawn || !PC || !CitySubsystem || !CitySubsystem->IsReady())
+	{
+		return;
+	}
+	const FVector2D NetworkView(40.0, 20.0);
+
+	if (At(0, 1.0))
+	{
+		Console(TEXT("quadra.Dinheiro 10000000"));
+		Console(TEXT("quadra.Estrada -240 0 240 0 avenida"));
+		Console(TEXT("quadra.Estrada 0 -240 0 240"));
+		Console(TEXT("quadra.Estrada -240 -120 240 -120"));
+		Console(TEXT("quadra.Estrada 120 -240 120 240"));
+		Console(TEXT("quadra.Estrada -120 0 -120 160"));
+		Console(TEXT("quadra.Estrada -240 160 240 160 rua 0 280"));
+		Pawn->SetView(NetworkView, 35.0, 520.0);
+		++Phase;
+	}
+	if (At(1, 1.6))
+	{
+		CheckGraph(TEXT("depois de montar a rede"));
+		const UQuadraCitySubsystem& C = *CitySubsystem;
+		// Contado à mão: avenida em 4, verticais em 4 cada, horizontal de baixo em 3, T em 1, curva em 3.
+		Check(C.GetSim().GetRoads().NumEdges() == 19, FString::Printf(TEXT("a rede tem os cruzamentos esperados (%d trechos, esperado 19)"), C.GetSim().GetRoads().NumEdges()));
+		if (const AQuadraRoadRenderer* Renderer = RoadRenderer())
+		{
+			Check(Renderer->GetChunkCount() > 0, FString::Printf(TEXT("malha em %d pedaço(s), pior pedaço %.2f ms"), Renderer->GetChunkCount(), Renderer->GetWorstChunkMs()));
+		}
+		++Phase;
+	}
+	if (At(2, 2.5)) { Photo(TEXT("estradas")); ++Phase; }
+	if (At(3, 2.6)) { Pawn->SetView(NetworkView, 35.0, 1400.0); ++Phase; }
+	if (At(4, 3.5)) { Photo(TEXT("estradas-longe")); ++Phase; }
+	if (At(5, 3.6)) { Pawn->SetView(FVector2D(0.0, 0.0), 20.0, 70.0); ++Phase; }
+	if (At(6, 4.5)) { Photo(TEXT("cruzamento")); ++Phase; }
+	if (At(7, 4.6))
+	{
+		Console(TEXT("quadra.Demolir 0 -60"));
+		Pawn->SetView(NetworkView, 35.0, 520.0);
+		++Phase;
+	}
+	if (At(8, 5.0)) { CheckGraph(TEXT("depois de demolir")); ++Phase; }
+	if (At(9, 5.6)) { Photo(TEXT("demolido")); ++Phase; }
+	if (At(10, 5.7))
+	{
+		// Prévia da ferramenta de verdade: aperta, arrasta e fotografa antes de soltar.
+		PC->SetActiveTool(EQuadraTool::Road);
+		PC->SetTestCursor(FVector2D(-200.0, -200.0));
+		++Phase;
+	}
+	if (At(11, 5.8))
+	{
+		PC->SimulateConfirm(true);
+		PC->SetTestCursor(FVector2D(-200.0, 120.0));
+		++Phase;
+	}
+	if (At(12, 6.4))
+	{
+		Photo(TEXT("previa-ok"));
+		Check(PC->GetToolStatus().Contains(TEXT(" m, ")), FString::Printf(TEXT("status com comprimento e custo: %s"), *PC->GetToolStatus()));
+		++Phase;
+	}
+	if (At(13, 6.5)) { PC->SetTestCursor(FVector2D(-196.0, -192.0)); ++Phase; }
+	if (At(14, 7.1))
+	{
+		Photo(TEXT("previa-recusada"));
+		Check(PC->GetToolStatus().Contains(TEXT("não dá")), FString::Printf(TEXT("status recusado: %s"), *PC->GetToolStatus()));
+		++Phase;
+	}
+	if (At(15, 7.2))
+	{
+		PC->SetTestCursor(FVector2D(-200.0, 120.0));
+		++Phase;
+	}
+	if (At(16, 7.4))
+	{
+		const int32 Before = CitySubsystem->GetSim().GetRoads().NumEdges();
+		PC->SimulateConfirm(false);
+		BuiltEdgesBefore = Before;
+		++Phase;
+	}
+	if (At(17, 7.8))
+	{
+		Check(CitySubsystem->GetSim().GetRoads().NumEdges() > BuiltEdgesBefore,
+			FString::Printf(TEXT("soltar o botão construiu a estrada da ferramenta (%d -> %d trechos)"), BuiltEdgesBefore, CitySubsystem->GetSim().GetRoads().NumEdges()));
+		CheckGraph(TEXT("depois da ferramenta"));
+		PC->SetActiveTool(EQuadraTool::Demolish);
+		PC->SetTestCursor(FVector2D(60.0, 2.0));
+		++Phase;
+	}
+	if (At(18, 8.4))
+	{
+		Photo(TEXT("demolir-destaque"));
+		Check(PC->GetToolStatus().Contains(TEXT("volta")), FString::Printf(TEXT("status de demolir: %s"), *PC->GetToolStatus()));
+		++Phase;
+	}
+	if (At(19, 9.0)) { Quit(); ++Phase; }
+}
+
 void AQuadraTestRunner::TickFps(float DeltaSeconds)
 {
 	if (Phase == 0 && GEngine)
@@ -189,16 +321,42 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		{
 			CitySubsystem->SetOverlayVisible(true);
 			CitySubsystem->SetSpeedIndex(CitySubsystem->GetSim().GetClock().FindSpeed(TEXT("4x")));
+			// Grade de 21 x 21 ruas a cada 80 m: 441 cruzamentos para a medição ter estrada na tela.
+			CitySubsystem->GetSim().AddMoney(100000000);
+			for (int32 Axis = 0; Axis < 2; ++Axis)
+			{
+				for (int32 i = -10; i <= 10; ++i)
+				{
+					FRoadRequest Request;
+					Request.From = Axis == 0 ? FVector2D(-800.0, i * 80.0) : FVector2D(i * 80.0, -800.0);
+					Request.To = Axis == 0 ? FVector2D(800.0, i * 80.0) : FVector2D(i * 80.0, 800.0);
+					Request.Type = (i % 5 == 0) ? CitySubsystem->GetSim().GetData().Roads.FindType(TEXT("avenida")) : 0;
+					Request.Type = FMath::Max(0, Request.Type);
+					CitySubsystem->Enqueue(MakeUnique<FCmdBuildRoad>(Request));
+				}
+			}
+		}
+		++Phase;
+	}
+	if (At(1, 2.0))
+	{
+		const UQuadraCitySubsystem* CitySubsystem = City();
+		const AQuadraRoadRenderer* Renderer = RoadRenderer();
+		if (CitySubsystem && Renderer)
+		{
+			const FRoadGraph& Roads = CitySubsystem->GetSim().GetRoads();
+			Check(Roads.NumNodes() >= 441, FString::Printf(TEXT("grade montada: %d nós, %d trechos, %d pedaços de malha, pior pedaço %.2f ms"),
+				Roads.NumNodes(), Roads.NumEdges(), Renderer->GetChunkCount(), Renderer->GetWorstChunkMs()));
 		}
 		++Phase;
 	}
 
-	// Câmera passeando: gira, anda em círculo e muda o zoom, como alguém jogando.
+	// Câmera passeando sobre a grade: gira, anda em círculo e muda o zoom, como alguém jogando.
 	if (AQuadraCameraPawn* Pawn = Camera())
 	{
 		const double Angle = Clock * 0.25;
 		const double Distance = FMath::Exp(FMath::Lerp(FMath::Loge(150.0), FMath::Loge(2500.0), 0.5 + 0.5 * FMath::Sin(Clock * 0.6)));
-		Pawn->SetView(FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * 1500.0, Clock * 20.0, Distance);
+		Pawn->SetView(FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * 600.0, Clock * 20.0, Distance);
 	}
 
 	if (Clock > 4.0 && Clock <= 19.0)
@@ -208,7 +366,7 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		RenderThreadMs.Add(FPlatformTime::ToMilliseconds(GRenderThreadTime));
 		GpuMs.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0)));
 	}
-	if (At(1, 19.0))
+	if (At(2, 19.0))
 	{
 		Photo(TEXT("fps"));
 		TArray<float> Sorted = FrameSeconds;
@@ -233,7 +391,7 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		UE_LOG(LogCity, Display, TEXT("QUADRA: %s"), *Report.TrimEnd());
 		++Phase;
 	}
-	if (At(2, 20.0))
+	if (At(3, 20.0))
 	{
 		Quit();
 		++Phase;
@@ -272,6 +430,15 @@ UQuadraCitySubsystem* AQuadraTestRunner::City() const
 AQuadraPlayerController* AQuadraTestRunner::Controller() const
 {
 	return Cast<AQuadraPlayerController>(GetWorld()->GetFirstPlayerController());
+}
+
+AQuadraRoadRenderer* AQuadraTestRunner::RoadRenderer() const
+{
+	for (TActorIterator<AQuadraRoadRenderer> It(GetWorld()); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
 }
 
 AQuadraCameraPawn* AQuadraTestRunner::Camera() const

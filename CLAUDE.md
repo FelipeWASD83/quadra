@@ -5,7 +5,9 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 1.0.0: **M0 (base) feito**, esperando o teste manual dele. Marcos e
+Versão 1.1.0: **M0 (base) e M1 (estradas, com curvas) feitos**. Ele mandou
+seguir para o M1 sem testar o M0; o teste manual dos dois está pendente e o M2
+só começa depois que ele confirmar. Marcos e
 tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 
 ## Regras do projeto (pedidas por ele)
@@ -59,19 +61,27 @@ tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 - **Fps no modo escondido:** usar a média (quadros ÷ tempo) e o `ms_pior1`. A
   mediana engana ali, e há engasgos que parecem ser do modo escondido (dívida
   técnica no `ROADMAP.md`).
+- **Roteiro de teste:** uma fase por quadro (`At` confere `PhaseAtTickStart`).
+  A foto trava o jogo ~800 ms e, sem isso, várias fases rodavam no mesmo quadro
+  (o "aperta" saía antes do cursor de teste valer).
+- **Malha de estrada:** triângulos em ordem anti-horária vista de cima. Na
+  ordem contrária a face fica de costas e o `M_Vertice` (dos dois lados) deixa
+  tudo preto.
 - `Content/` é gerado e fica fora do git.
 
 ## Código
 
 `Source/QuadraSim`: `FDataReader` (leitor de JSON com validação), `FCityData`,
-`FCityClock`, `FCitySimulation`, comandos (`CityCommands`), save
-(`CitySave`), testes em `Private/Tests` com dados próprios em `Tests/Dados`.
+`FCityClock`, `FCitySimulation`, comandos (`CityCommands`, `RoadCommands`), save
+(`CitySave`), estradas (`RoadGraph`, `RoadPlanner`, `RoadGeometry`), testes em
+`Private/Tests` com dados próprios em `Tests/Dados`.
 
 `Source/Quadra`: `UQuadraCitySubsystem` (dono da simulação), `QuadraConfig`
 (camera, controles e visual.json), `AQuadraCameraPawn`,
 `AQuadraPlayerController` (Enhanced Input criado em código, cursor, ferramentas),
-`QuadraTools`, `AQuadraWorldVisuals` (chão, sol, céu, cursor), `AQuadraHUD` +
+`QuadraTools` (selecionar, estrada, demolir), `AQuadraWorldVisuals` (chão, sol, céu, cursor),
+`AQuadraRoadRenderer` + `QuadraRoadMesh` (malha das estradas em pedaços, prévia, grafo cru), `AQuadraHUD` +
 `SQuadraHud` (Slate), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=`), teste `Tests/QuadraGameSpec`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas`), testes em `Tests/`.
 
 Versão em `Config/DefaultGame.ini` (`ProjectVersion`) e no `CHANGELOG.md`.

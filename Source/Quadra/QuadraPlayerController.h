@@ -7,6 +7,7 @@
 #include "QuadraPlayerController.generated.h"
 
 class AQuadraCameraPawn;
+class AQuadraRoadRenderer;
 class AQuadraWorldVisuals;
 class UInputAction;
 class UInputMappingContext;
@@ -40,6 +41,8 @@ public:
 	void SetEdgeScrollAllowed(bool bAllowed) { bEdgeScrollAllowed = bAllowed; }
 	/** Testes automáticos: o modo escondido não tem mouse, então o roteiro diz onde o cursor está (em metros). */
 	void SetTestCursor(const TOptional<FVector2D>& WorldM) { TestCursorM = WorldM; }
+	/** Testes automáticos: aperta ou solta o botão de confirmar como o mouse faria. */
+	void SimulateConfirm(bool bPressed) { bPressed ? OnConfirmPressed() : OnConfirmReleased(); }
 
 private:
 	void ApplyConfig(bool bResetView);
@@ -51,7 +54,11 @@ private:
 	UQuadraCitySubsystem* City() const;
 	AQuadraCameraPawn* CameraPawn() const;
 
-	void OnConfirm();
+	void OnConfirmPressed();
+	void OnConfirmReleased();
+	void OnNextRoadType();
+	void OnToggleCurve();
+	void UpdateTool();
 	void OnCancel();
 	void OnZoomIn();
 	void OnZoomOut();
@@ -72,6 +79,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<AQuadraWorldVisuals> Visuals;
+
+	UPROPERTY()
+	TObjectPtr<AQuadraRoadRenderer> RoadRenderer;
 
 	/** Pawn que já recebeu a configuração da câmera (o pawn chega depois do BeginPlay). */
 	TWeakObjectPtr<AQuadraCameraPawn> ConfiguredPawn;

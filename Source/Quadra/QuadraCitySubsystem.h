@@ -46,6 +46,10 @@ public:
 	bool IsOverlayVisible() const { return bOverlay; }
 	void SetOverlayVisible(bool bVisible) { bOverlay = bVisible; }
 
+	/** quadra.DesenharGrafo: linhas e pontos do grafo cru por cima das estradas. */
+	bool IsGraphDrawn() const { return bDrawGraph; }
+	void SetGraphDrawn(bool bDraw) { bDrawGraph = bDraw; }
+
 	double GetSimMsPerFrame() const { return SimMsSmoothed; }
 	double GetStepsPerSecond() const { return StepsPerSecond; }
 	double GetTargetStepsPerSecond() const;
@@ -58,6 +62,9 @@ public:
 	static FString SaveDirectory();
 	static FString GameVersion();
 
+	/** Confere o que liga um arquivo ao outro (cor de cada tipo de estrada no visual.json). */
+	static void CrossCheck(const FCityData& Data, const FQuadraPresentationConfig& InPresentation, TArray<FString>& OutErrors);
+
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 
@@ -68,6 +75,7 @@ private:
 
 	int32 LastRunningSpeed = INDEX_NONE;
 	bool bOverlay = false;
+	bool bDrawGraph = false;
 
 	double SimMsSmoothed = 0.0;
 	int32 StepsLastFrame = 0;

@@ -1,0 +1,35 @@
+{
+	"regras": {
+		"raio_encaixe_no_m": 10,
+		"raio_encaixe_estrada_m": 6,
+		"angulo_minimo_graus": 30,
+		"angulo_encaixe_graus": 15,
+		"comprimento_minimo_m": 16,
+		"comprimento_maximo_m": 2000,
+		"arredondar_comprimento": true,
+		"reembolso_demolicao": 0.5,
+		"amostra_curva_m": 4,
+		"celula_de_busca_m": 64
+	},
+	"tipos": [
+		{
+			"id": "rua",
+			"nome": "Rua",
+			"largura_m": 8,
+			"faixas_por_sentido": 1,
+			"velocidade_kmh": 40,
+			"custo_por_m": 12,
+			"manutencao_por_m_mes": 0.08
+		},
+		{
+			"id": "avenida",
+			"nome": "Avenida",
+			"largura_m": 16,
+			"faixas_por_sentido": 2,
+			"velocidade_kmh": 60,
+			"custo_por_m": 30,
+			"manutencao_por_m_mes": 0.2
+		}
+	],
+	"tipo_inicial": "rua"
+}

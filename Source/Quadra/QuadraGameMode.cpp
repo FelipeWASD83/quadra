@@ -2,6 +2,7 @@
 #include "QuadraCameraPawn.h"
 #include "QuadraHUD.h"
 #include "QuadraPlayerController.h"
+#include "QuadraRoadRenderer.h"
 #include "QuadraTestRunner.h"
 #include "QuadraWorldVisuals.h"
 
@@ -19,6 +20,7 @@ void AQuadraGameMode::BeginPlay()
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	GetWorld()->SpawnActor<AQuadraWorldVisuals>(AQuadraWorldVisuals::StaticClass(), FTransform::Identity, Params);
+	GetWorld()->SpawnActor<AQuadraRoadRenderer>(AQuadraRoadRenderer::StaticClass(), FTransform::Identity, Params);
 
 	if (AQuadraTestRunner::IsRequested())
 	{

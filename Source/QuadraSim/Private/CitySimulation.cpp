@@ -2,6 +2,7 @@
 #include "CitySave.h"
 #include "QuadraSimLog.h"
 #include "Dom/JsonObject.h"
+#include "Serialization/MemoryWriter.h"
 
 namespace
 {
@@ -13,6 +14,7 @@ void FCitySimulation::StartNew(const FCityData& InData)
 	Data = InData;
 	Clock.Configure(Data.General);
 	Clock.ResetProgress();
+	Roads.Reset(Data.Roads.Rules.IndexCellM, Data.Roads.Rules.CurveSampleM);
 	Money = Data.General.StartMoney;
 	Random.Initialize(Data.General.Seed);
 	Pending.Reset();
@@ -26,6 +28,8 @@ void FCitySimulation::ReplaceData(const FCityData& InData)
 {
 	Data = InData;
 	Clock.Configure(Data.General);
+	// A célula do índice espacial só muda numa partida nova; a amostra de curva vale para as próximas curvas.
+	Roads.SetCurveSample(Data.Roads.Rules.CurveSampleM);
 }
 
 int32 FCitySimulation::Advance(double RealSeconds)
@@ -132,13 +136,23 @@ TSharedRef<FJsonObject> FCitySimulation::DumpState() const
 	State->SetNumberField(TEXT("comandos_pendentes"), Pending.Num());
 	State->SetNumberField(TEXT("comandos_aplicados"), static_cast<double>(AppliedCount));
 	State->SetNumberField(TEXT("comandos_recusados"), static_cast<double>(RejectedCount));
+	TSharedRef<FJsonObject> RoadState = MakeShared<FJsonObject>();
+	RoadState->SetNumberField(TEXT("nos"), Roads.NumNodes());
+	RoadState->SetNumberField(TEXT("trechos"), Roads.NumEdges());
+	RoadState->SetNumberField(TEXT("km"), Roads.TotalLength() / 1000.0);
+	RoadState->SetNumberField(TEXT("versao"), static_cast<double>(Roads.GetVersion()));
+	State->SetObjectField(TEXT("estradas"), RoadState);
 	State->SetStringField(TEXT("hash"), FString::Printf(TEXT("%08x"), ComputeStateHash()));
 	return State;
 }
 
 uint32 FCitySimulation::ComputeStateHash() const
 {
-	return QuadraSave::HashState(*this);
+	// O grafo entra no hash mesmo sem ir para o save ainda (o save completo é do M7).
+	TArray<uint8> RoadBytes;
+	FMemoryWriter Writer(RoadBytes);
+	Roads.WriteState(Writer);
+	return HashCombine(QuadraSave::HashState(*this), FCrc::MemCrc32(RoadBytes.GetData(), RoadBytes.Num()));
 }
 
 void FCitySimulation::RestoreEconomy(int64 InMoney)

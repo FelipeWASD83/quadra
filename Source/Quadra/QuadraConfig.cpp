@@ -9,6 +9,7 @@ const TCHAR* QuadraActionId(EQuadraAction Action)
 		TEXT("girar_esquerda"), TEXT("girar_direita"), TEXT("aproximar"), TEXT("afastar"),
 		TEXT("girar_com_mouse"), TEXT("confirmar"), TEXT("cancelar"),
 		TEXT("ferramenta_selecionar"), TEXT("ferramenta_estrada"), TEXT("ferramenta_zona"), TEXT("ferramenta_demolir"),
+		TEXT("tipo_de_estrada"), TEXT("alternar_curva"),
 		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay")
 	};
 	return Ids[static_cast<int32>(Action)];
@@ -123,7 +124,7 @@ namespace
 
 	void ReadVisual(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraVisualConfig& C)
 	{
-		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("luz"), TEXT("cursor"), TEXT("hud") });
+		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("luz"), TEXT("estradas"), TEXT("cursor"), TEXT("hud") });
 
 		TSharedPtr<FJsonObject> Ground;
 		if (R.Object(Root, TEXT(""), TEXT("chao"), Ground))
@@ -146,6 +147,34 @@ namespace
 			R.Number(Light, TEXT("luz"), TEXT("sol_inclinacao_graus"), -90.0, 0.0, C.SunPitchDeg);
 			R.Number(Light, TEXT("luz"), TEXT("sol_direcao_graus"), -360.0, 360.0, C.SunYawDeg);
 			R.Number(Light, TEXT("luz"), TEXT("ceu_intensidade"), 0.0, 20.0, C.SkyIntensity);
+		}
+
+		TSharedPtr<FJsonObject> Roads;
+		if (R.Object(Root, TEXT(""), TEXT("estradas"), Roads))
+		{
+			const FString P = TEXT("estradas");
+			R.OnlyFields(Roads, P, { TEXT("tipos"), TEXT("linha"), TEXT("largura_linha_m"), TEXT("previa_ok"), TEXT("previa_erro"),
+				TEXT("demolir"), TEXT("altura_m"), TEXT("pedaco_m") });
+			TSharedPtr<FJsonObject> Types;
+			if (R.Object(Roads, P, TEXT("tipos"), Types))
+			{
+				// Os ids são conferidos contra o estradas.json depois, quando os dois arquivos já carregaram.
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Types->Values)
+				{
+					FLinearColor Color;
+					if (R.Color(Types, TEXT("estradas.tipos"), *Pair.Key, Color))
+					{
+						C.RoadColors.Add(Pair.Key, Color);
+					}
+				}
+			}
+			R.Color(Roads, P, TEXT("linha"), C.RoadLine);
+			R.Number(Roads, P, TEXT("largura_linha_m"), 0.05, 2.0, C.RoadLineWidthM);
+			R.Color(Roads, P, TEXT("previa_ok"), C.PreviewOk);
+			R.Color(Roads, P, TEXT("previa_erro"), C.PreviewBad);
+			R.Color(Roads, P, TEXT("demolir"), C.DemolishHighlight);
+			R.Number(Roads, P, TEXT("altura_m"), 0.005, 1.0, C.RoadHeightM);
+			R.Number(Roads, P, TEXT("pedaco_m"), 32.0, 2048.0, C.RoadChunkM);
 		}
 
 		TSharedPtr<FJsonObject> Cursor;

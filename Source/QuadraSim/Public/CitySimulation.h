@@ -4,6 +4,7 @@
 #include "CityData.h"
 #include "CityClock.h"
 #include "CityCommands.h"
+#include "RoadGraph.h"
 #include "Math/RandomStream.h"
 
 class FJsonObject;
@@ -45,6 +46,10 @@ public:
 	const FCityClock& GetClock() const { return Clock; }
 	FCityClock& GetClock() { return Clock; }
 
+	const FRoadGraph& GetRoads() const { return Roads; }
+	/** Só comandos mexem aqui. */
+	FRoadGraph& GetRoadsMutable() { return Roads; }
+
 	int64 GetMoney() const { return Money; }
 	void AddMoney(int64 Amount);
 	/** A população de verdade nasce no M3; até lá a cidade não tem morador. */
@@ -72,6 +77,7 @@ private:
 
 	FCityData Data;
 	FCityClock Clock;
+	FRoadGraph Roads;
 	int64 Money = 0;
 	FRandomStream Random;
 

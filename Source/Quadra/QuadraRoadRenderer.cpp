@@ -1,0 +1,192 @@
+#include "QuadraRoadRenderer.h"
+#include "QuadraCitySubsystem.h"
+#include "QuadraRoadMesh.h"
+#include "QuadraSimLog.h"
+#include "QuadraTools.h"
+#include "DrawDebugHelpers.h"
+#include "Engine/World.h"
+#include "Materials/MaterialInterface.h"
+#include "ProceduralMeshComponent.h"
+#include "RoadGeometry.h"
+
+const TCHAR* AQuadraRoadRenderer::MaterialPath = TEXT("/Game/Quadra/Materiais/M_Vertice.M_Vertice");
+
+namespace
+{
+	/** A prévia fica acima da estrada para aparecer por cima dela. */
+	constexpr double PreviewLiftM = 0.08;
+	/** O desenho do grafo cru fica bem acima do chão para não sumir dentro do asfalto. */
+	constexpr double DebugLiftM = 1.5;
+
+	void Upload(UProceduralMeshComponent* Mesh, const FQuadraMeshData& Data)
+	{
+		if (Data.IsEmpty())
+		{
+			Mesh->ClearAllMeshSections();
+			return;
+		}
+		Mesh->CreateMeshSection_LinearColor(0, Data.Vertices, Data.Triangles, Data.Normals, TArray<FVector2D>(), Data.Colors, TArray<FProcMeshTangent>(), false);
+	}
+}
+
+AQuadraRoadRenderer::AQuadraRoadRenderer()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	// Depois da simulação andar (o subsystem roda no começo do quadro), para desenhar o estado novo.
+	PrimaryActorTick.TickGroup = TG_PostUpdateWork;
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Raiz"));
+}
+
+void AQuadraRoadRenderer::BeginPlay()
+{
+	Super::BeginPlay();
+	Material = LoadObject<UMaterialInterface>(nullptr, MaterialPath);
+	if (!Material)
+	{
+		UE_LOG(LogRoads, Error, TEXT("Material %s não existe: rode o preparar.ps1 (ele gera os materiais)."), MaterialPath);
+	}
+	PreviewMesh = MakeMeshComponent(TEXT("Previa"));
+	PreviewMesh->SetRelativeLocation(FVector(0.0, 0.0, PreviewLiftM * QuadraUnitsPerMeter));
+}
+
+UProceduralMeshComponent* AQuadraRoadRenderer::MakeMeshComponent(const TCHAR* Prefix)
+{
+	UProceduralMeshComponent* Mesh = NewObject<UProceduralMeshComponent>(this, FName(*FString::Printf(TEXT("%s_%d"), Prefix, MeshCounter++)));
+	Mesh->SetupAttachment(RootComponent);
+	Mesh->SetCastShadow(false);
+	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Mesh->bUseAsyncCooking = false;
+	Mesh->RegisterComponent();
+	if (Material)
+	{
+		Mesh->SetMaterial(0, Material);
+	}
+	return Mesh;
+}
+
+void AQuadraRoadRenderer::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	const UQuadraCitySubsystem* City = GetWorld()->GetSubsystem<UQuadraCitySubsystem>();
+	if (!City || !City->IsReady())
+	{
+		return;
+	}
+	Sync(*City);
+	if (City->IsGraphDrawn())
+	{
+		DrawGraph(*City);
+	}
+}
+
+void AQuadraRoadRenderer::Sync(const UQuadraCitySubsystem& City)
+{
+	const FRoadGraph& Graph = City.GetSim().GetRoads();
+	const double ChunkM = City.GetPresentation().Visual.RoadChunkM;
+	LastRebuiltChunks = 0;
+	if (Graph.GetVersion() == SeenVersion && ChunkM == SeenChunkM)
+	{
+		return;
+	}
+
+	const double Start = FPlatformTime::Seconds();
+	TSet<FIntPoint> Dirty;
+	TArray<FBox2D> Areas;
+	const bool bIncremental = ChunkM == SeenChunkM && Graph.GetChangesSince(SeenVersion, Areas);
+	if (bIncremental)
+	{
+		for (const FBox2D& Area : Areas)
+		{
+			const FIntPoint Min = QuadraRoadMesh::ChunkOf(Area.Min, ChunkM);
+			const FIntPoint Max = QuadraRoadMesh::ChunkOf(Area.Max, ChunkM);
+			for (int32 X = Min.X; X <= Max.X; ++X)
+			{
+				for (int32 Y = Min.Y; Y <= Max.Y; ++Y)
+				{
+					Dirty.Add(FIntPoint(X, Y));
+				}
+			}
+		}
+	}
+	else
+	{
+		// Histórico não alcança (partida nova, recarga): refaz todos os pedaços que têm estrada.
+		for (const TPair<FIntPoint, TObjectPtr<UProceduralMeshComponent>>& Pair : Chunks)
+		{
+			Pair.Value->DestroyComponent();
+		}
+		Chunks.Reset();
+		Graph.ForEachEdge([&](FRoadEdgeId, const FRoadEdge& Edge)
+		{
+			Dirty.Add(QuadraRoadMesh::ChunkOf(RoadGeometry::PointAt(Edge.Points, Edge.Length * 0.5).Point, ChunkM));
+		});
+		Graph.ForEachNode([&](FRoadNodeId, const FRoadNode& Node)
+		{
+			Dirty.Add(QuadraRoadMesh::ChunkOf(Node.Position, ChunkM));
+		});
+	}
+
+	for (const FIntPoint& Chunk : Dirty)
+	{
+		const double ChunkStart = FPlatformTime::Seconds();
+		RebuildChunk(City, Chunk);
+		WorstChunkMs = FMath::Max(WorstChunkMs, (FPlatformTime::Seconds() - ChunkStart) * 1000.0);
+	}
+	LastRebuiltChunks = Dirty.Num();
+	LastRebuildMs = (FPlatformTime::Seconds() - Start) * 1000.0;
+	SeenVersion = Graph.GetVersion();
+	SeenChunkM = ChunkM;
+	UE_LOG(LogRoads, Verbose, TEXT("Malha: %d pedaço(s) refeito(s) em %.2f ms"), LastRebuiltChunks, LastRebuildMs);
+}
+
+void AQuadraRoadRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const FIntPoint& Chunk)
+{
+	FQuadraMeshData Data;
+	QuadraRoadMesh::BuildChunk(City.GetSim().GetRoads(), City.GetSim().GetData().Roads, City.GetPresentation().Visual, Chunk, Data);
+	TObjectPtr<UProceduralMeshComponent>* Existing = Chunks.Find(Chunk);
+	if (Data.IsEmpty())
+	{
+		if (Existing)
+		{
+			(*Existing)->DestroyComponent();
+			Chunks.Remove(Chunk);
+		}
+		return;
+	}
+	UProceduralMeshComponent* Mesh = Existing ? Existing->Get() : Chunks.Add(Chunk, MakeMeshComponent(TEXT("Pedaco"))).Get();
+	Upload(Mesh, Data);
+}
+
+void AQuadraRoadRenderer::SetPreview(const FQuadraToolPreview& Preview)
+{
+	if (!PreviewMesh)
+	{
+		return;
+	}
+	FQuadraMeshData Data;
+	for (const FQuadraPreviewShape& Shape : Preview.Shapes)
+	{
+		QuadraRoadMesh::AppendRibbon(Data, Shape.Points, 0.0, RoadGeometry::PolylineLength(Shape.Points), Shape.WidthM, 0.0, Shape.Color);
+	}
+	Upload(PreviewMesh, Data);
+}
+
+void AQuadraRoadRenderer::DrawGraph(const UQuadraCitySubsystem& City) const
+{
+	const FRoadGraph& Graph = City.GetSim().GetRoads();
+	const double Z = DebugLiftM * QuadraUnitsPerMeter;
+	UWorld* World = GetWorld();
+	Graph.ForEachEdge([&](FRoadEdgeId, const FRoadEdge& Edge)
+	{
+		for (int32 i = 1; i < Edge.Points.Num(); ++i)
+		{
+			DrawDebugLine(World, FVector(Edge.Points[i - 1] * QuadraUnitsPerMeter, Z), FVector(Edge.Points[i] * QuadraUnitsPerMeter, Z), FColor::Yellow, false, -1.f, 0, 20.f);
+		}
+	});
+	Graph.ForEachNode([&](FRoadNodeId, const FRoadNode& Node)
+	{
+		const int32 Degree = Node.Edges.Num();
+		const FColor Color = Degree <= 1 ? FColor::Red : (Degree == 2 ? FColor::White : FColor::Cyan);
+		DrawDebugPoint(World, FVector(Node.Position * QuadraUnitsPerMeter, Z), 14.f, Color, false, -1.f, 0);
+	});
+}

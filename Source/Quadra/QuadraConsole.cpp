@@ -2,6 +2,7 @@
 
 #include "QuadraCitySubsystem.h"
 #include "QuadraSimLog.h"
+#include "RoadCommands.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 
@@ -129,6 +130,115 @@ namespace
 		Report(bOk, FString::Printf(TEXT("quadra.RecarregarDados: %s"), *Message));
 	}
 
+	bool ParseNumbers(const TArray<FString>& Args, int32 First, int32 Count, TArray<double>& Out)
+	{
+		Out.Reset();
+		for (int32 i = First; i < First + Count; ++i)
+		{
+			double Value = 0.0;
+			if (!Args.IsValidIndex(i) || !LexTryParseString(Value, *Args[i]))
+			{
+				return false;
+			}
+			Out.Add(Value);
+		}
+		return true;
+	}
+
+	void Road(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		const TCHAR* Usage = TEXT("uso: quadra.Estrada x1 y1 x2 y2 [tipo] [cx cy] (metros; cx cy faz curva)");
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 4, N))
+		{
+			Report(false, Usage);
+			return;
+		}
+		FRoadRequest Request;
+		Request.From = FVector2D(N[0], N[1]);
+		Request.To = FVector2D(N[2], N[3]);
+		Request.Type = City->GetSim().GetData().Roads.InitialTypeIndex;
+		int32 Next = 4;
+		if (Args.IsValidIndex(Next) && !FCString::IsNumeric(*Args[Next]))
+		{
+			Request.Type = City->GetSim().GetData().Roads.FindType(Args[Next]);
+			if (Request.Type == INDEX_NONE)
+			{
+				Report(false, FString::Printf(TEXT("quadra.Estrada: tipo \"%s\" não existe no estradas.json"), *Args[Next]));
+				return;
+			}
+			++Next;
+		}
+		TArray<double> Control;
+		if (Args.IsValidIndex(Next))
+		{
+			if (!ParseNumbers(Args, Next, 2, Control))
+			{
+				Report(false, Usage);
+				return;
+			}
+			Request.bCurved = true;
+			Request.Control = FVector2D(Control[0], Control[1]);
+		}
+		const FRoadPlan Plan = FRoadPlanner::Plan(City->GetSim().GetRoads(), City->GetSim().GetData(), Request);
+		Report(Plan.bOk, Plan.bOk
+			? FString::Printf(TEXT("quadra.Estrada: %.0f m, custo %lld, %d trecho(s); na fila"), Plan.Length, Plan.Cost, Plan.Waypoints.Num() - 1)
+			: FString::Printf(TEXT("quadra.Estrada: recusada, %s"), *Plan.Reason));
+		if (Plan.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdBuildRoad>(Request));
+		}
+	}
+
+	void Demolish(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.Demolir x y (demole o trecho mais perto do ponto, até 20 m)"));
+			return;
+		}
+		const FRoadEdgeId Edge = City->GetSim().GetRoads().FindNearestEdge(FVector2D(N[0], N[1]), 20.0);
+		if (!Edge.IsSet())
+		{
+			Report(false, TEXT("quadra.Demolir: nenhuma estrada perto desse ponto"));
+			return;
+		}
+		City->Enqueue(MakeUnique<FCmdDemolishRoad>(Edge));
+		Report(true, FString::Printf(TEXT("quadra.Demolir: trecho %d na fila"), Edge.Index));
+	}
+
+	void ValidateGraph(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		const FRoadGraph& Roads = City->GetSim().GetRoads();
+		const TArray<FString> Problems = Roads.Validate(City->GetSim().GetData().Roads.Rules.MinLengthM);
+		for (const FString& Problem : Problems)
+		{
+			UE_LOG(LogRoads, Error, TEXT("quadra.ValidarGrafo: %s"), *Problem);
+		}
+		Report(Problems.Num() == 0, FString::Printf(TEXT("quadra.ValidarGrafo: %d nó(s), %d trecho(s), %.2f km, %d problema(s)"),
+			Roads.NumNodes(), Roads.NumEdges(), Roads.TotalLength() / 1000.0, Problems.Num()));
+	}
+
+	void DrawGraph(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City)
+		{
+			return;
+		}
+		const bool bDraw = Args.Num() > 0 ? Args[0] != TEXT("0") : !City->IsGraphDrawn();
+		City->SetGraphDrawn(bDraw);
+		Report(true, FString::Printf(TEXT("quadra.DesenharGrafo: %s"), bDraw ? TEXT("ligado") : TEXT("desligado")));
+	}
+
 	FAutoConsoleCommandWithWorldAndArgs CmdMoney(TEXT("quadra.Dinheiro"),
 		TEXT("quadra.Dinheiro <valor>: põe (ou tira, se negativo) dinheiro do caixa, pela fila de comandos."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Money));
@@ -147,6 +257,18 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdLoad(TEXT("quadra.Carregar"),
 		TEXT("quadra.Carregar [nome]: carrega Saved/SaveGames/<nome>.quadra (padrão: rapido)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Load));
+	FAutoConsoleCommandWithWorldAndArgs CmdRoad(TEXT("quadra.Estrada"),
+		TEXT("quadra.Estrada x1 y1 x2 y2 [tipo] [cx cy]: constrói uma estrada (metros; com cx cy vira curva), pelas mesmas regras da ferramenta."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Road));
+	FAutoConsoleCommandWithWorldAndArgs CmdDemolish(TEXT("quadra.Demolir"),
+		TEXT("quadra.Demolir x y: demole o trecho de estrada mais perto do ponto."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Demolish));
+	FAutoConsoleCommandWithWorldAndArgs CmdValidate(TEXT("quadra.ValidarGrafo"),
+		TEXT("quadra.ValidarGrafo: confere as invariantes do grafo de estradas e lista o que estiver errado."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&ValidateGraph));
+	FAutoConsoleCommandWithWorldAndArgs CmdDrawGraph(TEXT("quadra.DesenharGrafo"),
+		TEXT("quadra.DesenharGrafo [0|1]: desenha o grafo cru (linhas amarelas; nós vermelho = ponta, branco = 2, ciano = cruzamento)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&DrawGraph));
 	FAutoConsoleCommandWithWorldAndArgs CmdReload(TEXT("quadra.RecarregarDados"),
 		TEXT("quadra.RecarregarDados: relê os JSON de Data/ sem fechar o jogo; com erro, nada muda."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Reload));

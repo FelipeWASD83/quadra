@@ -1,6 +1,7 @@
 #include "QuadraPlayerController.h"
 #include "QuadraCameraPawn.h"
 #include "QuadraCitySubsystem.h"
+#include "QuadraRoadRenderer.h"
 #include "QuadraWorldVisuals.h"
 #include "QuadraSimLog.h"
 #include "EngineUtils.h"
@@ -79,7 +80,10 @@ void AQuadraPlayerController::SetupInputComponent()
 	{
 		Input->BindAction(Actions[static_cast<int32>(Action)], ETriggerEvent::Started, this, Handler);
 	};
-	Bind(EQuadraAction::Confirm, &AQuadraPlayerController::OnConfirm);
+	Bind(EQuadraAction::Confirm, &AQuadraPlayerController::OnConfirmPressed);
+	Input->BindAction(Actions[static_cast<int32>(EQuadraAction::Confirm)], ETriggerEvent::Completed, this, &AQuadraPlayerController::OnConfirmReleased);
+	Bind(EQuadraAction::NextRoadType, &AQuadraPlayerController::OnNextRoadType);
+	Bind(EQuadraAction::ToggleCurve, &AQuadraPlayerController::OnToggleCurve);
 	Bind(EQuadraAction::Cancel, &AQuadraPlayerController::OnCancel);
 	Bind(EQuadraAction::ZoomIn, &AQuadraPlayerController::OnZoomIn);
 	Bind(EQuadraAction::ZoomOut, &AQuadraPlayerController::OnZoomOut);
@@ -149,6 +153,14 @@ void AQuadraPlayerController::PlayerTick(float DeltaTime)
 			break;
 		}
 	}
+	if (!RoadRenderer)
+	{
+		for (TActorIterator<AQuadraRoadRenderer> It(GetWorld()); It; ++It)
+		{
+			RoadRenderer = *It;
+			break;
+		}
+	}
 	if (CameraPawn() && ConfiguredPawn.Get() != CameraPawn())
 	{
 		ApplyConfig(true);
@@ -156,6 +168,7 @@ void AQuadraPlayerController::PlayerTick(float DeltaTime)
 
 	UpdateCamera(DeltaTime);
 	UpdateCursor();
+	UpdateTool();
 }
 
 bool AQuadraPlayerController::IsDown(EQuadraAction Action) const
@@ -241,7 +254,25 @@ void AQuadraPlayerController::UpdateCursor()
 	}
 	if (Visuals)
 	{
-		Visuals->ShowCursor(Cursor.bOnGround && Cursor.bInsideMap, Cursor.CellCenterM, ActiveTool);
+		const bool bCellCursor = Tools.Num() == QuadraToolCount && Tools[static_cast<int32>(ActiveTool)]->UsesCellCursor();
+		Visuals->ShowCursor(bCellCursor && Cursor.bOnGround && Cursor.bInsideMap, Cursor.CellCenterM, ActiveTool);
+	}
+}
+
+void AQuadraPlayerController::UpdateTool()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || Tools.Num() != QuadraToolCount)
+	{
+		return;
+	}
+	FQuadraTool& Tool = *Tools[static_cast<int32>(ActiveTool)];
+	Tool.Tick(Cursor, *CitySubsystem);
+	if (RoadRenderer)
+	{
+		FQuadraToolPreview Preview;
+		Tool.GetPreview(Preview);
+		RoadRenderer->SetPreview(Preview);
 	}
 }
 
@@ -271,22 +302,52 @@ AQuadraCameraPawn* AQuadraPlayerController::CameraPawn() const
 	return Cast<AQuadraCameraPawn>(GetPawn());
 }
 
-void AQuadraPlayerController::OnConfirm()
+void AQuadraPlayerController::OnConfirmPressed()
+{
+	UE_LOG(LogCity, Verbose, TEXT("Confirmar apertado (ferramenta %d)"), static_cast<int32>(ActiveTool));
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (CitySubsystem && CitySubsystem->IsReady() && Tools.Num() == QuadraToolCount)
+	{
+		// Atualiza a ferramenta antes, para o clique valer para o que está na tela agora.
+		Tools[static_cast<int32>(ActiveTool)]->Tick(Cursor, *CitySubsystem);
+		Tools[static_cast<int32>(ActiveTool)]->OnPress(Cursor, *CitySubsystem);
+	}
+}
+
+void AQuadraPlayerController::OnConfirmReleased()
 {
 	UQuadraCitySubsystem* CitySubsystem = City();
 	if (CitySubsystem && CitySubsystem->IsReady() && Tools.Num() == QuadraToolCount)
 	{
-		Tools[static_cast<int32>(ActiveTool)]->OnConfirm(Cursor, *CitySubsystem);
+		Tools[static_cast<int32>(ActiveTool)]->Tick(Cursor, *CitySubsystem);
+		Tools[static_cast<int32>(ActiveTool)]->OnRelease(Cursor, *CitySubsystem);
 	}
 }
 
 void AQuadraPlayerController::OnCancel()
 {
-	if (Tools.Num() == QuadraToolCount)
+	// Primeiro cancela o que a ferramenta tem pela metade; sem nada pela metade, volta para Selecionar.
+	if (Tools.Num() == QuadraToolCount && Tools[static_cast<int32>(ActiveTool)]->OnCancel())
 	{
-		Tools[static_cast<int32>(ActiveTool)]->OnCancel();
+		return;
 	}
 	SetActiveTool(EQuadraTool::Select);
+}
+
+void AQuadraPlayerController::OnNextRoadType()
+{
+	if (Tools.Num() == QuadraToolCount)
+	{
+		Tools[static_cast<int32>(ActiveTool)]->OnToolKey(EQuadraAction::NextRoadType);
+	}
+}
+
+void AQuadraPlayerController::OnToggleCurve()
+{
+	if (Tools.Num() == QuadraToolCount)
+	{
+		Tools[static_cast<int32>(ActiveTool)]->OnToolKey(EQuadraAction::ToggleCurve);
+	}
 }
 
 void AQuadraPlayerController::OnZoomIn()

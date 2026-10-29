@@ -1,7 +1,7 @@
 # Quadra
 
-City builder original feito na Unreal Engine 5.8, em C++. Está no começo: o M0
-(a base) está pronto, e as estradas chegam no M1. O plano inteiro fica em
+City builder original feito na Unreal Engine 5.8, em C++. Prontos: a base (M0) e
+as estradas (M1); o zoneamento chega no M2. O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Preparar e abrir
@@ -21,7 +21,10 @@ e aperte Play.
 | Q / E, ou botão do meio arrastando | gira |
 | roda do mouse | zoom |
 | 1 2 3 4 | ferramenta: selecionar, estrada, zona, demolir |
-| botão direito ou Esc | volta para selecionar |
+| botão esquerdo | estrada: clique e arraste, ou clique no começo e no fim (continua dali); demolir: clique ou segure e arraste |
+| R | troca o tipo de estrada (rua, avenida) |
+| C | alterna estrada reta e curva (curva: começo, ponto da curva, fim) |
+| botão direito ou Esc | cancela a estrada pela metade; sem nada pela metade, volta para selecionar |
 | espaço | pausa e volta |
 | = e - (ou + e - do teclado numérico) | acelera e desacelera |
 | F3 | painel de números da simulação |
@@ -29,7 +32,8 @@ e aperte Play.
 
 As teclas ficam em `Data/controles.json`; a câmera em `Data/camera.json`; as
 cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
-`Data/geral.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
+`Data/geral.json`; tipos de estrada, custos e regras de encaixe em
+`Data/estradas.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
 
 ## Comandos de console
 
@@ -41,3 +45,7 @@ cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 | `quadra.Overlay` | liga ou desliga o painel do F3 |
 | `quadra.Salvar nome` / `quadra.Carregar nome` | salva e carrega em `Saved/SaveGames` |
 | `quadra.RecarregarDados` | relê os JSON sem fechar o jogo |
+| `quadra.Estrada -200 0 200 0 avenida` | constrói uma estrada (metros; `cx cy` no fim faz curva) pelas mesmas regras da ferramenta |
+| `quadra.Demolir 0 0` | demole o trecho mais perto do ponto |
+| `quadra.ValidarGrafo` | confere o grafo de estradas e lista qualquer problema |
+| `quadra.DesenharGrafo` | desenha o grafo cru por cima (pontas em vermelho, cruzamentos em ciano) |

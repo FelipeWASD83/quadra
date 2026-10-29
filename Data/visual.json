@@ -13,6 +13,19 @@
 		"sol_direcao_graus": 35,
 		"ceu_intensidade": 1
 	},
+	"estradas": {
+		"tipos": {
+			"rua": "#4B5058",
+			"avenida": "#3F434A"
+		},
+		"linha": "#E6DFC8",
+		"largura_linha_m": 0.25,
+		"previa_ok": "#5FA8E8",
+		"previa_erro": "#E5534B",
+		"demolir": "#E5534B",
+		"altura_m": 0.05,
+		"pedaco_m": 256
+	},
 	"cursor": {
 		"selecionar": "#F4F1E8",
 		"estrada": "#4A8FD9",

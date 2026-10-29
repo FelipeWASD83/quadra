@@ -90,27 +90,33 @@ de automação passando, compilação limpa sem warning, fps medido escondido.
 
 ## M1: Estradas
 
+Feito em 29/10/2026 (versão 1.1.0), com curvas. Ele mandou seguir para o M1
+sem testar o M0 antes; o teste manual dos dois fica pendente. 71 testes de
+automação passando, compilação limpa sem warning, fotos e fps medidos
+escondidos.
+
 **Grafo**
-- [ ] `FRoadGraph`: nós, arestas, ids com geração, hash espacial.
-- [ ] `Data/estradas.json`: tipos com largura, faixas, velocidade, custo por
+- [x] `FRoadGraph`: nós, arestas, ids com geração, hash espacial.
+- [x] `Data/estradas.json`: tipos com largura, faixas, velocidade, custo por
       metro, manutenção (a manutenção só é cobrada no M3).
-- [ ] Construir: encaixe em nó, encaixe em aresta, arredondamento por célula,
+- [x] Construir: encaixe em nó, encaixe em aresta, arredondamento por célula,
       ângulo mínimo, comprimento mínimo, recusa de sobreposição paralela.
-- [ ] Interseção automática quando cruza ou encosta (divide arestas, cria nó).
-- [ ] Demolir: remove aresta, funde nó de grau 2 com mesmo tipo, apaga nó
+- [x] Interseção automática quando cruza ou encosta (divide arestas, cria nó).
+- [x] Demolir: remove aresta, funde nó de grau 2 com mesmo tipo, apaga nó
       solto, devolve parte do custo (fração no JSON).
-- [ ] `ValidateGraph()` com as invariantes do `DESIGN.md`; `LogRoads`.
+- [x] `ValidateGraph()` com as invariantes do `DESIGN.md`; `LogRoads`.
 
 **Ferramenta**
-- [ ] Clicar e arrastar com preview (fantasma da estrada, verde ou vermelho),
+- [x] Clicar e arrastar (ou clicar no começo e no fim, em cadeia) com preview
+      (fantasma da estrada, azul ou vermelho),
       custo e motivo de recusa antes de confirmar, usando o `Validate`.
-- [ ] Demolir com destaque do trecho sob o mouse.
+- [x] Demolir com destaque do trecho sob o mouse.
 
 **Apresentação**
-- [ ] Malha gerada ao longo da aresta, faixa central, cruzamento como
+- [x] Malha gerada ao longo da aresta, faixa central, cruzamento como
       polígono; pedaços de 256 m reconstruídos só quando sujos.
 
-**Comandos:** `quadra.Estrada`, `quadra.ValidarGrafo`, `quadra.DesenharGrafo`.
+**Comandos:** `quadra.Estrada`, `quadra.Demolir`, `quadra.ValidarGrafo`, `quadra.DesenharGrafo`.
 
 **Testes** (`Quadra.Sim.Roads`): reta simples; cruzamento em X cria um nó e
 quatro arestas; T encosta no meio; encaixe em nó; ângulo e comprimento mínimos
@@ -118,11 +124,15 @@ recusados; sobreposição recusada; demolir o meio de uma reta; demolir o últim
 trecho apaga os nós; custo bate com o JSON; `ValidateGraph` limpo depois de
 1.000 operações aleatórias com semente fixa.
 
-**Fim do marco, só se o reto estiver sólido:** curva por Bézier quadrática
-(ponto de controle no arrasto), interseção curva x reta e curva x curva por
+**Fim do marco, só se o reto estiver sólido (feito):** curva por Bézier quadrática
+(três cliques: começo, ponto da curva, fim; tecla C), interseção curva x reta e curva x curva por
 polilinha, malha seguindo a curva, testes de curva.
 
 ---
+
+**Medido no fim do M1:** pedaço de malha refeito em até 0,18 ms (meta 1 ms);
+grade de 441 cruzamentos e 840 trechos a 108 fps de média em 3440 x 1440, GPU
+em 8,7 ms, pior 1% dos quadros em 10,7 ms.
 
 ## M2: Zoneamento
 
@@ -266,6 +276,12 @@ ficou.
   próprio modo escondido (sem tela de verdade para apresentar) e o Wallpaper
   Engine dividindo a GPU. Não dá para fechar sem janela; o teste manual dele
   diz se aparece jogando. Rever no M7 com Unreal Insights.
+- **M1, save sem estradas.** O save só ganha as estradas no M7 (decisão do
+  plano). Até lá, carregar um save devolve data e dinheiro e mantém as
+  estradas que estão na tela.
+- **M1, motion blur.** O borrão padrão da Unreal aparece quando a câmera anda
+  rápido. Em city builder costuma ficar desligado; é escolha de estética, então
+  fica para ele decidir (mudança de uma linha no `DefaultEngine.ini`).
 - **M0, aviso "ATRASADA" do overlay.** Acende no quadro em que a simulação
   descartou passo, então pisca a cada engasgo. Trocar por "atrasou no último
   segundo" quando o M5 tiver simulação pesada de verdade.

@@ -15,6 +15,7 @@ public class Quadra : ModuleRules
 			"Slate",
 			"SlateCore",
 			"Json",
+			"ProceduralMeshComponent",
 			"QuadraSim"
 		});
 

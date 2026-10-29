@@ -28,6 +28,56 @@ struct FGeneralConfig
 	double MapSizeM() const { return CellSizeM * CellsPerSide; }
 };
 
+/** Um tipo de estrada do estradas.json. */
+struct FRoadType
+{
+	FString Id;
+	FString Name;
+	double WidthM = 8.0;
+	int32 LanesPerDirection = 1;
+	double SpeedKmh = 40.0;
+	double CostPerM = 0.0;
+	double UpkeepPerMMonth = 0.0;
+};
+
+/** Regras de colocação do estradas.json. */
+struct FRoadRules
+{
+	double NodeSnapM = 10.0;
+	double EdgeSnapM = 6.0;
+	double MinAngleDeg = 30.0;
+	/** 0 desliga o encaixe de ângulo. */
+	double AngleSnapDeg = 15.0;
+	double MinLengthM = 16.0;
+	double MaxLengthM = 2000.0;
+	bool bRoundLength = true;
+	double DemolishRefund = 0.5;
+	double CurveSampleM = 4.0;
+	double IndexCellM = 64.0;
+};
+
+/** Data/estradas.json */
+struct FRoadsConfig
+{
+	FRoadRules Rules;
+	TArray<FRoadType> Types;
+	int32 InitialTypeIndex = 0;
+
+	int32 FindType(const FString& Id) const
+	{
+		return Types.IndexOfByPredicate([&Id](const FRoadType& Type) { return Type.Id == Id; });
+	}
+	double MaxWidthM() const
+	{
+		double Max = 0.0;
+		for (const FRoadType& Type : Types)
+		{
+			Max = FMath::Max(Max, Type.WidthM);
+		}
+		return Max;
+	}
+};
+
 /**
  * Tudo que a simulação lê dos JSON de Data/. Somente leitura depois de
  * carregado; cada marco acrescenta o arquivo do seu sistema aqui.
@@ -35,10 +85,13 @@ struct FGeneralConfig
 struct QUADRASIM_API FCityData
 {
 	FGeneralConfig General;
+	FRoadsConfig Roads;
 
 	/** Carrega os JSON da simulação de uma pasta. Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors);
 
 	/** Lê o conteúdo de um geral.json. Separado para os testes passarem texto direto. */
 	static bool ParseGeneral(const FString& Text, FGeneralConfig& Out, TArray<FString>& OutErrors);
+	/** Lê o conteúdo de um estradas.json; General serve para conferir contra o tamanho da célula. */
+	static bool ParseRoads(const FString& Text, const FGeneralConfig& General, FRoadsConfig& Out, TArray<FString>& OutErrors);
 };

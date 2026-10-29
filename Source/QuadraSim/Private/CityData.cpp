@@ -6,6 +6,7 @@
 namespace
 {
 	const TCHAR* GeneralFile = TEXT("geral.json");
+	const TCHAR* RoadsFile = TEXT("estradas.json");
 
 	void ReadSpeeds(FDataReader& R, const TSharedPtr<FJsonObject>& Time, FGeneralConfig& Out)
 	{
@@ -128,19 +129,122 @@ bool FCityData::ParseGeneral(const FString& Text, FGeneralConfig& Out, TArray<FS
 	return true;
 }
 
+bool FCityData::ParseRoads(const FString& Text, const FGeneralConfig& General, FRoadsConfig& Out, TArray<FString>& OutErrors)
+{
+	FDataReader R(RoadsFile, OutErrors);
+	const TSharedPtr<FJsonObject> Root = R.ParseText(Text);
+	if (!Root.IsValid())
+	{
+		return false;
+	}
+	R.OnlyFields(Root, TEXT(""), { TEXT("regras"), TEXT("tipos"), TEXT("tipo_inicial") });
+
+	FRoadsConfig Config;
+	TSharedPtr<FJsonObject> Rules;
+	if (R.Object(Root, TEXT(""), TEXT("regras"), Rules))
+	{
+		const FString P = TEXT("regras");
+		R.OnlyFields(Rules, P, { TEXT("raio_encaixe_no_m"), TEXT("raio_encaixe_estrada_m"), TEXT("angulo_minimo_graus"),
+			TEXT("angulo_encaixe_graus"), TEXT("comprimento_minimo_m"), TEXT("comprimento_maximo_m"), TEXT("arredondar_comprimento"),
+			TEXT("reembolso_demolicao"), TEXT("amostra_curva_m"), TEXT("celula_de_busca_m") });
+		FRoadRules& Rr = Config.Rules;
+		R.Number(Rules, P, TEXT("raio_encaixe_no_m"), 0.5, 100.0, Rr.NodeSnapM);
+		R.Number(Rules, P, TEXT("raio_encaixe_estrada_m"), 0.5, 100.0, Rr.EdgeSnapM);
+		R.Number(Rules, P, TEXT("angulo_minimo_graus"), 5.0, 89.0, Rr.MinAngleDeg);
+		R.Number(Rules, P, TEXT("angulo_encaixe_graus"), 0.0, 90.0, Rr.AngleSnapDeg);
+		R.Number(Rules, P, TEXT("comprimento_minimo_m"), 1.0, 500.0, Rr.MinLengthM);
+		R.Number(Rules, P, TEXT("comprimento_maximo_m"), 10.0, 20000.0, Rr.MaxLengthM);
+		R.Bool(Rules, P, TEXT("arredondar_comprimento"), Rr.bRoundLength);
+		R.Number(Rules, P, TEXT("reembolso_demolicao"), 0.0, 1.0, Rr.DemolishRefund);
+		R.Number(Rules, P, TEXT("amostra_curva_m"), 0.5, 50.0, Rr.CurveSampleM);
+		R.Number(Rules, P, TEXT("celula_de_busca_m"), 8.0, 1024.0, Rr.IndexCellM);
+		if (Rr.MinLengthM <= Rr.NodeSnapM)
+		{
+			R.Error(TEXT("regras.comprimento_minimo_m"), TEXT("precisa ser maior que raio_encaixe_no_m (senão um trecho curto some no encaixe)"));
+		}
+		if (Rr.MaxLengthM <= Rr.MinLengthM)
+		{
+			R.Error(TEXT("regras.comprimento_maximo_m"), TEXT("precisa ser maior que comprimento_minimo_m"));
+		}
+	}
+
+	TArray<TSharedPtr<FJsonValue>> Items;
+	if (R.Array(Root, TEXT(""), TEXT("tipos"), 1, 16, Items))
+	{
+		for (int32 i = 0; i < Items.Num(); ++i)
+		{
+			const FString ItemPath = FDataReader::Index(TEXT("tipos"), i);
+			const TSharedPtr<FJsonObject> Item = Items[i].IsValid() ? Items[i]->AsObject() : nullptr;
+			if (!Item.IsValid())
+			{
+				R.Error(ItemPath, TEXT("esperado objeto"));
+				continue;
+			}
+			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("largura_m"), TEXT("faixas_por_sentido"),
+				TEXT("velocidade_kmh"), TEXT("custo_por_m"), TEXT("manutencao_por_m_mes") });
+			FRoadType Type;
+			R.String(Item, ItemPath, TEXT("id"), Type.Id);
+			R.String(Item, ItemPath, TEXT("nome"), Type.Name);
+			R.Number(Item, ItemPath, TEXT("largura_m"), 2.0, 60.0, Type.WidthM);
+			R.Integer32(Item, ItemPath, TEXT("faixas_por_sentido"), 1, 6, Type.LanesPerDirection);
+			R.Number(Item, ItemPath, TEXT("velocidade_kmh"), 5.0, 200.0, Type.SpeedKmh);
+			R.Number(Item, ItemPath, TEXT("custo_por_m"), 0.0, 100000.0, Type.CostPerM);
+			R.Number(Item, ItemPath, TEXT("manutencao_por_m_mes"), 0.0, 10000.0, Type.UpkeepPerMMonth);
+			if (!Type.Id.IsEmpty() && Config.FindType(Type.Id) != INDEX_NONE)
+			{
+				R.Error(FDataReader::Join(ItemPath, TEXT("id")), FString::Printf(TEXT("id repetido \"%s\""), *Type.Id));
+				continue;
+			}
+			if (Type.WidthM > General.CellSizeM * 4.0)
+			{
+				R.Error(FDataReader::Join(ItemPath, TEXT("largura_m")), TEXT("mais larga que quatro células"));
+			}
+			Config.Types.Add(Type);
+		}
+	}
+
+	FString Initial;
+	if (R.String(Root, TEXT(""), TEXT("tipo_inicial"), Initial) && Config.Types.Num() > 0)
+	{
+		Config.InitialTypeIndex = Config.FindType(Initial);
+		if (Config.InitialTypeIndex == INDEX_NONE)
+		{
+			R.Error(TEXT("tipo_inicial"), FString::Printf(TEXT("\"%s\" não está em tipos"), *Initial));
+		}
+	}
+
+	if (R.ErrorCount() > 0)
+	{
+		return false;
+	}
+	Out = MoveTemp(Config);
+	return true;
+}
+
 bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors)
 {
 	const int32 ErrorsBefore = OutErrors.Num();
 	FCityData Loaded;
 
+	auto ReadFile = [&Directory, &OutErrors](const TCHAR* Name, FString& Text)
+	{
+		if (!FFileHelper::LoadFileToString(Text, *FPaths::Combine(Directory, Name)))
+		{
+			OutErrors.Add(FString::Printf(TEXT("%s: arquivo não encontrado em %s"), Name, *Directory));
+			return false;
+		}
+		return true;
+	};
+
 	FString GeneralText;
-	if (!FFileHelper::LoadFileToString(GeneralText, *FPaths::Combine(Directory, GeneralFile)))
+	if (ReadFile(GeneralFile, GeneralText) && ParseGeneral(GeneralText, Loaded.General, OutErrors))
 	{
-		OutErrors.Add(FString::Printf(TEXT("%s: arquivo não encontrado em %s"), GeneralFile, *Directory));
-	}
-	else
-	{
-		ParseGeneral(GeneralText, Loaded.General, OutErrors);
+		// estradas.json confere larguras contra a célula do geral.json, então só lê com ele válido.
+		FString RoadsText;
+		if (ReadFile(RoadsFile, RoadsText))
+		{
+			ParseRoads(RoadsText, Loaded.General, Loaded.Roads, OutErrors);
+		}
 	}
 
 	if (OutErrors.Num() > ErrorsBefore)

@@ -178,8 +178,27 @@ encaixe em aresta existente (projeção), comprimento arredondado para múltiplo
 de célula, ângulo mínimo de cruzamento e comprimento mínimo de trecho (todos
 no JSON). Cruzamento divide as arestas e cria o nó. Demolir remove a aresta e
 funde ou apaga nó que ficou com grau 2 ou 0. `ValidateGraph()` confere
-invariantes (aresta aponta para nó vivo, nó sem aresta solta, sem aresta
+invariantes (aresta aponta para nó vivo, nó sem aresta solta, sem reta
 duplicada, sem cruzamento sem nó) e é usado nos testes e no comando de console.
+
+Como ficou no M1 (`QuadraSim`: `RoadGraph`, `RoadPlanner`, `RoadGeometry`,
+`RoadCommands`):
+
+- Toda aresta é uma polilinha (reta = 2 pontos; curva = Bézier amostrada
+  uniforme em T), então cruzamento, distância e corte são sempre conta de
+  polilinha, para reta e curva igual. Cortar uma curva gera duas curvas com o
+  controle calculado (blossom), sem mudar a forma.
+- O `FRoadPlanner::Plan` é puro e é a única regra de colocação: o preview da
+  ferramenta, o `Validate` do comando e o `quadra.Estrada` chamam a mesma
+  função. Encaixe na ordem: nó perto, trecho perto (perto demais da ponta
+  encaixa no nó da ponta), grade.
+- Dois trechos podem ligar o mesmo par de nós (uma reta e uma curva fazendo um
+  "olho"); duas retas não. Na demolição só retas do mesmo tipo e alinhadas se
+  fundem.
+- O grafo guarda um registro de mudanças (área + versão). A apresentação lê
+  dele o que refazer; quando o histórico não alcança, refaz tudo.
+- O grafo entra no hash de estado (determinismo), mas ainda não no save
+  (decisão: save completo no M7).
 
 **Zonas (M2).** Cada lado de cada aresta tem uma faixa de células com
 profundidade até 4. Onde faixas de estradas diferentes se sobrepõem, a célula
@@ -261,7 +280,14 @@ dos dois rende mais na 5.8. Veículos sempre em ISM comum (HISM reconstrói a
 **Malha de estrada.** `UProceduralMeshComponent`, **um por pedaço do mapa**
 (256 x 256 m), com as estradas daquele pedaço juntas. Mexeu numa estrada,
 reconstrói só os pedaços que ela toca. Um componente por estrada seria mais
-simples, mas vira milhares de draw calls numa cidade média.
+simples, mas vira milhares de draw calls numa cidade média. No M1: o trecho
+pertence ao pedaço do seu ponto do meio e o cruzamento ao pedaço do nó; nos
+cruzamentos os trechos recuam (`meia largura / tan(menor ângulo / 2)`) e um
+polígono fecha o buraco. Material `M_Vertice` (cor por vértice, dos dois
+lados); triângulos em ordem anti-horária vista de cima, porque na ordem
+contrária a face fica de costas e o material dos dois lados escurece tudo
+(aconteceu no M1). Cores dos tipos em `visual.json` (`estradas.tipos`),
+conferidas contra os ids do `estradas.json` na carga.
 
 **Arte placeholder.** Malhas básicas da engine (`/Engine/BasicShapes/Cube`,
 `Cylinder`, `Cone`), referenciadas, não copiadas. Cores sólidas por tipo, do
@@ -379,15 +405,16 @@ cada marco ter número, não impressão.
 | Automation Spec | M0 | `Quadra.Sim.*` para lógica, `Quadra.Jogo.*` para o que precisa de mundo |
 | `Ferramentas\testar.ps1` | M0 | roda os testes sem tela (`-nullrhi`), lê o relatório JSON, sai com erro se algo falhou |
 | `Ferramentas\compilar.ps1` | M0 | compila, conta warnings do nosso código e compara com `Ferramentas\warnings-base.txt` (regra "sem warnings novos"; `-Limpo` recompila todos os arquivos dos módulos), e contorna o Smart App Control (seção 12) |
-| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`) com `-QuadraTeste=hud\|camera\|fps`, tira fotos, confere o roteiro e mede fps; `-Comandos` passa comandos de console para testar hipótese sem recompilar |
+| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`) com `-QuadraTeste=hud\|camera\|fps\|estradas`, tira fotos, confere o roteiro e mede fps; `-Comandos` passa comandos de console para testar hipótese sem recompilar |
 
 Comandos, cada um no marco em que o sistema existe:
 
 - M0: `quadra.Dinheiro <n>`, `quadra.Velocidade <pausa|1x|2x|4x>`, `quadra.Estado`,
   `quadra.Overlay`, `quadra.Salvar <slot>`, `quadra.Carregar <slot>`,
   `quadra.RecarregarDados`
-- M1: `quadra.Estrada x1 y1 x2 y2 [tipo]`, `quadra.ValidarGrafo`,
-  `quadra.DesenharGrafo`
+- M1: `quadra.Estrada x1 y1 x2 y2 [tipo] [cx cy]`, `quadra.Demolir x y`,
+  `quadra.ValidarGrafo`, `quadra.DesenharGrafo`; roteiro de fotos
+  `-QuadraTeste=estradas`
 - M2: `quadra.Zona <tipo> x1 y1 x2 y2`, `quadra.CrescerPredios <n>`
 - M3: `quadra.Cidadaos <n>` (agregados), `quadra.AvancarDias <n>`
 - M4: `quadra.Cobertura <servico>`

@@ -122,6 +122,19 @@ def criar_material_solido():
     unreal.log("QUADRA: material M_Solido criado")
 
 
+def criar_material_vertice():
+    material, caminho = material_novo("M_Vertice")
+    # Estradas e prévias: a cor vem de cada vértice da malha gerada em C++. Dos dois
+    # lados, para a ordem dos triângulos não esconder nada.
+    material.set_editor_property("two_sided", True)
+    cor = mel.create_material_expression(material, unreal.MaterialExpressionVertexColor, -350, 0)
+    mel.connect_material_property(cor, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    aspereza(material, 0.9, -350, 250)
+    mel.recompile_material(material)
+    biblioteca.save_asset(caminho)
+    unreal.log("QUADRA: material M_Vertice criado")
+
+
 def criar_mapa():
     caminho = f"{PASTA_MAPAS}/Cidade"
     if biblioteca.does_asset_exist(caminho):
@@ -134,5 +147,6 @@ def criar_mapa():
 
 criar_material_chao()
 criar_material_solido()
+criar_material_vertice()
 criar_mapa()
 unreal.log("QUADRA: conteudo pronto")

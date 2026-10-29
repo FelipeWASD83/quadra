@@ -21,6 +21,8 @@ enum class EQuadraAction : uint8
 	ToolRoad,
 	ToolZone,
 	ToolDemolish,
+	NextRoadType,
+	ToggleCurve,
 	TogglePause,
 	SpeedUp,
 	SpeedDown,
@@ -88,6 +90,16 @@ struct FQuadraVisualConfig
 	double SunPitchDeg = -52.0;
 	double SunYawDeg = 35.0;
 	double SkyIntensity = 1.0;
+
+	/** Cor de cada tipo de estrada, pelo id do estradas.json. */
+	TMap<FString, FLinearColor> RoadColors;
+	FLinearColor RoadLine;
+	double RoadLineWidthM = 0.25;
+	FLinearColor PreviewOk;
+	FLinearColor PreviewBad;
+	FLinearColor DemolishHighlight;
+	double RoadHeightM = 0.05;
+	double RoadChunkM = 256.0;
 
 	FLinearColor CursorColors[QuadraToolCount];
 	double CursorHeightM = 0.4;

@@ -44,7 +44,11 @@ void UQuadraCitySubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	FCityData Data;
 	const bool bSimOk = FCityData::LoadFromDirectory(DataDirectory(), Data, DataErrors);
 	const bool bPresentationOk = FQuadraPresentationConfig::LoadFromDirectory(DataDirectory(), Presentation, DataErrors);
-	if (!bSimOk || !bPresentationOk)
+	if (bSimOk && bPresentationOk)
+	{
+		CrossCheck(Data, Presentation, DataErrors);
+	}
+	if (DataErrors.Num() > 0)
 	{
 		for (const FString& Error : DataErrors)
 		{
@@ -202,7 +206,11 @@ bool UQuadraCitySubsystem::ReloadData(FString& OutMessage)
 	FQuadraPresentationConfig NewPresentation;
 	const bool bSimOk = FCityData::LoadFromDirectory(DataDirectory(), Data, Errors);
 	const bool bPresentationOk = FQuadraPresentationConfig::LoadFromDirectory(DataDirectory(), NewPresentation, Errors);
-	if (!bSimOk || !bPresentationOk)
+	if (bSimOk && bPresentationOk)
+	{
+		CrossCheck(Data, NewPresentation, Errors);
+	}
+	if (Errors.Num() > 0)
 	{
 		for (const FString& Error : Errors)
 		{
@@ -248,6 +256,24 @@ FString UQuadraCitySubsystem::DumpState(bool bToFile, FString& OutPath) const
 		FFileHelper::SaveStringToFile(Text, *OutPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 	}
 	return Text;
+}
+
+void UQuadraCitySubsystem::CrossCheck(const FCityData& Data, const FQuadraPresentationConfig& InPresentation, TArray<FString>& OutErrors)
+{
+	for (const FRoadType& Type : Data.Roads.Types)
+	{
+		if (!InPresentation.Visual.RoadColors.Contains(Type.Id))
+		{
+			OutErrors.Add(FString::Printf(TEXT("visual.json: estradas.tipos: falta a cor do tipo \"%s\" do estradas.json"), *Type.Id));
+		}
+	}
+	for (const TPair<FString, FLinearColor>& Pair : InPresentation.Visual.RoadColors)
+	{
+		if (Data.Roads.FindType(Pair.Key) == INDEX_NONE)
+		{
+			OutErrors.Add(FString::Printf(TEXT("visual.json: estradas.tipos.%s: esse tipo não existe no estradas.json"), *Pair.Key));
+		}
+	}
 }
 
 FString UQuadraCitySubsystem::DataDirectory()
