@@ -34,6 +34,7 @@ private:
 	/** Barras R, C e I: sobem com demanda positiva, descem com negativa. */
 	TSharedRef<SWidget> MakeDemandBars();
 	TSharedRef<SWidget> MakeBudgetPanel();
+	TSharedRef<SWidget> MakeGraphicsPanel();
 	void ChangeTax(int32 Zone, int32 Delta);
 
 	FText MoneyText() const;

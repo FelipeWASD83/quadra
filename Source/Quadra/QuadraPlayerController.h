@@ -70,6 +70,7 @@ private:
 	void OnSpeedDown();
 	void OnToggleOverlay();
 	void OnToggleBudget();
+	void OnToggleGraphics();
 	void OnToolSelect() { SetActiveTool(EQuadraTool::Select); }
 	void OnToolRoad() { SetActiveTool(EQuadraTool::Road); }
 	void OnToolZone() { SetActiveTool(EQuadraTool::Zone); }

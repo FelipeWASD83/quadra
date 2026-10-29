@@ -146,9 +146,43 @@ void AQuadraTestRunner::TickHud()
 		FString Path;
 		CitySubsystem->DumpState(true, Path);
 		Check(FPaths::FileExists(Path), FString::Printf(TEXT("quadra.Estado arquivo gravou %s"), *Path));
+		CitySubsystem->SetGraphicsPanelVisible(true);
 		++Phase;
 	}
 	if (At(4, 6.0))
+	{
+		Photo(TEXT("graficos"));
+		FQuadraGraphics& Graphics = CitySubsystem->GetGraphics();
+		const FString Before = Graphics.Describe();
+		Check(!Before.IsEmpty(), FString::Printf(TEXT("gráficos aplicados: %s"), *Before));
+		// Geração de quadros só muda onde a placa aceita; onde não aceita, o painel diz por quê e nada muda.
+		const FString FrameGenBlocked = Graphics.GetBlockedReason(EQuadraGraphicsOption::FrameGen);
+		const EQuadraFrameGen FrameGenBefore = Graphics.GetSettings().FrameGen;
+		Graphics.Step(EQuadraGraphicsOption::FrameGen, 1);
+		Check(FrameGenBlocked.IsEmpty() || Graphics.GetSettings().FrameGen == FrameGenBefore,
+			FString::Printf(TEXT("geração de quadros: %s"), FrameGenBlocked.IsEmpty() ? *Graphics.GetValue(EQuadraGraphicsOption::FrameGen) : *FrameGenBlocked));
+		Graphics.Step(EQuadraGraphicsOption::FrameGen, -1);
+		++Phase;
+	}
+	if (At(5, 6.3))
+	{
+		// Troca a suavização até cair no TSR e confere que o motor recebeu.
+		FQuadraGraphics& Graphics = CitySubsystem->GetGraphics();
+		const EQuadraAntiAliasing Start = Graphics.GetSettings().AntiAliasing;
+		for (int32 i = 0; i < 3 && Graphics.GetSettings().AntiAliasing != EQuadraAntiAliasing::TSR; ++i)
+		{
+			Graphics.Step(EQuadraGraphicsOption::AntiAliasing, 1);
+		}
+		const IConsoleVariable* Method = IConsoleManager::Get().FindConsoleVariable(TEXT("r.AntiAliasingMethod"));
+		const IConsoleVariable* DLSS = IConsoleManager::Get().FindConsoleVariable(TEXT("r.NGX.DLSS.Enable"));
+		Check(Method && Method->GetInt() == 4 && (!DLSS || DLSS->GetInt() == 0), FString::Printf(TEXT("TSR ligado e DLSS desligado: %s"), *Graphics.Describe()));
+		while (Graphics.GetSettings().AntiAliasing != Start)
+		{
+			Graphics.Step(EQuadraGraphicsOption::AntiAliasing, 1);
+		}
+		++Phase;
+	}
+	if (At(6, 6.8))
 	{
 		Quit();
 		++Phase;

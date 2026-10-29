@@ -1,0 +1,24 @@
+{
+	"limites_fps": [0, 60, 120, 144, 165, 240, 250],
+	"escalas": [
+		{ "id": "nativa", "nome": "Nativa", "percentual": 100 },
+		{ "id": "qualidade", "nome": "Qualidade", "percentual": 66.7 },
+		{ "id": "equilibrado", "nome": "Equilibrado", "percentual": 58 },
+		{ "id": "desempenho", "nome": "Desempenho", "percentual": 50 },
+		{ "id": "ultra_desempenho", "nome": "Ultra desempenho", "percentual": 33.3 }
+	],
+	"padrao": {
+		"janela": "tela_cheia_sem_borda",
+		"qualidade": 3,
+		"sombras": 3,
+		"pos_processamento": 3,
+		"texturas": 3,
+		"efeitos": 3,
+		"suavizacao": "dlss",
+		"escala": "nativa",
+		"geracao_de_quadros": "desligada",
+		"reflex": "ligado",
+		"vsync": false,
+		"limite_fps": 0
+	}
+}

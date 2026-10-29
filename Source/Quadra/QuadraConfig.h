@@ -3,6 +3,9 @@
 #include "CoreMinimal.h"
 #include "InputCoreTypes.h"
 
+class FDataReader;
+class FJsonObject;
+
 /** Ações de entrada; as teclas de cada uma vêm do Data/controles.json. */
 enum class EQuadraAction : uint8
 {
@@ -30,6 +33,7 @@ enum class EQuadraAction : uint8
 	SpeedDown,
 	ToggleOverlay,
 	ToggleBudget,
+	ToggleGraphics,
 	Count
 };
 
@@ -135,12 +139,99 @@ struct FQuadraVisualConfig
 	int32 HudFontSize = 15;
 };
 
-/** Os JSON da apresentação (câmera, teclas, cores). A simulação não lê nenhum deles. */
+enum class EQuadraWindowMode : uint8
+{
+	Borderless,
+	Fullscreen,
+	Windowed,
+	Count
+};
+
+/** Suavização e reconstrução da imagem: TSR vem na Unreal; DLSS só com os plugins da NVIDIA. */
+enum class EQuadraAntiAliasing : uint8
+{
+	Off,
+	TSR,
+	DLSS,
+	Count
+};
+
+/** Geração de quadros do DLSS: 2x nas RTX 40, até 6x e dinâmica nas RTX 50. */
+enum class EQuadraFrameGen : uint8
+{
+	Off,
+	Dynamic,
+	X2,
+	X3,
+	X4,
+	X5,
+	X6,
+	Count
+};
+
+enum class EQuadraReflex : uint8
+{
+	Off,
+	On,
+	Boost,
+	Count
+};
+
+/** Ids usados no graficos.json e no arquivo salvo. */
+const TCHAR* QuadraWindowModeId(EQuadraWindowMode Mode);
+const TCHAR* QuadraAntiAliasingId(EQuadraAntiAliasing Mode);
+const TCHAR* QuadraFrameGenId(EQuadraFrameGen Mode);
+const TCHAR* QuadraReflexId(EQuadraReflex Mode);
+
+/** Uma escala de resolução (percentual da tela renderizado antes do TSR ou do DLSS reconstruir). */
+struct FQuadraScaleOption
+{
+	FString Id;
+	FString Name;
+	double Percent = 100.0;
+};
+
+/** O que o jogador escolheu no painel de gráficos. Qualidades vão de 0 (baixa) a 4 (cinemática). */
+struct FQuadraGraphicsSettings
+{
+	EQuadraWindowMode Window = EQuadraWindowMode::Borderless;
+	int32 Quality = 3;
+	int32 Shadows = 3;
+	int32 PostProcess = 3;
+	int32 Textures = 3;
+	int32 Effects = 3;
+	EQuadraAntiAliasing AntiAliasing = EQuadraAntiAliasing::TSR;
+	/** Índice em FQuadraGraphicsConfig::Scales. */
+	int32 Scale = 0;
+	EQuadraFrameGen FrameGen = EQuadraFrameGen::Off;
+	EQuadraReflex Reflex = EQuadraReflex::On;
+	bool bVSync = false;
+	/** 0 = sem limite. */
+	int32 FrameLimit = 0;
+};
+
+/** Data/graficos.json: as escolhas possíveis e o padrão de quem abre o jogo pela primeira vez. */
+struct FQuadraGraphicsConfig
+{
+	TArray<int32> FrameLimits;
+	TArray<FQuadraScaleOption> Scales;
+	FQuadraGraphicsSettings Defaults;
+
+	/**
+	 * Lê um objeto de escolhas (o "padrao" do graficos.json ou o arquivo salvo).
+	 * Campo que falta fica como em Out.
+	 */
+	void ReadSettings(FDataReader& R, const TSharedPtr<FJsonObject>& Object, const FString& Path, FQuadraGraphicsSettings& Out, bool bRequireAll) const;
+	TSharedRef<FJsonObject> WriteSettings(const FQuadraGraphicsSettings& Settings) const;
+};
+
+/** Os JSON da apresentação (câmera, teclas, cores, gráficos). A simulação não lê nenhum deles. */
 struct FQuadraPresentationConfig
 {
 	FQuadraCameraConfig Camera;
 	FQuadraInputConfig Input;
 	FQuadraVisualConfig Visual;
+	FQuadraGraphicsConfig Graphics;
 
 	/** Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FQuadraPresentationConfig& Out, TArray<FString>& OutErrors);

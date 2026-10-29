@@ -32,6 +32,7 @@ e aperte Play.
 | = e - (ou + e - do teclado numérico) | acelera e desacelera |
 | B | orçamento: receita, imposto de cada zona (botões − e +), despesas e saldo |
 | F3 | painel de números da simulação |
+| F10 | painel de gráficos |
 | ' (ou ~) | console |
 
 As teclas ficam em `Data/controles.json`; a câmera em `Data/camera.json`; as
@@ -42,6 +43,28 @@ cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 `Data/economia.json`; usina, estação de água, consumo e prazos de abandono em
 `Data/utilidades.json`; polícia, bombeiros, saúde e lixo em
 `Data/servicos.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
+
+## Gráficos
+
+F10 (ou o botão ao lado da data) abre o painel: modo de tela, qualidade,
+suavização (TSR ou NVIDIA DLSS), resolução, geração de quadros, Reflex, VSync
+e limite de fps. A escolha fica em `Saved/QuadraGraficos.json`; o padrão de
+quem abre pela primeira vez está em `Data/graficos.json`.
+
+DLSS, geração de quadros e Reflex usam os plugins oficiais da NVIDIA, que não
+estão no repositório (licença da NVIDIA e 1 GB). Para ter:
+
+1. Baixe o **DLSS 4.5 Plugin for Unreal Engine 5.8** em
+   [developer.nvidia.com/rtx/dlss](https://developer.nvidia.com/rtx/dlss).
+2. Do zip, copie `DLSS`, `StreamlineCore`, `StreamlineDLSSG`,
+   `StreamlineNGXCommon` e `StreamlineReflex` (pasta `Plugins/` do zip) para
+   `Plugins/` aqui.
+3. Rode o `preparar.ps1` de novo.
+
+Sem os plugins o jogo compila e roda igual, só com TSR. Na placa sem suporte,
+a opção aparece travada com o motivo: DLSS precisa de RTX; geração de quadros,
+de RTX 40 (2x) ou RTX 50 (até 6x e dinâmica) e do agendamento de GPU acelerado
+por hardware ligado no Windows.
 
 ## Comandos de console
 
@@ -63,4 +86,5 @@ cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 | `quadra.AvancarDias 30` | roda 30 dias de simulação na hora |
 | `quadra.Imposto residencial 12` | muda o imposto de uma zona |
 | `quadra.Servico usina -200 6` | constrói um prédio público (`usina`, `estacao_agua`, `delegacia`, `bombeiros`, `posto_saude`, `coleta_lixo`) numa célula ao lado da rua |
+| `quadra.Graficos` / `quadra.Graficos suavizacao` | mostra o que está aplicado; com uma opção, passa para o próximo valor (`-` no fim volta) |
 | `quadra.Cobertura` / `quadra.Cobertura energia` | capacidade, uso e prédios atendidos de cada serviço, redes de estrada e abandonados |

@@ -418,6 +418,44 @@ namespace
 		Report(true, FString::Printf(TEXT("quadra.Cobertura: %d rede(s) de estrada, %d prédio(s) abandonado(s)"), Services.NumComponents(), Services.GetAbandoned()));
 	}
 
+	void Graphics(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		static const TCHAR* Ids[QuadraGraphicsOptionCount] = { TEXT("janela"), TEXT("qualidade"), TEXT("sombras"), TEXT("pos_processamento"),
+			TEXT("texturas"), TEXT("efeitos"), TEXT("suavizacao"), TEXT("escala"), TEXT("geracao_de_quadros"), TEXT("reflex"), TEXT("vsync"), TEXT("limite_fps") };
+		if (Args.Num() >= 1)
+		{
+			int32 Option = INDEX_NONE;
+			for (int32 i = 0; i < QuadraGraphicsOptionCount; ++i)
+			{
+				Option = Args[0] == Ids[i] ? i : Option;
+			}
+			const int32 Delta = Args.Num() > 1 && Args[1] == TEXT("-") ? -1 : 1;
+			if (Option == INDEX_NONE)
+			{
+				TArray<FString> Names;
+				for (const TCHAR* Id : Ids)
+				{
+					Names.Add(Id);
+				}
+				Report(false, FString::Printf(TEXT("uso: quadra.Graficos [opção] [+|-]; opções: %s"), *FString::Join(Names, TEXT(", "))));
+				return;
+			}
+			const FString Blocked = City->GetGraphics().GetBlockedReason(static_cast<EQuadraGraphicsOption>(Option));
+			if (!Blocked.IsEmpty())
+			{
+				Report(false, FString::Printf(TEXT("quadra.Graficos: %s não muda: %s"), Ids[Option], *Blocked));
+				return;
+			}
+			City->GetGraphics().Step(static_cast<EQuadraGraphicsOption>(Option), Delta);
+		}
+		Report(true, FString::Printf(TEXT("quadra.Graficos: %s"), *City->GetGraphics().Describe()));
+	}
+
 	FAutoConsoleCommandWithWorldAndArgs CmdMoney(TEXT("quadra.Dinheiro"),
 		TEXT("quadra.Dinheiro <valor>: põe (ou tira, se negativo) dinheiro do caixa, pela fila de comandos."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Money));
@@ -469,6 +507,9 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdCoverage(TEXT("quadra.Cobertura"),
 		TEXT("quadra.Cobertura [servico]: capacidade, uso e prédios atendidos de cada serviço (energia, agua, policia, bombeiro, saude, lixo)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Coverage));
+	FAutoConsoleCommandWithWorldAndArgs CmdGraphics(TEXT("quadra.Graficos"),
+		TEXT("quadra.Graficos [opção] [+|-]: mostra as opções de gráficos aplicadas; com opção, passa para o próximo (ou anterior) valor, como o painel F10."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Graphics));
 	FAutoConsoleCommandWithWorldAndArgs CmdReload(TEXT("quadra.RecarregarDados"),
 		TEXT("quadra.RecarregarDados: relê os JSON de Data/ sem fechar o jogo; com erro, nada muda."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Reload));

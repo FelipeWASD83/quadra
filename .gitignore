@@ -14,3 +14,9 @@ Content/
 Source/QuadraSim/Private/QuadraCarimbo.h
 Source/Quadra/QuadraCarimbo.h
 Source/QuadraCarimbo/
+
+# Plugins da NVIDIA (DLSS, Frame Generation, Reflex): licença da NVIDIA e 1 GB, nunca no git.
+# Quem quiser, baixa do site da NVIDIA (README, seção Gráficos); sem eles o jogo usa TSR.
+Plugins/DLSS/
+Plugins/Streamline*/
+Plugins/_nvidia/

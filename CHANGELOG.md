@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.0 (29/10/2026)
+
+**Novo**
+- Painel de gráficos (F10 ou botão ao lado da data): tela cheia sem borda, tela cheia ou janela; qualidade geral, sombras, pós-processamento, texturas e efeitos (de baixa a cinemática); suavização (desligada, TSR ou NVIDIA DLSS); resolução (nativa, qualidade, equilibrado, desempenho, ultra desempenho); geração de quadros; NVIDIA Reflex; VSync; limite de fps. A escolha fica salva para a próxima vez.
+- NVIDIA DLSS e DLAA (DLSS na resolução nativa). Numa placa RTX o jogo abre em DLAA; sem RTX, ou sem os plugins da NVIDIA instalados, em TSR.
+- Geração de quadros do DLSS: 2x nas RTX 40; 3x a 6x e dinâmica nas RTX 50. Onde a placa não aceita, a opção aparece travada com o motivo (na RTX 3060, "precisa de RTX série 40 ou 50"). Ligar a geração de quadros liga o Reflex junto.
+- Comando de console `quadra.Graficos`, e o painel do F3 mostra o que o motor recebeu.
+
+**Mudou**
+- O `jogar.bat` não força mais tela cheia: o modo de tela vem do painel de gráficos.
+
 ## 1.4.0 (29/10/2026)
 
 **Novo**

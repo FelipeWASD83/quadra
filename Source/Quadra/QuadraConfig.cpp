@@ -1,6 +1,132 @@
 #include "QuadraConfig.h"
 #include "DataReader.h"
 #include "Misc/Paths.h"
+#include "Dom/JsonObject.h"
+
+const TCHAR* QuadraWindowModeId(EQuadraWindowMode Mode)
+{
+	static const TCHAR* Ids[] = { TEXT("tela_cheia_sem_borda"), TEXT("tela_cheia"), TEXT("janela") };
+	return Ids[static_cast<int32>(Mode)];
+}
+
+const TCHAR* QuadraAntiAliasingId(EQuadraAntiAliasing Mode)
+{
+	static const TCHAR* Ids[] = { TEXT("desligada"), TEXT("tsr"), TEXT("dlss") };
+	return Ids[static_cast<int32>(Mode)];
+}
+
+const TCHAR* QuadraFrameGenId(EQuadraFrameGen Mode)
+{
+	static const TCHAR* Ids[] = { TEXT("desligada"), TEXT("dinamica"), TEXT("2x"), TEXT("3x"), TEXT("4x"), TEXT("5x"), TEXT("6x") };
+	return Ids[static_cast<int32>(Mode)];
+}
+
+const TCHAR* QuadraReflexId(EQuadraReflex Mode)
+{
+	static const TCHAR* Ids[] = { TEXT("desligado"), TEXT("ligado"), TEXT("turbo") };
+	return Ids[static_cast<int32>(Mode)];
+}
+
+namespace
+{
+	/** Lê um id de enum pela tabela de ids; erro com a lista do que vale. */
+	template <typename TEnum>
+	void ReadEnum(FDataReader& R, const TSharedPtr<FJsonObject>& Object, const FString& Path, const TCHAR* Field, const TCHAR* (*IdOf)(TEnum), TEnum& Out, bool bRequired)
+	{
+		if (!Object->HasField(Field) && !bRequired)
+		{
+			return;
+		}
+		FString Id;
+		if (!R.String(Object, Path, Field, Id))
+		{
+			return;
+		}
+		TArray<FString> Valid;
+		for (int32 i = 0; i < static_cast<int32>(TEnum::Count); ++i)
+		{
+			Valid.Add(IdOf(static_cast<TEnum>(i)));
+			if (Id == Valid.Last())
+			{
+				Out = static_cast<TEnum>(i);
+				return;
+			}
+		}
+		R.Error(FDataReader::Join(Path, Field), FString::Printf(TEXT("\"%s\" não vale (use %s)"), *Id, *FString::Join(Valid, TEXT(", "))));
+	}
+}
+
+void FQuadraGraphicsConfig::ReadSettings(FDataReader& R, const TSharedPtr<FJsonObject>& Object, const FString& Path, FQuadraGraphicsSettings& Out, bool bRequireAll) const
+{
+	R.OnlyFields(Object, Path, { TEXT("janela"), TEXT("qualidade"), TEXT("sombras"), TEXT("pos_processamento"), TEXT("texturas"), TEXT("efeitos"),
+		TEXT("suavizacao"), TEXT("escala"), TEXT("geracao_de_quadros"), TEXT("reflex"), TEXT("vsync"), TEXT("limite_fps") });
+	ReadEnum(R, Object, Path, TEXT("janela"), &QuadraWindowModeId, Out.Window, bRequireAll);
+	const TPair<const TCHAR*, int32*> Levels[] = { { TEXT("qualidade"), &Out.Quality }, { TEXT("sombras"), &Out.Shadows },
+		{ TEXT("pos_processamento"), &Out.PostProcess }, { TEXT("texturas"), &Out.Textures }, { TEXT("efeitos"), &Out.Effects } };
+	for (const TPair<const TCHAR*, int32*>& Level : Levels)
+	{
+		if (bRequireAll || Object->HasField(Level.Key))
+		{
+			R.Integer32(Object, Path, Level.Key, 0, 4, *Level.Value);
+		}
+	}
+	ReadEnum(R, Object, Path, TEXT("suavizacao"), &QuadraAntiAliasingId, Out.AntiAliasing, bRequireAll);
+	if (bRequireAll || Object->HasField(TEXT("escala")))
+	{
+		FString Id;
+		if (R.String(Object, Path, TEXT("escala"), Id))
+		{
+			const int32 Found = Scales.IndexOfByPredicate([&Id](const FQuadraScaleOption& Scale) { return Scale.Id == Id; });
+			if (Found == INDEX_NONE)
+			{
+				R.Error(FDataReader::Join(Path, TEXT("escala")), FString::Printf(TEXT("\"%s\" não está em escalas"), *Id));
+			}
+			else
+			{
+				Out.Scale = Found;
+			}
+		}
+	}
+	ReadEnum(R, Object, Path, TEXT("geracao_de_quadros"), &QuadraFrameGenId, Out.FrameGen, bRequireAll);
+	ReadEnum(R, Object, Path, TEXT("reflex"), &QuadraReflexId, Out.Reflex, bRequireAll);
+	if (bRequireAll || Object->HasField(TEXT("vsync")))
+	{
+		R.Bool(Object, Path, TEXT("vsync"), Out.bVSync);
+	}
+	if (bRequireAll || Object->HasField(TEXT("limite_fps")))
+	{
+		int32 Limit = 0;
+		if (R.Integer32(Object, Path, TEXT("limite_fps"), 0, 1000, Limit))
+		{
+			if (FrameLimits.Contains(Limit))
+			{
+				Out.FrameLimit = Limit;
+			}
+			else
+			{
+				R.Error(FDataReader::Join(Path, TEXT("limite_fps")), FString::Printf(TEXT("%d não está em limites_fps"), Limit));
+			}
+		}
+	}
+}
+
+TSharedRef<FJsonObject> FQuadraGraphicsConfig::WriteSettings(const FQuadraGraphicsSettings& S) const
+{
+	TSharedRef<FJsonObject> Object = MakeShared<FJsonObject>();
+	Object->SetStringField(TEXT("janela"), QuadraWindowModeId(S.Window));
+	Object->SetNumberField(TEXT("qualidade"), S.Quality);
+	Object->SetNumberField(TEXT("sombras"), S.Shadows);
+	Object->SetNumberField(TEXT("pos_processamento"), S.PostProcess);
+	Object->SetNumberField(TEXT("texturas"), S.Textures);
+	Object->SetNumberField(TEXT("efeitos"), S.Effects);
+	Object->SetStringField(TEXT("suavizacao"), QuadraAntiAliasingId(S.AntiAliasing));
+	Object->SetStringField(TEXT("escala"), Scales.IsValidIndex(S.Scale) ? Scales[S.Scale].Id : FString());
+	Object->SetStringField(TEXT("geracao_de_quadros"), QuadraFrameGenId(S.FrameGen));
+	Object->SetStringField(TEXT("reflex"), QuadraReflexId(S.Reflex));
+	Object->SetBoolField(TEXT("vsync"), S.bVSync);
+	Object->SetNumberField(TEXT("limite_fps"), S.FrameLimit);
+	return Object;
+}
 
 const TCHAR* QuadraActionId(EQuadraAction Action)
 {
@@ -10,7 +136,7 @@ const TCHAR* QuadraActionId(EQuadraAction Action)
 		TEXT("girar_com_mouse"), TEXT("confirmar"), TEXT("cancelar"),
 		TEXT("ferramenta_selecionar"), TEXT("ferramenta_estrada"), TEXT("ferramenta_zona"), TEXT("ferramenta_demolir"), TEXT("ferramenta_servico"),
 		TEXT("proximo_tipo"), TEXT("alternar_curva"),
-		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay"), TEXT("orcamento")
+		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay"), TEXT("orcamento"), TEXT("graficos")
 	};
 	return Ids[static_cast<int32>(Action)];
 }
@@ -257,6 +383,50 @@ namespace
 		}
 	}
 
+	void ReadGraphics(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraGraphicsConfig& C)
+	{
+		R.OnlyFields(Root, TEXT(""), { TEXT("limites_fps"), TEXT("escalas"), TEXT("padrao") });
+		TArray<TSharedPtr<FJsonValue>> Limits;
+		if (R.Array(Root, TEXT(""), TEXT("limites_fps"), 1, 32, Limits))
+		{
+			for (int32 i = 0; i < Limits.Num(); ++i)
+			{
+				double Value = -1.0;
+				if (!Limits[i].IsValid() || !Limits[i]->TryGetNumber(Value) || Value < 0.0 || Value > 1000.0 || Value != FMath::FloorToDouble(Value))
+				{
+					R.Error(FDataReader::Index(TEXT("limites_fps"), i), TEXT("esperado inteiro de 0 (sem limite) a 1000"));
+					continue;
+				}
+				C.FrameLimits.AddUnique(static_cast<int32>(Value));
+			}
+		}
+		TArray<TSharedPtr<FJsonValue>> Scales;
+		if (R.Array(Root, TEXT(""), TEXT("escalas"), 1, 16, Scales))
+		{
+			for (int32 i = 0; i < Scales.Num(); ++i)
+			{
+				const FString ItemPath = FDataReader::Index(TEXT("escalas"), i);
+				const TSharedPtr<FJsonObject> Item = Scales[i].IsValid() ? Scales[i]->AsObject() : nullptr;
+				if (!Item.IsValid())
+				{
+					R.Error(ItemPath, TEXT("esperado objeto"));
+					continue;
+				}
+				R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("percentual") });
+				FQuadraScaleOption Scale;
+				R.String(Item, ItemPath, TEXT("id"), Scale.Id);
+				R.String(Item, ItemPath, TEXT("nome"), Scale.Name);
+				R.Number(Item, ItemPath, TEXT("percentual"), 25.0, 200.0, Scale.Percent);
+				C.Scales.Add(Scale);
+			}
+		}
+		TSharedPtr<FJsonObject> Defaults;
+		if (R.Object(Root, TEXT(""), TEXT("padrao"), Defaults))
+		{
+			C.ReadSettings(R, Defaults, TEXT("padrao"), C.Defaults, true);
+		}
+	}
+
 	template <typename TConfig, typename TReadFn>
 	void ReadFile(const FString& Directory, const TCHAR* FileName, TConfig& Out, TArray<FString>& Errors, TReadFn Read)
 	{
@@ -276,6 +446,7 @@ bool FQuadraPresentationConfig::LoadFromDirectory(const FString& Directory, FQua
 	ReadFile(Directory, TEXT("camera.json"), Loaded.Camera, OutErrors, &ReadCamera);
 	ReadFile(Directory, TEXT("controles.json"), Loaded.Input, OutErrors, &ReadInput);
 	ReadFile(Directory, TEXT("visual.json"), Loaded.Visual, OutErrors, &ReadVisual);
+	ReadFile(Directory, TEXT("graficos.json"), Loaded.Graphics, OutErrors, &ReadGraphics);
 	if (OutErrors.Num() > ErrorsBefore)
 	{
 		return false;

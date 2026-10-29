@@ -5,9 +5,9 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 1.4.0: **M0 a M4 feitos** (base, estradas com curvas, zoneamento,
-população e economia, energia, água e serviços). Ele testou até o M3; o M4
-espera o teste dele, e o M5 só começa depois que ele confirmar. Marcos e
+Versão 1.5.0: **M0 a M4 feitos** (base, estradas com curvas, zoneamento,
+população e economia, energia, água e serviços) e o painel de gráficos com
+DLSS e geração de quadros. Ele testou até o M4 e mandou seguir para o M5. Marcos e
 tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 
 ## Regras do projeto (pedidas por ele)
@@ -78,6 +78,19 @@ tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
   crescimento pela demanda precisa de `QuadraTest::PlaceUtilities` (ou
   `quadra.Servico usina` e `estacao_agua`) antes; `quadra.CrescerPredios`
   ignora a rede de propósito.
+- **Plugins da NVIDIA ficam fora do git** (`Plugins/DLSS`, `Plugins/Streamline*`,
+  `Plugins/_nvidia` com os PDFs e a licença): licença da NVIDIA e 3,3 GB
+  extraídos. O `Quadra.Build.cs` só depende deles quando a pasta existe
+  (`QUADRA_COM_NVIDIA`); sem eles o jogo compila e usa TSR. O Smart App
+  Control deixou as DLLs do plugin carregarem em 29/10/2026 (as da NVIDIA são
+  assinadas; as dos módulos da Unreal não, e passaram mesmo assim).
+- **Gráficos no modo escondido:** o `FQuadraGraphics` não mexe em janela nem
+  em resolução com `-RenderOffscreen` e não grava nada nos roteiros (usa o
+  padrão do `graficos.json`). `ApplySettings` inteiro reaplicava a resolução
+  guardada da Unreal e encolhia a foto para 2752x1152; por isso
+  `ApplyNonResolutionSettings`.
+- **Medir fps com a GPU livre:** o Wallpaper Engine sozinho deixa a GPU em ~40%
+  e embaralha a medição. Conferir com `nvidia-smi` antes.
 - `Content/` é gerado e fica fora do git.
 
 ## Código
@@ -93,7 +106,7 @@ prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), população e dinheiro
 `Source/Quadra`: `UQuadraCitySubsystem` (dono da simulação), `QuadraConfig`
 (camera, controles e visual.json), `AQuadraCameraPawn`,
 `AQuadraPlayerController` (Enhanced Input criado em código, cursor, ferramentas),
-`QuadraTools` (selecionar, estrada, zona, demolir, serviços), `AQuadraWorldVisuals` (chão, sol, céu, cursor),
+`QuadraTools` (selecionar, estrada, zona, demolir, serviços), `QuadraGraphics` (painel F10, TSR, DLSS, geração de quadros, Reflex), `AQuadraWorldVisuals` (chão, sol, céu, cursor),
 `AQuadraRoadRenderer` + `QuadraRoadMesh` (malha das estradas em pedaços, prévia, grafo cru),
 `AQuadraZoneRenderer` (células e prédios em instâncias por pedaço), `AQuadraHUD` +
 `SQuadraHud` (Slate), `QuadraConsole` (comandos `quadra.*`),

@@ -1,6 +1,7 @@
 #include "QuadraCitySubsystem.h"
 #include "CitySave.h"
 #include "QuadraSimLog.h"
+#include "QuadraTestRunner.h"
 #include "GeneralProjectSettings.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -60,6 +61,9 @@ void UQuadraCitySubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 	Sim = MakeUnique<FCitySimulation>();
 	Sim->StartNew(Data);
+	// Os roteiros de teste usam o padrão do graficos.json e não gravam a escolha de ninguém.
+	Graphics.Init(Presentation.Graphics, !AQuadraTestRunner::IsRequested());
+	bGraphicsReady = true;
 }
 
 void UQuadraCitySubsystem::Deinitialize()
@@ -226,6 +230,15 @@ bool UQuadraCitySubsystem::ReloadData(FString& OutMessage)
 
 	Presentation = MoveTemp(NewPresentation);
 	DataErrors.Reset();
+	if (bGraphicsReady)
+	{
+		Graphics.SetConfig(Presentation.Graphics);
+	}
+	else
+	{
+		Graphics.Init(Presentation.Graphics, !AQuadraTestRunner::IsRequested());
+		bGraphicsReady = true;
+	}
 	if (Sim.IsValid())
 	{
 		Sim->ReplaceData(Data);

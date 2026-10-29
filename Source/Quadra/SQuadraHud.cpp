@@ -117,8 +117,9 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(ScreenMargin)
 		[
-			SNew(SBox)
+			SNew(SVerticalBox)
 			.Visibility(bReady ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
 			[
 				MakePanel(SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, Gap * 2.f, 0.f)
@@ -128,7 +129,23 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 					[
 						bReady ? MakeSpeedButtons() : SNullWidget::NullWidget
+					]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(Gap * 2.f, 0.f, 0.f, 0.f)
+					[
+						MakeButton(TEXT("Gráficos (F10)"),
+							[this]() { return City.IsValid() && City->IsGraphicsPanelVisible(); },
+							[this]() { if (City.IsValid()) { City->SetGraphicsPanelVisible(!City->IsGraphicsPanelVisible()); } })
 					])
+			]
+		]
+
+		// Menu de opções no meio da tela: nos cantos ele cobre o F3 e o orçamento no monitor em pé.
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(ScreenMargin)
+		[
+			SNew(SBox)
+			.Visibility_Lambda([this, bReady]() { return bReady && City.IsValid() && City->IsGraphicsPanelVisible() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+			[
+				bReady ? MakeGraphicsPanel() : SNullWidget::NullWidget
 			]
 		]
 
@@ -278,6 +295,60 @@ void SQuadraHud::ChangeTax(int32 Zone, int32 Delta)
 	{
 		City->Enqueue(MakeUnique<FCmdSetTax>(Zone, City->GetSim().GetEconomy().GetTax(Zone) + Delta));
 	}
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeGraphicsPanel()
+{
+	constexpr float LabelWidth = 190.f;
+	constexpr float ValueWidth = 230.f;
+	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, Gap)[MakeText(FText::FromString(TEXT("Gráficos")), 0, true, TextColor)];
+	for (int32 i = 0; i < QuadraGraphicsOptionCount; ++i)
+	{
+		const EQuadraGraphicsOption Option = static_cast<EQuadraGraphicsOption>(i);
+		auto Blocked = [this, Option]() { return City.IsValid() ? City->GetGraphics().GetBlockedReason(Option) : FString(); };
+		auto Change = [this, Option](int32 Delta)
+		{
+			if (City.IsValid() && City->IsReady())
+			{
+				City->GetGraphics().Step(Option, Delta);
+			}
+		};
+		Rows->AddSlot().AutoHeight().Padding(0.f, 2.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(SBox).WidthOverride(LabelWidth)
+				[
+					SNew(STextBlock).Text(FText::FromString(City->GetGraphics().GetLabel(Option)))
+					.Font(FCoreStyle::GetDefaultFontStyle("Regular", FontSize - 1)).ColorAndOpacity(FSlateColor(DimColor))
+				]
+			]
+			+ SHorizontalBox::Slot().AutoWidth()[MakeButton(TEXT("<"), []() { return false; }, [Change]() { Change(-1); })]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(SBox).WidthOverride(ValueWidth).HAlign(HAlign_Center)
+				[
+					SNew(STextBlock)
+					.Text_Lambda([this, Option]() { return City.IsValid() ? FText::FromString(City->GetGraphics().GetValue(Option)) : FText::GetEmpty(); })
+					.Font(FCoreStyle::GetDefaultFontStyle("Bold", FontSize - 1))
+					.ColorAndOpacity_Lambda([this, Blocked]() { return FSlateColor(Blocked().IsEmpty() ? TextColor : DimColor); })
+				]
+			]
+			+ SHorizontalBox::Slot().AutoWidth()[MakeButton(TEXT(">"), []() { return false; }, [Change]() { Change(1); })]
+		];
+		// Por que a opção está travada nesta máquina (sem RTX 40, sem plugin, sem TSR...).
+		Rows->AddSlot().AutoHeight().Padding(LabelWidth, 0.f, 0.f, 2.f)
+		[
+			SNew(STextBlock)
+			.Visibility_Lambda([Blocked]() { return Blocked().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+			.Text_Lambda([Blocked]() { return FText::FromString(Blocked()); })
+			.Font(FCoreStyle::GetDefaultFontStyle("Regular", FontSize - 3)).ColorAndOpacity(FSlateColor(HighlightColor))
+			.WrapTextAt(LabelWidth + ValueWidth)
+		];
+	}
+	return MakePanel(Rows);
 }
 
 FText SQuadraHud::BudgetSummaryText() const
@@ -457,6 +528,8 @@ FText SQuadraHud::OverlayText() const
 	}
 	Lines.Add(FString::Printf(TEXT("serviços: %s"), *FString::Join(ServiceParts, TEXT(", "))));
 	Lines.Add(FString::Printf(TEXT("redes %d  abandonados %d"), Services.NumComponents(), Services.GetAbandoned()));
+	// Duas linhas: a escolha e o que o motor recebeu; numa só ela alarga o painel do dinheiro.
+	Lines.Add(FString::Printf(TEXT("gráficos: %s"), *City->GetGraphics().Describe().Replace(TEXT(" | "), TEXT("\n    "))));
 	const FRoadGraph& Roads = Sim.GetRoads();
 	Lines.Add(FString::Printf(TEXT("estradas: %d nós, %d trechos, %.2f km (versão %lld)"), Roads.NumNodes(), Roads.NumEdges(), Roads.TotalLength() / 1000.0, Roads.GetVersion()));
 	TArray<FString> PerZone;

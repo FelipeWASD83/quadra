@@ -260,6 +260,24 @@ pontos atende uns 270 prédios pequenos.
 
 ---
 
+## Entre o M4 e o M5: gráficos
+
+Pedido dele junto com a confirmação do M4 (29/10/2026, versão 1.5.0): DLSS,
+geração de quadros ("é projeto público, quem baixar pode ter, e eu vou pôr uma
+5070") e as outras opções de gráficos. Pesquisa em `docs/pesquisa-dlss.md`.
+
+- [x] Painel de gráficos (F10) com modo de tela, qualidades, suavização,
+      resolução, geração de quadros, Reflex, VSync e limite de fps;
+      `Data/graficos.json` e `Saved/QuadraGraficos.json`.
+- [x] Plugins oficiais da NVIDIA (8.9.0) em `Plugins/`, fora do git; o
+      `Quadra.Build.cs` só depende deles quando estão lá (`QUADRA_COM_NVIDIA`).
+- [x] Conferido no PC dele: o Smart App Control deixou as DLLs do plugin
+      carregarem; DLSS, DLAA e Reflex ligam na RTX 3060; geração de quadros
+      aparece travada ("precisa de RTX série 40 ou 50").
+- [ ] Medir fps com DLAA e com TSR com o PC livre: as duas medições daqui
+      foram com o Wallpaper Engine usando 42% da GPU, e saíram invertidas
+      (60,9 com DLAA, 44,7 com TSR, na grade de 4.845 prédios).
+
 ## M5: Tráfego
 
 - [ ] `Data/trafego.json`: veículos por viagem, aceleração, distância mínima,

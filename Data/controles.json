@@ -22,6 +22,7 @@
 		"acelerar": ["Equals", "Add"],
 		"desacelerar": ["Hyphen", "Subtract"],
 		"overlay": ["F3"],
-		"orcamento": ["B"]
+		"orcamento": ["B"],
+		"graficos": ["F10"]
 	}
 }

@@ -4,6 +4,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "CitySimulation.h"
 #include "QuadraConfig.h"
+#include "QuadraGraphics.h"
 #include "QuadraCitySubsystem.generated.h"
 
 /**
@@ -49,6 +50,11 @@ public:
 	bool IsBudgetVisible() const { return bBudget; }
 	void SetBudgetVisible(bool bVisible) { bBudget = bVisible; }
 
+	bool IsGraphicsPanelVisible() const { return bGraphicsPanel; }
+	void SetGraphicsPanelVisible(bool bVisible) { bGraphicsPanel = bVisible; }
+	FQuadraGraphics& GetGraphics() { return Graphics; }
+	const FQuadraGraphics& GetGraphics() const { return Graphics; }
+
 	/** quadra.DesenharGrafo: linhas e pontos do grafo cru por cima das estradas. */
 	bool IsGraphDrawn() const { return bDrawGraph; }
 	void SetGraphDrawn(bool bDraw) { bDrawGraph = bDraw; }
@@ -75,11 +81,14 @@ private:
 	TUniquePtr<FCitySimulation> Sim;
 	FQuadraPresentationConfig Presentation;
 	TArray<FString> DataErrors;
+	FQuadraGraphics Graphics;
+	bool bGraphicsReady = false;
 
 	int32 LastRunningSpeed = INDEX_NONE;
 	bool bOverlay = false;
 	bool bDrawGraph = false;
 	bool bBudget = false;
+	bool bGraphicsPanel = false;
 
 	double SimMsSmoothed = 0.0;
 	int32 StepsLastFrame = 0;

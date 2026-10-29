@@ -98,6 +98,7 @@ void AQuadraPlayerController::SetupInputComponent()
 	Bind(EQuadraAction::SpeedDown, &AQuadraPlayerController::OnSpeedDown);
 	Bind(EQuadraAction::ToggleOverlay, &AQuadraPlayerController::OnToggleOverlay);
 	Bind(EQuadraAction::ToggleBudget, &AQuadraPlayerController::OnToggleBudget);
+	Bind(EQuadraAction::ToggleGraphics, &AQuadraPlayerController::OnToggleGraphics);
 }
 
 void AQuadraPlayerController::ApplyConfig(bool bResetView)
@@ -418,5 +419,13 @@ void AQuadraPlayerController::OnToggleBudget()
 	if (UQuadraCitySubsystem* CitySubsystem = City())
 	{
 		CitySubsystem->SetBudgetVisible(!CitySubsystem->IsBudgetVisible());
+	}
+}
+
+void AQuadraPlayerController::OnToggleGraphics()
+{
+	if (UQuadraCitySubsystem* CitySubsystem = City())
+	{
+		CitySubsystem->SetGraphicsPanelVisible(!CitySubsystem->IsGraphicsPanelVisible());
 	}
 }
