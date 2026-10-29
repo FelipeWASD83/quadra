@@ -1,8 +1,8 @@
 # Quadra
 
 City builder original feito na Unreal Engine 5.8, em C++. Prontos: a base (M0),
-as estradas (M1), o zoneamento (M2) e a população e economia (M3); energia,
-água e serviços chegam no M4. O plano inteiro fica em
+as estradas (M1), o zoneamento (M2), a população e economia (M3) e energia,
+água e serviços (M4); o tráfego chega no M5. O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Preparar e abrir
@@ -21,10 +21,11 @@ e aperte Play.
 | W A S D ou setas, mouse na borda da tela | anda com a câmera |
 | Q / E, ou botão do meio arrastando | gira |
 | roda do mouse | zoom |
-| 1 2 3 4 | ferramenta: selecionar, estrada, zona, demolir |
+| 1 2 3 4 5 | ferramenta: selecionar, estrada, zona, demolir, serviços |
 | botão esquerdo | estrada: clique e arraste, ou clique no começo e no fim (continua dali); demolir: clique ou segure e arraste |
 | botão esquerdo (zona) | clique e arraste pinta um retângulo de células; um clique pinta uma célula |
-| R | próximo tipo: rua ou avenida na estrada; residencial, comercial, industrial ou apagar na zona |
+| botão esquerdo (serviços) | constrói o prédio público na célula ao lado da rua (a prévia diz se dá) |
+| R | próximo tipo: rua ou avenida na estrada; residencial, comercial, industrial ou apagar na zona; usina, estação de água, delegacia, bombeiros, posto de saúde ou coleta de lixo nos serviços |
 | C | alterna estrada reta e curva (curva: começo, ponto da curva, fim) |
 | botão direito ou Esc | cancela a estrada pela metade; sem nada pela metade, volta para selecionar |
 | espaço | pausa e volta |
@@ -38,7 +39,9 @@ cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 `Data/geral.json`; tipos de estrada, custos e regras de encaixe em
 `Data/estradas.json`; zonas em `Data/zonas.json`; tipos de prédio em
 `Data/predios.json`; população, demanda, impostos e falência em
-`Data/economia.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
+`Data/economia.json`; usina, estação de água, consumo e prazos de abandono em
+`Data/utilidades.json`; polícia, bombeiros, saúde e lixo em
+`Data/servicos.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
 
 ## Comandos de console
 
@@ -51,7 +54,7 @@ cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 | `quadra.Salvar nome` / `quadra.Carregar nome` | salva e carrega em `Saved/SaveGames` |
 | `quadra.RecarregarDados` | relê os JSON sem fechar o jogo |
 | `quadra.Estrada -200 0 200 0 avenida` | constrói uma estrada (metros; `cx cy` no fim faz curva) pelas mesmas regras da ferramenta |
-| `quadra.Demolir 0 0` | demole o trecho mais perto do ponto |
+| `quadra.Demolir 0 0` | demole o prédio público no ponto ou, se não houver, o trecho mais perto |
 | `quadra.ValidarGrafo` | confere o grafo de estradas e lista qualquer problema |
 | `quadra.DesenharGrafo` | desenha o grafo cru por cima (pontas em vermelho, cruzamentos em ciano) |
 | `quadra.Zona residencial -200 -200 200 200` | pinta (ou `apagar`) as células com o centro no retângulo |
@@ -59,3 +62,5 @@ cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 | `quadra.Cidadaos 500` | põe até 500 moradores de uma vez nas casas com vaga |
 | `quadra.AvancarDias 30` | roda 30 dias de simulação na hora |
 | `quadra.Imposto residencial 12` | muda o imposto de uma zona |
+| `quadra.Servico usina -200 6` | constrói um prédio público (`usina`, `estacao_agua`, `delegacia`, `bombeiros`, `posto_saude`, `coleta_lixo`) numa célula ao lado da rua |
+| `quadra.Cobertura` / `quadra.Cobertura energia` | capacidade, uso e prédios atendidos de cada serviço, redes de estrada e abandonados |

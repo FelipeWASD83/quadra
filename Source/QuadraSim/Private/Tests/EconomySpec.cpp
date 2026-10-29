@@ -107,10 +107,11 @@ BEGIN_DEFINE_SPEC(FQuadraEconomySpec, "Quadra.Sim.Economy", QUADRA_TEST_FLAGS)
 		Run(MakeUnique<FCmdBuildRoad>(Request));
 	}
 
-	/** Um bairro: rua com residencial de um lado e comercial do outro, prédios crescidos. */
+	/** Um bairro: rua com residencial de um lado e comercial do outro, prédios crescidos, energia e água no meio. */
 	void Neighbourhood()
 	{
 		Road(FVector2D(-160, 0), FVector2D(160, 0));
+		QuadraTest::PlaceUtilities(*Sim, FVector2D(0, 6), FVector2D(0, -6));
 		Run(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(-170, 0.1), FVector2D(170, 50)), 0));
 		Run(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(-170, -50), FVector2D(170, -0.1)), 1));
 		Run(MakeUnique<FCmdGrowBuildings>(100, INDEX_NONE));
@@ -150,6 +151,10 @@ void FQuadraEconomySpec::Define()
 		int64 Households = 0, Jobs = 0;
 		Sim->GetBuildings().ForEach([&](int32, const FBuilding& Building)
 		{
+			if (Building.IsPublic())
+			{
+				return;
+			}
 			Households += Data.Buildings.Types[Building.Type].Households;
 			Jobs += Data.Buildings.Types[Building.Type].Jobs;
 		});
@@ -190,6 +195,10 @@ void FQuadraEconomySpec::Define()
 		double Residential = 0.0, Commercial = 0.0;
 		Sim->GetBuildings().ForEach([&](int32, const FBuilding& Building)
 		{
+			if (Building.IsPublic())
+			{
+				return;
+			}
 			const FBuildingType& Type = Data.Buildings.Types[Building.Type];
 			const double Households = FMath::Min<double>(Type.Households, Building.Occupants / Data.Economy.PeoplePerHousehold);
 			if (Building.Zone == 0)
@@ -207,6 +216,9 @@ void FQuadraEconomySpec::Define()
 		TestEqual(TEXT("receita residencial com 12%"), Month.TaxIncome[0], FMath::RoundToInt64(Residential));
 		TestEqual(TEXT("receita comercial com o padrão"), Month.TaxIncome[1], FMath::RoundToInt64(Commercial));
 		TestEqual(TEXT("manutenção das estradas"), Month.RoadUpkeep, FMath::RoundToInt64(Upkeep));
+		const double Services = Data.Services.Types[Data.Services.FindType(TEXT("usina"))].UpkeepPerMonth + Data.Services.Types[Data.Services.FindType(TEXT("estacao_agua"))].UpkeepPerMonth;
+		TestEqual(TEXT("manutenção da usina e da estação"), Month.ServiceUpkeep, FMath::RoundToInt64(Services));
+		TestEqual(TEXT("ninguém abandonou com energia e água"), Sim->GetServices().GetAbandoned(), 0);
 		TestEqual(TEXT("o saldo entrou no caixa"), Sim->GetMoney() - Before, Month.Balance());
 		TestTrue(TEXT("cidade com gente fecha no azul"), Month.Balance() > 0);
 	});
@@ -321,6 +333,8 @@ void FQuadraEconomySpec::Define()
 		Request.From = FVector2D(-160, 0);
 		Request.To = FVector2D(160, 0);
 		City.Enqueue(MakeUnique<FCmdBuildRoad>(Request));
+		City.ApplyPendingCommands();
+		QuadraTest::PlaceUtilities(City, FVector2D(0, 6), FVector2D(0, -6));
 		City.Enqueue(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(-170, 0.1), FVector2D(170, 50)), 0));
 		City.Enqueue(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(-170, -50), FVector2D(170, -0.1)), 2));
 		City.ApplyPendingCommands();

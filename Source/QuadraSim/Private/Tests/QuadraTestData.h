@@ -2,6 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "CityData.h"
+
+class FCitySimulation;
 #include "Dom/JsonObject.h"
 #include "Misc/AutomationTest.h"
 
@@ -24,6 +26,8 @@ namespace QuadraTest
 	FString MutateGeneral(TFunctionRef<void(const TSharedPtr<FJsonObject>& Root)> Change);
 	/** Uma linha de erro contém o trecho? */
 	bool AnyErrorContains(const TArray<FString>& Errors, const FString& Fragment);
+	/** Usina e estação de água com frente para a estrada nos dois pontos, aplicadas na hora. */
+	void PlaceUtilities(FCitySimulation& Sim, const FVector2D& PowerAt, const FVector2D& WaterAt);
 }
 
 #endif

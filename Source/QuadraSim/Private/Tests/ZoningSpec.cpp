@@ -4,6 +4,7 @@
 
 #include "CitySimulation.h"
 #include "RoadCommands.h"
+#include "ServiceCommands.h"
 #include "ZoneCommands.h"
 
 BEGIN_DEFINE_SPEC(FQuadraZoningSpec, "Quadra.Sim.Zoning", QUADRA_TEST_FLAGS)
@@ -175,13 +176,14 @@ void FQuadraZoningSpec::Define()
 		It(TEXT("a virada do dia faz crescer pela demanda"), [this]()
 		{
 			Road(FVector2D(-80, 0), FVector2D(80, 0));
+			QuadraTest::PlaceUtilities(*Sim, FVector2D(0, 6), FVector2D(0, -6));
 			Paint(FVector2D(-90, -50), FVector2D(90, 50), 0);
 			for (int32 i = 0; i < Data.General.StepsPerDay; ++i)
 			{
 				Sim->Step();
 			}
 			// Cidade vazia: só a demanda base de moradia, vezes o ritmo de demanda cheia.
-			const int32 Grown = Sim->GetBuildings().Num();
+			const int32 Grown = Sim->GetBuildings().CountInZone(0);
 			const int32 Limit = FMath::CeilToInt32(Data.Economy.DemandBase[0] * Data.Economy.BuildingsPerDayAtFullDemand);
 			TestTrue(FString::Printf(TEXT("cresceu até o limite do dia (%d de %d)"), Grown, Limit), Grown > 0 && Grown <= Limit);
 		});
@@ -209,6 +211,7 @@ void FQuadraZoningSpec::Define()
 	It(TEXT("tudo continua são depois de 300 operações aleatórias"), [this]()
 	{
 		FRandomStream Random(77);
+		int32 PublicPlaced = 0;
 		auto Point = [&Random]() { return FVector2D(Random.RandRange(-20, 20) * 8.0, Random.RandRange(-20, 20) * 8.0); };
 		AddExpectedMessage(TEXT("recusado"), ELogVerbosity::Warning, EAutomationExpectedMessageFlags::Contains, 0);
 		for (int32 Op = 0; Op < 300; ++Op)
@@ -224,9 +227,17 @@ void FQuadraZoningSpec::Define()
 				const FVector2D B = Point();
 				Paint(FVector2D(FMath::Min(A.X, B.X), FMath::Min(A.Y, B.Y)), FVector2D(FMath::Max(A.X, B.X), FMath::Max(A.Y, B.Y)), Random.RandRange(-1, 2));
 			}
-			else if (Roll < 0.85f)
+			else if (Roll < 0.8f)
 			{
 				Grow(Random.RandRange(1, 10));
+			}
+			else if (Roll < 0.88f)
+			{
+				// Prédio público no meio de tudo: as faixas refeitas e o pincel não podem estragar nada.
+				const int64 Applied = Sim->GetAppliedCount();
+				Sim->Enqueue(MakeUnique<FCmdPlacePublicBuilding>(Point(), Random.RandRange(0, Data.Services.Types.Num() - 1)));
+				Sim->ApplyPendingCommands();
+				PublicPlaced += Sim->GetAppliedCount() > Applied ? 1 : 0;
 			}
 			else if (Sim->GetRoads().NumEdges() > 0)
 			{
@@ -247,6 +258,7 @@ void FQuadraZoningSpec::Define()
 			}
 		}
 		TestTrue(FString::Printf(TEXT("houve prédios (%d) e células (%d)"), Sim->GetBuildings().Num(), Sim->GetZones().NumCells()), Sim->GetZones().NumCells() > 0);
+		TestTrue(FString::Printf(TEXT("algum prédio público foi construído (%d)"), PublicPlaced), PublicPlaced > 0);
 		ExpectClean();
 	});
 }

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0 (29/10/2026)
+
+**Novo**
+- Energia e água: usina e estação de água (ferramenta Serviços, tecla 5) atendem os prédios ligados a elas pela estrada, do mais perto para o mais longe, até a capacidade. Rua solta, sem ligação com a usina, fica sem nada; ligar a rua leva o serviço, cortar tira.
+- Prédio novo só cresce onde a rede da rua tem energia e água sobrando. Sem usina e sem estação, a cidade não sai do chão.
+- Abandono: prédio sem energia ou sem água por 10 dias é abandonado (fica cinza-escuro, os moradores vão embora e ele para de pagar imposto); abandonado por mais 20 dias, some. Antes disso o prédio puxa para o laranja (sem energia) ou para o azul (sem água).
+- Delegacia, quartel de bombeiros, posto de saúde e coleta de lixo cobrem os prédios num raio em linha reta, do mais perto para o mais longe, até a capacidade. Por enquanto a cobertura só aparece (no Selecionar e no console); ela passa a valer para o valor do terreno e para os prédios subirem de nível no M6.
+- Ferramenta Serviços (tecla 5): R troca o prédio, a prévia mostra onde ele fica (azul pode, vermelho não, com o motivo) e, nos serviços, o anel do raio. O prédio público ocupa as células na beira da rua, e elas perdem a zona; o pincel de zona passa por cima sem derrubar.
+- Demolir também demole prédio público, devolvendo metade do custo.
+- Selecionar mostra o uso da usina e da estação, quantos prédios cada serviço atende e, num prédio comum, há quantos dias está sem energia ou água e que serviços o cobrem.
+- O orçamento ganhou a linha da manutenção dos serviços; o painel do F3 mostra uso e capacidade de cada serviço, redes de estrada e abandonados.
+- Comandos de console `quadra.Servico` e `quadra.Cobertura`; `quadra.Demolir` também derruba prédio público.
+
 ## 1.3.1 (29/10/2026)
 
 **Mudou**

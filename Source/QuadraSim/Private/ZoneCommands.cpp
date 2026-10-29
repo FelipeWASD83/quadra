@@ -2,6 +2,16 @@
 #include "CitySimulation.h"
 #include "QuadraSimLog.h"
 
+namespace
+{
+	/** Célula de prédio público não recebe zona: o pincel passa por cima sem mexer. */
+	bool IsPublicCell(const FCitySimulation& Sim, int32 Cell)
+	{
+		const int32 Building = Sim.GetZones().GetCell(Cell).Building;
+		return Building != INDEX_NONE && Sim.GetBuildings().IsAlive(Building) && Sim.GetBuildings().Get(Building).IsPublic();
+	}
+}
+
 int32 FCmdPaintZone::CountChanges(const FCitySimulation& Sim, const FBox2D& InArea, int32 InZone)
 {
 	TArray<int32> Cells;
@@ -9,7 +19,7 @@ int32 FCmdPaintZone::CountChanges(const FCitySimulation& Sim, const FBox2D& InAr
 	int32 Changes = 0;
 	for (const int32 Cell : Cells)
 	{
-		Changes += Sim.GetZones().GetCell(Cell).Zone != InZone ? 1 : 0;
+		Changes += Sim.GetZones().GetCell(Cell).Zone != InZone && !IsPublicCell(Sim, Cell) ? 1 : 0;
 	}
 	return Changes;
 }
@@ -42,7 +52,7 @@ void FCmdPaintZone::Apply(FCitySimulation& Sim) const
 	int32 Changed = 0;
 	for (const int32 Cell : Cells)
 	{
-		if (Zones.GetCell(Cell).Zone == Zone)
+		if (Zones.GetCell(Cell).Zone == Zone || IsPublicCell(Sim, Cell))
 		{
 			continue;
 		}

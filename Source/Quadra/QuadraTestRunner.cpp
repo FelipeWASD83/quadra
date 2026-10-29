@@ -83,9 +83,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickEconomy();
 	}
+	else if (Scene == TEXT("servicos"))
+	{
+		TickServices();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -419,7 +423,7 @@ void AQuadraTestRunner::TickEconomy()
 
 	if (At(0, 1.0))
 	{
-		Console(TEXT("quadra.Dinheiro 100000"));
+		Console(TEXT("quadra.Dinheiro 170000"));
 		Console(TEXT("quadra.Estrada -240 -160 240 -160"));
 		Console(TEXT("quadra.Estrada -240 0 240 0"));
 		Console(TEXT("quadra.Estrada -240 160 240 160"));
@@ -431,6 +435,11 @@ void AQuadraTestRunner::TickEconomy()
 	}
 	if (At(1, 1.3))
 	{
+		// Desde o M4 nada cresce sem energia e água na rede.
+		Console(TEXT("quadra.Servico usina -200 6"));
+		Console(TEXT("quadra.Servico estacao_agua -200 -6"));
+		Console(TEXT("quadra.Servico usina 200 166"));
+		Console(TEXT("quadra.Servico estacao_agua 200 -166"));
 		Console(TEXT("quadra.Zona residencial -250 -250 0 250"));
 		Console(TEXT("quadra.Zona comercial 0 -250 250 0"));
 		Console(TEXT("quadra.Zona industrial 0 0 250 250"));
@@ -475,6 +484,124 @@ void AQuadraTestRunner::TickEconomy()
 	}
 	if (At(10, 4.6)) { Photo(TEXT("falencia")); ++Phase; }
 	if (At(11, 5.0)) { Quit(); ++Phase; }
+}
+
+void AQuadraTestRunner::TickServices()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	AQuadraPlayerController* PC = Controller();
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (!Pawn || !PC || !CitySubsystem || !CitySubsystem->IsReady())
+	{
+		return;
+	}
+	const FCitySimulation& Sim = CitySubsystem->GetSim();
+	const FCityServices& Services = Sim.GetServices();
+	auto CountZoned = [&Sim](TFunctionRef<bool(const FBuilding&)> Pred)
+	{
+		int32 Count = 0;
+		Sim.GetBuildings().ForEach([&](int32, const FBuilding& B) { Count += !B.IsPublic() && Pred(B) ? 1 : 0; });
+		return Count;
+	};
+
+	if (At(0, 1.0))
+	{
+		Console(TEXT("quadra.Dinheiro 10000000"));
+		Console(TEXT("quadra.Estrada -240 -160 240 -160"));
+		Console(TEXT("quadra.Estrada -240 0 240 0"));
+		Console(TEXT("quadra.Estrada -240 160 240 160"));
+		Console(TEXT("quadra.Estrada -160 -240 -160 240"));
+		Console(TEXT("quadra.Estrada 0 -240 0 240 avenida"));
+		Console(TEXT("quadra.Estrada 160 -240 160 240"));
+		// Uma ilha de estrada sem ligação com a usina, e uma ponta sem zona para a prévia da ferramenta.
+		Console(TEXT("quadra.Estrada 320 -200 320 200"));
+		Console(TEXT("quadra.Estrada -240 -160 -330 -160"));
+		Pawn->SetView(FVector2D(40.0, 0.0), 35.0, 620.0);
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		Console(TEXT("quadra.Servico usina -200 6"));
+		Console(TEXT("quadra.Servico estacao_agua -200 -6"));
+		Console(TEXT("quadra.Servico delegacia 80 -6"));
+		Console(TEXT("quadra.Servico bombeiros 80 166"));
+		Console(TEXT("quadra.Servico posto_saude -80 166"));
+		Console(TEXT("quadra.Servico coleta_lixo -80 -166"));
+		++Phase;
+	}
+	if (At(2, 1.5))
+	{
+		Console(TEXT("quadra.Zona residencial -250 -250 0 250"));
+		Console(TEXT("quadra.Zona comercial 0 -250 250 0"));
+		Console(TEXT("quadra.Zona industrial 0 0 250 250"));
+		Console(TEXT("quadra.Zona residencial 300 -210 340 210"));
+		Console(TEXT("quadra.CrescerPredios 400"));
+		++Phase;
+	}
+	if (At(3, 1.9))
+	{
+		CheckGraph(TEXT("depois dos serviços"));
+		int32 Providers = 0;
+		for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
+		{
+			Providers += Services.GetTotals(static_cast<EServiceKind>(Kind)).Providers;
+		}
+		Check(Providers == 6, FString::Printf(TEXT("seis prédios públicos de pé (%d)"), Providers));
+		IslandBuildings = CountZoned([](const FBuilding& B) { return B.Center.X > 280.0; });
+		const int32 IslandDark = CountZoned([](const FBuilding& B) { return B.Center.X > 280.0 && !B.bPower && !B.bWater; });
+		Check(IslandBuildings > 0 && IslandDark == IslandBuildings, FString::Printf(TEXT("ilha sem energia nem água (%d de %d)"), IslandDark, IslandBuildings));
+		const FServiceTotals& Power = Services.GetTotals(EServiceKind::Power);
+		Check(Power.Served > 0 && Power.Used <= Power.Capacity, FString::Printf(TEXT("usina atende %d prédio(s), %.0f de %.0f"), Power.Served, Power.Used, Power.Capacity));
+		const FServiceTotals& Police = Services.GetTotals(EServiceKind::Police);
+		Check(Police.Served > 0 && Police.Served <= Police.Capacity, FString::Printf(TEXT("delegacia cobre %d prédio(s)"), Police.Served));
+		Console(TEXT("quadra.Cobertura"));
+		++Phase;
+	}
+	if (At(4, 2.6)) { Photo(TEXT("servicos")); ++Phase; }
+	if (At(5, 2.7)) { Pawn->SetView(FVector2D(300.0, -60.0), 30.0, 170.0); ++Phase; }
+	if (At(6, 3.6)) { Photo(TEXT("servicos-ilha")); ++Phase; }
+	if (At(7, 3.7))
+	{
+		// Dez dias sem nada: a ilha abandona inteira.
+		Console(TEXT("quadra.AvancarDias 10"));
+		++Phase;
+	}
+	if (At(8, 4.1))
+	{
+		const int32 Abandoned = CountZoned([](const FBuilding& B) { return B.Center.X > 280.0 && B.bAbandoned; });
+		Check(Abandoned == IslandBuildings, FString::Printf(TEXT("a ilha abandonou no prazo (%d de %d)"), Abandoned, IslandBuildings));
+		++Phase;
+	}
+	if (At(9, 4.7)) { Photo(TEXT("servicos-abandono")); ++Phase; }
+	if (At(10, 4.8))
+	{
+		Pawn->SetView(FVector2D(-260.0, -160.0), 35.0, 420.0);
+		PC->SetActiveTool(EQuadraTool::Service);
+		PC->SimulateNextType();
+		PC->SimulateNextType();
+		PC->SetTestCursor(FVector2D(-290.0, -166.0));
+		++Phase;
+	}
+	if (At(11, 5.6))
+	{
+		Photo(TEXT("servico-previa"));
+		Check(PC->GetToolStatus().Contains(TEXT("raio")) && PC->GetToolStatus().Contains(TEXT("clique para construir")),
+			FString::Printf(TEXT("prévia da delegacia: %s"), *PC->GetToolStatus()));
+		++Phase;
+	}
+	if (At(12, 5.7))
+	{
+		// Liga a ilha na rede: a energia e a água chegam (os abandonados não voltam).
+		Console(TEXT("quadra.Estrada 240 0 320 0"));
+		++Phase;
+	}
+	if (At(13, 6.0))
+	{
+		Check(Services.NumComponents() == 1, FString::Printf(TEXT("ilha ligada, uma rede só (%d)"), Services.NumComponents()));
+		CheckGraph(TEXT("depois de ligar a ilha"));
+		++Phase;
+	}
+	if (At(14, 6.3)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickFps(float DeltaSeconds)

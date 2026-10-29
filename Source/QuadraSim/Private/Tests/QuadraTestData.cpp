@@ -2,6 +2,8 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "CitySimulation.h"
+#include "ServiceCommands.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
@@ -46,6 +48,13 @@ namespace QuadraTest
 	bool AnyErrorContains(const TArray<FString>& Errors, const FString& Fragment)
 	{
 		return Errors.ContainsByPredicate([&Fragment](const FString& Line) { return Line.Contains(Fragment); });
+	}
+
+	void PlaceUtilities(FCitySimulation& Sim, const FVector2D& PowerAt, const FVector2D& WaterAt)
+	{
+		Sim.Enqueue(MakeUnique<FCmdPlacePublicBuilding>(PowerAt, Sim.GetData().Services.FindType(TEXT("usina"))));
+		Sim.Enqueue(MakeUnique<FCmdPlacePublicBuilding>(WaterAt, Sim.GetData().Services.FindType(TEXT("estacao_agua"))));
+		Sim.ApplyPendingCommands();
 	}
 }
 

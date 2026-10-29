@@ -5,9 +5,9 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 1.3.0: **M0 a M3 feitos** (base, estradas com curvas, zoneamento,
-população e economia). Ele testou até o M2; o M3 espera o teste dele, e o M4
-só começa depois que ele confirmar. Marcos e
+Versão 1.4.0: **M0 a M4 feitos** (base, estradas com curvas, zoneamento,
+população e economia, energia, água e serviços). Ele testou até o M3; o M4
+espera o teste dele, e o M5 só começa depois que ele confirmar. Marcos e
 tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 
 ## Regras do projeto (pedidas por ele)
@@ -70,6 +70,14 @@ tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 - **Teste de save compara `QuadraSave::HashState`** (só o que o save guarda),
   não o hash do estado inteiro: até o M7 o save não leva estradas, zonas,
   prédios nem economia.
+- **Ponta de estrada encaixa na grade de 8 m.** Teste e roteiro que põem
+  prédio público ou pintam perto de uma rua usam coordenadas múltiplas de 8
+  para a rua (y = 96, não 100) e ficam a 6 m dela para cair na célula de
+  frente; senão a rua muda de lugar e o ponto cai dentro do asfalto.
+- **Desde o M4 nada cresce sem energia e água.** Teste ou roteiro que espera
+  crescimento pela demanda precisa de `QuadraTest::PlaceUtilities` (ou
+  `quadra.Servico usina` e `estacao_agua`) antes; `quadra.CrescerPredios`
+  ignora a rede de propósito.
 - `Content/` é gerado e fica fora do git.
 
 ## Código
@@ -78,16 +86,17 @@ tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 `FCityClock`, `FCitySimulation`, comandos (`CityCommands`, `RoadCommands`), save
 (`CitySave`), estradas (`RoadGraph`, `RoadPlanner`, `RoadGeometry`), zonas e
 prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), população e dinheiro
-(`Economy`, `EconomyCommands`), testes em
+(`Economy`, `EconomyCommands`), energia, água e serviços (`Services`,
+`ServiceCommands`), testes em
 `Private/Tests` com dados próprios em `Tests/Dados`.
 
 `Source/Quadra`: `UQuadraCitySubsystem` (dono da simulação), `QuadraConfig`
 (camera, controles e visual.json), `AQuadraCameraPawn`,
 `AQuadraPlayerController` (Enhanced Input criado em código, cursor, ferramentas),
-`QuadraTools` (selecionar, estrada, zona, demolir), `AQuadraWorldVisuals` (chão, sol, céu, cursor),
+`QuadraTools` (selecionar, estrada, zona, demolir, serviços), `AQuadraWorldVisuals` (chão, sol, céu, cursor),
 `AQuadraRoadRenderer` + `QuadraRoadMesh` (malha das estradas em pedaços, prévia, grafo cru),
 `AQuadraZoneRenderer` (células e prédios em instâncias por pedaço), `AQuadraHUD` +
 `SQuadraHud` (Slate), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos`), testes em `Tests/`.
 
 Versão em `Config/DefaultGame.ini` (`ProjectVersion`) e no `CHANGELOG.md`.

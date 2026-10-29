@@ -8,7 +8,7 @@ const TCHAR* QuadraActionId(EQuadraAction Action)
 		TEXT("mover_frente"), TEXT("mover_tras"), TEXT("mover_esquerda"), TEXT("mover_direita"),
 		TEXT("girar_esquerda"), TEXT("girar_direita"), TEXT("aproximar"), TEXT("afastar"),
 		TEXT("girar_com_mouse"), TEXT("confirmar"), TEXT("cancelar"),
-		TEXT("ferramenta_selecionar"), TEXT("ferramenta_estrada"), TEXT("ferramenta_zona"), TEXT("ferramenta_demolir"),
+		TEXT("ferramenta_selecionar"), TEXT("ferramenta_estrada"), TEXT("ferramenta_zona"), TEXT("ferramenta_demolir"), TEXT("ferramenta_servico"),
 		TEXT("proximo_tipo"), TEXT("alternar_curva"),
 		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay"), TEXT("orcamento")
 	};
@@ -17,7 +17,7 @@ const TCHAR* QuadraActionId(EQuadraAction Action)
 
 const TCHAR* QuadraToolId(EQuadraTool Tool)
 {
-	static const TCHAR* Ids[QuadraToolCount] = { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir") };
+	static const TCHAR* Ids[QuadraToolCount] = { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico") };
 	return Ids[static_cast<int32>(Tool)];
 }
 
@@ -124,7 +124,7 @@ namespace
 
 	void ReadVisual(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraVisualConfig& C)
 	{
-		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("cursor"), TEXT("hud") });
+		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("servicos"), TEXT("cursor"), TEXT("hud") });
 
 		TSharedPtr<FJsonObject> Ground;
 		if (R.Object(Root, TEXT(""), TEXT("chao"), Ground))
@@ -207,10 +207,35 @@ namespace
 			R.Number(Zones, P, TEXT("variacao_predio"), 0.0, 0.5, C.BuildingTint);
 		}
 
+		TSharedPtr<FJsonObject> Services;
+		if (R.Object(Root, TEXT(""), TEXT("servicos"), Services))
+		{
+			const FString P = TEXT("servicos");
+			R.OnlyFields(Services, P, { TEXT("tipos"), TEXT("sem_energia"), TEXT("sem_agua"), TEXT("abandonado"), TEXT("mistura_alerta"), TEXT("raio") });
+			TSharedPtr<FJsonObject> Types;
+			if (R.Object(Services, P, TEXT("tipos"), Types))
+			{
+				// Conferidos contra o utilidades.json e o servicos.json depois, como as estradas.
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Types->Values)
+				{
+					FLinearColor Color;
+					if (R.Color(Types, TEXT("servicos.tipos"), *Pair.Key, Color))
+					{
+						C.ServiceColors.Add(Pair.Key, Color);
+					}
+				}
+			}
+			R.Color(Services, P, TEXT("sem_energia"), C.NoPower);
+			R.Color(Services, P, TEXT("sem_agua"), C.NoWater);
+			R.Color(Services, P, TEXT("abandonado"), C.Abandoned);
+			R.Number(Services, P, TEXT("mistura_alerta"), 0.0, 1.0, C.AlertMix);
+			R.Color(Services, P, TEXT("raio"), C.ServiceRadius);
+		}
+
 		TSharedPtr<FJsonObject> Cursor;
 		if (R.Object(Root, TEXT(""), TEXT("cursor"), Cursor))
 		{
-			R.OnlyFields(Cursor, TEXT("cursor"), { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("altura_m") });
+			R.OnlyFields(Cursor, TEXT("cursor"), { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("altura_m") });
 			for (int32 i = 0; i < QuadraToolCount; ++i)
 			{
 				R.Color(Cursor, TEXT("cursor"), QuadraToolId(static_cast<EQuadraTool>(i)), C.CursorColors[i]);

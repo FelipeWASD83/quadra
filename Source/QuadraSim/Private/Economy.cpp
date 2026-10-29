@@ -52,6 +52,10 @@ FCityStats FEconomy::ComputeStats(const FBuildingSet& Buildings, const FCityData
 	FCityStats S;
 	Buildings.ForEach([&](int32, const FBuilding& Building)
 	{
+		if (Building.IsPublic() || Building.bAbandoned)
+		{
+			return;
+		}
 		const FBuildingType& Type = Data.Buildings.Types[Building.Type];
 		S.Residents += Building.Occupants;
 		S.Households += Type.Households;
@@ -105,8 +109,19 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 	TArray<double> Income;
 	Income.Init(0.0, Data.Zones.Types.Num());
 	double BuildingUpkeep = 0.0;
+	double ServiceUpkeep = 0.0;
 	Buildings.ForEach([&](int32, const FBuilding& Building)
 	{
+		if (Building.IsPublic())
+		{
+			ServiceUpkeep += Data.Services.Types[Building.PublicType].UpkeepPerMonth;
+			return;
+		}
+		if (Building.bAbandoned)
+		{
+			// Abandonado não paga imposto nem custa manutenção: ninguém mais cuida dele.
+			return;
+		}
 		const FBuildingType& Type = Data.Buildings.Types[Building.Type];
 		const double Tax = (InTaxes.IsValidIndex(Building.Zone) ? InTaxes[Building.Zone] : E.DefaultTax) / 100.0;
 		const double OccupiedHouseholds = FMath::Min<double>(Type.Households, Building.Occupants / E.PeoplePerHousehold);
@@ -128,6 +143,7 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 	});
 	Report.RoadUpkeep = FMath::RoundToInt64(RoadUpkeep);
 	Report.BuildingUpkeep = FMath::RoundToInt64(BuildingUpkeep);
+	Report.ServiceUpkeep = FMath::RoundToInt64(ServiceUpkeep);
 	return Report;
 }
 
@@ -140,7 +156,8 @@ void FEconomy::Refresh(const FBuildingSet& Buildings, const FRoadGraph& Roads, c
 	Projection.Month = CurrentMonth;
 }
 
-void FEconomy::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, FRandomStream& Random, const FDateTime& Today, int64& Money)
+void FEconomy::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, FRandomStream& Random, const FDateTime& Today, int64& Money,
+	TFunctionRef<bool(const FZoneCell& Front)> CanGrowAt)
 {
 	const FEconomyConfig& E = Data.Economy;
 
@@ -148,6 +165,10 @@ void FEconomy::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoa
 	TArray<TPair<int32, int32>> MoveIns;
 	Buildings.ForEach([&](int32 Index, const FBuilding& Building)
 	{
+		if (Building.IsPublic() || Building.bAbandoned)
+		{
+			return;
+		}
 		const int32 Capacity = CapacityOf(Data.Buildings.Types[Building.Type], E);
 		if (Building.Occupants < Capacity)
 		{
@@ -171,7 +192,7 @@ void FEconomy::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoa
 		GrowthCarry[Zone] -= Wanted;
 		if (Wanted > 0)
 		{
-			Buildings.Grow(Zones, Data, Random, Zone, Wanted);
+			Buildings.Grow(Zones, Data, Random, Zone, Wanted, CanGrowAt);
 		}
 	}
 
@@ -208,7 +229,7 @@ int32 FEconomy::AddResidents(FBuildingSet& Buildings, const FCityData& Data, int
 	TArray<TPair<int32, int32>> Changes;
 	Buildings.ForEach([&](int32 Index, const FBuilding& Building)
 	{
-		if (Placed >= Count)
+		if (Placed >= Count || Building.IsPublic() || Building.bAbandoned)
 		{
 			return;
 		}

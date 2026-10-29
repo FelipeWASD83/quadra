@@ -10,6 +10,73 @@ namespace
 	const TCHAR* ZonesFile = TEXT("zonas.json");
 	const TCHAR* BuildingsFile = TEXT("predios.json");
 	const TCHAR* EconomyFile = TEXT("economia.json");
+	const TCHAR* UtilitiesFile = TEXT("utilidades.json");
+	const TCHAR* ServicesFile = TEXT("servicos.json");
+	const TCHAR* ServiceIds[ServiceKindCount] = { TEXT("energia"), TEXT("agua"), TEXT("policia"), TEXT("bombeiro"), TEXT("saude"), TEXT("lixo") };
+
+	/** Lê a lista "predios" de um dos dois arquivos de prédio público. */
+	void ReadPublicBuildings(FDataReader& R, const TSharedPtr<FJsonObject>& Root, bool bUtilities, FServicesConfig& Out)
+	{
+		TArray<TSharedPtr<FJsonValue>> Items;
+		if (!R.Array(Root, TEXT(""), TEXT("predios"), 1, 64, Items))
+		{
+			return;
+		}
+		for (int32 i = 0; i < Items.Num(); ++i)
+		{
+			const FString ItemPath = FDataReader::Index(TEXT("predios"), i);
+			const TSharedPtr<FJsonObject> Item = Items[i].IsValid() ? Items[i]->AsObject() : nullptr;
+			if (!Item.IsValid())
+			{
+				R.Error(ItemPath, TEXT("esperado objeto"));
+				continue;
+			}
+			if (bUtilities)
+			{
+				R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("servico"), TEXT("largura_celulas"), TEXT("profundidade_celulas"),
+					TEXT("altura_m"), TEXT("custo"), TEXT("manutencao_mes"), TEXT("capacidade") });
+			}
+			else
+			{
+				R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("servico"), TEXT("largura_celulas"), TEXT("profundidade_celulas"),
+					TEXT("altura_m"), TEXT("custo"), TEXT("manutencao_mes"), TEXT("capacidade"), TEXT("raio_m") });
+			}
+			FPublicBuildingType Type;
+			R.String(Item, ItemPath, TEXT("id"), Type.Id);
+			R.String(Item, ItemPath, TEXT("nome"), Type.Name);
+			R.Integer32(Item, ItemPath, TEXT("largura_celulas"), 1, 8, Type.WidthCells);
+			R.Integer32(Item, ItemPath, TEXT("profundidade_celulas"), 1, 8, Type.DepthCells);
+			R.Number(Item, ItemPath, TEXT("altura_m"), 1.0, 500.0, Type.HeightM);
+			R.Integer(Item, ItemPath, TEXT("custo"), 0, 1000000000, Type.Cost);
+			R.Number(Item, ItemPath, TEXT("manutencao_mes"), 0.0, 10000000.0, Type.UpkeepPerMonth);
+			R.Number(Item, ItemPath, TEXT("capacidade"), 1.0, 10000000.0, Type.Capacity);
+			if (!bUtilities)
+			{
+				R.Number(Item, ItemPath, TEXT("raio_m"), 8.0, 10000.0, Type.RadiusM);
+			}
+			FString Kind;
+			if (R.String(Item, ItemPath, TEXT("servico"), Kind))
+			{
+				const int32 Found = FindServiceKind(Kind);
+				if (Found == INDEX_NONE || IsUtility(static_cast<EServiceKind>(Found)) != bUtilities)
+				{
+					R.Error(FDataReader::Join(ItemPath, TEXT("servico")), bUtilities
+						? FString::Printf(TEXT("\"%s\" não é energia nem agua"), *Kind)
+						: FString::Printf(TEXT("\"%s\" não é policia, bombeiro, saude nem lixo"), *Kind));
+				}
+				else
+				{
+					Type.Service = static_cast<EServiceKind>(Found);
+				}
+			}
+			if (!Type.Id.IsEmpty() && Out.FindType(Type.Id) != INDEX_NONE)
+			{
+				R.Error(FDataReader::Join(ItemPath, TEXT("id")), FString::Printf(TEXT("id repetido \"%s\" (os ids valem para os dois arquivos)"), *Type.Id));
+				continue;
+			}
+			Out.Types.Add(Type);
+		}
+	}
 	const TCHAR* RoleIds[ZoneRoleCount] = { TEXT("moradia"), TEXT("comercio"), TEXT("industria") };
 
 	void ReadSpeeds(FDataReader& R, const TSharedPtr<FJsonObject>& Time, FGeneralConfig& Out)
@@ -51,6 +118,29 @@ namespace
 			R.Error(ListPath, TEXT("precisa de uma velocidade com multiplicador 0 (pausa) e de pelo menos uma acima de 0"));
 		}
 	}
+}
+
+const TCHAR* ServiceKindId(EServiceKind Kind)
+{
+	return ServiceIds[FMath::Clamp(static_cast<int32>(Kind), 0, ServiceKindCount - 1)];
+}
+
+const TCHAR* ServiceKindName(EServiceKind Kind)
+{
+	static const TCHAR* Names[ServiceKindCount] = { TEXT("Energia"), TEXT("Água"), TEXT("Polícia"), TEXT("Bombeiros"), TEXT("Saúde"), TEXT("Lixo") };
+	return Names[FMath::Clamp(static_cast<int32>(Kind), 0, ServiceKindCount - 1)];
+}
+
+int32 FindServiceKind(const FString& Id)
+{
+	for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
+	{
+		if (Id == ServiceIds[Kind])
+		{
+			return Kind;
+		}
+	}
+	return INDEX_NONE;
 }
 
 bool FCityData::ParseGeneral(const FString& Text, FGeneralConfig& Out, TArray<FString>& OutErrors)
@@ -447,6 +537,48 @@ bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FS
 	return true;
 }
 
+bool FCityData::ParseServices(const FString& UtilitiesText, const FString& ServicesText, FServicesConfig& Out, TArray<FString>& OutErrors)
+{
+	const int32 ErrorsBefore = OutErrors.Num();
+	FServicesConfig Config;
+	{
+		FDataReader R(UtilitiesFile, OutErrors);
+		const TSharedPtr<FJsonObject> Root = R.ParseText(UtilitiesText);
+		if (Root.IsValid())
+		{
+			R.OnlyFields(Root, TEXT(""), { TEXT("consumo_por_domicilio"), TEXT("consumo_por_vaga"), TEXT("dias_ate_abandonar"),
+				TEXT("dias_abandonado_ate_sumir"), TEXT("predios") });
+			R.Number(Root, TEXT(""), TEXT("consumo_por_domicilio"), 0.0, 1000.0, Config.ConsumptionPerHousehold);
+			R.Number(Root, TEXT(""), TEXT("consumo_por_vaga"), 0.0, 1000.0, Config.ConsumptionPerJob);
+			R.Integer32(Root, TEXT(""), TEXT("dias_ate_abandonar"), 1, 3650, Config.DaysToAbandon);
+			R.Integer32(Root, TEXT(""), TEXT("dias_abandonado_ate_sumir"), 1, 3650, Config.DaysToVanish);
+			ReadPublicBuildings(R, Root, true, Config);
+		}
+	}
+	{
+		FDataReader R(ServicesFile, OutErrors);
+		const TSharedPtr<FJsonObject> Root = R.ParseText(ServicesText);
+		if (Root.IsValid())
+		{
+			R.OnlyFields(Root, TEXT(""), { TEXT("predios") });
+			ReadPublicBuildings(R, Root, false, Config);
+		}
+	}
+	for (const EServiceKind Kind : { EServiceKind::Power, EServiceKind::Water })
+	{
+		if (OutErrors.Num() == ErrorsBefore && !Config.Types.ContainsByPredicate([Kind](const FPublicBuildingType& Type) { return Type.Service == Kind; }))
+		{
+			OutErrors.Add(FString::Printf(TEXT("%s: falta um prédio de %s (sem ele nada cresce)"), UtilitiesFile, ServiceIds[static_cast<int32>(Kind)]));
+		}
+	}
+	if (OutErrors.Num() > ErrorsBefore)
+	{
+		return false;
+	}
+	Out = MoveTemp(Config);
+	return true;
+}
+
 bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors)
 {
 	const int32 ErrorsBefore = OutErrors.Num();
@@ -487,6 +619,14 @@ bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArr
 	if (ReadFile(EconomyFile, EconomyText))
 	{
 		ParseEconomy(EconomyText, Loaded.Economy, OutErrors);
+	}
+
+	FString UtilitiesText, ServicesText;
+	const bool bUtilitiesRead = ReadFile(UtilitiesFile, UtilitiesText);
+	const bool bServicesRead = ReadFile(ServicesFile, ServicesText);
+	if (bUtilitiesRead && bServicesRead)
+	{
+		ParseServices(UtilitiesText, ServicesText, Loaded.Services, OutErrors);
 	}
 
 	if (OutErrors.Num() > ErrorsBefore)

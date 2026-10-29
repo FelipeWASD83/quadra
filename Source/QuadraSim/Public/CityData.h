@@ -129,6 +129,58 @@ struct FBuildingsConfig
 	TArray<FBuildingType> Types;
 };
 
+/** O que um prédio público faz. Energia e água correm pela rede de estradas; o resto atende por raio. */
+enum class EServiceKind : uint8
+{
+	Power,
+	Water,
+	Police,
+	Fire,
+	Health,
+	Garbage,
+	Count
+};
+constexpr int32 ServiceKindCount = static_cast<int32>(EServiceKind::Count);
+inline bool IsUtility(EServiceKind Kind) { return Kind == EServiceKind::Power || Kind == EServiceKind::Water; }
+/** Id do serviço nos JSON e nos comandos (energia, agua, policia...). */
+QUADRASIM_API const TCHAR* ServiceKindId(EServiceKind Kind);
+/** Nome para a tela. */
+QUADRASIM_API const TCHAR* ServiceKindName(EServiceKind Kind);
+/** INDEX_NONE se o id não é de serviço nenhum. */
+QUADRASIM_API int32 FindServiceKind(const FString& Id);
+
+/** Prédio público do utilidades.json ou do servicos.json. */
+struct FPublicBuildingType
+{
+	FString Id;
+	FString Name;
+	EServiceKind Service = EServiceKind::Power;
+	int32 WidthCells = 1;
+	int32 DepthCells = 1;
+	double HeightM = 8.0;
+	int64 Cost = 0;
+	double UpkeepPerMonth = 0.0;
+	/** Utilidade: pontos de consumo. Serviço: prédios atendidos. */
+	double Capacity = 0.0;
+	/** Só serviço: alcance em linha reta. */
+	double RadiusM = 0.0;
+};
+
+/** Data/utilidades.json + Data/servicos.json */
+struct FServicesConfig
+{
+	double ConsumptionPerHousehold = 1.0;
+	double ConsumptionPerJob = 0.5;
+	int32 DaysToAbandon = 10;
+	int32 DaysToVanish = 20;
+	TArray<FPublicBuildingType> Types;
+
+	int32 FindType(const FString& Id) const
+	{
+		return Types.IndexOfByPredicate([&Id](const FPublicBuildingType& Type) { return Type.Id == Id; });
+	}
+};
+
 /** Data/economia.json */
 struct FEconomyConfig
 {
@@ -167,6 +219,7 @@ struct QUADRASIM_API FCityData
 	FZonesConfig Zones;
 	FBuildingsConfig Buildings;
 	FEconomyConfig Economy;
+	FServicesConfig Services;
 
 	/** Carrega os JSON da simulação de uma pasta. Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors);
@@ -179,4 +232,6 @@ struct QUADRASIM_API FCityData
 	/** Os prédios apontam para zonas pelo id, então precisam do zonas.json já lido. */
 	static bool ParseBuildings(const FString& Text, const FZonesConfig& Zones, FBuildingsConfig& Out, TArray<FString>& OutErrors);
 	static bool ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FString>& OutErrors);
+	/** Os dois arquivos de prédio público viram uma lista só. */
+	static bool ParseServices(const FString& UtilitiesText, const FString& ServicesText, FServicesConfig& Out, TArray<FString>& OutErrors);
 };

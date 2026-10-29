@@ -8,6 +8,7 @@
 #include "ZoneGrid.h"
 #include "BuildingSet.h"
 #include "Economy.h"
+#include "Services.h"
 #include "Math/RandomStream.h"
 
 class FJsonObject;
@@ -63,6 +64,9 @@ public:
 	int64 GetPopulation() const { return Economy.GetStats().Residents; }
 	const FEconomy& GetEconomy() const { return Economy; }
 	FEconomy& GetEconomyMutable() { return Economy; }
+	const FCityServices& GetServices() const { return Services; }
+	/** Depois de mexer em prédio público fora de comando (testes): refaz o atendimento. */
+	void RefreshServices();
 
 	int32 GetPendingCount() const { return Pending.Num(); }
 	int64 GetAppliedCount() const { return AppliedCount; }
@@ -93,6 +97,7 @@ private:
 	FZoneGrid Zones;
 	FBuildingSet Buildings;
 	FEconomy Economy;
+	FCityServices Services;
 	int64 Money = 0;
 	FRandomStream Random;
 

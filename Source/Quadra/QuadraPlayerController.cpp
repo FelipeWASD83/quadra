@@ -92,6 +92,7 @@ void AQuadraPlayerController::SetupInputComponent()
 	Bind(EQuadraAction::ToolRoad, &AQuadraPlayerController::OnToolRoad);
 	Bind(EQuadraAction::ToolZone, &AQuadraPlayerController::OnToolZone);
 	Bind(EQuadraAction::ToolDemolish, &AQuadraPlayerController::OnToolDemolish);
+	Bind(EQuadraAction::ToolService, &AQuadraPlayerController::OnToolService);
 	Bind(EQuadraAction::TogglePause, &AQuadraPlayerController::OnTogglePause);
 	Bind(EQuadraAction::SpeedUp, &AQuadraPlayerController::OnSpeedUp);
 	Bind(EQuadraAction::SpeedDown, &AQuadraPlayerController::OnSpeedDown);
@@ -286,7 +287,7 @@ void AQuadraPlayerController::UpdateTool()
 	}
 	if (ZoneRenderer)
 	{
-		ZoneRenderer->SetShowUnzoned(ActiveTool == EQuadraTool::Zone);
+		ZoneRenderer->SetShowUnzoned(ActiveTool == EQuadraTool::Zone || ActiveTool == EQuadraTool::Service);
 	}
 }
 

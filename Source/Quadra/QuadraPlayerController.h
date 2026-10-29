@@ -44,6 +44,8 @@ public:
 	void SetTestCursor(const TOptional<FVector2D>& WorldM) { TestCursorM = WorldM; }
 	/** Testes automáticos: aperta ou solta o botão de confirmar como o mouse faria. */
 	void SimulateConfirm(bool bPressed) { bPressed ? OnConfirmPressed() : OnConfirmReleased(); }
+	/** Testes automáticos: a tecla de próximo tipo (R). */
+	void SimulateNextType() { OnNextType(); }
 
 private:
 	void ApplyConfig(bool bResetView);
@@ -72,6 +74,7 @@ private:
 	void OnToolRoad() { SetActiveTool(EQuadraTool::Road); }
 	void OnToolZone() { SetActiveTool(EQuadraTool::Zone); }
 	void OnToolDemolish() { SetActiveTool(EQuadraTool::Demolish); }
+	void OnToolService() { SetActiveTool(EQuadraTool::Service); }
 
 	UPROPERTY()
 	TObjectPtr<UInputMappingContext> Mapping;

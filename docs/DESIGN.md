@@ -106,8 +106,7 @@ FCitySimulation
   FBuildingSet      M2
   FPopulation       M3
   FEconomy          M3 (o dinheiro existe desde o M0)
-  FUtilityNetwork   M4
-  FServiceCoverage  M4
+  FCityServices     M4 (energia e água pela rede, serviços por raio)
   FTrafficSystem    M5
   FProgression      M6
   FLandValueGrid    M6
@@ -265,6 +264,26 @@ fixo em volta da usina, foi descartada porque deixa o jogador cobrir a cidade
 com usinas soltas sem ligação nenhuma. Serviços (polícia, bombeiro, saúde,
 lixo) por **raio em linha reta** com capacidade, como ele pediu. Prédio sem
 utilidade por N dias é abandonado; abandonado por M dias some.
+
+Como ficou no M4:
+- Prédio público é um `FBuilding` com `PublicType`: ocupa células de zona na
+  beira da rua (a frente encosta na estrada), e elas perdem a zona. O pincel
+  passa por cima sem mexer nele; estrada demolida debaixo dele o derruba como
+  derruba qualquer prédio.
+- Consumo: `domicílios x consumo_por_domicilio + vagas x consumo_por_vaga`, do
+  tipo do prédio (cheio ou vazio, consome igual). Atendimento é tudo ou nada:
+  prédio que não cabe na sobra de uma usina tenta a próxima mais longe.
+- Distância pela estrada: Dijkstra a partir das pontas do trecho da usina, mais
+  a reta do nó até o prédio; no mesmo trecho, reta entre os dois. Empate
+  desfeito pelos índices (determinístico).
+- O cálculo inteiro roda no começo e no fim de cada dia e depois de cada lote
+  de comandos. O dia: atendimento, prazos de abandono, crescimento (só onde o
+  componente da rua tem energia e água sobrando), atendimento de novo.
+- Abandonado não mora, não emprega, não paga imposto nem custa manutenção, e
+  não volta se o serviço voltar (some no prazo). Prédio público não é moradia
+  nem emprego; a manutenção dele é uma linha própria do orçamento.
+- A cobertura dos serviços de raio fica gravada no prédio (um bit por
+  serviço), mas ainda não muda nada na simulação: é o que o M6 usa.
 
 **Tráfego (M5).** Ver seção 8.
 
@@ -443,14 +462,14 @@ cada marco ter número, não impressão.
 
 | Ferramenta | Nasce no | O que faz |
 |---|---|---|
-| Categorias de log | M0 (cada marco cria a sua) | `LogCity`, `LogRoads`, `LogZoning`, `LogEconomy`, `LogServices`, `LogTraffic`, `LogCitySave` (até o M3 existem as cinco primeiras e a de save) |
+| Categorias de log | M0 (cada marco cria a sua) | `LogCity`, `LogRoads`, `LogZoning`, `LogEconomy`, `LogServices`, `LogTraffic`, `LogCitySave` (até o M4 existem as seis primeiras e a de save) |
 | Comandos `quadra.*` | M0 a infraestrutura; cada comando no marco do sistema dele | ver lista abaixo |
 | Overlay de debug | M0 | painel de texto com números da simulação, liga e desliga por tecla (F3) e comando |
 | Despejo de estado | M0 | `quadra.Estado` no log; `quadra.Estado arquivo` grava JSON em `Saved/QuadraDebug/` |
 | Automation Spec | M0 | `Quadra.Sim.*` para lógica, `Quadra.Jogo.*` para o que precisa de mundo |
 | `Ferramentas\testar.ps1` | M0 | roda os testes sem tela (`-nullrhi`), lê o relatório JSON, sai com erro se algo falhou |
 | `Ferramentas\compilar.ps1` | M0 | compila, conta warnings do nosso código e compara com `Ferramentas\warnings-base.txt` (regra "sem warnings novos"; `-Limpo` recompila todos os arquivos dos módulos), e contorna o Smart App Control (seção 12) |
-| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`) com `-QuadraTeste=hud\|camera\|fps\|estradas\|zonas\|economia`, tira fotos, confere o roteiro e mede fps; `-Comandos` passa comandos de console para testar hipótese sem recompilar |
+| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`) com `-QuadraTeste=hud\|camera\|fps\|estradas\|zonas\|economia\|servicos`, tira fotos, confere o roteiro e mede fps; `-Comandos` passa comandos de console para testar hipótese sem recompilar |
 
 Comandos, cada um no marco em que o sistema existe:
 
@@ -464,7 +483,8 @@ Comandos, cada um no marco em que o sistema existe:
   roteiro de fotos `-QuadraTeste=zonas`
 - M3: `quadra.Cidadaos <n>` (agregados), `quadra.AvancarDias <n>`,
   `quadra.Imposto <zona> <percentual>`; roteiro de fotos `-QuadraTeste=economia`
-- M4: `quadra.Cobertura <servico>`
+- M4: `quadra.Servico <id> x y`, `quadra.Cobertura [servico]`; roteiro de fotos
+  `-QuadraTeste=servicos`
 - M5: `quadra.Veiculos <n>`, `quadra.Rota x1 y1 x2 y2`
 - M6: `quadra.Overlay <mapa>`, `quadra.Populacao <n>`
 

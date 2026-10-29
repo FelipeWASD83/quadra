@@ -21,7 +21,8 @@ enum class EQuadraAction : uint8
 	ToolRoad,
 	ToolZone,
 	ToolDemolish,
-	/** Próximo tipo da ferramenta: tipo de estrada, tipo de zona. */
+	ToolService,
+	/** Próximo tipo da ferramenta: tipo de estrada, tipo de zona, prédio público. */
 	NextType,
 	ToggleCurve,
 	TogglePause,
@@ -39,6 +40,8 @@ enum class EQuadraTool : uint8
 	Road,
 	Zone,
 	Demolish,
+	/** Usinas, estação de água e prédios de serviço. */
+	Service,
 	Count
 };
 
@@ -110,6 +113,15 @@ struct FQuadraVisualConfig
 	double ZoneTileHeightM = 0.04;
 	double BuildingGapM = 0.8;
 	double BuildingTint = 0.12;
+
+	/** Por id do utilidades.json e do servicos.json: cor do prédio público. */
+	TMap<FString, FLinearColor> ServiceColors;
+	FLinearColor NoPower;
+	FLinearColor NoWater;
+	FLinearColor Abandoned;
+	/** Quanto o prédio sem energia ou sem água puxa para a cor de alerta (0 a 1). */
+	double AlertMix = 0.6;
+	FLinearColor ServiceRadius;
 
 	FLinearColor CursorColors[QuadraToolCount];
 	double CursorHeightM = 0.4;

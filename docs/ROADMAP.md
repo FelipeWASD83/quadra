@@ -214,22 +214,49 @@ traz a manutenção dos serviços e é aí que o balanço aperta.
 
 ## M4: Utilidades e serviços
 
-- [ ] `Data/utilidades.json`: usina e estação de água com capacidade e custo.
-- [ ] `FUtilityNetwork`: atendimento pelo componente conexo do grafo, do mais
-      perto para o mais longe, até a capacidade.
-- [ ] `Data/servicos.json`: polícia, bombeiro, saúde e coleta de lixo com raio
-      e capacidade; `FServiceCoverage`.
-- [ ] Ferramenta de colocar prédio de serviço (com frente para estrada).
-- [ ] Abandono: sem energia ou água por N dias, abandonado; abandonado por M
-      dias, some. Visual de abandonado (cor apagada).
-- [ ] Ícone ou cor no prédio sem energia ou sem água; `LogServices`.
+Feito em 29/10/2026 (versão 1.4.0). Ele testou o M3 ("tá tudo funcionando"),
+pediu imposto negativo e de até 99% (1.3.1) e mandou seguir. 110 testes de
+automação passando, compilação limpa sem warning, fotos escondidas. Fps não
+medido de novo: o M4 não desenha nada pesado a mais (os prédios públicos são
+as mesmas caixas instanciadas) e o Wallpaper Engine estava usando a GPU.
 
-**Comandos:** `quadra.Cobertura`.
+- [x] `Data/utilidades.json`: usina e estação de água com capacidade, custo,
+      manutenção, consumo por domicílio e por vaga e os prazos de abandono.
+- [x] Rede de energia e água (`FCityServices`): atendimento pelo componente
+      conexo do grafo, do mais perto (distância pela estrada, Dijkstra a partir
+      de cada usina) para o mais longe, até a capacidade. Prédio novo só cresce
+      onde a rede da rua tem energia e água sobrando (o crescimento forçado do
+      console ignora isso, de propósito, para testar).
+- [x] `Data/servicos.json`: polícia, bombeiro, saúde e coleta de lixo com raio
+      e capacidade, cobertura do mais perto para o mais longe (no mesmo
+      `FCityServices`; separar em duas classes não ganhava nada).
+- [x] Ferramenta Serviços (tecla 5) com frente para a estrada, prévia da área
+      e do raio; demolir pega prédio público com reembolso.
+- [x] Abandono: sem energia ou água por N dias, abandonado; abandonado por M
+      dias, some. Visual de abandonado (cinza-escuro).
+- [x] Cor no prédio sem energia (laranja) ou sem água (azul); `LogServices`.
+
+**Comandos:** `quadra.Servico`, `quadra.Cobertura`; `quadra.Demolir` pega
+prédio público. Roteiro de fotos `-QuadraTeste=servicos`; o roteiro
+`economia` passou a construir usina e estação antes de zonear.
 
 **Testes** (`Quadra.Sim.Utilities`, `Quadra.Sim.Services`): ilha de estrada
 sem usina fica sem energia; capacidade acaba do mais longe para o mais perto;
 religar devolve o serviço; abandono no prazo; raio de serviço cobre e não
-cobre na borda certa; capacidade de serviço respeitada.
+cobre na borda certa; capacidade de serviço respeitada; mais: só cresce onde a
+rede tem folga, a distância conta pela estrada e não em linha reta, sumiço no
+prazo, dados de utilidade conferidos (falta de estação, serviço no arquivo
+errado, id repetido), prédio público precisa de rua e lugar livre, o pincel de
+zona não derruba prédio público, manutenção no orçamento e reembolso, atendimento
+determinístico. O teste aleatório de 300 operações passou a pôr prédio público
+também.
+
+---
+
+**Balanço provisório (roteiro `economia`, 90 dias, duas usinas e duas
+estações):** 1.075 moradores e 591 empregos; o mês fecha com receita de 10,9
+mil e despesa de 4,8 mil (3 mil delas de usina e estação). Uma usina de 800
+pontos atende uns 270 prédios pequenos.
 
 ---
 

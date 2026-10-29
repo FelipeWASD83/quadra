@@ -4,6 +4,7 @@
 #include "QuadraSimLog.h"
 #include "RoadCommands.h"
 #include "RoadPlanner.h"
+#include "ServiceCommands.h"
 #include "ZoneCommands.h"
 
 namespace
@@ -52,6 +53,68 @@ namespace
 		return FString::Printf(TEXT("%s%s, %.0f m"), *Name, E.bCurved ? TEXT(" em curva") : TEXT(""), E.Length);
 	}
 
+	/** Prédio público sob o cursor; INDEX_NONE se não houver. */
+	int32 PickPublic(const UQuadraCitySubsystem& City, const FQuadraCursor& Cursor)
+	{
+		if (!Cursor.bOnGround)
+		{
+			return INDEX_NONE;
+		}
+		const FCitySimulation& Sim = City.GetSim();
+		const int32 Cell = Sim.GetZones().FindCellContaining(Cursor.WorldM);
+		const int32 Building = Cell == INDEX_NONE ? INDEX_NONE : Sim.GetZones().GetCell(Cell).Building;
+		return Building != INDEX_NONE && Sim.GetBuildings().Get(Building).IsPublic() ? Building : INDEX_NONE;
+	}
+
+	FString PublicDescription(const FCitySimulation& Sim, const FBuilding& Building)
+	{
+		const FPublicBuildingType& Type = Sim.GetData().Services.Types[Building.PublicType];
+		const FString Kind = FString(ServiceKindName(Type.Service)).ToLower();
+		return IsUtility(Type.Service)
+			? FString::Printf(TEXT("%s (%s), usa %.0f de %.0f"), *Type.Name, *Kind, Building.UsedCapacity, Type.Capacity)
+			: FString::Printf(TEXT("%s (%s), atende %.0f de %.0f prédios, raio %.0f m"), *Type.Name, *Kind, Building.UsedCapacity, Type.Capacity, Type.RadiusM);
+	}
+
+	/** Situação de energia, água e serviços de um prédio de zona, para a linha de estado. */
+	FString ServiceSituation(const FCitySimulation& Sim, const FBuilding& Building)
+	{
+		if (Building.bAbandoned)
+		{
+			return FString::Printf(TEXT(", abandonado (some em %d dia(s))"), FMath::Max(0, Sim.GetData().Services.DaysToVanish - Building.DaysAbandoned));
+		}
+		FString Text;
+		if (!Building.bPower || !Building.bWater)
+		{
+			Text = FString::Printf(TEXT(", %s há %d de %d dia(s)"),
+				!Building.bPower && !Building.bWater ? TEXT("sem energia e sem água") : !Building.bPower ? TEXT("sem energia") : TEXT("sem água"),
+				Building.DaysUnserved, Sim.GetData().Services.DaysToAbandon);
+		}
+		TArray<FString> Covered;
+		for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
+		{
+			if (Building.HasCoverage(Kind))
+			{
+				Covered.Add(FString(ServiceKindName(static_cast<EServiceKind>(Kind))).ToLower());
+			}
+		}
+		if (Covered.Num() > 0)
+		{
+			Text += FString::Printf(TEXT(", com %s"), *FString::Join(Covered, TEXT(", ")));
+		}
+		return Text;
+	}
+
+	/** Os quadrados das células, para destacar onde algo vai ficar. */
+	void AddCellSquares(const FZoneGrid& Zones, const TArray<int32>& Cells, const FLinearColor& Color, TArray<FQuadraPreviewShape>& Out)
+	{
+		const double Size = Zones.GetCellSize();
+		for (const int32 Cell : Cells)
+		{
+			const FZoneCell& C = Zones.GetCell(Cell);
+			Out.Add({ { C.Center - C.Forward * Size * 0.45, C.Center + C.Forward * Size * 0.45 }, Size * 0.9, Color });
+		}
+	}
+
 	class FSelectTool final : public FQuadraTool
 	{
 	public:
@@ -83,10 +146,15 @@ namespace
 			}
 			const FZoneCell& C = Sim.GetZones().GetCell(Cell);
 			const FString Zone = C.Zone == INDEX_NONE ? FString(TEXT("célula sem zona")) : FString::Printf(TEXT("zona %s"), *Sim.GetData().Zones.Types[C.Zone].Name);
-			if (C.Building != INDEX_NONE)
+			if (C.Building != INDEX_NONE && Sim.GetBuildings().Get(C.Building).IsPublic())
 			{
-				const FBuildingType& Type = Sim.GetData().Buildings.Types[Sim.GetBuildings().Get(C.Building).Type];
-				Hovered = FString::Printf(TEXT("%s, %s, %d domicílio(s), %d vaga(s)"), *Type.Name, *Zone, Type.Households, Type.Jobs);
+				Hovered = PublicDescription(Sim, Sim.GetBuildings().Get(C.Building));
+			}
+			else if (C.Building != INDEX_NONE)
+			{
+				const FBuilding& Building = Sim.GetBuildings().Get(C.Building);
+				const FBuildingType& Type = Sim.GetData().Buildings.Types[Building.Type];
+				Hovered = FString::Printf(TEXT("%s, %s, %d domicílio(s), %d vaga(s)%s"), *Type.Name, *Zone, Type.Households, Type.Jobs, *ServiceSituation(Sim, Building));
 			}
 			else
 			{
@@ -329,29 +397,44 @@ namespace
 
 		virtual FString GetStatus(const FQuadraCursor& Cursor) const override
 		{
-			return Hovered.IsSet() ? FString::Printf(TEXT("Demolir: %s, volta %s"), *HoveredText, *RefundText)
-				: FString(TEXT("Demolir: aponte para uma estrada (segure e arraste para demolir várias)"));
+			return Hovered.IsSet() || HoveredBuilding != INDEX_NONE ? FString::Printf(TEXT("Demolir: %s, volta %s"), *HoveredText, *RefundText)
+				: FString(TEXT("Demolir: aponte para uma estrada ou um prédio público (segure e arraste para demolir várias)"));
 		}
 
 		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
 		{
 			Hovered = FRoadEdgeId();
+			HoveredBuilding = INDEX_NONE;
+			HoveredCells.Reset();
 			if (!City.IsReady())
 			{
 				return;
 			}
+			const FCitySimulation& Sim = City.GetSim();
+			Highlight = City.GetPresentation().Visual.DemolishHighlight;
 			Hovered = PickRoad(City, Cursor);
 			if (!Hovered.IsSet())
 			{
+				HoveredBuilding = PickPublic(City, Cursor);
+				if (HoveredBuilding == INDEX_NONE)
+				{
+					return;
+				}
+				const FBuilding& Building = Sim.GetBuildings().Get(HoveredBuilding);
+				HoveredText = Sim.GetData().Services.Types[Building.PublicType].Name;
+				RefundText = MoneyText(City, FCmdDemolishPublicBuilding::RefundOf(Sim, HoveredBuilding));
+				AddCellSquares(Sim.GetZones(), Building.Cells, Highlight, HoveredCells);
+				if (bPressed && HoveredBuilding != LastDemolishedBuilding)
+				{
+					Demolish(City);
+				}
 				return;
 			}
-			const FCitySimulation& Sim = City.GetSim();
 			const FRoadEdge& Edge = Sim.GetRoads().GetEdge(Hovered);
 			HoveredText = RoadDescription(City, Hovered);
 			RefundText = MoneyText(City, FCmdDemolishRoad::RefundOf(Sim, Hovered));
 			HoveredPoints = Edge.Points;
 			HoveredWidth = (Sim.GetData().Roads.Types.IsValidIndex(Edge.Type) ? Sim.GetData().Roads.Types[Edge.Type].WidthM : 8.0) + 1.0;
-			Highlight = City.GetPresentation().Visual.DemolishHighlight;
 			if (bPressed && Hovered != LastDemolished)
 			{
 				Demolish(City);
@@ -361,7 +444,7 @@ namespace
 		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
 		{
 			bPressed = true;
-			if (Hovered.IsSet())
+			if (Hovered.IsSet() || HoveredBuilding != INDEX_NONE)
 			{
 				Demolish(City);
 			}
@@ -371,6 +454,7 @@ namespace
 		{
 			bPressed = false;
 			LastDemolished = FRoadEdgeId();
+			LastDemolishedBuilding = INDEX_NONE;
 		}
 
 		virtual void GetPreview(FQuadraToolPreview& Out) const override
@@ -379,17 +463,29 @@ namespace
 			{
 				Out.Shapes.Add({ HoveredPoints, HoveredWidth, Highlight });
 			}
+			Out.Shapes.Append(HoveredCells);
 		}
 
 	private:
 		void Demolish(UQuadraCitySubsystem& City)
 		{
-			City.Enqueue(MakeUnique<FCmdDemolishRoad>(Hovered));
-			LastDemolished = Hovered;
+			if (Hovered.IsSet())
+			{
+				City.Enqueue(MakeUnique<FCmdDemolishRoad>(Hovered));
+				LastDemolished = Hovered;
+			}
+			else
+			{
+				City.Enqueue(MakeUnique<FCmdDemolishPublicBuilding>(HoveredBuilding));
+				LastDemolishedBuilding = HoveredBuilding;
+			}
 		}
 
 		FRoadEdgeId Hovered;
 		FRoadEdgeId LastDemolished;
+		int32 HoveredBuilding = INDEX_NONE;
+		int32 LastDemolishedBuilding = INDEX_NONE;
+		TArray<FQuadraPreviewShape> HoveredCells;
 		bool bPressed = false;
 		FString HoveredText;
 		FString RefundText;
@@ -464,7 +560,8 @@ namespace
 			for (const int32 Cell : Cells)
 			{
 				const FZoneCell& C = Sim.GetZones().GetCell(Cell);
-				if (C.Zone != ZoneIndex)
+				const bool bPublic = C.Building != INDEX_NONE && Sim.GetBuildings().Get(C.Building).IsPublic();
+				if (C.Zone != ZoneIndex && !bPublic)
 				{
 					++Changes;
 					Highlight.Add({ { C.Center - C.Forward * CellSizeM * 0.45, C.Center + C.Forward * CellSizeM * 0.45 }, CellSizeM * 0.9, PaintColor });
@@ -556,6 +653,123 @@ namespace
 	};
 }
 
+namespace
+{
+	class FServiceTool final : public FQuadraTool
+	{
+	public:
+		virtual EQuadraTool GetKind() const override { return EQuadraTool::Service; }
+		virtual FString GetName() const override { return TEXT("Serviços"); }
+		virtual bool UsesCellCursor() const override { return false; }
+
+		virtual FString GetStatus(const FQuadraCursor& Cursor) const override
+		{
+			if (TypeText.IsEmpty())
+			{
+				return FString();
+			}
+			if (bHasCell)
+			{
+				return Check.bOk ? FString::Printf(TEXT("%s: clique para construir"), *TypeText) : FString::Printf(TEXT("%s: não dá, %s"), *TypeText, *Check.Reason);
+			}
+			return FString::Printf(TEXT("%s: aponte para as células ao lado de uma estrada. R troca (%s)"), *TypeText, *Cycle);
+		}
+
+		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			Shapes.Reset();
+			bHasCell = false;
+			TypeText.Reset();
+			if (!City.IsReady())
+			{
+				return;
+			}
+			const FCitySimulation& Sim = City.GetSim();
+			const FServicesConfig& Config = Sim.GetData().Services;
+			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+			TypeIndex = TypeIndex % Config.Types.Num();
+			const FPublicBuildingType& Type = Config.Types[TypeIndex];
+			const FString Money = MoneyText(City, Type.Cost);
+			const FString Upkeep = MoneyText(City, FMath::RoundToInt64(Type.UpkeepPerMonth));
+			TypeText = IsUtility(Type.Service)
+				? FString::Printf(TEXT("%s, %s, manutenção %s/mês, capacidade %.0f"), *Type.Name, *Money, *Upkeep, Type.Capacity)
+				: FString::Printf(TEXT("%s, %s, manutenção %s/mês, atende %.0f prédios num raio de %.0f m"), *Type.Name, *Money, *Upkeep, Type.Capacity, Type.RadiusM);
+			TArray<FString> Names;
+			for (const FPublicBuildingType& One : Config.Types)
+			{
+				Names.Add(One.Name.ToLower());
+			}
+			Cycle = FString::Join(Names, TEXT(", "));
+			if (!Cursor.bOnGround)
+			{
+				return;
+			}
+			const int32 Under = Sim.GetZones().FindCellContaining(Cursor.WorldM);
+			if (Under == INDEX_NONE)
+			{
+				return;
+			}
+			bHasCell = true;
+			FString Reason;
+			const TArray<int32> Footprint = FCmdPlacePublicBuilding::FootprintAt(Sim, Cursor.WorldM, TypeIndex, Reason);
+			Check = Sim.Preview(FCmdPlacePublicBuilding(Cursor.WorldM, TypeIndex));
+			const FLinearColor Color = Check.bOk ? Visual.PreviewOk : Visual.PreviewBad;
+			AddCellSquares(Sim.GetZones(), Footprint.Num() > 0 ? Footprint : TArray<int32>{ Under }, Color, Shapes);
+			if (Type.RadiusM > 0.0 && Footprint.Num() > 0)
+			{
+				// O alcance em linha reta, em volta do centro de onde o prédio vai ficar.
+				FVector2D Center = FVector2D::ZeroVector;
+				for (const int32 Cell : Footprint)
+				{
+					Center += Sim.GetZones().GetCell(Cell).Center;
+				}
+				Center /= Footprint.Num();
+				constexpr int32 Segments = 96;
+				FQuadraPreviewShape Ring;
+				Ring.WidthM = 1.5;
+				Ring.Color = Visual.ServiceRadius;
+				for (int32 i = 0; i <= Segments; ++i)
+				{
+					const double Angle = 2.0 * UE_DOUBLE_PI * i / Segments;
+					Ring.Points.Add(Center + FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Type.RadiusM);
+				}
+				Shapes.Add(MoveTemp(Ring));
+			}
+		}
+
+		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (!bHasCell || !Check.bOk)
+			{
+				UE_LOG(LogServices, Log, TEXT("Prédio público recusado: %s"), bHasCell ? *Check.Reason : TEXT("fora das células"));
+				return;
+			}
+			City.Enqueue(MakeUnique<FCmdPlacePublicBuilding>(Cursor.WorldM, TypeIndex));
+		}
+
+		virtual void OnToolKey(EQuadraAction Action) override
+		{
+			if (Action == EQuadraAction::NextType)
+			{
+				++TypeIndex;
+			}
+		}
+
+		virtual void GetPreview(FQuadraToolPreview& Out) const override
+		{
+			Out.Shapes.Append(Shapes);
+		}
+
+	private:
+		int32 TypeIndex = 0;
+		bool bHasCell = false;
+		FCommandResult Check;
+		FString TypeText;
+		FString Cycle;
+		TArray<FQuadraPreviewShape> Shapes;
+	};
+}
+
 TUniquePtr<FQuadraTool> MakeQuadraTool(EQuadraTool Kind)
 {
 	switch (Kind)
@@ -566,6 +780,8 @@ TUniquePtr<FQuadraTool> MakeQuadraTool(EQuadraTool Kind)
 		return MakeUnique<FZoneTool>();
 	case EQuadraTool::Demolish:
 		return MakeUnique<FDemolishTool>();
+	case EQuadraTool::Service:
+		return MakeUnique<FServiceTool>();
 	default:
 		return MakeUnique<FSelectTool>();
 	}

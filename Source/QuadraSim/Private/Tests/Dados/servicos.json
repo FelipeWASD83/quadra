@@ -1,0 +1,52 @@
+{
+	"predios": [
+		{
+			"id": "delegacia",
+			"nome": "Delegacia",
+			"servico": "policia",
+			"largura_celulas": 2,
+			"profundidade_celulas": 2,
+			"altura_m": 9,
+			"custo": 8000,
+			"manutencao_mes": 500,
+			"capacidade": 250,
+			"raio_m": 400
+		},
+		{
+			"id": "bombeiros",
+			"nome": "Quartel de bombeiros",
+			"servico": "bombeiro",
+			"largura_celulas": 2,
+			"profundidade_celulas": 3,
+			"altura_m": 10,
+			"custo": 9000,
+			"manutencao_mes": 550,
+			"capacidade": 250,
+			"raio_m": 450
+		},
+		{
+			"id": "posto_saude",
+			"nome": "Posto de saúde",
+			"servico": "saude",
+			"largura_celulas": 2,
+			"profundidade_celulas": 2,
+			"altura_m": 8,
+			"custo": 10000,
+			"manutencao_mes": 650,
+			"capacidade": 200,
+			"raio_m": 400
+		},
+		{
+			"id": "coleta_lixo",
+			"nome": "Coleta de lixo",
+			"servico": "lixo",
+			"largura_celulas": 3,
+			"profundidade_celulas": 2,
+			"altura_m": 7,
+			"custo": 7000,
+			"manutencao_mes": 450,
+			"capacidade": 300,
+			"raio_m": 600
+		}
+	]
+}

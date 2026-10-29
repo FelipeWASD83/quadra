@@ -7,6 +7,7 @@ class FBuildingSet;
 class FRoadGraph;
 class FZoneGrid;
 struct FRandomStream;
+struct FZoneCell;
 
 /** Números da cidade num instante (agregados, sem cidadão individual). */
 struct FCityStats
@@ -33,6 +34,8 @@ struct FMonthReport
 	TArray<int64> TaxIncome;
 	int64 RoadUpkeep = 0;
 	int64 BuildingUpkeep = 0;
+	/** Usinas, estações e prédios de serviço. */
+	int64 ServiceUpkeep = 0;
 
 	int64 Income() const
 	{
@@ -43,7 +46,7 @@ struct FMonthReport
 		}
 		return Total;
 	}
-	int64 Expenses() const { return RoadUpkeep + BuildingUpkeep; }
+	int64 Expenses() const { return RoadUpkeep + BuildingUpkeep + ServiceUpkeep; }
 	int64 Balance() const { return Income() - Expenses(); }
 };
 
@@ -68,9 +71,10 @@ public:
 	/**
 	 * O dia da cidade: gente se muda para os prédios com vaga, a demanda é
 	 * recalculada, prédios crescem pela demanda e, se o mês virou, o orçamento
-	 * fecha (Money recebe o saldo).
+	 * fecha (Money recebe o saldo). CanGrowAt diz onde a rede deixa crescer.
 	 */
-	void DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, FRandomStream& Random, const FDateTime& Today, int64& Money);
+	void DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, FRandomStream& Random, const FDateTime& Today, int64& Money,
+		TFunctionRef<bool(const FZoneCell& Front)> CanGrowAt);
 	/** Recalcula números e projeção do mês sem passar o dia (depois de construir ou demolir). */
 	void Refresh(const FBuildingSet& Buildings, const FRoadGraph& Roads, const FCityData& Data);
 

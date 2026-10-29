@@ -228,11 +228,28 @@ void AQuadraZoneRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 	for (const int32 Index : ChunkBuildings)
 	{
 		const FBuilding& B = Sim.GetBuildings().Get(Index);
+		Boxes.Add(BoxTransform(B.Center, B.Forward, B.WidthM - Visual.BuildingGapM * 2.0, B.DepthM - Visual.BuildingGapM * 2.0, B.HeightM, Visual.ZoneTileHeightM));
+		if (B.IsPublic())
+		{
+			const FLinearColor* Color = Visual.ServiceColors.Find(Sim.GetData().Services.Types[B.PublicType].Id);
+			AddColor(BoxColors, Color ? *Color : FLinearColor::White);
+			continue;
+		}
+		if (B.bAbandoned)
+		{
+			AddColor(BoxColors, Visual.Abandoned);
+			continue;
+		}
 		const FLinearColor* Base = Visual.ZoneBuildingColors.Find(Sim.GetData().Zones.Types[B.Zone].Id);
 		// Cada prédio um pouco mais claro ou mais escuro, sempre o mesmo para o mesmo prédio.
 		const float Tint = 1.f + static_cast<float>(Visual.BuildingTint) * ((HashCombine(::GetTypeHash(Index), 0x9E3779B9u) % 1000) / 500.f - 1.f);
-		Boxes.Add(BoxTransform(B.Center, B.Forward, B.WidthM - Visual.BuildingGapM * 2.0, B.DepthM - Visual.BuildingGapM * 2.0, B.HeightM, Visual.ZoneTileHeightM));
-		AddColor(BoxColors, (Base ? *Base : FLinearColor::Gray) * Tint);
+		FLinearColor Color = (Base ? *Base : FLinearColor::Gray) * Tint;
+		// Sem energia pesa mais que sem água: é a cor de alerta que aparece quando faltam as duas.
+		if (!B.bPower || !B.bWater)
+		{
+			Color = FMath::Lerp(Color, !B.bPower ? Visual.NoPower : Visual.NoWater, static_cast<float>(Visual.AlertMix));
+		}
+		AddColor(BoxColors, Color);
 	}
 
 	if (Zoned.Num() == 0 && Unzoned.Num() == 0 && Boxes.Num() == 0 && !Chunks.Contains(Chunk))

@@ -37,11 +37,27 @@
 		"folga_predio_m": 0.8,
 		"variacao_predio": 0.12
 	},
+	"servicos": {
+		"tipos": {
+			"usina": "#B5653A",
+			"estacao_agua": "#3A86B5",
+			"delegacia": "#3F51A8",
+			"bombeiros": "#C2412F",
+			"posto_saude": "#F0EEE6",
+			"coleta_lixo": "#6E7F3A"
+		},
+		"sem_energia": "#F2A33A",
+		"sem_agua": "#3AA0F2",
+		"abandonado": "#5B5752",
+		"mistura_alerta": 0.65,
+		"raio": "#F2B544"
+	},
 	"cursor": {
 		"selecionar": "#F4F1E8",
 		"estrada": "#4A8FD9",
 		"zona": "#4FB36A",
 		"demolir": "#D9534F",
+		"servico": "#C98A3D",
 		"altura_m": 0.4
 	},
 	"hud": {

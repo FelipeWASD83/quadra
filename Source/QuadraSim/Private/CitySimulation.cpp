@@ -20,6 +20,7 @@ void FCitySimulation::StartNew(const FCityData& InData)
 	Money = Data.General.StartMoney;
 	Random.Initialize(Data.General.Seed);
 	Economy.Reset(Data, Clock.GetDate());
+	Services.Reset();
 	Economy.Refresh(Buildings, Roads, Data);
 	Pending.Reset();
 	AppliedCount = 0;
@@ -35,7 +36,7 @@ void FCitySimulation::ReplaceData(const FCityData& InData)
 	// A célula do índice espacial só muda numa partida nova; a amostra de curva vale para as próximas curvas.
 	Roads.SetCurveSample(Data.Roads.Rules.CurveSampleM);
 	Economy.OnDataChanged(Data);
-	Economy.Refresh(Buildings, Roads, Data);
+	RefreshServices();
 }
 
 int32 FCitySimulation::Advance(double RealSeconds)
@@ -66,7 +67,19 @@ void FCitySimulation::Step()
 
 void FCitySimulation::OnNewDay()
 {
-	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money);
+	// Atendimento do dia, depois os prazos de abandono, depois o crescimento só onde a rede tem folga.
+	Services.Update(Buildings, Zones, Roads, Data);
+	Services.DailyUpdate(Buildings, Zones, Data);
+	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
+		[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); });
+	// Prédio que acabou de crescer já aparece com energia e água.
+	Services.Update(Buildings, Zones, Roads, Data);
+}
+
+void FCitySimulation::RefreshServices()
+{
+	Services.Update(Buildings, Zones, Roads, Data);
+	Economy.Refresh(Buildings, Roads, Data);
 }
 
 void FCitySimulation::SyncZones()
@@ -126,8 +139,8 @@ void FCitySimulation::ApplyPendingCommands()
 		// O próximo comando do lote (pintar zona logo depois de uma estrada) já vê as faixas novas.
 		SyncZones();
 	}
-	// População, demanda e projeção do mês em dia com o que acabou de mudar.
-	Economy.Refresh(Buildings, Roads, Data);
+	// Atendimento, população, demanda e projeção do mês em dia com o que acabou de mudar.
+	RefreshServices();
 }
 
 void FCitySimulation::LogCommand(bool bOk, const FString& Text)
@@ -205,11 +218,29 @@ TSharedRef<FJsonObject> FCitySimulation::DumpState() const
 	EconomyState->SetObjectField(TEXT("demanda"), DemandState);
 	EconomyState->SetObjectField(TEXT("impostos"), TaxState);
 	EconomyState->SetNumberField(TEXT("receita_mes_projetada"), static_cast<double>(Economy.GetProjection().Income()));
+	EconomyState->SetNumberField(TEXT("manutencao_servicos_mes"), static_cast<double>(Economy.GetProjection().ServiceUpkeep));
 	EconomyState->SetNumberField(TEXT("despesa_mes_projetada"), static_cast<double>(Economy.GetProjection().Expenses()));
 	EconomyState->SetNumberField(TEXT("saldo_ultimo_mes"), static_cast<double>(Economy.GetLastMonth().Balance()));
 	EconomyState->SetNumberField(TEXT("meses_no_vermelho"), Economy.GetMonthsInRed());
 	EconomyState->SetBoolField(TEXT("faliu"), Economy.IsBankrupt());
 	State->SetObjectField(TEXT("economia"), EconomyState);
+
+	TSharedRef<FJsonObject> ServiceState = MakeShared<FJsonObject>();
+	for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
+	{
+		const FServiceTotals& Totals = Services.GetTotals(static_cast<EServiceKind>(Kind));
+		TSharedRef<FJsonObject> One = MakeShared<FJsonObject>();
+		One->SetNumberField(TEXT("predios"), Totals.Providers);
+		One->SetNumberField(TEXT("capacidade"), Totals.Capacity);
+		One->SetNumberField(TEXT("usado"), Totals.Used);
+		One->SetNumberField(TEXT("pedido"), Totals.Demand);
+		One->SetNumberField(TEXT("atendidos"), Totals.Served);
+		One->SetNumberField(TEXT("sem_atendimento"), Totals.Unserved);
+		ServiceState->SetObjectField(ServiceKindId(static_cast<EServiceKind>(Kind)), One);
+	}
+	ServiceState->SetNumberField(TEXT("abandonados"), Services.GetAbandoned());
+	ServiceState->SetNumberField(TEXT("redes"), Services.NumComponents());
+	State->SetObjectField(TEXT("servicos"), ServiceState);
 
 	State->SetStringField(TEXT("hash"), FString::Printf(TEXT("%08x"), ComputeStateHash()));
 	return State;

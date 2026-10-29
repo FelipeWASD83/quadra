@@ -24,6 +24,21 @@ struct FBuilding
 	/** Moradores (prédio residencial); nasce vazio e enche aos poucos. */
 	int32 Occupants = 0;
 	bool bAlive = false;
+
+	/** Prédio público (índice em FServicesConfig::Types); INDEX_NONE = prédio de zona. */
+	int32 PublicType = INDEX_NONE;
+	bool bPower = false;
+	bool bWater = false;
+	/** Um bit por serviço de raio (EServiceKind), ligado quando algum prédio público cobre este. */
+	uint8 Coverage = 0;
+	/** Quanto da capacidade o prédio público usou no último cálculo. */
+	double UsedCapacity = 0.0;
+	int32 DaysUnserved = 0;
+	bool bAbandoned = false;
+	int32 DaysAbandoned = 0;
+
+	bool IsPublic() const { return PublicType != INDEX_NONE; }
+	bool HasCoverage(int32 Kind) const { return (Coverage & (1u << Kind)) != 0; }
 };
 
 /**
@@ -38,9 +53,26 @@ public:
 
 	/**
 	 * Tenta pôr até Count prédios de nível 1 na zona. Escolhe as células na sorte
-	 * da simulação (determinístico) e o tipo que couber. Devolve quantos pôs.
+	 * da simulação (determinístico) e o tipo que couber. CanGrowAt filtra a célula
+	 * da frente (sem energia e água na rede, nada cresce). Devolve quantos pôs.
 	 */
-	int32 Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream& Random, int32 Zone, int32 Count);
+	int32 Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream& Random, int32 Zone, int32 Count,
+		TFunctionRef<bool(const FZoneCell& Front)> CanGrowAt = [](const FZoneCell&) { return true; });
+
+	/**
+	 * Células de um retângulo Width x Depth com a frente na célula da coluna e da
+	 * faixa de Cell. Vazio, com o motivo, se não couber.
+	 */
+	static TArray<int32> FindFootprint(const FZoneGrid& Zones, int32 Cell, int32 Width, int32 Depth, FString& OutReason);
+	/** Põe um prédio público no lugar: as células perdem a zona. */
+	int32 AddPublic(FZoneGrid& Zones, const FCityData& Data, int32 PublicType, const TArray<int32>& Footprint);
+
+	/** Energia, água e cobertura de um cálculo de serviços; marca mudança só quando muda o que aparece na tela. */
+	void SetServiceState(int32 Building, bool bPower, bool bWater, uint8 Coverage, double UsedCapacity);
+	/** Conta um dia sem energia ou água (ou zera); devolve true se o prédio acabou de ser abandonado. */
+	bool CountUnservedDay(int32 Building, bool bUnserved, int32 DaysToAbandon);
+	/** Conta um dia de abandono; devolve true quando é hora de sumir. */
+	bool CountAbandonedDay(int32 Building, int32 DaysToVanish);
 
 	/** Depois de as faixas serem refeitas: prédio acha as células novas no mesmo lugar ou some. */
 	void Relink(FZoneGrid& Zones, const TArray<FRemovedZoneCell>& Removed);
@@ -77,6 +109,7 @@ public:
 
 private:
 	bool TryPlace(FZoneGrid& Zones, const FCityData& Data, int32 FrontCell, int32 TypeIndex);
+	int32 Insert(FBuilding&& Building, FZoneGrid& Zones);
 	FBox2D BoundsOf(const FBuilding& Building) const;
 
 	TArray<FBuilding> Buildings;

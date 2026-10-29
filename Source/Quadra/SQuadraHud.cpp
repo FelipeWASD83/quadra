@@ -294,6 +294,7 @@ FText SQuadraHud::BudgetSummaryText() const
 	TArray<FString> Lines;
 	Lines.Add(FString::Printf(TEXT("Manutenção das estradas: %s"), *QuadraFormat::Money(Now.RoadUpkeep, Currency)));
 	Lines.Add(FString::Printf(TEXT("Manutenção dos prédios: %s"), *QuadraFormat::Money(Now.BuildingUpkeep, Currency)));
+	Lines.Add(FString::Printf(TEXT("Manutenção dos serviços: %s"), *QuadraFormat::Money(Now.ServiceUpkeep, Currency)));
 	Lines.Add(FString::Printf(TEXT("Saldo do mês: %s"), *QuadraFormat::Money(Now.Balance(), Currency)));
 	if (Last.Month > 0)
 	{
@@ -447,6 +448,15 @@ FText SQuadraHud::OverlayText() const
 		DemandParts.Add(FString::Printf(TEXT("%s %+.2f"), *Sim.GetData().Zones.Types[Zone].Id.Left(3), Sim.GetEconomy().GetDemand(Zone)));
 	}
 	Lines.Add(FString::Printf(TEXT("demanda: %s  mês: %+lld"), *FString::Join(DemandParts, TEXT(", ")), Sim.GetEconomy().GetProjection().Balance()));
+	const FCityServices& Services = Sim.GetServices();
+	TArray<FString> ServiceParts;
+	for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
+	{
+		const FServiceTotals& T = Services.GetTotals(static_cast<EServiceKind>(Kind));
+		ServiceParts.Add(FString::Printf(TEXT("%s %.0f/%.0f (sem %d)"), *FString(ServiceKindId(static_cast<EServiceKind>(Kind))).Left(3), T.Used, T.Capacity, T.Unserved));
+	}
+	Lines.Add(FString::Printf(TEXT("serviços: %s"), *FString::Join(ServiceParts, TEXT(", "))));
+	Lines.Add(FString::Printf(TEXT("redes %d  abandonados %d"), Services.NumComponents(), Services.GetAbandoned()));
 	const FRoadGraph& Roads = Sim.GetRoads();
 	Lines.Add(FString::Printf(TEXT("estradas: %d nós, %d trechos, %.2f km (versão %lld)"), Roads.NumNodes(), Roads.NumEdges(), Roads.TotalLength() / 1000.0, Roads.GetVersion()));
 	TArray<FString> PerZone;

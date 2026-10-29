@@ -288,6 +288,20 @@ void UQuadraCitySubsystem::CrossCheck(const FCityData& Data, const FQuadraPresen
 			OutErrors.Add(FString::Printf(TEXT("visual.json: zonas.tipos.%s: essa zona não existe no zonas.json"), *Pair.Key));
 		}
 	}
+	for (const FPublicBuildingType& Type : Data.Services.Types)
+	{
+		if (!InPresentation.Visual.ServiceColors.Contains(Type.Id))
+		{
+			OutErrors.Add(FString::Printf(TEXT("visual.json: servicos.tipos: falta a cor do prédio \"%s\" do utilidades.json ou do servicos.json"), *Type.Id));
+		}
+	}
+	for (const TPair<FString, FLinearColor>& Pair : InPresentation.Visual.ServiceColors)
+	{
+		if (Data.Services.FindType(Pair.Key) == INDEX_NONE)
+		{
+			OutErrors.Add(FString::Printf(TEXT("visual.json: servicos.tipos.%s: esse prédio não existe no utilidades.json nem no servicos.json"), *Pair.Key));
+		}
+	}
 }
 
 FString UQuadraCitySubsystem::DataDirectory()

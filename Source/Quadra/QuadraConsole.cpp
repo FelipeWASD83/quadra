@@ -5,6 +5,7 @@
 #include "RoadCommands.h"
 #include "ZoneCommands.h"
 #include "EconomyCommands.h"
+#include "ServiceCommands.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 
@@ -199,10 +200,19 @@ namespace
 		TArray<double> N;
 		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 2, N))
 		{
-			Report(false, TEXT("uso: quadra.Demolir x y (demole o trecho mais perto do ponto, até 20 m)"));
+			Report(false, TEXT("uso: quadra.Demolir x y (demole o prédio público no ponto ou o trecho mais perto, até 20 m)"));
 			return;
 		}
-		const FRoadEdgeId Edge = City->GetSim().GetRoads().FindNearestEdge(FVector2D(N[0], N[1]), 20.0);
+		const FCitySimulation& Sim = City->GetSim();
+		const int32 Cell = Sim.GetZones().FindCellContaining(FVector2D(N[0], N[1]));
+		const int32 Building = Cell == INDEX_NONE ? INDEX_NONE : Sim.GetZones().GetCell(Cell).Building;
+		if (Building != INDEX_NONE && Sim.GetBuildings().Get(Building).IsPublic())
+		{
+			City->Enqueue(MakeUnique<FCmdDemolishPublicBuilding>(Building));
+			Report(true, FString::Printf(TEXT("quadra.Demolir: prédio público %d na fila"), Building));
+			return;
+		}
+		const FRoadEdgeId Edge = Sim.GetRoads().FindNearestEdge(FVector2D(N[0], N[1]), 20.0);
 		if (!Edge.IsSet())
 		{
 			Report(false, TEXT("quadra.Demolir: nenhuma estrada perto desse ponto"));
@@ -351,6 +361,63 @@ namespace
 		Report(true, TEXT("quadra.Imposto: na fila"));
 	}
 
+	void PlaceService(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || Args.Num() != 3 || !ParseNumbers(Args, 1, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.Servico <id do utilidades.json ou servicos.json> x y (metros, numa célula ao lado da estrada)"));
+			return;
+		}
+		const int32 Type = City->GetSim().GetData().Services.FindType(Args[0]);
+		if (Type == INDEX_NONE)
+		{
+			Report(false, FString::Printf(TEXT("quadra.Servico: prédio \"%s\" não existe"), *Args[0]));
+			return;
+		}
+		const FVector2D At(N[0], N[1]);
+		const FCommandResult Check = City->GetSim().Preview(FCmdPlacePublicBuilding(At, Type));
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Servico: custa %lld; na fila"), Check.Cost) : FString::Printf(TEXT("quadra.Servico: recusado, %s"), *Check.Reason));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdPlacePublicBuilding>(At, Type));
+		}
+	}
+
+	void Coverage(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			Report(false, TEXT("uso: quadra.Cobertura [servico] (energia, agua, policia, bombeiro, saude, lixo)"));
+			return;
+		}
+		int32 Only = INDEX_NONE;
+		if (Args.Num() > 0)
+		{
+			Only = FindServiceKind(Args[0]);
+			if (Only == INDEX_NONE)
+			{
+				Report(false, FString::Printf(TEXT("quadra.Cobertura: serviço \"%s\" não existe (energia, agua, policia, bombeiro, saude, lixo)"), *Args[0]));
+				return;
+			}
+		}
+		const FCityServices& Services = City->GetSim().GetServices();
+		for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
+		{
+			if (Only != INDEX_NONE && Kind != Only)
+			{
+				continue;
+			}
+			const FServiceTotals& T = Services.GetTotals(static_cast<EServiceKind>(Kind));
+			const TCHAR* Unit = IsUtility(static_cast<EServiceKind>(Kind)) ? TEXT("pontos") : TEXT("prédios");
+			Report(true, FString::Printf(TEXT("quadra.Cobertura %s: %d prédio(s) público(s), %.0f de %.0f %s usados, pedido %.0f; %d atendido(s), %d sem"),
+				ServiceKindId(static_cast<EServiceKind>(Kind)), T.Providers, T.Used, T.Capacity, Unit, T.Demand, T.Served, T.Unserved));
+		}
+		Report(true, FString::Printf(TEXT("quadra.Cobertura: %d rede(s) de estrada, %d prédio(s) abandonado(s)"), Services.NumComponents(), Services.GetAbandoned()));
+	}
+
 	FAutoConsoleCommandWithWorldAndArgs CmdMoney(TEXT("quadra.Dinheiro"),
 		TEXT("quadra.Dinheiro <valor>: põe (ou tira, se negativo) dinheiro do caixa, pela fila de comandos."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Money));
@@ -373,7 +440,7 @@ namespace
 		TEXT("quadra.Estrada x1 y1 x2 y2 [tipo] [cx cy]: constrói uma estrada (metros; com cx cy vira curva), pelas mesmas regras da ferramenta."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Road));
 	FAutoConsoleCommandWithWorldAndArgs CmdDemolish(TEXT("quadra.Demolir"),
-		TEXT("quadra.Demolir x y: demole o trecho de estrada mais perto do ponto."),
+		TEXT("quadra.Demolir x y: demole o prédio público no ponto ou, se não houver, o trecho de estrada mais perto."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Demolish));
 	FAutoConsoleCommandWithWorldAndArgs CmdValidate(TEXT("quadra.ValidarGrafo"),
 		TEXT("quadra.ValidarGrafo: confere as invariantes do grafo de estradas e lista o que estiver errado."),
@@ -396,6 +463,12 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdTax(TEXT("quadra.Imposto"),
 		TEXT("quadra.Imposto <zona> <percentual>: muda o imposto da zona (limites no economia.json)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Tax));
+	FAutoConsoleCommandWithWorldAndArgs CmdService(TEXT("quadra.Servico"),
+		TEXT("quadra.Servico <id> x y: constrói um prédio público (usina, estacao_agua, delegacia...) com a frente na estrada, pelas regras da ferramenta."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&PlaceService));
+	FAutoConsoleCommandWithWorldAndArgs CmdCoverage(TEXT("quadra.Cobertura"),
+		TEXT("quadra.Cobertura [servico]: capacidade, uso e prédios atendidos de cada serviço (energia, agua, policia, bombeiro, saude, lixo)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Coverage));
 	FAutoConsoleCommandWithWorldAndArgs CmdReload(TEXT("quadra.RecarregarDados"),
 		TEXT("quadra.RecarregarDados: relê os JSON de Data/ sem fechar o jogo; com erro, nada muda."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Reload));

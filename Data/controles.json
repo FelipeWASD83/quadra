@@ -15,6 +15,7 @@
 		"ferramenta_estrada": ["Two"],
 		"ferramenta_zona": ["Three"],
 		"ferramenta_demolir": ["Four"],
+		"ferramenta_servico": ["Five"],
 		"proximo_tipo": ["R"],
 		"alternar_curva": ["C"],
 		"pausar": ["SpaceBar"],

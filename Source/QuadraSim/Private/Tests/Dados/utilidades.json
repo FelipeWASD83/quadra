@@ -1,0 +1,30 @@
+{
+	"consumo_por_domicilio": 1,
+	"consumo_por_vaga": 0.5,
+	"dias_ate_abandonar": 10,
+	"dias_abandonado_ate_sumir": 20,
+	"predios": [
+		{
+			"id": "usina",
+			"nome": "Usina",
+			"servico": "energia",
+			"largura_celulas": 3,
+			"profundidade_celulas": 3,
+			"altura_m": 18,
+			"custo": 20000,
+			"manutencao_mes": 900,
+			"capacidade": 800
+		},
+		{
+			"id": "estacao_agua",
+			"nome": "Estação de água",
+			"servico": "agua",
+			"largura_celulas": 2,
+			"profundidade_celulas": 3,
+			"altura_m": 8,
+			"custo": 12000,
+			"manutencao_mes": 600,
+			"capacidade": 800
+		}
+	]
+}

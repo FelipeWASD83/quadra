@@ -31,7 +31,8 @@ FBox2D FBuildingSet::BoundsOf(const FBuilding& Building) const
 	return FBox2D(Building.Center, Building.Center).ExpandBy(Reach);
 }
 
-int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream& Random, int32 Zone, int32 Count)
+int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream& Random, int32 Zone, int32 Count,
+	TFunctionRef<bool(const FZoneCell& Front)> CanGrowAt)
 {
 	if (Count <= 0 || !Data.Zones.Types.IsValidIndex(Zone))
 	{
@@ -39,9 +40,9 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 	}
 	// Candidatas: células da zona, livres e encostadas na estrada (a frente do prédio).
 	TArray<int32> Fronts;
-	Zones.ForEachCell([&Fronts, Zone](int32 Index, const FZoneCell& Cell)
+	Zones.ForEachCell([&Fronts, Zone, &CanGrowAt](int32 Index, const FZoneCell& Cell)
 	{
-		if (Cell.Zone == Zone && Cell.Building == INDEX_NONE && Cell.Depth == 0)
+		if (Cell.Zone == Zone && Cell.Building == INDEX_NONE && Cell.Depth == 0 && CanGrowAt(Cell))
 		{
 			Fronts.Add(Index);
 		}
@@ -84,52 +85,151 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 	return Placed;
 }
 
-bool FBuildingSet::TryPlace(FZoneGrid& Zones, const FCityData& Data, int32 FrontCell, int32 TypeIndex)
+TArray<int32> FBuildingSet::FindFootprint(const FZoneGrid& Zones, int32 Cell, int32 Width, int32 Depth, FString& OutReason)
 {
-	const FBuildingType& Type = Data.Buildings.Types[TypeIndex];
-	const FZoneCell& Front = Zones.GetCell(FrontCell);
 	TArray<int32> Footprint;
-	for (int32 Column = 0; Column < Type.WidthCells; ++Column)
+	if (!Zones.IsAlive(Cell))
 	{
-		for (int32 Depth = 0; Depth < Type.DepthCells; ++Depth)
+		OutReason = TEXT("aponte para as células ao lado de uma estrada");
+		return Footprint;
+	}
+	const FZoneCell& Pointed = Zones.GetCell(Cell);
+	for (int32 Column = 0; Column < Width; ++Column)
+	{
+		for (int32 Row = 0; Row < Depth; ++Row)
 		{
-			const int32 Cell = Zones.FindCell(Front.Edge, Front.Side, Front.Column + Column, Depth);
-			if (Cell == INDEX_NONE || Zones.GetCell(Cell).Zone != Front.Zone || Zones.GetCell(Cell).Building != INDEX_NONE)
+			const int32 Found = Zones.FindCell(Pointed.Edge, Pointed.Side, Pointed.Column + Column, Row);
+			if (Found == INDEX_NONE)
 			{
-				return false;
+				OutReason = TEXT("não cabe aqui");
+				return TArray<int32>();
 			}
-			Footprint.Add(Cell);
+			if (Zones.GetCell(Found).Building != INDEX_NONE)
+			{
+				OutReason = TEXT("já tem prédio aqui");
+				return TArray<int32>();
+			}
+			Footprint.Add(Found);
 		}
 	}
+	return Footprint;
+}
 
-	FBuilding Building;
-	Building.Type = TypeIndex;
-	Building.Zone = Front.Zone;
-	Building.Cells = Footprint;
-	FVector2D Sum = FVector2D::ZeroVector;
-	for (const int32 Cell : Footprint)
-	{
-		Building.CellCenters.Add(Zones.GetCell(Cell).Center);
-		Sum += Zones.GetCell(Cell).Center;
-	}
-	Building.Center = Sum / Footprint.Num();
-	Building.Forward = Front.Forward;
-	Building.Right = Front.Right;
-	Building.WidthM = Type.WidthCells * Zones.GetCellSize();
-	Building.DepthM = Type.DepthCells * Zones.GetCellSize();
-	Building.HeightM = Type.HeightM;
-	Building.bAlive = true;
-
+int32 FBuildingSet::Insert(FBuilding&& Building, FZoneGrid& Zones)
+{
 	const int32 Index = FreeSlots.Num() > 0 ? FreeSlots.Pop(EAllowShrinking::No) : Buildings.AddDefaulted();
 	Buildings[Index] = MoveTemp(Building);
+	Buildings[Index].bAlive = true;
 	++AliveCount;
 	++ZoneCounts.FindOrAdd(Buildings[Index].Zone);
-	for (const int32 Cell : Footprint)
+	for (const int32 Cell : Buildings[Index].Cells)
 	{
 		Zones.SetBuilding(Cell, Index);
 	}
 	Changes.Mark(BoundsOf(Buildings[Index]));
+	return Index;
+}
+
+namespace
+{
+	/** Geometria comum de prédio de zona e prédio público: centro, frente e tamanho a partir das células. */
+	FBuilding Shape(const FZoneGrid& Zones, const TArray<int32>& Footprint, int32 Width, int32 Depth, double HeightM)
+	{
+		const FZoneCell& Front = Zones.GetCell(Footprint[0]);
+		FBuilding Building;
+		Building.Cells = Footprint;
+		FVector2D Sum = FVector2D::ZeroVector;
+		for (const int32 Cell : Footprint)
+		{
+			Building.CellCenters.Add(Zones.GetCell(Cell).Center);
+			Sum += Zones.GetCell(Cell).Center;
+		}
+		Building.Center = Sum / Footprint.Num();
+		Building.Forward = Front.Forward;
+		Building.Right = Front.Right;
+		Building.WidthM = Width * Zones.GetCellSize();
+		Building.DepthM = Depth * Zones.GetCellSize();
+		Building.HeightM = HeightM;
+		return Building;
+	}
+}
+
+bool FBuildingSet::TryPlace(FZoneGrid& Zones, const FCityData& Data, int32 FrontCell, int32 TypeIndex)
+{
+	const FBuildingType& Type = Data.Buildings.Types[TypeIndex];
+	const int32 Zone = Zones.GetCell(FrontCell).Zone;
+	FString Reason;
+	const TArray<int32> Footprint = FindFootprint(Zones, FrontCell, Type.WidthCells, Type.DepthCells, Reason);
+	if (Footprint.Num() == 0 || Footprint.ContainsByPredicate([&Zones, Zone](int32 Cell) { return Zones.GetCell(Cell).Zone != Zone; }))
+	{
+		return false;
+	}
+	FBuilding Building = Shape(Zones, Footprint, Type.WidthCells, Type.DepthCells, Type.HeightM);
+	Building.Type = TypeIndex;
+	Building.Zone = Zone;
+	Insert(MoveTemp(Building), Zones);
 	return true;
+}
+
+int32 FBuildingSet::AddPublic(FZoneGrid& Zones, const FCityData& Data, int32 PublicType, const TArray<int32>& Footprint)
+{
+	const FPublicBuildingType& Type = Data.Services.Types[PublicType];
+	for (const int32 Cell : Footprint)
+	{
+		Zones.SetZone(Cell, INDEX_NONE);
+	}
+	FBuilding Building = Shape(Zones, Footprint, Type.WidthCells, Type.DepthCells, Type.HeightM);
+	Building.PublicType = PublicType;
+	Building.Zone = INDEX_NONE;
+	// Prédio público não depende de energia nem água para funcionar.
+	Building.bPower = true;
+	Building.bWater = true;
+	return Insert(MoveTemp(Building), Zones);
+}
+
+void FBuildingSet::SetServiceState(int32 Index, bool bPower, bool bWater, uint8 Coverage, double UsedCapacity)
+{
+	if (!IsAlive(Index))
+	{
+		return;
+	}
+	FBuilding& Building = Buildings[Index];
+	const bool bVisible = Building.bPower != bPower || Building.bWater != bWater;
+	Building.bPower = bPower;
+	Building.bWater = bWater;
+	Building.Coverage = Coverage;
+	Building.UsedCapacity = UsedCapacity;
+	if (bVisible)
+	{
+		Changes.Mark(BoundsOf(Building));
+	}
+}
+
+bool FBuildingSet::CountUnservedDay(int32 Index, bool bUnserved, int32 DaysToAbandon)
+{
+	if (!IsAlive(Index) || Buildings[Index].bAbandoned || Buildings[Index].IsPublic())
+	{
+		return false;
+	}
+	FBuilding& Building = Buildings[Index];
+	Building.DaysUnserved = bUnserved ? Building.DaysUnserved + 1 : 0;
+	if (Building.DaysUnserved < DaysToAbandon)
+	{
+		return false;
+	}
+	Building.bAbandoned = true;
+	Building.Occupants = 0;
+	Changes.Mark(BoundsOf(Building));
+	return true;
+}
+
+bool FBuildingSet::CountAbandonedDay(int32 Index, int32 DaysToVanish)
+{
+	if (!IsAlive(Index) || !Buildings[Index].bAbandoned)
+	{
+		return false;
+	}
+	return ++Buildings[Index].DaysAbandoned >= DaysToVanish;
 }
 
 void FBuildingSet::Remove(int32 Index, FZoneGrid& Zones)
@@ -254,6 +354,13 @@ void FBuildingSet::WriteState(FArchive& Ar) const
 		int32 Type = Building.Type;
 		int32 Occupants = Building.Occupants;
 		TArray<int32> Cells = Building.Cells;
-		Ar << I << Type << Occupants << Cells;
+		int32 PublicType = Building.PublicType;
+		bool bPower = Building.bPower;
+		bool bWater = Building.bWater;
+		uint8 Coverage = Building.Coverage;
+		int32 DaysUnserved = Building.DaysUnserved;
+		bool bAbandoned = Building.bAbandoned;
+		int32 DaysAbandoned = Building.DaysAbandoned;
+		Ar << I << Type << Occupants << Cells << PublicType << bPower << bWater << Coverage << DaysUnserved << bAbandoned << DaysAbandoned;
 	});
 }
