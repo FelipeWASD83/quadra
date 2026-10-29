@@ -283,12 +283,15 @@ void AQuadraPlayerController::UpdateCursor()
 			Cursor.WorldM = TestCursorM.GetValue();
 			bHit = true;
 		}
-		else if (DeprojectMousePositionToWorld(Origin, Direction) && Direction.Z < -KINDA_SMALL_NUMBER)
+		else if (DeprojectMousePositionToWorld(Origin, Direction))
 		{
-			// O chão é o plano Z = 0: cruzamento em conta, sem colisão física.
-			const FVector Hit = Origin + Direction * (-Origin.Z / Direction.Z);
-			Cursor.WorldM = FVector2D(Hit.X, Hit.Y) / QuadraUnitsPerMeter;
-			bHit = true;
+			// Raio contra o relevo da simulação, em conta, sem colisão física.
+			FVector Hit;
+			if (CitySubsystem->TraceGround(Origin, Direction, Hit))
+			{
+				Cursor.WorldM = FVector2D(Hit.X, Hit.Y) / QuadraUnitsPerMeter;
+				bHit = true;
+			}
 		}
 		if (bHit)
 		{
@@ -304,7 +307,14 @@ void AQuadraPlayerController::UpdateCursor()
 	if (Visuals)
 	{
 		const bool bCellCursor = Tools.Num() == QuadraToolCount && Tools[static_cast<int32>(ActiveTool)]->UsesCellCursor();
-		Visuals->ShowCursor(bCellCursor && Cursor.bOnGround && Cursor.bInsideMap, Cursor.CellCenterM, ActiveTool);
+		double Low = 0.0, High = 0.0;
+		if (CitySubsystem && Cursor.bInsideMap)
+		{
+			const FTerrain& Terrain = CitySubsystem->GetSim().GetTerrain();
+			Low = Terrain.CellMinHeight(Cursor.Cell.X, Cursor.Cell.Y);
+			High = FMath::Max(Terrain.CellMaxHeight(Cursor.Cell.X, Cursor.Cell.Y), Terrain.SurfaceAt(Cursor.CellCenterM));
+		}
+		Visuals->ShowCursor(bCellCursor && Cursor.bOnGround && Cursor.bInsideMap, Cursor.CellCenterM, Low, High, ActiveTool);
 	}
 }
 

@@ -68,6 +68,12 @@ enum class EQuadraMap : uint8
 	Garbage,
 	Power,
 	Water,
+	/** Aptidão do solo (M7), na ordem do EResource. */
+	Fertility,
+	Wood,
+	Ore,
+	Oil,
+	Groundwater,
 	Traffic,
 	Count
 };
@@ -162,6 +168,32 @@ struct FQuadraVisualConfig
 	FLinearColor DemolishHighlight;
 	double RoadHeightM = 0.05;
 	double RoadChunkM = 256.0;
+	/** Pontes e aterros (M7). */
+	FLinearColor BridgeColor;
+	FLinearColor EmbankmentColor;
+	double BridgeThicknessM = 1.2;
+	double PillarEveryM = 24.0;
+	double PillarWidthM = 2.0;
+
+	/** Terreno (M7): cor por vértice tirada da inclinação, da umidade e da água. */
+	FLinearColor TerrainGrass;
+	FLinearColor TerrainLush;
+	FLinearColor TerrainDry;
+	FLinearColor TerrainDirt;
+	FLinearColor TerrainRock;
+	FLinearColor TerrainSand;
+	FLinearColor TerrainEdge;
+	double DirtSlopeDeg = 16.0;
+	double RockSlopeDeg = 28.0;
+	double SandAboveWaterM = 1.5;
+	double TerrainVariation = 0.06;
+	int32 TerrainChunkCells = 64;
+	double GridStrength = 0.6;
+	/** A parede da borda do mapa desce até este tanto abaixo do ponto mais baixo. */
+	double EdgeDepthM = 20.0;
+	FLinearColor WaterShallow;
+	FLinearColor WaterDeep;
+	double WaterDeepM = 6.0;
 
 	/** Por id do zonas.json: cor da célula pintada e cor do prédio. */
 	TMap<FString, FLinearColor> ZoneCellColors;
@@ -192,6 +224,8 @@ struct FQuadraVisualConfig
 	/** Poluição que já pinta com a cor mais forte. */
 	double PollutionScale = 8.0;
 	FLinearColor CoverageColor;
+	/** Uma cor por recurso, na ordem do EResource: a força da cor é quanto o solo tem. */
+	FLinearColor ResourceColors[5];
 	FQuadraRamp UtilityRamp;
 	FQuadraRamp TrafficRamp;
 

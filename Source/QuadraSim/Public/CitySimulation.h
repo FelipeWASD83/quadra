@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "CityData.h"
+#include "Terrain.h"
 #include "CityClock.h"
 #include "CityCommands.h"
 #include "RoadGraph.h"
@@ -33,6 +34,9 @@ struct FLoadedCity
 	FBuildingSet Buildings;
 	FTrafficSystem Traffic;
 	FLandValueGrid LandValue;
+	/** Falso em save de antes do M7: o relevo sai da semente. */
+	bool bTerrain = false;
+	FTerrain Terrain;
 	FProgression Progression;
 };
 
@@ -56,6 +60,8 @@ public:
 
 	/** Começa uma partida nova com estes dados. */
 	void StartNew(const FCityData& InData);
+	/** Partida nova com outra semente (o menu sorteia; mesma semente, mesmo mapa). */
+	void StartNewWithSeed(const FCityData& InData, int32 Seed);
 	/** Troca os dados sem perder o estado da partida (quadra.RecarregarDados). */
 	void ReplaceData(const FCityData& InData);
 
@@ -92,6 +98,9 @@ public:
 	/** Comandos, console e testes (rota e veículos de teste). */
 	FTrafficSystem& GetTrafficMutable() { return Traffic; }
 	const FLandValueGrid& GetLandValue() const { return LandValue; }
+	const FTerrain& GetTerrain() const { return Terrain; }
+	/** Testes: troca o relevo de uma partida recém-começada (antes de qualquer estrada). */
+	void ReplaceTerrainForTests(FTerrain InTerrain) { Terrain = MoveTemp(InTerrain); Zones.SetTerrain(&Terrain); }
 	const FProgression& GetProgression() const { return Progression; }
 	/** quadra.Populacao: conta como se a cidade já tivesse chegado a Population habitantes. */
 	TArray<int32> ReachPopulation(int64 Population);
@@ -131,6 +140,7 @@ private:
 	FCityServices Services;
 	FTrafficSystem Traffic;
 	FLandValueGrid LandValue;
+	FTerrain Terrain;
 	FProgression Progression;
 	int64 Money = 0;
 	FRandomStream Random;

@@ -1,6 +1,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+
+class FTerrain;
 #include "AreaChangeLog.h"
 #include "RoadGraph.h"
 
@@ -94,6 +96,10 @@ public:
 	void MarkSyncedWith(const FRoadGraph& Roads) { RoadVersionSeen = Roads.GetVersion(); }
 	/** A próxima sincronia refaz todas as faixas (a profundidade máxima mudou numa recarga). */
 	void ForceFullSync() { RoadVersionSeen = -1; }
+	/** O terreno da simulação: célula na água ou íngreme demais não nasce. */
+	void SetTerrain(const FTerrain* InTerrain) { Terrain = InTerrain; }
+	/** A célula cabe no relevo (seca e com inclinação até a máxima do zonas.json). */
+	bool FitsTerrain(const FZoneCell& Cell, const FCityData& Data) const;
 
 	/** Os quatro cantos da célula, para desenhar e para conferir sobreposição. */
 	void GetCorners(int32 Cell, FVector2D OutCorners[4]) const;
@@ -129,6 +135,7 @@ private:
 	TMap<FKey, int32> ByKey;
 	TMap<FRoadEdgeId, TArray<int32>> ByEdge;
 	int64 RoadVersionSeen = -1;
+	const FTerrain* Terrain = nullptr;
 	/** Células por zona, mantidas a cada mudança (o painel do F3 lê todo quadro). */
 	TMap<int32, int32> ZoneCounts;
 	FAreaChangeLog Changes;

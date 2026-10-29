@@ -5,8 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-10-29 21:07\n"
-"PO-Revision-Date: 2026-10-29 21:07\n"
+"POT-Creation-Date: 2026-10-29 22:13\n"
+"PO-Revision-Date: 2026-10-29 22:13\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -398,309 +398,344 @@ msgid "não há partida rodando"
 msgstr "プレイ中のゲームがありません"
 
 #. Key:	NomeInvalidoCurto
-#. SourceLocation:	Source/Quadra/QuadraCitySubsystem.cpp(276)
-#: Source/Quadra/QuadraCitySubsystem.cpp(276)
+#. SourceLocation:	Source/Quadra/QuadraCitySubsystem.cpp(277)
+#: Source/Quadra/QuadraCitySubsystem.cpp(277)
 msgctxt "Quadra.Partida,NomeInvalidoCurto"
 msgid "nome de save inválido \"{0}\""
 msgstr "無効なセーブ名 \"{0}\""
 
 #. Key:	NaoApagou
-#. SourceLocation:	Source/Quadra/QuadraCitySubsystem.cpp(281)
-#: Source/Quadra/QuadraCitySubsystem.cpp(281)
+#. SourceLocation:	Source/Quadra/QuadraCitySubsystem.cpp(282)
+#: Source/Quadra/QuadraCitySubsystem.cpp(282)
 msgctxt "Quadra.Partida,NaoApagou"
 msgid "não consegui apagar {0}"
 msgstr "{0} を削除できません"
 
 #. Key:	Apagado
-#. SourceLocation:	Source/Quadra/QuadraCitySubsystem.cpp(284)
-#: Source/Quadra/QuadraCitySubsystem.cpp(284)
+#. SourceLocation:	Source/Quadra/QuadraCitySubsystem.cpp(285)
+#: Source/Quadra/QuadraCitySubsystem.cpp(285)
 msgctxt "Quadra.Partida,Apagado"
 msgid "{0} apagado"
 msgstr "{0} を削除しました"
 
 #. Key:	NomeInvalido
-#. SourceLocation:	Source/Quadra/QuadraCitySubsystem.cpp(411)
-#: Source/Quadra/QuadraCitySubsystem.cpp(411)
+#. SourceLocation:	Source/Quadra/QuadraCitySubsystem.cpp(412)
+#: Source/Quadra/QuadraCitySubsystem.cpp(412)
 msgctxt "Quadra.Partida,NomeInvalido"
 msgid "nome de save inválido \"{0}\" (use letras, números, - e _)"
 msgstr "無効なセーブ名 \"{0}\"（英字、数字、- と _ を使用）"
 
 #. Key:	SalvoEm
-#. SourceLocation:	Source/Quadra/QuadraCitySubsystem.cpp(421)
-#: Source/Quadra/QuadraCitySubsystem.cpp(421)
+#. SourceLocation:	Source/Quadra/QuadraCitySubsystem.cpp(422)
+#: Source/Quadra/QuadraCitySubsystem.cpp(422)
 msgctxt "Quadra.Partida,SalvoEm"
 msgid "salvo em {0}"
 msgstr "{0} に保存しました"
 
 #. Key:	CarregadoDe
-#. SourceLocation:	Source/Quadra/QuadraCitySubsystem.cpp(443)
-#: Source/Quadra/QuadraCitySubsystem.cpp(443)
+#. SourceLocation:	Source/Quadra/QuadraCitySubsystem.cpp(444)
+#: Source/Quadra/QuadraCitySubsystem.cpp(444)
 msgctxt "Quadra.Partida,CarregadoDe"
 msgid "carregado de {0}"
 msgstr "{0} からロードしました"
 
 #. Key:	MapaValor
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(19)
-#: Source/Quadra/QuadraConfig.cpp(19)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(20)
+#: Source/Quadra/QuadraConfig.cpp(20)
 msgctxt "Quadra.Config,MapaValor"
 msgid "Valor do terreno"
 msgstr "地価"
 
-#. Key:	MapaPoluicao
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(20)
-#: Source/Quadra/QuadraConfig.cpp(20)
-msgctxt "Quadra.Config,MapaPoluicao"
-msgid "Poluição"
-msgstr "汚染"
-
 #. Key:	AcaoFrente
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(203)
-#: Source/Quadra/QuadraConfig.cpp(203)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(209)
+#: Source/Quadra/QuadraConfig.cpp(209)
 msgctxt "Quadra.Config,AcaoFrente"
 msgid "Mover para a frente"
 msgstr "前へ移動"
 
+#. Key:	MapaPoluicao
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(21)
+#: Source/Quadra/QuadraConfig.cpp(21)
+msgctxt "Quadra.Config,MapaPoluicao"
+msgid "Poluição"
+msgstr "汚染"
+
 #. Key:	AcaoTras
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(204)
-#: Source/Quadra/QuadraConfig.cpp(204)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(210)
+#: Source/Quadra/QuadraConfig.cpp(210)
 msgctxt "Quadra.Config,AcaoTras"
 msgid "Mover para trás"
 msgstr "後ろへ移動"
 
 #. Key:	AcaoEsquerda
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(205)
-#: Source/Quadra/QuadraConfig.cpp(205)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(211)
+#: Source/Quadra/QuadraConfig.cpp(211)
 msgctxt "Quadra.Config,AcaoEsquerda"
 msgid "Mover para a esquerda"
 msgstr "左へ移動"
 
 #. Key:	AcaoDireita
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(206)
-#: Source/Quadra/QuadraConfig.cpp(206)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(212)
+#: Source/Quadra/QuadraConfig.cpp(212)
 msgctxt "Quadra.Config,AcaoDireita"
 msgid "Mover para a direita"
 msgstr "右へ移動"
 
 #. Key:	AcaoGirarEsquerda
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(207)
-#: Source/Quadra/QuadraConfig.cpp(207)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(213)
+#: Source/Quadra/QuadraConfig.cpp(213)
 msgctxt "Quadra.Config,AcaoGirarEsquerda"
 msgid "Girar para a esquerda"
 msgstr "左に回転"
 
 #. Key:	AcaoGirarDireita
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(208)
-#: Source/Quadra/QuadraConfig.cpp(208)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(214)
+#: Source/Quadra/QuadraConfig.cpp(214)
 msgctxt "Quadra.Config,AcaoGirarDireita"
 msgid "Girar para a direita"
 msgstr "右に回転"
 
 #. Key:	AcaoAproximar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(209)
-#: Source/Quadra/QuadraConfig.cpp(209)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(215)
+#: Source/Quadra/QuadraConfig.cpp(215)
 msgctxt "Quadra.Config,AcaoAproximar"
 msgid "Aproximar"
 msgstr "ズームイン"
 
-#. Key:	MapaPolicia
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(21)
-#: Source/Quadra/QuadraConfig.cpp(21)
-msgctxt "Quadra.Config,MapaPolicia"
-msgid "Polícia"
-msgstr "警察"
-
 #. Key:	AcaoAfastar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(210)
-#: Source/Quadra/QuadraConfig.cpp(210)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(216)
+#: Source/Quadra/QuadraConfig.cpp(216)
 msgctxt "Quadra.Config,AcaoAfastar"
 msgid "Afastar"
 msgstr "ズームアウト"
 
 #. Key:	AcaoGirarMouse
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(211)
-#: Source/Quadra/QuadraConfig.cpp(211)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(217)
+#: Source/Quadra/QuadraConfig.cpp(217)
 msgctxt "Quadra.Config,AcaoGirarMouse"
 msgid "Girar e inclinar com o mouse (segurar)"
 msgstr "マウスで回転・傾斜（押したまま）"
 
 #. Key:	AcaoConfirmar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(212)
-#: Source/Quadra/QuadraConfig.cpp(212)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(218)
+#: Source/Quadra/QuadraConfig.cpp(218)
 msgctxt "Quadra.Config,AcaoConfirmar"
 msgid "Confirmar"
 msgstr "決定"
 
 #. Key:	AcaoCancelar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(213)
-#: Source/Quadra/QuadraConfig.cpp(213)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(219)
+#: Source/Quadra/QuadraConfig.cpp(219)
 msgctxt "Quadra.Config,AcaoCancelar"
 msgid "Cancelar"
 msgstr "キャンセル"
 
+#. Key:	MapaPolicia
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(22)
+#: Source/Quadra/QuadraConfig.cpp(22)
+msgctxt "Quadra.Config,MapaPolicia"
+msgid "Polícia"
+msgstr "警察"
+
 #. Key:	AcaoSelecionar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(214)
-#: Source/Quadra/QuadraConfig.cpp(214)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(220)
+#: Source/Quadra/QuadraConfig.cpp(220)
 msgctxt "Quadra.Config,AcaoSelecionar"
 msgid "Ferramenta Selecionar"
 msgstr "選択ツール"
 
 #. Key:	AcaoEstrada
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(215)
-#: Source/Quadra/QuadraConfig.cpp(215)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(221)
+#: Source/Quadra/QuadraConfig.cpp(221)
 msgctxt "Quadra.Config,AcaoEstrada"
 msgid "Ferramenta Estrada"
 msgstr "道路ツール"
 
 #. Key:	AcaoZona
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(216)
-#: Source/Quadra/QuadraConfig.cpp(216)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(222)
+#: Source/Quadra/QuadraConfig.cpp(222)
 msgctxt "Quadra.Config,AcaoZona"
 msgid "Ferramenta Zona"
 msgstr "ゾーンツール"
 
 #. Key:	AcaoDemolir
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(217)
-#: Source/Quadra/QuadraConfig.cpp(217)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(223)
+#: Source/Quadra/QuadraConfig.cpp(223)
 msgctxt "Quadra.Config,AcaoDemolir"
 msgid "Ferramenta Demolir"
 msgstr "解体ツール"
 
 #. Key:	AcaoServicos
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(218)
-#: Source/Quadra/QuadraConfig.cpp(218)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(224)
+#: Source/Quadra/QuadraConfig.cpp(224)
 msgctxt "Quadra.Config,AcaoServicos"
 msgid "Ferramenta Serviços"
 msgstr "サービスツール"
 
 #. Key:	AcaoProximoTipo
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(219)
-#: Source/Quadra/QuadraConfig.cpp(219)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(225)
+#: Source/Quadra/QuadraConfig.cpp(225)
 msgctxt "Quadra.Config,AcaoProximoTipo"
 msgid "Próximo tipo"
 msgstr "次の種類"
 
-#. Key:	MapaBombeiros
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(22)
-#: Source/Quadra/QuadraConfig.cpp(22)
-msgctxt "Quadra.Config,MapaBombeiros"
-msgid "Bombeiros"
-msgstr "消防"
-
 #. Key:	AcaoCurva
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(220)
-#: Source/Quadra/QuadraConfig.cpp(220)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(226)
+#: Source/Quadra/QuadraConfig.cpp(226)
 msgctxt "Quadra.Config,AcaoCurva"
 msgid "Curva ligada ou desligada"
 msgstr "カーブのオン・オフ"
 
 #. Key:	AcaoPausar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(221)
-#: Source/Quadra/QuadraConfig.cpp(221)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(227)
+#: Source/Quadra/QuadraConfig.cpp(227)
 msgctxt "Quadra.Config,AcaoPausar"
 msgid "Pausar"
 msgstr "一時停止"
 
 #. Key:	AcaoAcelerar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(222)
-#: Source/Quadra/QuadraConfig.cpp(222)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(228)
+#: Source/Quadra/QuadraConfig.cpp(228)
 msgctxt "Quadra.Config,AcaoAcelerar"
 msgid "Acelerar"
 msgstr "速くする"
 
 #. Key:	AcaoDesacelerar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(223)
-#: Source/Quadra/QuadraConfig.cpp(223)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(229)
+#: Source/Quadra/QuadraConfig.cpp(229)
 msgctxt "Quadra.Config,AcaoDesacelerar"
 msgid "Desacelerar"
 msgstr "遅くする"
 
+#. Key:	MapaBombeiros
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(23)
+#: Source/Quadra/QuadraConfig.cpp(23)
+msgctxt "Quadra.Config,MapaBombeiros"
+msgid "Bombeiros"
+msgstr "消防"
+
 #. Key:	AcaoInfo
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(224)
-#: Source/Quadra/QuadraConfig.cpp(224)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(230)
+#: Source/Quadra/QuadraConfig.cpp(230)
 msgctxt "Quadra.Config,AcaoInfo"
 msgid "Informações técnicas"
 msgstr "技術情報"
 
 #. Key:	AcaoOrcamento
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(225)
-#: Source/Quadra/QuadraConfig.cpp(225)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(231)
+#: Source/Quadra/QuadraConfig.cpp(231)
 msgctxt "Quadra.Config,AcaoOrcamento"
 msgid "Orçamento"
 msgstr "予算"
 
 #. Key:	AcaoGraficos
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(226)
-#: Source/Quadra/QuadraConfig.cpp(226)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(232)
+#: Source/Quadra/QuadraConfig.cpp(232)
 msgctxt "Quadra.Config,AcaoGraficos"
 msgid "Gráficos"
 msgstr "グラフィック"
 
 #. Key:	AcaoMapa
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(227)
-#: Source/Quadra/QuadraConfig.cpp(227)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(233)
+#: Source/Quadra/QuadraConfig.cpp(233)
 msgctxt "Quadra.Config,AcaoMapa"
 msgid "Próximo mapa"
 msgstr "次のマップ"
 
 #. Key:	AcaoInclinarCima
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(228)
-#: Source/Quadra/QuadraConfig.cpp(228)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(234)
+#: Source/Quadra/QuadraConfig.cpp(234)
 msgctxt "Quadra.Config,AcaoInclinarCima"
 msgid "Inclinar para cima"
 msgstr "上に傾ける"
 
 #. Key:	AcaoInclinarBaixo
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(229)
-#: Source/Quadra/QuadraConfig.cpp(229)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(235)
+#: Source/Quadra/QuadraConfig.cpp(235)
 msgctxt "Quadra.Config,AcaoInclinarBaixo"
 msgid "Inclinar para baixo"
 msgstr "下に傾ける"
 
-#. Key:	MapaSaude
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(23)
-#: Source/Quadra/QuadraConfig.cpp(23)
-msgctxt "Quadra.Config,MapaSaude"
-msgid "Saúde"
-msgstr "医療"
-
 #. Key:	AcaoMenu
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(230)
-#: Source/Quadra/QuadraConfig.cpp(230)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(236)
+#: Source/Quadra/QuadraConfig.cpp(236)
 msgctxt "Quadra.Config,AcaoMenu"
 msgid "Menu e voltar"
 msgstr "メニューと戻る"
 
-#. Key:	MapaLixo
+#. Key:	MapaSaude
 #. SourceLocation:	Source/Quadra/QuadraConfig.cpp(24)
 #: Source/Quadra/QuadraConfig.cpp(24)
+msgctxt "Quadra.Config,MapaSaude"
+msgid "Saúde"
+msgstr "医療"
+
+#. Key:	MapaLixo
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(25)
+#: Source/Quadra/QuadraConfig.cpp(25)
 msgctxt "Quadra.Config,MapaLixo"
 msgid "Coleta de lixo"
 msgstr "ゴミ収集"
 
 #. Key:	MapaEnergia
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(25)
-#: Source/Quadra/QuadraConfig.cpp(25)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(26)
+#: Source/Quadra/QuadraConfig.cpp(26)
 msgctxt "Quadra.Config,MapaEnergia"
 msgid "Energia"
 msgstr "電力"
 
 #. Key:	MapaAgua
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(26)
-#: Source/Quadra/QuadraConfig.cpp(26)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(27)
+#: Source/Quadra/QuadraConfig.cpp(27)
 msgctxt "Quadra.Config,MapaAgua"
 msgid "Água"
 msgstr "水道"
 
+#. Key:	MapaFertilidade
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(28)
+#: Source/Quadra/QuadraConfig.cpp(28)
+msgctxt "Quadra.Config,MapaFertilidade"
+msgid "Fertilidade"
+msgstr "肥沃度"
+
+#. Key:	MapaMadeira
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(29)
+#: Source/Quadra/QuadraConfig.cpp(29)
+msgctxt "Quadra.Config,MapaMadeira"
+msgid "Madeira"
+msgstr "木材"
+
+#. Key:	MapaMinerio
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(30)
+#: Source/Quadra/QuadraConfig.cpp(30)
+msgctxt "Quadra.Config,MapaMinerio"
+msgid "Minério"
+msgstr "鉱石"
+
+#. Key:	MapaPetroleo
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(31)
+#: Source/Quadra/QuadraConfig.cpp(31)
+msgctxt "Quadra.Config,MapaPetroleo"
+msgid "Petróleo"
+msgstr "石油"
+
+#. Key:	MapaAguaSubterranea
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(32)
+#: Source/Quadra/QuadraConfig.cpp(32)
+msgctxt "Quadra.Config,MapaAguaSubterranea"
+msgid "Água subterrânea"
+msgstr "地下水"
+
 #. Key:	MapaTransito
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(27)
-#: Source/Quadra/QuadraConfig.cpp(27)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(33)
+#: Source/Quadra/QuadraConfig.cpp(33)
 msgctxt "Quadra.Config,MapaTransito"
 msgid "Trânsito"
 msgstr "交通"
 
 #. Key:	MapaNenhum
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(28)
-#: Source/Quadra/QuadraConfig.cpp(28)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(34)
+#: Source/Quadra/QuadraConfig.cpp(34)
 msgctxt "Quadra.Config,MapaNenhum"
 msgid "Nenhum"
 msgstr "なし"
@@ -1048,6 +1083,13 @@ msgctxt "Quadra.Graficos,Ligado"
 msgid "Ligado"
 msgstr "オン"
 
+#. Key:	Caixa
+#. SourceLocation:	Source/Quadra/QuadraTestRunner.cpp(453)
+#: Source/Quadra/QuadraTestRunner.cpp(453)
+msgctxt "Quadra.Hud,Caixa"
+msgid "Caixa"
+msgstr "資金"
+
 #. Key:	UtilidadeUso
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(101)
 #: Source/Quadra/QuadraTools.cpp(101)
@@ -1181,30 +1223,37 @@ msgctxt "Quadra.Ferramentas,PuxarCurva"
 msgid "{0}: clique onde a curva deve puxar"
 msgstr "{0}：カーブを引っぱる位置をクリック"
 
+#. Key:	PlanoPonte
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(226)
+#: Source/Quadra/QuadraTools.cpp(226)
+msgctxt "Quadra.Ferramentas,PlanoPonte"
+msgid "{0}: {1} ({2} de ponte), {3}"
+msgstr "{0}: {1}（橋 {2}）、{3}"
+
 #. Key:	PlanoOk
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(224)
-#: Source/Quadra/QuadraTools.cpp(224)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(228)
+#: Source/Quadra/QuadraTools.cpp(228)
 msgctxt "Quadra.Ferramentas,PlanoOk"
 msgid "{0}: {1}, {2}"
 msgstr "{0}：{1}、{2}"
 
 #. Key:	NaoDa
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(225)
-#: Source/Quadra/QuadraTools.cpp(225)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(229)
+#: Source/Quadra/QuadraTools.cpp(229)
 msgctxt "Quadra.Ferramentas,NaoDa"
 msgid "{0}: não dá, {1}"
 msgstr "{0}：できません、{1}"
 
 #. Key:	ComoCurva
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(228)
-#: Source/Quadra/QuadraTools.cpp(228)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(232)
+#: Source/Quadra/QuadraTools.cpp(232)
 msgctxt "Quadra.Ferramentas,ComoCurva"
 msgid "{0}: clique no começo, no ponto da curva e no fim"
 msgstr "{0}：始点、カーブの点、終点の順にクリック"
 
 #. Key:	ComoReta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(229)
-#: Source/Quadra/QuadraTools.cpp(229)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(233)
+#: Source/Quadra/QuadraTools.cpp(233)
 msgctxt "Quadra.Ferramentas,ComoReta"
 msgid "{0}: clique e arraste (ou clique no começo e no fim)"
 msgstr "{0}：クリックしてドラッグ（または始点と終点をクリック）"
@@ -1224,92 +1273,92 @@ msgid "{0} m"
 msgstr "{0} m"
 
 #. Key:	Demolir
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(465)
-#: Source/Quadra/QuadraTools.cpp(465)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(469)
+#: Source/Quadra/QuadraTools.cpp(469)
 msgctxt "Quadra.Ferramentas,Demolir"
 msgid "Demolir"
 msgstr "解体"
 
 #. Key:	DemolirVolta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(470)
-#: Source/Quadra/QuadraTools.cpp(470)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(474)
+#: Source/Quadra/QuadraTools.cpp(474)
 msgctxt "Quadra.Ferramentas,DemolirVolta"
 msgid "Demolir: {0}, volta {1}"
 msgstr "解体：{0}、{1} 返金"
 
 #. Key:	DemolirComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(471)
-#: Source/Quadra/QuadraTools.cpp(471)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(475)
+#: Source/Quadra/QuadraTools.cpp(475)
 msgctxt "Quadra.Ferramentas,DemolirComo"
 msgid "Demolir: aponte para uma estrada ou um prédio público (segure e arraste para demolir várias)"
 msgstr "解体：道路か公共施設を指してください（押したままドラッグで複数解体）"
 
 #. Key:	Zona
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(571)
-#: Source/Quadra/QuadraTools.cpp(571)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(575)
+#: Source/Quadra/QuadraTools.cpp(575)
 msgctxt "Quadra.Ferramentas,Zona"
 msgid "Zona"
 msgstr "ゾーン"
 
 #. Key:	Celulas
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(578)
-#: Source/Quadra/QuadraTools.cpp(578)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(582)
+#: Source/Quadra/QuadraTools.cpp(582)
 msgctxt "Quadra.Ferramentas,Celulas"
 msgid "{0}: {1} célula(s)"
 msgstr "{0}：{1} マス"
 
 #. Key:	ZonaNada
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(579)
-#: Source/Quadra/QuadraTools.cpp(579)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(583)
+#: Source/Quadra/QuadraTools.cpp(583)
 msgctxt "Quadra.Ferramentas,ZonaNada"
 msgid "{0}: {1}"
 msgstr "{0}：{1}"
 
 #. Key:	NadaApagar
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(580)
-#: Source/Quadra/QuadraTools.cpp(580)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(584)
+#: Source/Quadra/QuadraTools.cpp(584)
 msgctxt "Quadra.Zonas,NadaApagar"
 msgid "nada para apagar aqui"
 msgstr "ここに消すものはありません"
 
 #. Key:	NadaZonear
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(580)
-#: Source/Quadra/QuadraTools.cpp(580)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(584)
+#: Source/Quadra/QuadraTools.cpp(584)
 msgctxt "Quadra.Zonas,NadaZonear"
 msgid "nenhuma célula para zonear aqui"
 msgstr "ここに指定できるマスはありません"
 
 #. Key:	ZonaComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(582)
-#: Source/Quadra/QuadraTools.cpp(582)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(586)
+#: Source/Quadra/QuadraTools.cpp(586)
 msgctxt "Quadra.Ferramentas,ZonaComo"
 msgid "{0}: clique e arraste sobre as células ao lado das estradas"
 msgstr "{0}：道路沿いのマスの上をクリックしてドラッグ"
 
 #. Key:	ApagarZona
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(620)
-#: Source/Quadra/QuadraTools.cpp(620)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(624)
+#: Source/Quadra/QuadraTools.cpp(624)
 msgctxt "Quadra.Ferramentas,ApagarZona"
 msgid "Apagar zona"
 msgstr "ゾーン解除"
 
 #. Key:	Servicos
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(745)
-#: Source/Quadra/QuadraTools.cpp(745)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(749)
+#: Source/Quadra/QuadraTools.cpp(749)
 msgctxt "Quadra.Ferramentas,Servicos"
 msgid "Serviços"
 msgstr "サービス"
 
 #. Key:	CliqueConstruir
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(756)
-#: Source/Quadra/QuadraTools.cpp(756)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(760)
+#: Source/Quadra/QuadraTools.cpp(760)
 msgctxt "Quadra.Ferramentas,CliqueConstruir"
 msgid "{0}: clique para construir"
 msgstr "{0}：クリックで建設"
 
 #. Key:	ApontePublico
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(759)
-#: Source/Quadra/QuadraTools.cpp(759)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(763)
+#: Source/Quadra/QuadraTools.cpp(763)
 msgctxt "Quadra.Ferramentas,ApontePublico"
 msgid "{0}: aponte para as células ao lado de uma estrada"
 msgstr "{0}：道路沿いのマスを指してください"
@@ -1329,15 +1378,15 @@ msgid "{0}, {1}"
 msgstr "{0}、{1}"
 
 #. Key:	UtilidadeInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(800)
-#: Source/Quadra/QuadraTools.cpp(800)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(804)
+#: Source/Quadra/QuadraTools.cpp(804)
 msgctxt "Quadra.Ferramentas,UtilidadeInfo"
 msgid "{0}, {1}, manutenção {2}/mês, capacidade {3}"
 msgstr "{0}、{1}、維持費 {2}/月、容量 {3}"
 
 #. Key:	ServicoInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(801)
-#: Source/Quadra/QuadraTools.cpp(801)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(805)
+#: Source/Quadra/QuadraTools.cpp(805)
 msgctxt "Quadra.Ferramentas,ServicoInfo"
 msgid "{0}, {1}, manutenção {2}/mês, atende {3} prédios num raio de {4}"
 msgstr "{0}、{1}、維持費 {2}/月、半径 {4} 内の {3} 棟に対応"
@@ -1377,30 +1426,30 @@ msgctxt "Quadra.Configuracoes,VolumeInterface"
 msgid "Interface"
 msgstr "インターフェース"
 
-#. Key:	AjudaRede
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1000)
-#: Source/Quadra/SQuadraHud.cpp(1000)
-msgctxt "Quadra.Hud,AjudaRede"
-msgid "Verde: prédios atendidos. Vermelho: sem."
-msgstr "緑：供給あり。赤：供給なし。"
+#. Key:	AjudaRecurso
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1002)
+#: Source/Quadra/SQuadraHud.cpp(1002)
+msgctxt "Quadra.Hud,AjudaRecurso"
+msgid "Cor forte: o solo tem muito. Sem cor: quase nada."
+msgstr "色が濃い：多い。色なし：ほとんどない。"
 
 #. Key:	AjudaTransito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1001)
-#: Source/Quadra/SQuadraHud.cpp(1001)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1003)
+#: Source/Quadra/SQuadraHud.cpp(1003)
 msgctxt "Quadra.Hud,AjudaTransito"
 msgid "Ruas pela ocupação: verde livre, vermelho cheia."
 msgstr "道路の混雑度：緑は空き、赤は満杯。"
 
 #. Key:	Mapa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1004)
-#: Source/Quadra/SQuadraHud.cpp(1004)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1006)
+#: Source/Quadra/SQuadraHud.cpp(1006)
 msgctxt "Quadra.Hud,Mapa"
 msgid "Mapa: {0} (M troca)\n{1}"
 msgstr "マップ：{0}（M で切替）\n{1}"
 
 #. Key:	ErroDados
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1111)
-#: Source/Quadra/SQuadraHud.cpp(1111)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1113)
+#: Source/Quadra/SQuadraHud.cpp(1113)
 msgctxt "Quadra.Hud,ErroDados"
 msgid "Os dados do jogo têm erro; corrija em Data/ e rode quadra.RecarregarDados no console.{0}"
 msgstr "ゲームデータにエラーがあります。Data/ を修正し、コンソールで quadra.RecarregarDados を実行してください。{0}"
@@ -1490,134 +1539,127 @@ msgid "Fechar"
 msgstr "閉じる"
 
 #. Key:	ProjecaoMes
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(482)
-#: Source/Quadra/SQuadraHud.cpp(482)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(483)
+#: Source/Quadra/SQuadraHud.cpp(483)
 msgctxt "Quadra.Hud,ProjecaoMes"
 msgid "Projeção do mês"
 msgstr "今月の見込み"
 
 #. Key:	Orcamento
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(483)
-#: Source/Quadra/SQuadraHud.cpp(483)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(484)
+#: Source/Quadra/SQuadraHud.cpp(484)
 msgctxt "Quadra.Hud,Orcamento"
 msgid "Orçamento"
 msgstr "予算"
 
 #. Key:	ReceitaImpostos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(529)
-#: Source/Quadra/SQuadraHud.cpp(529)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(530)
+#: Source/Quadra/SQuadraHud.cpp(530)
 msgctxt "Quadra.Hud,ReceitaImpostos"
 msgid "Receita de impostos"
 msgstr "税収"
 
 #. Key:	ManutencaoEstradas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(530)
-#: Source/Quadra/SQuadraHud.cpp(530)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(531)
+#: Source/Quadra/SQuadraHud.cpp(531)
 msgctxt "Quadra.Hud,ManutencaoEstradas"
 msgid "Manutenção das estradas"
 msgstr "道路の維持費"
 
 #. Key:	ManutencaoPredios
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(531)
-#: Source/Quadra/SQuadraHud.cpp(531)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(532)
+#: Source/Quadra/SQuadraHud.cpp(532)
 msgctxt "Quadra.Hud,ManutencaoPredios"
 msgid "Manutenção dos prédios"
 msgstr "建物の維持費"
 
 #. Key:	ManutencaoServicos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(532)
-#: Source/Quadra/SQuadraHud.cpp(532)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(533)
+#: Source/Quadra/SQuadraHud.cpp(533)
 msgctxt "Quadra.Hud,ManutencaoServicos"
 msgid "Manutenção dos serviços"
 msgstr "サービスの維持費"
 
 #. Key:	PerdidoTransito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(533)
-#: Source/Quadra/SQuadraHud.cpp(533)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(534)
+#: Source/Quadra/SQuadraHud.cpp(534)
 msgctxt "Quadra.Hud,PerdidoTransito"
 msgid "Perdido no trânsito"
 msgstr "渋滞による損失"
 
 #. Key:	SaldoMes
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(535)
-#: Source/Quadra/SQuadraHud.cpp(535)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(536)
+#: Source/Quadra/SQuadraHud.cpp(536)
 msgctxt "Quadra.Hud,SaldoMes"
 msgid "Saldo do mês"
 msgstr "月間収支"
 
 #. Key:	ATempo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(547)
-#: Source/Quadra/SQuadraHud.cpp(547)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(548)
+#: Source/Quadra/SQuadraHud.cpp(548)
 msgctxt "Quadra.Hud,ATempo"
 msgid "{0} chegam ao trabalho a tempo."
 msgstr "{0} が時間どおりに出勤しています。"
 
 #. Key:	MesPassado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(552)
-#: Source/Quadra/SQuadraHud.cpp(552)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(553)
+#: Source/Quadra/SQuadraHud.cpp(553)
 msgctxt "Quadra.Hud,MesPassado"
 msgid "{0}\nMês passado ({1}): {2}"
 msgstr "{0}\n先月（{1}）：{2}"
 
 #. Key:	NoVermelho
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(557)
-#: Source/Quadra/SQuadraHud.cpp(557)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(558)
+#: Source/Quadra/SQuadraHud.cpp(558)
 msgctxt "Quadra.Hud,NoVermelho"
 msgid "{0}\nNo vermelho há {1} mês(es); com {2} a cidade quebra."
 msgstr "{0}\n赤字 {1}か月目。{2}か月で破産します。"
 
 #. Key:	ImpostoPorZona
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(573)
-#: Source/Quadra/SQuadraHud.cpp(573)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(574)
+#: Source/Quadra/SQuadraHud.cpp(574)
 msgctxt "Quadra.Hud,ImpostoPorZona"
 msgid "Imposto por zona. Mais imposto rende mais e derruba a demanda."
 msgstr "ゾーンごとの税率。税を上げると収入は増えますが需要が下がります。"
 
 #. Key:	RendeNoMes
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(596)
-#: Source/Quadra/SQuadraHud.cpp(596)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(597)
+#: Source/Quadra/SQuadraHud.cpp(597)
 msgctxt "Quadra.Hud,RendeNoMes"
 msgid "rende {0} no mês"
 msgstr "月 {0} の収入"
 
 #. Key:	Porcento
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(607)
-#: Source/Quadra/SQuadraHud.cpp(607)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(608)
+#: Source/Quadra/SQuadraHud.cpp(608)
 msgctxt "Quadra.Hud,Porcento"
 msgid "{0}%"
 msgstr "{0}%"
 
 #. Key:	PoliticasDepois
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(622)
-#: Source/Quadra/SQuadraHud.cpp(622)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(623)
+#: Source/Quadra/SQuadraHud.cpp(623)
 msgctxt "Quadra.Hud,PoliticasDepois"
 msgid "As políticas (com custo e efeito na cidade) chegam numa próxima versão, junto com felicidade e aprovação."
 msgstr "政策（費用と市への効果あり）は今後のバージョンで、幸福度と支持率とともに追加されます。"
 
-#. Key:	Caixa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(67)
-#: Source/Quadra/SQuadraHud.cpp(67)
-msgctxt "Quadra.Hud,Caixa"
-msgid "Caixa"
-msgstr "資金"
-
 #. Key:	Km
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(715)
-#: Source/Quadra/SQuadraHud.cpp(715)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(712)
+#: Source/Quadra/SQuadraHud.cpp(712)
 msgctxt "Quadra.Hud,Km"
 msgid "{0} km"
 msgstr "{0} km"
 
 #. Key:	M
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(715)
-#: Source/Quadra/SQuadraHud.cpp(715)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(712)
+#: Source/Quadra/SQuadraHud.cpp(712)
 msgctxt "Quadra.Hud,M"
 msgid "{0} m"
 msgstr "{0} m"
 
 #. Key:	Escala
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(728)
-#: Source/Quadra/SQuadraHud.cpp(728)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(725)
+#: Source/Quadra/SQuadraHud.cpp(725)
 msgctxt "Quadra.Hud,Escala"
 msgid "Escala"
 msgstr "縮尺"
@@ -1630,15 +1672,15 @@ msgid "Orçamento  B"
 msgstr "予算  B"
 
 #. Key:	Pausa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(848)
-#: Source/Quadra/SQuadraHud.cpp(848)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(845)
+#: Source/Quadra/SQuadraHud.cpp(845)
 msgctxt "Quadra.Hud,Pausa"
 msgid "pausa"
 msgstr "停止"
 
 #. Key:	Velocidade
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(848)
-#: Source/Quadra/SQuadraHud.cpp(848)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(845)
+#: Source/Quadra/SQuadraHud.cpp(845)
 msgctxt "Quadra.Hud,Velocidade"
 msgid "{0}x"
 msgstr "{0}x"
@@ -1651,39 +1693,46 @@ msgid "Mapas  M"
 msgstr "マップ  M"
 
 #. Key:	LegendaMapa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(897)
-#: Source/Quadra/SQuadraHud.cpp(897)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(894)
+#: Source/Quadra/SQuadraHud.cpp(894)
 msgctxt "Quadra.Hud,LegendaMapa"
 msgid "Legenda do mapa"
 msgstr "マップの凡例"
 
 #. Key:	Faliu
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(910)
-#: Source/Quadra/SQuadraHud.cpp(910)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(907)
+#: Source/Quadra/SQuadraHud.cpp(907)
 msgctxt "Quadra.Hud,Faliu"
 msgid "A cidade faliu: {0} meses seguidos no vermelho. O tempo parou; carregue um save pelo menu (Esc)."
 msgstr "市が破産しました：{0}か月連続の赤字。時間は止まりました。メニュー（Esc）からセーブをロードしてください。"
 
 #. Key:	Populacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(931)
-#: Source/Quadra/SQuadraHud.cpp(931)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(928)
+#: Source/Quadra/SQuadraHud.cpp(928)
 msgctxt "Quadra.Hud,Populacao"
 msgid "População {0} · empregos {1} de {2}"
 msgstr "人口 {0} · 雇用 {1}/{2}"
 
 #. Key:	TodosMarcos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(948)
-#: Source/Quadra/SQuadraHud.cpp(948)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(945)
+#: Source/Quadra/SQuadraHud.cpp(945)
 msgctxt "Quadra.Hud,TodosMarcos"
 msgid "{0} · todos os marcos alcançados"
 msgstr "{0} · すべてのマイルストーンを達成"
 
 #. Key:	ProximoMarco
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(950)
-#: Source/Quadra/SQuadraHud.cpp(950)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(947)
+#: Source/Quadra/SQuadraHud.cpp(947)
 msgctxt "Quadra.Hud,ProximoMarco"
 msgid "{0} · próximo: {1} com {2} habitantes (libera {3})"
 msgstr "{0} · 次：人口 {2} で{1}（{3}を解放）"
+
+#. Key:	NovoMarco
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(967)
+#: Source/Quadra/SQuadraHud.cpp(967)
+msgctxt "Quadra.Hud,NovoMarco"
+msgid "{0}! Liberou {1}."
+msgstr "{0}！{1}を解放しました。"
 
 #. Key:	Demanda
 #. SourceLocation:	Source/Quadra/SQuadraHud.cpp(97)
@@ -1692,33 +1741,33 @@ msgctxt "Quadra.Hud,Demanda"
 msgid "Demanda"
 msgstr "需要"
 
-#. Key:	NovoMarco
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(970)
-#: Source/Quadra/SQuadraHud.cpp(970)
-msgctxt "Quadra.Hud,NovoMarco"
-msgid "{0}! Liberou {1}."
-msgstr "{0}！{1}を解放しました。"
-
 #. Key:	AjudaValor
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(993)
-#: Source/Quadra/SQuadraHud.cpp(993)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(990)
+#: Source/Quadra/SQuadraHud.cpp(990)
 msgctxt "Quadra.Hud,AjudaValor"
 msgid "Vermelho barato, verde caro. Sobe com serviço, cai com poluição."
 msgstr "赤は安く緑は高い。サービスで上がり、汚染で下がります。"
 
 #. Key:	AjudaPoluicao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(994)
-#: Source/Quadra/SQuadraHud.cpp(994)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(991)
+#: Source/Quadra/SQuadraHud.cpp(991)
 msgctxt "Quadra.Hud,AjudaPoluicao"
 msgid "A indústria polui; a poluição espalha e some aos poucos."
 msgstr "工業は汚染を出します。汚染は広がり、少しずつ消えます。"
 
 #. Key:	AjudaCobertura
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(998)
-#: Source/Quadra/SQuadraHud.cpp(998)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(995)
+#: Source/Quadra/SQuadraHud.cpp(995)
 msgctxt "Quadra.Hud,AjudaCobertura"
 msgid "Azul: aonde o serviço chega."
 msgstr "青：サービスが届く範囲。"
+
+#. Key:	AjudaRede
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(997)
+#: Source/Quadra/SQuadraHud.cpp(997)
+msgctxt "Quadra.Hud,AjudaRede"
+msgid "Verde: prédios atendidos. Vermelho: sem."
+msgstr "緑：供給あり。赤：供給なし。"
 
 #. Key:	CliqueDeNovo
 #. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(172)
@@ -2183,176 +2232,176 @@ msgid "valor zero"
 msgstr "値がゼロです"
 
 #. Key:	TipoEnergia
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(135)
-#: Source/QuadraSim/Private/CityData.cpp(135)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(136)
+#: Source/QuadraSim/Private/CityData.cpp(136)
 msgctxt "Quadra.Servicos,TipoEnergia"
 msgid "energia"
 msgstr "電力"
 
 #. Key:	TipoAgua
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(136)
-#: Source/QuadraSim/Private/CityData.cpp(136)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(137)
+#: Source/QuadraSim/Private/CityData.cpp(137)
 msgctxt "Quadra.Servicos,TipoAgua"
 msgid "água"
 msgstr "水道"
 
 #. Key:	TipoPolicia
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(137)
-#: Source/QuadraSim/Private/CityData.cpp(137)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(138)
+#: Source/QuadraSim/Private/CityData.cpp(138)
 msgctxt "Quadra.Servicos,TipoPolicia"
 msgid "polícia"
 msgstr "警察"
 
 #. Key:	TipoBombeiros
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(138)
-#: Source/QuadraSim/Private/CityData.cpp(138)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(139)
+#: Source/QuadraSim/Private/CityData.cpp(139)
 msgctxt "Quadra.Servicos,TipoBombeiros"
 msgid "bombeiros"
 msgstr "消防"
 
 #. Key:	TipoSaude
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(139)
-#: Source/QuadraSim/Private/CityData.cpp(139)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(140)
+#: Source/QuadraSim/Private/CityData.cpp(140)
 msgctxt "Quadra.Servicos,TipoSaude"
 msgid "saúde"
 msgstr "医療"
 
 #. Key:	TipoLixo
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(140)
-#: Source/QuadraSim/Private/CityData.cpp(140)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(141)
+#: Source/QuadraSim/Private/CityData.cpp(141)
 msgctxt "Quadra.Servicos,TipoLixo"
 msgid "lixo"
 msgstr "ゴミ"
 
 #. Key:	AssinaturaErrada
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(128)
-#: Source/QuadraSim/Private/CitySave.cpp(128)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(130)
+#: Source/QuadraSim/Private/CitySave.cpp(130)
 msgctxt "Quadra.Save,AssinaturaErrada"
 msgid "não é um save do Quadra (assinatura errada)"
 msgstr "Quadra のセーブではありません（署名が違います）"
 
 #. Key:	CabecalhoCorrompido
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(134)
-#: Source/QuadraSim/Private/CitySave.cpp(134)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(136)
+#: Source/QuadraSim/Private/CitySave.cpp(136)
 msgctxt "Quadra.Save,CabecalhoCorrompido"
 msgid "cabeçalho corrompido"
 msgstr "ヘッダーが壊れています"
 
 #. Key:	FormatoNovo
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(139)
-#: Source/QuadraSim/Private/CitySave.cpp(139)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(141)
+#: Source/QuadraSim/Private/CitySave.cpp(141)
 msgctxt "Quadra.Save,FormatoNovo"
 msgid "save de formato {0}, mais novo que o deste jogo ({1})"
 msgstr "セーブ形式 {0} はこのゲーム（{1}）より新しいです"
 
 #. Key:	CabecalhoVersao
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(144)
-#: Source/QuadraSim/Private/CitySave.cpp(144)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(146)
+#: Source/QuadraSim/Private/CitySave.cpp(146)
 msgctxt "Quadra.Save,CabecalhoVersao"
 msgid "cabeçalho corrompido (versão do jogo)"
 msgstr "ヘッダーが壊れています（ゲームのバージョン）"
 
 #. Key:	VersaoSecao
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(165)
-#: Source/QuadraSim/Private/CitySave.cpp(165)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(167)
+#: Source/QuadraSim/Private/CitySave.cpp(167)
 msgctxt "Quadra.Save,VersaoSecao"
 msgid "seção {0} em versão {1} desconhecida"
 msgstr "セクション {0} のバージョン {1} は不明です"
 
 #. Key:	SecaoCortada
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(234)
-#: Source/QuadraSim/Private/CitySave.cpp(234)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(242)
+#: Source/QuadraSim/Private/CitySave.cpp(242)
 msgctxt "Quadra.Save,SecaoCortada"
 msgid "seção cortada no meio"
 msgstr "途中で切れたセクション"
 
 #. Key:	TiposSumiram
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(258)
-#: Source/QuadraSim/Private/CitySave.cpp(258)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(266)
+#: Source/QuadraSim/Private/CitySave.cpp(266)
 msgctxt "Quadra.Save,TiposSumiram"
 msgid "o save usa tipos de estrada, zona ou prédio que os dados de agora não têm"
 msgstr "セーブには現在のデータにない道路・ゾーン・建物の種類が使われています"
 
 #. Key:	OutroMapa
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(264)
-#: Source/QuadraSim/Private/CitySave.cpp(264)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(272)
+#: Source/QuadraSim/Private/CitySave.cpp(272)
 msgctxt "Quadra.Save,OutroMapa"
 msgid "o save é de um mapa de outro tamanho"
 msgstr "セーブは別のサイズのマップのものです"
 
 #. Key:	OutrasZonas
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(269)
-#: Source/QuadraSim/Private/CitySave.cpp(269)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(282)
+#: Source/QuadraSim/Private/CitySave.cpp(282)
 msgctxt "Quadra.Save,OutrasZonas"
 msgid "o save tem outro número de zonas"
 msgstr "セーブのゾーン数が違います"
 
 #. Key:	ArquivoCortado
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(314)
-#: Source/QuadraSim/Private/CitySave.cpp(314)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(327)
+#: Source/QuadraSim/Private/CitySave.cpp(327)
 msgctxt "Quadra.Save,ArquivoCortado"
 msgid "arquivo cortado"
 msgstr "ファイルが途中で切れています"
 
 #. Key:	TamanhoInvalido
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(353)
-#: Source/QuadraSim/Private/CitySave.cpp(353)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(366)
+#: Source/QuadraSim/Private/CitySave.cpp(366)
 msgctxt "Quadra.Save,TamanhoInvalido"
 msgid "seção com tamanho inválido (arquivo cortado?)"
 msgstr "サイズが不正なセクション（ファイルが途中で切れている？）"
 
 #. Key:	SobraDados
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(365)
-#: Source/QuadraSim/Private/CitySave.cpp(365)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(378)
+#: Source/QuadraSim/Private/CitySave.cpp(378)
 msgctxt "Quadra.Save,SobraDados"
 msgid "seção com sobra de dados"
 msgstr "余分なデータのあるセクション"
 
 #. Key:	FaltamSecoes
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(373)
-#: Source/QuadraSim/Private/CitySave.cpp(373)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(386)
+#: Source/QuadraSim/Private/CitySave.cpp(386)
 msgctxt "Quadra.Save,FaltamSecoes"
 msgid "faltam seções obrigatórias (relógio, economia ou sorteio)"
 msgstr "必須セクションがありません（時計、経済、乱数）"
 
 #. Key:	Juntos
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(378)
-#: Source/QuadraSim/Private/CitySave.cpp(378)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(391)
+#: Source/QuadraSim/Private/CitySave.cpp(391)
 msgctxt "Quadra.Save,Juntos"
 msgid "estradas, zonas e prédios precisam vir juntos"
 msgstr "道路・ゾーン・建物はそろっている必要があります"
 
 #. Key:	NaoGravou
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(401)
-#: Source/QuadraSim/Private/CitySave.cpp(401)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(414)
+#: Source/QuadraSim/Private/CitySave.cpp(414)
 msgctxt "Quadra.Save,NaoGravou"
 msgid "não consegui gravar {0}"
 msgstr "{0} を書き込めません"
 
 #. Key:	NaoTrocou
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(406)
-#: Source/QuadraSim/Private/CitySave.cpp(406)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(419)
+#: Source/QuadraSim/Private/CitySave.cpp(419)
 msgctxt "Quadra.Save,NaoTrocou"
 msgid "não consegui trocar {0}"
 msgstr "{0} を置き換えられません"
 
 #. Key:	NaoEncontrado
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(418)
-#: Source/QuadraSim/Private/CitySave.cpp(418)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(431)
+#: Source/QuadraSim/Private/CitySave.cpp(431)
 msgctxt "Quadra.Save,NaoEncontrado"
 msgid "save não encontrado: {0}"
 msgstr "セーブが見つかりません：{0}"
 
 #. Key:	Faliu
-#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(136)
-#: Source/QuadraSim/Private/CitySimulation.cpp(136)
+#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(144)
+#: Source/QuadraSim/Private/CitySimulation.cpp(144)
 msgctxt "Quadra.Simulacao,Faliu"
 msgid "a cidade faliu; carregue um save para continuar"
 msgstr "市は破産しました。続けるにはセーブをロードしてください"
 
 #. Key:	SemDinheiro
-#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(141)
-#: Source/QuadraSim/Private/CitySimulation.cpp(141)
+#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(149)
+#: Source/QuadraSim/Private/CitySimulation.cpp(149)
 msgctxt "Quadra.Simulacao,SemDinheiro"
 msgid "dinheiro insuficiente (custa {0}, caixa {1})"
 msgstr "資金不足（費用 {0}、資金 {1}）"
@@ -2449,123 +2498,151 @@ msgid "o trecho não existe mais"
 msgstr "その区間はもうありません"
 
 #. Key:	TipoDesconhecido
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(131)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(131)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(133)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(133)
 msgctxt "Quadra.Estradas,TipoDesconhecido"
 msgid "tipo de estrada desconhecido"
 msgstr "不明な道路の種類"
 
 #. Key:	MesmoCruzamento
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(161)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(161)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(163)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(163)
 msgctxt "Quadra.Estradas,MesmoCruzamento"
 msgid "começa e termina no mesmo cruzamento"
 msgstr "同じ交差点で始まり終わっています"
 
 #. Key:	Arraste
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(165)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(165)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(167)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(167)
 msgctxt "Quadra.Estradas,Arraste"
 msgid "arraste para desenhar a estrada"
 msgstr "ドラッグして道路を引いてください"
 
 #. Key:	Curta
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(181)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(181)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(183)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(183)
 msgctxt "Quadra.Estradas,Curta"
 msgid "curta demais (mínimo {0} m)"
 msgstr "短すぎます（最小 {0} m）"
 
 #. Key:	Longa
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(185)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(185)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(187)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(187)
 msgctxt "Quadra.Estradas,Longa"
 msgid "longa demais (máximo {0} m)"
 msgstr "長すぎます（最大 {0} m）"
 
 #. Key:	SaiDoMapa
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(192)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(192)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(194)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(194)
 msgctxt "Quadra.Estradas,SaiDoMapa"
 msgid "sai do mapa"
 msgstr "マップの外に出ます"
 
 #. Key:	PorCima
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(223)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(223)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(225)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(225)
 msgctxt "Quadra.Estradas,PorCima"
 msgid "passa por cima de uma estrada"
 msgstr "道路の上を通っています"
 
 #. Key:	Encosta
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(259)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(259)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(261)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(261)
 msgctxt "Quadra.Estradas,Encosta"
 msgid "encosta em outra estrada"
 msgstr "別の道路に接しています"
 
 #. Key:	AnguloCruzamento
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(299)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(299)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(301)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(301)
 msgctxt "Quadra.Estradas,AnguloCruzamento"
 msgid "ângulo muito fechado no cruzamento"
 msgstr "交差点の角度が急すぎます"
 
 #. Key:	DuasNoMesmoPonto
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(306)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(306)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(308)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(308)
 msgctxt "Quadra.Estradas,DuasNoMesmoPonto"
 msgid "cruza duas estradas no mesmo ponto"
 msgstr "同じ点で二本の道路と交差しています"
 
 #. Key:	PertoDeCruzamento
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(311)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(311)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(313)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(313)
 msgctxt "Quadra.Estradas,PertoDeCruzamento"
 msgid "cruza perto demais de outro cruzamento"
 msgstr "別の交差点に近すぎる位置で交差しています"
 
 #. Key:	AnguloOutra
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(315)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(315)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(317)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(317)
 msgctxt "Quadra.Estradas,AnguloOutra"
 msgid "ângulo muito fechado com outra estrada"
 msgstr "別の道路との角度が急すぎます"
 
 #. Key:	AnguloComeco
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(328)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(328)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(330)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(330)
 msgctxt "Quadra.Estradas,AnguloComeco"
 msgid "ângulo muito fechado no começo"
 msgstr "始点の角度が急すぎます"
 
 #. Key:	AnguloFim
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(332)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(332)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(334)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(334)
 msgctxt "Quadra.Estradas,AnguloFim"
 msgid "ângulo muito fechado no fim"
 msgstr "終点の角度が急すぎます"
 
 #. Key:	DuasVezes
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(360)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(360)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(362)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(362)
 msgctxt "Quadra.Estradas,DuasVezes"
 msgid "passa duas vezes pelo mesmo cruzamento"
 msgstr "同じ交差点を二度通っています"
 
 #. Key:	CruzamentosPerto
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(370)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(370)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(372)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(372)
 msgctxt "Quadra.Estradas,CruzamentosPerto"
 msgid "cruzamentos perto demais um do outro"
 msgstr "交差点同士が近すぎます"
 
 #. Key:	JaExiste
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(374)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(374)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(376)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(376)
 msgctxt "Quadra.Estradas,JaExiste"
 msgid "essa estrada já existe"
 msgstr "その道路はすでにあります"
+
+#. Key:	NoNaAgua
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(387)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(387)
+msgctxt "Quadra.Estradas,NoNaAgua"
+msgid "a ponta ou o cruzamento cairia na água"
+msgstr "端か交差点が水に入ります"
+
+#. Key:	Ingreme
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(397)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(397)
+msgctxt "Quadra.Estradas,Ingreme"
+msgid "íngreme demais (rampa máxima {0}%)"
+msgstr "急すぎます（最大勾配 {0}%）"
+
+#. Key:	PonteLonga
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(401)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(401)
+msgctxt "Quadra.Estradas,PonteLonga"
+msgid "ponte longa demais (máximo {0} m)"
+msgstr "橋が長すぎます（最大 {0} m）"
+
+#. Key:	ValeFundo
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(405)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(405)
+msgctxt "Quadra.Estradas,ValeFundo"
+msgid "vale fundo demais para ponte"
+msgstr "橋をかけるには谷が深すぎます"
 
 #. Key:	PredioDesconhecido
 #. SourceLocation:	Source/QuadraSim/Private/ServiceCommands.cpp(12)

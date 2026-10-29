@@ -46,6 +46,7 @@ private:
 	int32 Size = 0;
 	EQuadraMap SeenMap = EQuadraMap::None;
 	int64 SeenVersion = -1;
+	int64 SeenTerrainVersion = -1;
 	bool bWasShowing = false;
 	int32 Rebuilds = 0;
 };

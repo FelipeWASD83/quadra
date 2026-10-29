@@ -1,5 +1,7 @@
 #include "RoadPlanner.h"
 #include "RoadGeometry.h"
+#include "RoadProfile.h"
+#include "Terrain.h"
 #include "QuadraSimLog.h"
 
 #define LOCTEXT_NAMESPACE "Quadra.Estradas"
@@ -122,7 +124,7 @@ FRoadAnchor FRoadPlanner::Snap(const FRoadGraph& Graph, const FCityData& Data, c
 	return Anchor;
 }
 
-FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, const FRoadRequest& Request)
+FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, const FRoadRequest& Request, const FTerrain* Terrain)
 {
 	FRoadPlan Result;
 	const FRoadRules& Rules = Data.Roads.Rules;
@@ -373,6 +375,37 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 		{
 			return Fail(Result, LOCTEXT("JaExiste", "essa estrada já existe"));
 		}
+	}
+
+	if (Terrain && Terrain->IsReady() && !Terrain->IsFlat())
+	{
+		// Relevo: as pontas e os cruzamentos são chão; a estrada respeita a rampa do tipo e vira ponte onde precisa.
+		for (const FRoadWaypoint& W : Result.Waypoints)
+		{
+			if (Terrain->IsWaterAt(W.Point))
+			{
+				return Fail(Result, LOCTEXT("NoNaAgua", "a ponta ou o cruzamento cairia na água"));
+			}
+		}
+		const FRoadProfile Profile = FRoadProfile::Build(Result.Points, *Terrain, Rules, Type);
+		if (Profile.bEndOnWater)
+		{
+			return Fail(Result, LOCTEXT("NoNaAgua", "a ponta ou o cruzamento cairia na água"));
+		}
+		if (Profile.bEndsTooSteep || Profile.DeepestCutM > Rules.MaxCutM)
+		{
+			return Fail(Result, FText::Format(LOCTEXT("Ingreme", "íngreme demais (rampa máxima {0}%)"), FMath::RoundToInt32(Type.MaxGrade * 100.0)));
+		}
+		if (Profile.LongestBridgeM > Rules.BridgeMaxLengthM)
+		{
+			return Fail(Result, FText::Format(LOCTEXT("PonteLonga", "ponte longa demais (máximo {0} m)"), FMath::RoundToInt32(Rules.BridgeMaxLengthM)));
+		}
+		if (Profile.TallestBridgeM > Rules.BridgeMaxHeightM)
+		{
+			return Fail(Result, LOCTEXT("ValeFundo", "vale fundo demais para ponte"));
+		}
+		Result.BridgeLengthM = Profile.BridgeLengthM;
+		Result.Cost += FMath::RoundToInt64(Profile.BridgeLengthM * Type.CostPerM * (Rules.BridgeCostFactor - 1.0));
 	}
 
 	Result.bOk = true;

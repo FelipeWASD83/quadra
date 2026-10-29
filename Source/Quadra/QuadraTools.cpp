@@ -221,6 +221,10 @@ namespace
 			}
 			if (bHasPlan)
 			{
+				if (Check.bOk && Plan.BridgeLengthM > 0.0)
+				{
+					return FText::Format(LOCTEXT("PlanoPonte", "{0}: {1} ({2} de ponte), {3}"), Mode, Meters(Plan.Length), Meters(Plan.BridgeLengthM), PlanCost);
+				}
 				return Check.bOk ? FText::Format(LOCTEXT("PlanoOk", "{0}: {1}, {2}"), Mode, Meters(Plan.Length), PlanCost)
 					: FText::Format(LOCTEXT("NaoDa", "{0}: não dá, {1}"), Mode, Check.Reason);
 			}
@@ -297,7 +301,7 @@ namespace
 			else
 			{
 				const FRoadRequest Request = MakeRequest(Cursor.WorldM);
-				Plan = FRoadPlanner::Plan(Sim.GetRoads(), Sim.GetData(), Request);
+				Plan = FRoadPlanner::Plan(Sim.GetRoads(), Sim.GetData(), Request, &Sim.GetTerrain());
 				// A mesma checagem do comando, com o dinheiro junto: o que a prévia diz é o que vale.
 				Check = Sim.Preview(FCmdBuildRoad(Request));
 				PlanCost = MoneyText(City, Plan.Cost);

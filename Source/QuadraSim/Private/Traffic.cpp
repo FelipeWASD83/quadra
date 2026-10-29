@@ -550,7 +550,7 @@ namespace
 	}
 }
 
-void FTrafficSystem::ComputeWorld(const FRoadGraph& Roads, const FCityData& Data, int32 Slot, FVector2D& OutXY, float& OutYaw) const
+double FTrafficSystem::GetDrawnAlongA(const FRoadGraph& Roads, const FCityData& Data, int32 Slot) const
 {
 	const FRoadEdge& Edge = Roads.GetEdge(FRoadEdgeId{ VEdge[Slot], VGen[Slot] });
 	// Só no desenho: a simulação anda de centro a centro de cruzamento; aqui o carro para
@@ -563,7 +563,13 @@ void FTrafficSystem::ComputeWorld(const FRoadGraph& Roads, const FCityData& Data
 	Start = FMath::Min(Start, Edge.Length * MaxShare);
 	End = FMath::Min(End, Edge.Length * MaxShare);
 	const double Drawn = Start + VPos[Slot] / FMath::Max(Edge.Length, 0.01) * (Edge.Length - Start - End);
-	const RoadGeometry::FPolylinePoint Point = RoadGeometry::PointAt(Edge.Points, AlongInDir(Drawn, VDir[Slot], Edge.Length));
+	return AlongInDir(Drawn, VDir[Slot], Edge.Length);
+}
+
+void FTrafficSystem::ComputeWorld(const FRoadGraph& Roads, const FCityData& Data, int32 Slot, FVector2D& OutXY, float& OutYaw) const
+{
+	const FRoadEdge& Edge = Roads.GetEdge(FRoadEdgeId{ VEdge[Slot], VGen[Slot] });
+	const RoadGeometry::FPolylinePoint Point = RoadGeometry::PointAt(Edge.Points, GetDrawnAlongA(Roads, Data, Slot));
 	const FVector2D Forward = (VDir[Slot] == 0 ? Point.Tangent : -Point.Tangent).GetSafeNormal();
 	// Anda pela direita do sentido (no plano da Unreal, a direita de X é +Y).
 	const FVector2D Right(-Forward.Y, Forward.X);

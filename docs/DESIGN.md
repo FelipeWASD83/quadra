@@ -748,63 +748,82 @@ distância encurta), sem empurrar o pivô.
 **Dono.** O relevo é estado da simulação, não só visual: estrada, zona,
 prédio, rio, recurso e pathfinding dependem dele, e o teste precisa rodar sem
 mundo. `FTerrain` em `QuadraSim`: grade de alturas com o passo da grade de
-zonas (8 m; 1.001 x 1.001 pontos no mapa de 8 km, 4 MB em `float`), consulta
-de altura e inclinação por interpolação bilinear, e uma grade de água (nível,
-tipo rio ou lago, direção do fluxo) no mesmo passo.
+zonas (8 m; 1.001 x 1.001 pontos no mapa de 8 km, 4 MB em `float`), água por
+célula (nível e tipo, rio ou lago), umidade por célula e cinco camadas de
+recurso numa grade de 64 m. A altura num ponto é a dos **dois triângulos da
+célula** (diagonal do canto 0,0 ao 1,1), a mesma conta da malha desenhada:
+simulação e tela concordam no centímetro, então estrada e prédio não somem
+dentro do chão.
 
-**Geração** (`Data/terreno.json`, semente da partida): ruído fractal em
-camadas com uma máscara de cordilheira para montanhas e vales; erosão térmica
-(desmancha encosta acima do ângulo de repouso) e hidráulica por gotas, poucas
-passadas, para os vales ficarem com cara de vale; rios nascem em pontos altos
-com chuva acumulada e descem pela maior queda (com preenchimento de depressão
-para não morrer num buraco: vira lago); lagos onde a água para. Tudo em
-`double`, ordem fixa, sem paralelismo que mude resultado: determinístico como
-o resto.
+**Geração** (`Data/terreno.json`, semente da partida): ruído de gradiente em
+camadas misturado com cristas, uma queda suave do centro para a borda (o mapa
+escoa para fora em vez de virar bacias fechadas), e um planalto no meio com
+relevo amortecido e um domo leve. O nível do planalto é um percentil das
+alturas no anel em volta dele, não um número fixo: com número fixo o planalto
+ficava abaixo da volta, virava cratera e enchia de água. Depois, erosão
+térmica e hidráulica por gotas, poucas passadas. A água sai de uma inundação
+por prioridade a partir da borda: cada ponto sobe até o nível de transbordo e
+aponta para quem o alcançou (é a direção da água). Depressão funda e grande,
+ou por onde passa rio, vira lago no nível de transbordo; as outras ficam
+baixadas secas (aterrar deixava mesas chapadas). A vazão acumulada nessa
+direção decide o rio, que escava o leito. Dentro do raio seco do centro não
+nasce rio nem lago: o começo é sempre construível (o teste confere em cinco
+sementes). Tudo em ordem fixa e sem paralelismo: mesma semente, mesmo mapa.
+
+**Save.** A grade inteira vai no save, comprimida (seção `TERR`). Mudar o
+`terreno.json` não estraga cidade salva; umidade e recursos são recalculados
+na carga. A partida nova do menu sorteia a semente.
 
 **Por que não Landscape.** O ator de Landscape é feito para ser criado e
 esculpido no editor; criar e editar em tempo de jogo (relevo novo a cada
-semente, terraplanagem do jogador) depende de código só de editor, que hoje
-funciona porque o jogo roda pelo `UnrealEditor.exe -game`, mas quebraria no
-dia de um pacote. A malha própria custa o nível de detalhe (pedaços de 256 m
-como as estradas, três níveis por distância, costura por saia na borda) e a
-colisão da câmera (consulta na grade, não física). Ganha o mesmo dado da
-simulação na tela, sem conversão.
+semente, terraplanagem do jogador) depende de código só de editor. Malha
+própria (`AQuadraTerrainRenderer`): pedaços de 64 x 64 células, um vértice
+por ponto da grade, cor por vértice e parede na borda do mapa até o plano de
+fora. Por enquanto todos os pedaços em detalhe cheio (2 milhões de
+triângulos no mapa todo); nível de detalhe por distância entra no M12 se a
+medição pedir. A câmera não usa colisão física: consulta a grade.
 
-**Por que não o plugin Water.** Na 5.8 ele é `IsExperimentalVersion` e foi
-feito para corpos de água que recortam Landscape no editor. Solução própria:
-a simulação já sabe onde há água; a apresentação desenha uma malha por pedaço
-na altura do nível, com material de cor por profundidade (lida da diferença
-entre a altura da água e a do fundo, gravada no vértice), ondulação por ruído
-que anda, espuma onde a profundidade é pequena e reflexo do céu pelo próprio
-pós-processamento (sem ray tracing na qualidade padrão).
+**Por que não o plugin Water.** Na 5.8 ele é Experimental e feito para
+recortar Landscape no editor. A simulação já sabe onde há água; a
+apresentação desenha um quadrado por célula molhada no nível dela (`M_Agua`,
+opaca): cor por profundidade e a profundidade no alfa do vértice, ondas
+somadas pela posição e pelo tempo virando a normal, espuma em faixas onde é
+raso, e reflexo do céu pelo próprio brilho do material.
 
-**Estradas no relevo.** A estrada continua um grafo 2D; cada ponto da
-polilinha ganha altura do terreno, suavizada ao longo do trecho. Inclinação
-acima do limite do tipo é recusada na prévia com o motivo. Onde o trecho
-passa sobre água, ou a altura suavizada fica acima do chão mais o limite de
-aterro, aquela parte vira ponte (custo por metro próprio, pilares por
-instância); o pathfinding usa o mesmo grafo, a ponte é só um atributo do
-pedaço do trecho. Túnel só se o resto estiver firme.
+**Estradas no relevo.** A estrada continua um grafo 2D; a altura é uma função
+pura dos pontos e do terreno (`FRoadProfile`), usada pelo planejador, pela
+malha e pelos carros. O nó fica num platô: a altura do ponto mais alto num
+raio em volta dele, então todo trecho que chega concorda. O tabuleiro segue o
+chão suavizado e **nunca fica abaixo do chão na largura toda** (o terreno não
+atravessa o asfalto; não há corte, só aterro, com parede visível onde o
+tabuleiro fica acima do chão). Sobre a água tem de passar com folga, e a
+rampa até lá começa antes da margem. A rampa máxima é por tipo no
+`estradas.json`; morro mais íngreme recusa a estrada na prévia, com o motivo.
+Onde o tabuleiro passa pela água ou fica alto demais sobre o chão vira ponte:
+custo por metro multiplicado, comprimento e altura máximos, tabuleiro com
+fundo e pilares. Túnel não entrou (anotado no `ROADMAP.md`).
 
 **Zonas em declive: célula inválida acima do limite, fundação abaixo.**
-Célula com inclinação acima do limite (`zonas.json`, proposta 10°) não nasce;
-abaixo dele o prédio senta no canto mais alto e ganha um pedestal até o canto
-mais baixo. Escolhido no lugar de aterro automático porque o crescimento de
-prédio não mexe no relevo (relevo só muda por ação do jogador, a
-terraplanagem), o que mantém a simulação simples, determinística e barata de
-salvar; e porque o declive passa a ter custo de jogo visível (encosta não é
-lote), que é o que dá sentido a terraplanar.
+Célula com inclinação acima do limite (`zonas.json`, 10°) ou com algum canto
+na água não nasce. Abaixo dele o prédio vai do canto mais baixo ao mais alto
+e sobe dali: fica uma base, como fundação, no lado da descida. Escolhido no
+lugar de aterro automático porque o crescimento de prédio não mexe no relevo
+(relevo só muda por ação do jogador, a terraplanagem), o que mantém a
+simulação simples, determinística e barata de salvar. Prédio público usa as
+mesmas células, então também não vai para a água.
 
-**Material do chão.** Montado pelo `criar_conteudo.py` como os de hoje: pesos
-por altura (areia perto da água, grama, rocha, neve acima de uma cota), por
-inclinação (rocha nas encostas) e por umidade (vinda da distância da água e
-da chuva da geração, gravada no vértice), cores sólidas com ruído de material
-para variar, e a grade de 8 m por cima como já é.
+**Cor do chão.** Calculada em C++ por vértice, com a paleta do
+`visual.json` (seção `terreno`): grama seca, grama e grama úmida pela
+umidade, terra e rocha pela inclinação, areia na beira da água, e uma
+variação pequena por vértice. O `M_Terreno` escurece essa cor com a grade de
+8 m (só dentro do mapa), soma manchas de poucos metros para quebrar a cor por
+vértice e mistura o mapa no chão, como o plano antigo. Neve ficou de fora: o
+relevo de hoje não passa de uns 270 m.
 
-**Aptidão por recurso.** Camadas calculadas na geração a partir de altura,
-inclinação, umidade e um ruído próprio de cada recurso: fertilidade, madeira,
-minério, petróleo, água subterrânea. Ficam na grade de 64 m do valor do
-terreno e aparecem no menu de mapas; o M8 as consome.
+**Aptidão por recurso.** Fertilidade, madeira, minério, petróleo e água
+subterrânea, calculadas na geração a partir de altura, inclinação, umidade e
+um ruído de cada recurso, numa grade de 64 m. Aparecem no ciclo de mapas (M)
+com uma cor por recurso; o M8 as consome.
 
 ---
 

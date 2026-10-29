@@ -3,9 +3,10 @@
 City builder original feito na Unreal Engine 5.8, em C++. Prontos: a base, as
 estradas, o zoneamento, a população e economia, energia, água e serviços, o
 trânsito, a progressão com mapas, o save da cidade inteira com menus e
-configurações, e a localização em dez idiomas com a interface por menus (M6).
-Vêm aí: terreno, fronteiras e recursos, política, transporte externo, visual
-e áudio gerados por código. O plano inteiro fica em
+configurações, a localização em dez idiomas com a interface por menus (M6) e
+o terreno com morros, rios, lagos, pontes e mapas de recurso (M7). Vêm aí:
+fronteiras e recursos, política, transporte externo, visual e áudio gerados
+por código. O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 Idiomas: português do Brasil, inglês, espanhol, francês, alemão, italiano,
@@ -41,7 +42,7 @@ configurações, sair). Para o editor, abra `Quadra.uproject` e aperte Play.
 | espaço | pausa e volta |
 | = e - (ou + e - do teclado numérico) | acelera e desacelera |
 | B | orçamento: receita, imposto de cada zona (botões − e +), despesas e saldo |
-| M | troca o mapa no chão: valor do terreno, poluição, polícia, bombeiros, saúde, lixo, energia, água, trânsito, nenhum |
+| M | troca o mapa no chão: valor do terreno, poluição, polícia, bombeiros, saúde, lixo, energia, água, fertilidade, madeira, minério, petróleo, água subterrânea, trânsito, nenhum |
 | F3 | painel de números da simulação |
 | F10 | painel de gráficos |
 | ' (ou ~) | console |
@@ -58,7 +59,9 @@ cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 `Data/utilidades.json`; polícia, bombeiros, saúde e lixo em
 `Data/servicos.json`; carros, viagens, cruzamentos e rotas em
 `Data/trafego.json`; marcos de população em `Data/progressao.json`; poluição,
-valor do terreno e níveis em `Data/valor_terreno.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
+valor do terreno e níveis em `Data/valor_terreno.json`; relevo, rios, lagos e
+recursos do mapa em `Data/terreno.json` (rampa e pontes no `estradas.json`,
+inclinação máxima das zonas no `zonas.json`). Mudou um JSON? No console, `quadra.RecarregarDados`.
 
 ## Gráficos
 

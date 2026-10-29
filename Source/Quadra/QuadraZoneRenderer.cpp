@@ -3,6 +3,7 @@
 #include "QuadraRoadMesh.h"
 #include "QuadraSimLog.h"
 #include "QuadraWorldVisuals.h"
+#include "Terrain.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
@@ -212,6 +213,29 @@ void AQuadraZoneRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 	const double ChunkM = Visual.RoadChunkM;
 	const double Cell = Zones.GetCellSize();
 
+	const FTerrain& Terrain = Sim.GetTerrain();
+	const bool bRelief = !Terrain.IsFlat();
+	// Menor e maior altura do chão nos cantos de um retângulo girado: a célula e o prédio assentam no mais
+	// baixo e sobem até o mais alto (fica uma base, como fundação, no lado da descida).
+	auto Footing = [&Terrain, bRelief](const FVector2D& Center, const FVector2D& Forward, double Length, double Width, double& OutLow, double& OutHigh)
+	{
+		OutLow = OutHigh = 0.0;
+		if (!bRelief)
+		{
+			return;
+		}
+		const FVector2D Right(-Forward.Y, Forward.X);
+		OutLow = TNumericLimits<double>::Max();
+		OutHigh = TNumericLimits<double>::Lowest();
+		for (const FVector2D& C : { Center + Forward * Length * 0.5 + Right * Width * 0.5, Center + Forward * Length * 0.5 - Right * Width * 0.5,
+			Center - Forward * Length * 0.5 + Right * Width * 0.5, Center - Forward * Length * 0.5 - Right * Width * 0.5, Center })
+		{
+			const double H = Terrain.HeightAt(C);
+			OutLow = FMath::Min(OutLow, H);
+			OutHigh = FMath::Max(OutHigh, H);
+		}
+	};
+
 	TArray<int32> Cells;
 	Zones.QueryCells(QuadraRoadMesh::ChunkBounds(Chunk, ChunkM), Cells);
 	TArray<FTransform> Zoned, Unzoned, Boxes;
@@ -223,7 +247,10 @@ void AQuadraZoneRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 		{
 			continue;
 		}
-		const FTransform Tile = BoxTransform(C.Center, C.Forward, Cell * TileFill, Cell * TileFill, Visual.ZoneTileHeightM, 0.0);
+		double Low, High;
+		Footing(C.Center, C.Forward, Cell * TileFill, Cell * TileFill, Low, High);
+		const double Base = bRelief ? Low - Visual.ZoneTileHeightM : 0.0;
+		const FTransform Tile = BoxTransform(C.Center, C.Forward, Cell * TileFill, Cell * TileFill, High - Base + Visual.ZoneTileHeightM, Base);
 		if (C.Zone == INDEX_NONE)
 		{
 			Unzoned.Add(Tile);
@@ -240,7 +267,13 @@ void AQuadraZoneRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 	for (const int32 Index : ChunkBuildings)
 	{
 		const FBuilding& B = Sim.GetBuildings().Get(Index);
-		Boxes.Add(BoxTransform(B.Center, B.Forward, B.WidthM - Visual.BuildingGapM * 2.0, B.DepthM - Visual.BuildingGapM * 2.0, B.HeightM, Visual.ZoneTileHeightM));
+		const double Length = B.WidthM - Visual.BuildingGapM * 2.0;
+		const double Width = B.DepthM - Visual.BuildingGapM * 2.0;
+		double Low, High;
+		Footing(B.Center, B.Forward, Length, Width, Low, High);
+		const double Bottom = bRelief ? Low - Visual.ZoneTileHeightM : Visual.ZoneTileHeightM;
+		const double Floor = bRelief ? High + Visual.ZoneTileHeightM : Visual.ZoneTileHeightM;
+		Boxes.Add(BoxTransform(B.Center, B.Forward, Length, Width, Floor - Bottom + B.HeightM, Bottom));
 		if (B.IsPublic())
 		{
 			const FLinearColor* Color = Visual.ServiceColors.Find(Sim.GetData().Services.Types[B.PublicType].Id);

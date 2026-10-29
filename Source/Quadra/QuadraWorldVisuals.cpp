@@ -82,7 +82,7 @@ void AQuadraWorldVisuals::ApplyConfig(const FQuadraVisualConfig& Visual, double 
 	const double MapSizeUU = CellSizeM * CellsPerSide * QuadraUnitsPerMeter;
 	const double GroundSizeUU = MapSizeUU * GroundScaleOverMap;
 	Ground->SetWorldScale3D(FVector(GroundSizeUU / QuadraBasicShapeSizeUU, GroundSizeUU / QuadraBasicShapeSizeUU, 1.0));
-	Ground->SetWorldLocation(FVector::ZeroVector);
+	Ground->SetWorldLocation(FVector(0.0, 0.0, GroundHeightM * QuadraUnitsPerMeter));
 
 	if (!GroundMaterial)
 	{
@@ -128,15 +128,24 @@ void AQuadraWorldVisuals::SetOverlay(UTexture* Texture, float Strength, double H
 	GroundMaterial->SetScalarParameterValue(TEXT("MeioOverlay"), HalfExtentUU);
 }
 
-void AQuadraWorldVisuals::ShowCursor(bool bVisible, const FVector2D& CellCenterM, EQuadraTool Tool)
+void AQuadraWorldVisuals::SetGroundHeight(double HeightM)
+{
+	GroundHeightM = HeightM;
+	Ground->SetWorldLocation(FVector(0.0, 0.0, GroundHeightM * QuadraUnitsPerMeter));
+}
+
+void AQuadraWorldVisuals::ShowCursor(bool bVisible, const FVector2D& CellCenterM, double LowM, double HighM, EQuadraTool Tool)
 {
 	Cursor->SetVisibility(bVisible);
 	if (!bVisible)
 	{
 		return;
 	}
-	// O cubo básico tem o centro no meio: sobe meia altura para assentar no chão.
-	Cursor->SetWorldLocation(FVector(CellCenterM.X, CellCenterM.Y, CursorHeightM * 0.5) * QuadraUnitsPerMeter);
+	// O cubo básico tem o centro no meio: vai do chão mais baixo da célula até a altura do cursor acima do mais alto.
+	const double CellUU = CellSizeM * QuadraUnitsPerMeter;
+	const double Tall = HighM - LowM + CursorHeightM;
+	Cursor->SetWorldScale3D(FVector(CellUU / QuadraBasicShapeSizeUU, CellUU / QuadraBasicShapeSizeUU, Tall * QuadraUnitsPerMeter / QuadraBasicShapeSizeUU));
+	Cursor->SetWorldLocation(FVector(CellCenterM.X, CellCenterM.Y, LowM + Tall * 0.5) * QuadraUnitsPerMeter);
 	if (CursorMaterial)
 	{
 		CursorMaterial->SetVectorParameterValue(TEXT("Cor"), CursorColors[static_cast<int32>(Tool)]);

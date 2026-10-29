@@ -1,0 +1,37 @@
+{
+	"relevo": {
+		"altura_max_m": 320,
+		"escala_m": 2600,
+		"oitavas": 5,
+		"persistencia": 0.5,
+		"cristas": 0.5,
+		"queda_para_borda_m": 70
+	},
+	"planalto": {
+		"raio_m": 900,
+		"nivel_percentil_borda": 0.35,
+		"relevo_fracao": 0.05,
+		"domo_m": 8
+	},
+	"erosao": {
+		"gotas": 60000,
+		"passos_por_gota": 40,
+		"erosao": 0.3,
+		"deposito": 0.3,
+		"evaporacao": 0.02,
+		"termica_passadas": 4,
+		"angulo_repouso_graus": 38
+	},
+	"agua": {
+		"rio_vazao_min": 2500,
+		"rio_largura_max_celulas": 3,
+		"rio_profundidade_m": 3,
+		"rio_distancia_centro_min_m": 1100,
+		"lago_profundidade_min_m": 5,
+		"lago_celulas_min": 600
+	},
+	"aptidao": {
+		"umidade_alcance_m": 600,
+		"grade_m": 64
+	}
+}

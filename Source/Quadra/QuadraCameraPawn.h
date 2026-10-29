@@ -66,5 +66,7 @@ private:
 	double DistanceM = 450.0;
 	double TargetDistanceM = 450.0;
 	double PitchDeg = 50.0;
+	/** Altura do pivô: segue o chão embaixo dele, suavizada. */
+	double PivotZ = 0.0;
 	double EffectiveDistanceM = 450.0;
 };

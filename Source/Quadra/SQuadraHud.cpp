@@ -658,17 +658,13 @@ void SQuadraHud::UpdateRuler()
 	{
 		return;
 	}
-	// Metros por pixel no meio da tela: dois raios, 100 px um do outro, até o chão (Z = 0).
+	// Metros por pixel no meio da tela: dois raios, 100 px um do outro, até o relevo.
 	constexpr float ProbePixels = 100.f;
-	auto Ground = [PC](const FVector2D& Screen, FVector& Out)
+	const UQuadraCitySubsystem* CityPtr = City.Get();
+	auto Ground = [PC, CityPtr](const FVector2D& Screen, FVector& Out)
 	{
 		FVector Origin, Dir;
-		if (!PC->DeprojectScreenPositionToWorld(Screen.X, Screen.Y, Origin, Dir) || Dir.Z > -KINDA_SMALL_NUMBER)
-		{
-			return false;
-		}
-		Out = Origin + Dir * (-Origin.Z / Dir.Z);
-		return true;
+		return PC->DeprojectScreenPositionToWorld(Screen.X, Screen.Y, Origin, Dir) && CityPtr->TraceGround(Origin, Dir, Out);
 	};
 	const FVector2D Center(Width * 0.5, Height * 0.5);
 	FVector A, B;
@@ -999,6 +995,11 @@ FText SQuadraHud::MapLegendText() const
 	case EQuadraMap::Garbage: Help = LOCTEXT("AjudaCobertura", "Azul: aonde o serviço chega."); break;
 	case EQuadraMap::Power:
 	case EQuadraMap::Water: Help = LOCTEXT("AjudaRede", "Verde: prédios atendidos. Vermelho: sem."); break;
+	case EQuadraMap::Fertility:
+	case EQuadraMap::Wood:
+	case EQuadraMap::Ore:
+	case EQuadraMap::Oil:
+	case EQuadraMap::Groundwater: Help = LOCTEXT("AjudaRecurso", "Cor forte: o solo tem muito. Sem cor: quase nada."); break;
 	case EQuadraMap::Traffic: Help = LOCTEXT("AjudaTransito", "Ruas pela ocupação: verde livre, vermelho cheia."); break;
 	default: break;
 	}

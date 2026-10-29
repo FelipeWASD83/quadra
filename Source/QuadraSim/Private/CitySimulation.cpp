@@ -14,11 +14,19 @@ namespace
 
 void FCitySimulation::StartNew(const FCityData& InData)
 {
+	StartNewWithSeed(InData, InData.General.Seed);
+}
+
+void FCitySimulation::StartNewWithSeed(const FCityData& InData, int32 Seed)
+{
 	Data = InData;
+	Data.General.Seed = Seed;
+	Terrain.Generate(Data.Terrain, Data.General, Seed);
 	Clock.Configure(Data.General);
 	Clock.ResetProgress();
 	Roads.Reset(Data.Roads.Rules.IndexCellM, Data.Roads.Rules.CurveSampleM);
 	Zones.Reset(Data.General.CellSizeM);
+	Zones.SetTerrain(&Terrain);
 	Buildings.Reset();
 	Money = Data.General.StartMoney;
 	Random.Initialize(Data.General.Seed);
@@ -346,6 +354,7 @@ void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 {
 	Out.Roads.Reset(Data.Roads.Rules.IndexCellM, Data.Roads.Rules.CurveSampleM);
 	Out.Zones.Reset(Data.General.CellSizeM);
+	Out.bTerrain = false;
 	Out.Buildings.Reset();
 	Out.Economy.Reset(Data, Clock.GetDate());
 	Out.Traffic.Reset(Data.General.Seed);
@@ -365,6 +374,17 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	Traffic = MoveTemp(City.Traffic);
 	LandValue = MoveTemp(City.LandValue);
 	Progression = MoveTemp(City.Progression);
+	if (City.bTerrain)
+	{
+		Terrain = MoveTemp(City.Terrain);
+		Terrain.RebuildDerived(Data.Terrain);
+	}
+	else
+	{
+		// Save de antes do relevo: o mapa sai da semente do save.
+		Terrain.Generate(Data.Terrain, Data.General, City.Seed);
+	}
+	Zones.SetTerrain(&Terrain);
 	if (City.bEconomy)
 	{
 		Economy = MoveTemp(City.Economy);

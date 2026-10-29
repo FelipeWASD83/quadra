@@ -8,6 +8,7 @@
 #include "QuadraTrafficRenderer.h"
 #include "QuadraMapRenderer.h"
 #include "QuadraWorldVisuals.h"
+#include "QuadraTerrainRenderer.h"
 #include "QuadraZoneRenderer.h"
 
 AQuadraGameMode::AQuadraGameMode()
@@ -24,6 +25,7 @@ void AQuadraGameMode::BeginPlay()
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	GetWorld()->SpawnActor<AQuadraWorldVisuals>(AQuadraWorldVisuals::StaticClass(), FTransform::Identity, Params);
+	GetWorld()->SpawnActor<AQuadraTerrainRenderer>(AQuadraTerrainRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraRoadRenderer>(AQuadraRoadRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraZoneRenderer>(AQuadraZoneRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraTrafficRenderer>(AQuadraTrafficRenderer::StaticClass(), FTransform::Identity, Params);

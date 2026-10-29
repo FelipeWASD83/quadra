@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "CitySimulation.h"
+#include "RoadProfile.h"
 #include "QuadraConfig.h"
 #include "QuadraGraphics.h"
 #include "QuadraUserSettings.h"
@@ -66,6 +67,12 @@ public:
 	FCitySimulation& GetSim() { return *Sim; }
 	const FCitySimulation& GetSim() const { return *Sim; }
 	const FQuadraPresentationConfig& GetPresentation() const { return Presentation; }
+	/** Altura do chão (ou da água) no ponto, em metros. */
+	double GroundM(const FVector2D& PointM) const;
+	/** Raio da tela até o relevo, em unidades da Unreal (o cursor e a régua usam). */
+	bool TraceGround(const FVector& OriginUU, const FVector& DirectionUU, FVector& OutHitUU) const;
+	/** Altura do tabuleiro ao longo do trecho; calculada na primeira vez e guardada até o grafo ou o relevo mudar. */
+	const FRoadProfile* GetRoadProfile(FRoadEdgeId Edge) const;
 
 	void Enqueue(TUniquePtr<FCityCommand> Command);
 
@@ -178,6 +185,9 @@ private:
 	int32 SettingsTab = 0;
 	FString AppliedCulture;
 	TWeakObjectPtr<AQuadraAudio> Audio;
+	mutable TMap<FRoadEdgeId, FRoadProfile> ProfileCache;
+	mutable int64 ProfileRoadVersion = -1;
+	mutable int64 ProfileTerrainVersion = -1;
 
 	int32 LastRunningSpeed = INDEX_NONE;
 	bool bOverlay = false;

@@ -40,6 +40,7 @@ private:
 	void RebuildChunk(const UQuadraCitySubsystem& City, const FIntPoint& Chunk);
 	UProceduralMeshComponent* MakeMeshComponent(const TCHAR* Prefix);
 	void DrawGraph(const UQuadraCitySubsystem& City) const;
+	const struct FQuadraVisualConfig& Visual() const;
 	/** Mapa de trânsito: repinta os pedaços aos poucos, uns por quadro, a cada tanto. */
 	void UpdateTrafficColors(const UQuadraCitySubsystem& City, float DeltaSeconds);
 
@@ -53,6 +54,7 @@ private:
 	TObjectPtr<UMaterialInterface> Material;
 
 	int64 SeenVersion = -1;
+	int64 SeenTerrainVersion = -1;
 	double SeenChunkM = 0.0;
 	double LastRebuildMs = 0.0;
 	int32 LastRebuiltChunks = 0;

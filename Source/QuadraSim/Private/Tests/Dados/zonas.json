@@ -1,5 +1,6 @@
 {
 	"profundidade_max_celulas": 4,
+	"inclinacao_max_graus": 10,
 	"zonas": [
 		{
 			"id": "residencial",

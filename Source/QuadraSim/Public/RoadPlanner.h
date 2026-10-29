@@ -1,6 +1,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+
+class FTerrain;
 #include "CityData.h"
 #include "RoadGraph.h"
 
@@ -60,6 +62,8 @@ struct FRoadPlan
 	TArray<FVector2D> Points;
 	double Length = 0.0;
 	int64 Cost = 0;
+	/** Metros de ponte (sobre água ou vale); já entram no custo. */
+	double BridgeLengthM = 0.0;
 	TArray<FRoadWaypoint> Waypoints;
 };
 
@@ -73,7 +77,8 @@ class QUADRASIM_API FRoadPlanner
 public:
 	/** Encaixa um ponto: nó perto, depois trecho perto, depois a grade. */
 	static FRoadAnchor Snap(const FRoadGraph& Graph, const FCityData& Data, const FVector2D& Point);
-	static FRoadPlan Plan(const FRoadGraph& Graph, const FCityData& Data, const FRoadRequest& Request);
+	/** Terrain nulo ou plano: estrada no plano, como antes do M7. */
+	static FRoadPlan Plan(const FRoadGraph& Graph, const FCityData& Data, const FRoadRequest& Request, const FTerrain* Terrain = nullptr);
 	/** Aplica um plano válido feito sobre o mesmo estado do grafo. */
 	static void Apply(FRoadGraph& Graph, const FRoadPlan& ToApply);
 	static int64 CostOf(const FRoadType& Type, double LengthM);

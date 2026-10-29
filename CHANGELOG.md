@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.0 (29/10/2026)
+
+**Novo**
+- Terreno de verdade: cada cidade nova nasce num mapa diferente, com morros, vales, rios e lagos. O centro é sempre um planalto seco e quase plano para começar. Salvar guarda o mapa inteiro.
+- Estradas sobem e descem o relevo. Morro íngreme demais para o tipo de via é recusado na prévia com o motivo (a rua aceita até 10% de rampa, a avenida 7%).
+- Pontes automáticas sobre rio, lago e vale fundo, com pilares. Custam bem mais por metro, e a prévia mostra quantos metros de ponte a estrada vai ter.
+- Onde a estrada passa acima do chão aparece o aterro com parede.
+- Água com cor mais escura no fundo, ondas e espuma na margem.
+- Cinco mapas novos no M: fertilidade, madeira, minério, petróleo e água subterrânea, para escolher onde a cidade cresce.
+
+**Mudou**
+- Lote íngreme demais ou na água não aparece; prédio em declive ganha base do lado da descida.
+- A câmera acompanha a altura do chão e não entra nos morros.
+- O cursor e a régua de escala medem no relevo.
+
 ## 1.9.0 (29/10/2026)
 
 **Novo**

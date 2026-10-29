@@ -235,7 +235,8 @@ void UQuadraCitySubsystem::NewGame()
 		return;
 	}
 	const FCityData Data = Sim->GetData();
-	Sim->StartNew(Data);
+	// Cada cidade nova do menu tem um mapa novo; os roteiros de teste usam a semente fixa do geral.json.
+	Sim->StartNewWithSeed(Data, FMath::Rand());
 	// Partida nova começa na velocidade inicial do geral.json, não na de antes do menu.
 	SpeedBeforeMenu = Sim->GetClock().GetSpeedIndex();
 	UE_LOG(LogCity, Log, TEXT("Partida nova pelo menu"));
@@ -598,6 +599,65 @@ FString UQuadraCitySubsystem::SaveDirectory()
 FString UQuadraCitySubsystem::GameVersion()
 {
 	return GetDefault<UGeneralProjectSettings>()->ProjectVersion;
+}
+
+double UQuadraCitySubsystem::GroundM(const FVector2D& PointM) const
+{
+	return Sim ? Sim->GetTerrain().SurfaceAt(PointM) : 0.0;
+}
+
+bool UQuadraCitySubsystem::TraceGround(const FVector& OriginUU, const FVector& DirectionUU, FVector& OutHitUU) const
+{
+	// Mais longe que isto o raio passa por cima da borda do mapa e não acha nada útil.
+	constexpr double MaxTraceM = 40000.0;
+	const FTerrain* Terrain = Sim ? &Sim->GetTerrain() : nullptr;
+	if (!Terrain || !Terrain->IsReady() || Terrain->IsFlat())
+	{
+		if (DirectionUU.Z > -KINDA_SMALL_NUMBER)
+		{
+			return false;
+		}
+		OutHitUU = OriginUU + DirectionUU * (-OriginUU.Z / DirectionUU.Z);
+		return true;
+	}
+	FVector HitM;
+	if (!Terrain->Raycast(OriginUU / QuadraUnitsPerMeter, DirectionUU, MaxTraceM, HitM))
+	{
+		return false;
+	}
+	OutHitUU = HitM * QuadraUnitsPerMeter;
+	return true;
+}
+
+const FRoadProfile* UQuadraCitySubsystem::GetRoadProfile(FRoadEdgeId EdgeId) const
+{
+	if (!Sim)
+	{
+		return nullptr;
+	}
+	const FRoadGraph& Roads = Sim->GetRoads();
+	const FTerrain& Terrain = Sim->GetTerrain();
+	if (Roads.GetVersion() != ProfileRoadVersion || Terrain.GetVersion() != ProfileTerrainVersion)
+	{
+		ProfileCache.Reset();
+		ProfileRoadVersion = Roads.GetVersion();
+		ProfileTerrainVersion = Terrain.GetVersion();
+	}
+	if (const FRoadProfile* Found = ProfileCache.Find(EdgeId))
+	{
+		return Found;
+	}
+	if (!Roads.IsAlive(EdgeId))
+	{
+		return nullptr;
+	}
+	const FRoadEdge& Edge = Roads.GetEdge(EdgeId);
+	const FRoadsConfig& Config = Sim->GetData().Roads;
+	if (!Config.Types.IsValidIndex(Edge.Type))
+	{
+		return nullptr;
+	}
+	return &ProfileCache.Add(EdgeId, FRoadProfile::Build(Edge.Points, Terrain, Config.Rules, Config.Types[Edge.Type]));
 }
 
 #undef LOCTEXT_NAMESPACE

@@ -8,7 +8,8 @@
 const TCHAR* QuadraMapId(EQuadraMap Map)
 {
 	static const TCHAR* Ids[QuadraMapCount] = { TEXT("nenhum"), TEXT("valor"), TEXT("poluicao"), TEXT("policia"), TEXT("bombeiro"),
-		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("trafego") };
+		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("fertilidade"), TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"),
+		TEXT("agua_subterranea"), TEXT("trafego") };
 	return Ids[static_cast<int32>(Map)];
 }
 
@@ -24,6 +25,11 @@ FText QuadraMapName(EQuadraMap Map)
 	case EQuadraMap::Garbage: return LOCTEXT("MapaLixo", "Coleta de lixo");
 	case EQuadraMap::Power: return LOCTEXT("MapaEnergia", "Energia");
 	case EQuadraMap::Water: return LOCTEXT("MapaAgua", "Água");
+	case EQuadraMap::Fertility: return LOCTEXT("MapaFertilidade", "Fertilidade");
+	case EQuadraMap::Wood: return LOCTEXT("MapaMadeira", "Madeira");
+	case EQuadraMap::Ore: return LOCTEXT("MapaMinerio", "Minério");
+	case EQuadraMap::Oil: return LOCTEXT("MapaPetroleo", "Petróleo");
+	case EQuadraMap::Groundwater: return LOCTEXT("MapaAguaSubterranea", "Água subterrânea");
 	case EQuadraMap::Traffic: return LOCTEXT("MapaTransito", "Trânsito");
 	default: return LOCTEXT("MapaNenhum", "Nenhum");
 	}
@@ -372,7 +378,7 @@ namespace
 
 	void ReadVisual(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraVisualConfig& C)
 	{
-		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("servicos"), TEXT("veiculos"), TEXT("mapas"), TEXT("cursor"), TEXT("hud") });
+		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("terreno"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("servicos"), TEXT("veiculos"), TEXT("mapas"), TEXT("cursor"), TEXT("hud") });
 
 		TSharedPtr<FJsonObject> Ground;
 		if (R.Object(Root, TEXT(""), TEXT("chao"), Ground))
@@ -402,7 +408,7 @@ namespace
 		{
 			const FString P = TEXT("estradas");
 			R.OnlyFields(Roads, P, { TEXT("tipos"), TEXT("linha"), TEXT("largura_linha_m"), TEXT("previa_ok"), TEXT("previa_erro"),
-				TEXT("demolir"), TEXT("altura_m"), TEXT("pedaco_m") });
+				TEXT("demolir"), TEXT("altura_m"), TEXT("pedaco_m"), TEXT("ponte"), TEXT("aterro"), TEXT("ponte_espessura_m"), TEXT("pilar_cada_m"), TEXT("pilar_largura_m") });
 			TSharedPtr<FJsonObject> Types;
 			if (R.Object(Roads, P, TEXT("tipos"), Types))
 			{
@@ -423,6 +429,38 @@ namespace
 			R.Color(Roads, P, TEXT("demolir"), C.DemolishHighlight);
 			R.Number(Roads, P, TEXT("altura_m"), 0.005, 1.0, C.RoadHeightM);
 			R.Number(Roads, P, TEXT("pedaco_m"), 32.0, 2048.0, C.RoadChunkM);
+			R.Color(Roads, P, TEXT("ponte"), C.BridgeColor);
+			R.Color(Roads, P, TEXT("aterro"), C.EmbankmentColor);
+			R.Number(Roads, P, TEXT("ponte_espessura_m"), 0.2, 10.0, C.BridgeThicknessM);
+			R.Number(Roads, P, TEXT("pilar_cada_m"), 4.0, 400.0, C.PillarEveryM);
+			R.Number(Roads, P, TEXT("pilar_largura_m"), 0.2, 20.0, C.PillarWidthM);
+		}
+
+		TSharedPtr<FJsonObject> Terrain;
+		if (R.Object(Root, TEXT(""), TEXT("terreno"), Terrain))
+		{
+			const FString P = TEXT("terreno");
+			R.OnlyFields(Terrain, P, { TEXT("grama"), TEXT("grama_umida"), TEXT("grama_seca"), TEXT("terra"), TEXT("rocha"), TEXT("areia"), TEXT("borda"),
+				TEXT("terra_inclinacao_graus"), TEXT("rocha_inclinacao_graus"), TEXT("areia_acima_da_agua_m"), TEXT("variacao"), TEXT("pedaco_celulas"),
+				TEXT("forca_grade"), TEXT("borda_profundidade_m"), TEXT("agua_rasa"), TEXT("agua_funda"),
+				TEXT("agua_funda_m") });
+			R.Color(Terrain, P, TEXT("grama"), C.TerrainGrass);
+			R.Color(Terrain, P, TEXT("grama_umida"), C.TerrainLush);
+			R.Color(Terrain, P, TEXT("grama_seca"), C.TerrainDry);
+			R.Color(Terrain, P, TEXT("terra"), C.TerrainDirt);
+			R.Color(Terrain, P, TEXT("rocha"), C.TerrainRock);
+			R.Color(Terrain, P, TEXT("areia"), C.TerrainSand);
+			R.Color(Terrain, P, TEXT("borda"), C.TerrainEdge);
+			R.Number(Terrain, P, TEXT("terra_inclinacao_graus"), 0.0, 89.0, C.DirtSlopeDeg);
+			R.Number(Terrain, P, TEXT("rocha_inclinacao_graus"), 0.0, 89.0, C.RockSlopeDeg);
+			R.Number(Terrain, P, TEXT("areia_acima_da_agua_m"), 0.0, 50.0, C.SandAboveWaterM);
+			R.Number(Terrain, P, TEXT("variacao"), 0.0, 0.5, C.TerrainVariation);
+			R.Integer32(Terrain, P, TEXT("pedaco_celulas"), 8, 256, C.TerrainChunkCells);
+			R.Number(Terrain, P, TEXT("forca_grade"), 0.0, 1.0, C.GridStrength);
+			R.Number(Terrain, P, TEXT("borda_profundidade_m"), 1.0, 500.0, C.EdgeDepthM);
+			R.Color(Terrain, P, TEXT("agua_rasa"), C.WaterShallow);
+			R.Color(Terrain, P, TEXT("agua_funda"), C.WaterDeep);
+			R.Number(Terrain, P, TEXT("agua_funda_m"), 0.1, 100.0, C.WaterDeepM);
 		}
 
 		TSharedPtr<FJsonObject> Zones;
@@ -509,9 +547,20 @@ namespace
 		if (R.Object(Root, TEXT(""), TEXT("mapas"), Maps))
 		{
 			const FString P = TEXT("mapas");
-			R.OnlyFields(Maps, P, { TEXT("forca"), TEXT("valor"), TEXT("poluicao"), TEXT("poluicao_maxima"), TEXT("cobertura"), TEXT("energia_agua"), TEXT("trafego") });
+			R.OnlyFields(Maps, P, { TEXT("forca"), TEXT("valor"), TEXT("poluicao"), TEXT("poluicao_maxima"), TEXT("cobertura"), TEXT("energia_agua"), TEXT("trafego"), TEXT("recursos") });
 			R.Number(Maps, P, TEXT("forca"), 0.0, 1.0, C.MapStrength);
 			R.Number(Maps, P, TEXT("poluicao_maxima"), 0.01, 100000.0, C.PollutionScale);
+			TSharedPtr<FJsonObject> Resources;
+			if (R.Object(Maps, P, TEXT("recursos"), Resources))
+			{
+				const FString RP = TEXT("mapas.recursos");
+				R.OnlyFields(Resources, RP, { TEXT("fertilidade"), TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"), TEXT("agua_subterranea") });
+				const TCHAR* Ids[] = { TEXT("fertilidade"), TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"), TEXT("agua_subterranea") };
+				for (int32 i = 0; i < UE_ARRAY_COUNT(Ids); ++i)
+				{
+					R.Color(Resources, RP, Ids[i], C.ResourceColors[i]);
+				}
+			}
 			R.Color(Maps, P, TEXT("cobertura"), C.CoverageColor);
 			auto ReadRamp = [&R, &Maps](const TCHAR* Field, FQuadraRamp& Out)
 			{

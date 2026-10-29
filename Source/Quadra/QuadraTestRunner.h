@@ -39,6 +39,9 @@ private:
 	void TickProgression();
 	void TickMenus();
 	void TickLanguages();
+	void TickTerrain();
+	/** Acha um rio fora do planalto e uma estrada que o atravessa com ponte (a primeira que o planejador aceita). */
+	bool FindBridgeSite(FVector2D& OutFrom, FVector2D& OutTo) const;
 	/** Textos da tela mais largos que o espaço deles (cortados), em toda a árvore de widgets visível. */
 	void FindOverflow(const TSharedPtr<SWidget>& Root, TArray<FString>& Out) const;
 	/** Põe um prédio público no primeiro lugar livre perto do alvo (procura com a mesma conta do comando). */
@@ -83,4 +86,8 @@ private:
 	int32 LanguageStep = 0;
 	double LanguageStepAt = 0.0;
 	int32 OverflowTotal = 0;
+	FVector2D BridgeFrom = FVector2D::ZeroVector;
+	FVector2D BridgeTo = FVector2D::ZeroVector;
+	FVector2D HillM = FVector2D::ZeroVector;
+	bool bBridgeFound = false;
 };

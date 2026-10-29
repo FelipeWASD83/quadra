@@ -1,5 +1,6 @@
 #include "QuadraMapRenderer.h"
 #include "QuadraCitySubsystem.h"
+#include "QuadraTerrainRenderer.h"
 #include "QuadraWorldVisuals.h"
 #include "QuadraZoneRenderer.h"
 #include "EngineUtils.h"
@@ -43,16 +44,23 @@ void AQuadraMapRenderer::Tick(float DeltaSeconds)
 	const EQuadraMap Map = City->GetMapMode();
 	const bool bShow = Map != EQuadraMap::None && Map != EQuadraMap::Traffic;
 	const FLandValueGrid& Grid = City->GetSim().GetLandValue();
-	if (bShow && (Map != SeenMap || Grid.GetVersion() != SeenVersion || !Texture || Size != Grid.GetSize()))
+	const int64 TerrainVersion = City->GetSim().GetTerrain().GetVersion();
+	if (bShow && (Map != SeenMap || Grid.GetVersion() != SeenVersion || TerrainVersion != SeenTerrainVersion || !Texture || Size != Grid.GetSize()))
 	{
 		Rebuild(*City, Map);
 		SeenMap = Map;
 		SeenVersion = Grid.GetVersion();
+		SeenTerrainVersion = TerrainVersion;
 	}
 	if (bShow != bWasShowing || bShow)
 	{
 		const double HalfExtentUU = Grid.GetSize() * Grid.GetCellM() * 0.5 * QuadraUnitsPerMeter;
-		Visuals->SetOverlay(Texture, bShow ? static_cast<float>(City->GetPresentation().Visual.MapStrength) : 0.f, HalfExtentUU);
+		const float Strength = bShow ? static_cast<float>(City->GetPresentation().Visual.MapStrength) : 0.f;
+		Visuals->SetOverlay(Texture, Strength, HalfExtentUU);
+		for (TActorIterator<AQuadraTerrainRenderer> It(GetWorld()); It; ++It)
+		{
+			It->SetOverlay(Texture, Strength, HalfExtentUU);
+		}
 		if (Zones)
 		{
 			Zones->SetShowZoned(!bShow);
@@ -126,6 +134,21 @@ void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Ma
 			const float Share = Map == EQuadraMap::Power ? Grid.GetPowerShare(Cell) : Grid.GetWaterShare(Cell);
 			Color = Visual.UtilityRamp.Eval(FMath::Max(0.f, Share));
 			Color.A = Share < 0.f ? 0.f : 1.f;
+			break;
+		}
+		case EQuadraMap::Fertility:
+		case EQuadraMap::Wood:
+		case EQuadraMap::Ore:
+		case EQuadraMap::Oil:
+		case EQuadraMap::Groundwater:
+		{
+			// O mapa inteiro, não só onde tem lote: é para escolher onde a cidade cresce.
+			const int32 Resource = static_cast<int32>(Map) - static_cast<int32>(EQuadraMap::Fertility);
+			const double Half = Size * Grid.GetCellM() * 0.5;
+			const FVector2D Center(((Cell % Size) + 0.5) * Grid.GetCellM() - Half, ((Cell / Size) + 0.5) * Grid.GetCellM() - Half);
+			const double Amount = City.GetSim().GetTerrain().ResourceAt(static_cast<EResource>(Resource), Center);
+			Color = Visual.ResourceColors[Resource];
+			Color.A = Amount < 0.05 ? 0.f : static_cast<float>(FMath::Lerp(0.25, 1.0, Amount));
 			break;
 		}
 		default:

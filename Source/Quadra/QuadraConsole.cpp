@@ -206,7 +206,7 @@ namespace
 			Request.bCurved = true;
 			Request.Control = FVector2D(Control[0], Control[1]);
 		}
-		const FRoadPlan Plan = FRoadPlanner::Plan(City->GetSim().GetRoads(), City->GetSim().GetData(), Request);
+		const FRoadPlan Plan = FRoadPlanner::Plan(City->GetSim().GetRoads(), City->GetSim().GetData(), Request, &City->GetSim().GetTerrain());
 		Report(Plan.bOk, Plan.bOk
 			? FString::Printf(TEXT("quadra.Estrada: %.0f m, custo %lld, %d trecho(s); na fila"), Plan.Length, Plan.Cost, Plan.Waypoints.Num() - 1)
 			: FString::Printf(TEXT("quadra.Estrada: recusada, %s"), *Plan.Reason.ToString()));

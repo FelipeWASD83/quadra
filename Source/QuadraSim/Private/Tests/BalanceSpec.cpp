@@ -32,8 +32,13 @@ void FQuadraBalanceSpec::Define()
 		City.StartNew(Data);
 		const int64 StartMoney = City.GetMoney();
 		int32 Rejected = 0;
-		auto Run = [&City, &Rejected](TUniquePtr<FCityCommand> Command)
+		auto Run = [this, &City, &Rejected](TUniquePtr<FCityCommand> Command)
 		{
+			const FCommandResult Check = Command->Validate(City);
+			if (!Check.bOk)
+			{
+				AddInfo(FString::Printf(TEXT("recusado: %s, %s"), *Command->Describe(), *Check.Reason.ToString()));
+			}
 			const int64 Before = City.GetRejectedCount();
 			City.Enqueue(MoveTemp(Command));
 			City.ApplyPendingCommands();

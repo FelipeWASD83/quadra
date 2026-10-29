@@ -1,4 +1,5 @@
 #include "ZoneGrid.h"
+#include "Terrain.h"
 #include "CityData.h"
 #include "RoadGeometry.h"
 #include "QuadraSimLog.h"
@@ -269,7 +270,7 @@ void FZoneGrid::BuildStrip(FRoadEdgeId EdgeId, const FRoadGraph& Roads, const FC
 				const double Reach = CellSizeM * 0.71;
 				const bool bInsideMap = FMath::Abs(Cell.Center.X) + Reach <= MapHalf && FMath::Abs(Cell.Center.Y) + Reach <= MapHalf;
 				// A profundidade é contínua: se esta não cabe, as de trás também não.
-				if (!bInsideMap || OverlapsRoad(Cell, Roads, Data) || OverlapsCell(Cell))
+				if (!bInsideMap || !FitsTerrain(Cell, Data) || OverlapsRoad(Cell, Roads, Data) || OverlapsCell(Cell))
 				{
 					break;
 				}
@@ -297,6 +298,36 @@ void FZoneGrid::BuildStrip(FRoadEdgeId EdgeId, const FRoadGraph& Roads, const FC
 			}
 		}
 	}
+}
+
+bool FZoneGrid::FitsTerrain(const FZoneCell& Cell, const FCityData& Data) const
+{
+	if (!Terrain || !Terrain->IsReady() || Terrain->IsFlat())
+	{
+		return true;
+	}
+	// Quatro cantos da célula girada: nenhum na água, e a maior diferença de altura dentro da inclinação.
+	const double Half = CellSizeM * 0.5;
+	const FVector2D Corners[4] = {
+		Cell.Center + Cell.Forward * Half + Cell.Right * Half, Cell.Center + Cell.Forward * Half - Cell.Right * Half,
+		Cell.Center - Cell.Forward * Half + Cell.Right * Half, Cell.Center - Cell.Forward * Half - Cell.Right * Half };
+	double Low = TNumericLimits<double>::Max(), High = TNumericLimits<double>::Lowest();
+	for (const FVector2D& C : Corners)
+	{
+		if (Terrain->IsWaterAt(C))
+		{
+			return false;
+		}
+		const double H = Terrain->HeightAt(C);
+		Low = FMath::Min(Low, H);
+		High = FMath::Max(High, H);
+	}
+	if (Terrain->IsWaterAt(Cell.Center))
+	{
+		return false;
+	}
+	const double SlopeDeg = FMath::RadiansToDegrees(FMath::Atan((High - Low) / CellSizeM));
+	return SlopeDeg <= Data.Zones.MaxSlopeDeg;
 }
 
 bool FZoneGrid::OverlapsRoad(const FZoneCell& Cell, const FRoadGraph& Roads, const FCityData& Data) const
@@ -442,6 +473,10 @@ TArray<FString> FZoneGrid::Validate(const FRoadGraph& Roads, const FCityData& Da
 		if (OverlapsRoad(Cell, Roads, Data))
 		{
 			Problems.Add(FString::Printf(TEXT("célula %d em cima de estrada (%.1f, %.1f)"), Index, Cell.Center.X, Cell.Center.Y));
+		}
+		if (!FitsTerrain(Cell, Data))
+		{
+			Problems.Add(FString::Printf(TEXT("célula %d na água ou íngreme demais (%.1f, %.1f)"), Index, Cell.Center.X, Cell.Center.Y));
 		}
 		if (OverlapsCell(Cell, Index))
 		{

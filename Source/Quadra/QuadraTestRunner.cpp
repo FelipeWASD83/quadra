@@ -14,7 +14,10 @@
 #include "QuadraUserSettings.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Internationalization/Culture.h"
+#include "QuadraTerrainRenderer.h"
 #include "RoadCommands.h"
+#include "RoadPlanner.h"
+#include "RoadProfile.h"
 #include "ServiceCommands.h"
 #include "EngineUtils.h"
 #include "QuadraSimLog.h"
@@ -113,9 +116,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickLanguages();
 	}
+	else if (Scene == TEXT("terreno"))
+	{
+		TickTerrain();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -543,6 +550,157 @@ void AQuadraTestRunner::TickCamera()
 		++Phase;
 	}
 	if (At(7, 6.0)) { Quit(); ++Phase; }
+}
+
+bool AQuadraTestRunner::FindBridgeSite(FVector2D& OutFrom, FVector2D& OutTo) const
+{
+	const UQuadraCitySubsystem* CitySubsystem = City();
+	const FCitySimulation& Sim = CitySubsystem->GetSim();
+	const FTerrain& Terrain = Sim.GetTerrain();
+	const int32 Cells = Terrain.GetCellsPerSide();
+	// Células de rio da mais perto do centro para a mais longe; em cada uma, oito direções e três comprimentos.
+	TArray<FIntPoint> Rivers;
+	for (int32 Y = 0; Y < Cells; ++Y)
+	{
+		for (int32 X = 0; X < Cells; ++X)
+		{
+			if (Terrain.GetWaterKinds()[Y * Cells + X] == static_cast<uint8>(EWaterKind::River))
+			{
+				Rivers.Add(FIntPoint(X, Y));
+			}
+		}
+	}
+	Rivers.Sort([&Terrain](const FIntPoint& L, const FIntPoint& R) { return Terrain.CellCenter(L.X, L.Y).SizeSquared() < Terrain.CellCenter(R.X, R.Y).SizeSquared(); });
+	for (int32 i = 0; i < Rivers.Num() && i < 4000; i += 40)
+	{
+		const FVector2D Center = Terrain.CellCenter(Rivers[i].X, Rivers[i].Y);
+		for (const double Reach : { 64.0, 96.0, 128.0 })
+		{
+			for (int32 Angle = 0; Angle < 180; Angle += 22)
+			{
+				const FVector2D Dir(FMath::Cos(FMath::DegreesToRadians(Angle)), FMath::Sin(FMath::DegreesToRadians(Angle)));
+				FRoadRequest Request;
+				Request.From = Center - Dir * Reach;
+				Request.To = Center + Dir * Reach;
+				const FRoadPlan Plan = FRoadPlanner::Plan(Sim.GetRoads(), Sim.GetData(), Request, &Terrain);
+				if (Plan.bOk && Plan.BridgeLengthM > 0.0)
+				{
+					OutFrom = Request.From;
+					OutTo = Request.To;
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+void AQuadraTestRunner::TickTerrain()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	AQuadraPlayerController* PC = Controller();
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (!Pawn || !PC || !CitySubsystem || !CitySubsystem->IsReady())
+	{
+		return;
+	}
+	const FCitySimulation& Sim = CitySubsystem->GetSim();
+	const FTerrain& Terrain = Sim.GetTerrain();
+	const FVector2D BridgeMid = (BridgeFrom + BridgeTo) * 0.5;
+
+	if (At(0, 1.0))
+	{
+		Check(!Terrain.IsFlat(), TEXT("o mapa do jogo tem relevo"));
+		// Bairro no planalto do meio, como o primeiro de quem joga.
+		Console(TEXT("quadra.Dinheiro 10000000"));
+		Console(TEXT("quadra.Estrada -240 -160 240 -160"));
+		Console(TEXT("quadra.Estrada -240 0 240 0"));
+		Console(TEXT("quadra.Estrada -240 160 240 160"));
+		Console(TEXT("quadra.Estrada -160 -240 -160 240"));
+		Console(TEXT("quadra.Estrada 0 -240 0 240"));
+		Console(TEXT("quadra.Estrada 160 -240 160 240"));
+		bBridgeFound = FindBridgeSite(BridgeFrom, BridgeTo);
+		Check(bBridgeFound, TEXT("achou um rio para atravessar com ponte"));
+		if (bBridgeFound)
+		{
+			FRoadRequest Request;
+			Request.From = BridgeFrom;
+			Request.To = BridgeTo;
+			CitySubsystem->Enqueue(MakeUnique<FCmdBuildRoad>(Request));
+		}
+		// O ponto mais alto até 2 km do centro: a câmera rasante tem de parar acima dele.
+		double Best = TNumericLimits<double>::Lowest();
+		for (double Y = -2000.0; Y <= 2000.0; Y += 32.0)
+		{
+			for (double X = -2000.0; X <= 2000.0; X += 32.0)
+			{
+				const double H = Terrain.HeightAt(FVector2D(X, Y));
+				if (H > Best)
+				{
+					Best = H;
+					HillM = FVector2D(X, Y);
+				}
+			}
+		}
+		Pawn->SetView(FVector2D(0.0, 0.0), 35.0, 520.0);
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		Console(TEXT("quadra.Zona residencial -250 -250 0 250"));
+		Console(TEXT("quadra.Zona comercial 0 -250 250 0"));
+		Console(TEXT("quadra.Zona industrial 0 0 250 250"));
+		Console(TEXT("quadra.CrescerPredios 400"));
+		++Phase;
+	}
+	if (At(2, 2.4))
+	{
+		CheckGraph(TEXT("bairro no planalto e ponte"));
+		Check(Sim.GetBuildings().Num() > 20, FString::Printf(TEXT("prédios no planalto (%d)"), Sim.GetBuildings().Num()));
+		const FRoadGraph& Roads = Sim.GetRoads();
+		double Along = 0.0;
+		const FRoadEdgeId Edge = bBridgeFound ? Roads.FindNearestEdge(BridgeMid, 20.0, &Along) : FRoadEdgeId();
+		const FRoadProfile* Profile = Edge.IsSet() ? CitySubsystem->GetRoadProfile(Edge) : nullptr;
+		Check(Profile && Profile->BridgeLengthM > 0.0, FString::Printf(TEXT("a estrada sobre o rio é ponte (%.0f m)"), Profile ? Profile->BridgeLengthM : 0.0));
+		int32 Chunks = 0, Triangles = 0;
+		for (TActorIterator<AQuadraTerrainRenderer> It(GetWorld()); It; ++It)
+		{
+			Chunks = It->GetChunkCount();
+			Triangles = It->GetTriangleCount();
+		}
+		Check(Chunks > 0 && Triangles > 0, FString::Printf(TEXT("relevo desenhado (%d pedaços, %d triângulos)"), Chunks, Triangles));
+		++Phase;
+	}
+	if (At(3, 2.6)) { Photo(TEXT("planalto")); ++Phase; }
+	if (At(4, 2.8))
+	{
+		const FVector2D Along = (BridgeTo - BridgeFrom).GetSafeNormal();
+		Pawn->SetView(BridgeMid, FMath::RadiansToDegrees(FMath::Atan2(Along.Y, Along.X)) + 70.0, 220.0);
+		Pawn->SetPitch(28.0);
+		++Phase;
+	}
+	if (At(5, 3.8)) { Photo(TEXT("ponte")); ++Phase; }
+	if (At(6, 4.0)) { Pawn->SetView(FVector2D(0.0, 0.0), 30.0, 6000.0); Pawn->SetPitch(50.0); ++Phase; }
+	if (At(7, 5.0)) { Photo(TEXT("relevo-longe")); ++Phase; }
+	if (At(8, 5.2)) { CitySubsystem->SetMapMode(EQuadraMap::Fertility); ++Phase; }
+	if (At(9, 6.0)) { Photo(TEXT("aptidao-fertilidade")); CitySubsystem->SetMapMode(EQuadraMap::None); ++Phase; }
+	if (At(10, 6.2))
+	{
+		Pawn->SetView(HillM, 45.0, 60.0);
+		Pawn->SetPitch(0.0);
+		++Phase;
+	}
+	if (At(11, 7.2))
+	{
+		Photo(TEXT("morro"));
+		const FQuadraCameraConfig& Config = CitySubsystem->GetPresentation().Camera;
+		Check(Pawn->GetClearanceM() >= Config.GroundClearanceM - 0.01, FString::Printf(TEXT("câmera rasante acima do morro (%.2f m, folga %.1f)"), Pawn->GetClearanceM(), Config.GroundClearanceM));
+		Pawn->SetView(BridgeMid + (BridgeTo - BridgeFrom).GetSafeNormal() * 30.0, 10.0, 90.0);
+		Pawn->SetPitch(35.0);
+		++Phase;
+	}
+	if (At(12, 8.2)) { Photo(TEXT("margem")); ++Phase; }
+	if (At(13, 8.6)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::Console(const TCHAR* Command) const

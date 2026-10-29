@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Terrain.h"
 
 struct FSpeedDef
 {
@@ -38,6 +39,8 @@ struct FRoadType
 	double SpeedKmh = 40.0;
 	double CostPerM = 0.0;
 	double UpkeepPerMMonth = 0.0;
+	/** Rampa máxima (subida por metro andado). */
+	double MaxGrade = 0.1;
 };
 
 /** Regras de colocação do estradas.json. */
@@ -54,6 +57,21 @@ struct FRoadRules
 	double DemolishRefund = 0.5;
 	double CurveSampleM = 4.0;
 	double IndexCellM = 64.0;
+
+	/** Estrada no relevo (estradas.json, "relevo"). */
+	double ProfileSampleM = 4.0;
+	double ProfileSmoothM = 24.0;
+	/** Estrada mais alta que o chão além disto vira ponte (viaduto). */
+	double MaxFillM = 2.5;
+	/** Chão mais alto que a estrada além disto: a encosta é íngreme demais (sem túnel). */
+	double MaxCutM = 3.0;
+	double BridgeWaterClearanceM = 4.0;
+	/** Custo da ponte por metro = custo da estrada por metro vezes isto. */
+	double BridgeCostFactor = 6.0;
+	double BridgeMaxLengthM = 400.0;
+	double BridgeMaxHeightM = 40.0;
+	/** Raio do platô do cruzamento: o nó fica na altura do ponto mais alto dentro dele. */
+	double NodePadM = 7.0;
 };
 
 /** Data/estradas.json */
@@ -100,6 +118,8 @@ struct FZoneType
 struct FZonesConfig
 {
 	int32 MaxDepthCells = 4;
+	/** Célula mais inclinada que isto não nasce (prédio abaixo disto ganha fundação). */
+	double MaxSlopeDeg = 10.0;
 	TArray<FZoneType> Types;
 
 	int32 FindType(const FString& Id) const
@@ -304,6 +324,7 @@ struct QUADRASIM_API FCityData
 	FTrafficConfig Traffic;
 	FProgressionConfig Progression;
 	FLandValueConfig LandValue;
+	FTerrainConfig Terrain;
 
 	/** Carrega os JSON da simulação de uma pasta. Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors);

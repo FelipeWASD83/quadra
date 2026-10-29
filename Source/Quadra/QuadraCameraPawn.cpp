@@ -1,5 +1,7 @@
 #include "QuadraCameraPawn.h"
+#include "QuadraCitySubsystem.h"
 #include "Camera/CameraComponent.h"
+#include "Engine/World.h"
 
 AQuadraCameraPawn::AQuadraCameraPawn()
 {
@@ -37,6 +39,7 @@ void AQuadraCameraPawn::Tick(float DeltaTime)
 	// Zoom suave em escala logarítmica: cada degrau leva o mesmo tempo perto ou longe.
 	const double Blend = 1.0 - FMath::Exp(-Config.ZoomSmoothing * DeltaTime);
 	DistanceM = FMath::Exp(FMath::Lerp(FMath::Loge(DistanceM), FMath::Loge(TargetDistanceM), Blend));
+	PivotZ = FMath::Lerp(PivotZ, GroundHeightM(PivotM), Blend);
 	UpdateTransform();
 }
 
@@ -84,12 +87,15 @@ void AQuadraCameraPawn::SetView(const FVector2D& InPivotM, double InYawDeg, doub
 	YawDeg = FRotator::NormalizeAxis(InYawDeg);
 	TargetDistanceM = FMath::Clamp(InDistanceM, Config.MinDistanceM, Config.MaxDistanceM);
 	DistanceM = TargetDistanceM;
+	PivotZ = GroundHeightM(PivotM);
 	UpdateTransform();
 }
 
 double AQuadraCameraPawn::GroundHeightM(const FVector2D& PointM) const
 {
-	return 0.0;
+	const UWorld* World = GetWorld();
+	const UQuadraCitySubsystem* City = World ? World->GetSubsystem<UQuadraCitySubsystem>() : nullptr;
+	return City && City->IsReady() ? City->GroundM(PointM) : 0.0;
 }
 
 double AQuadraCameraPawn::GetClearanceM() const
@@ -101,7 +107,6 @@ double AQuadraCameraPawn::GetClearanceM() const
 void AQuadraCameraPawn::UpdateTransform()
 {
 	const FRotator View(-PitchDeg, YawDeg, 0.0);
-	const double PivotZ = GroundHeightM(PivotM);
 	const FVector PivotWorldM(PivotM.X, PivotM.Y, PivotZ);
 	const FVector Back = -View.Vector();
 	// Anda do pivô para trás e para antes da primeira amostra em que a linha entra no terreno (um morro

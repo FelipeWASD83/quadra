@@ -5,14 +5,16 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 1.9.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 2.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
 visual e áudio gerados por código, fechamento) e depois mandou seguir sem
 parar entre marcos ("depois disso já faz todo o resto, vou ficar fora do
 PC"): cada marco fecha com commit, backup e roteiro de teste manual anotado
-no `ROADMAP.md`, e os testes manuais ficam para quando ele voltar. **M6 feito.**
+no `ROADMAP.md`, e os testes manuais ficam para quando ele voltar. **M6 e
+M7 feitos**; do M7 faltam as fotos e o fps com o relevo (ele voltou ao PC e
+pediu nada de teste pesado), anotados no `ROADMAP.md`.
 Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 `docs/DESIGN.md`; o que é gerado por código em `docs/ASSETS.md`.
 
@@ -130,6 +132,15 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   `quadra.Populacao` antes (como a cena `fps`).
 - **Material do chão mudou no M6** (`Overlay`, `OverlayForca`, `MeioOverlay`):
   depois de mexer no `criar_conteudo.py`, rodar o `preparar.ps1` de novo.
+- **Relevo (desde o M7):** a altura é a dos dois triângulos da célula
+  (`FTerrain::HeightAt`), a mesma conta da malha do `AQuadraTerrainRenderer`.
+  Mudar uma sem a outra faz estrada e prédio afundarem no chão. Estrada não
+  corta o terreno: o perfil (`FRoadProfile`) nunca fica abaixo do chão na
+  largura toda, e o nó fica num platô (todo trecho que chega concorda).
+- **Teste com relevo:** os dados de teste são planos (`altura_max_m` 0); teste
+  que precisa de relevo monta um com `FTerrain::BuildFromFunctions` e
+  `FCitySimulation::ReplaceTerrainForTests`, ou carrega `Data/` (semente 42).
+  Roteiro de foto usa `Data/` e o planalto do centro é sempre seco e suave.
 - `Content/` é gerado e fica fora do git.
 
 ## Código
@@ -140,7 +151,8 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), população e dinheiro
 (`Economy`, `EconomyCommands`), energia, água e serviços (`Services`,
 `ServiceCommands`), trânsito (`Traffic`, `TrafficCommands`), marcos
-(`Progression`), poluição, valor e níveis (`LandValue`), testes em
+(`Progression`), poluição, valor e níveis (`LandValue`), relevo, água e
+recursos (`Terrain`), altura da estrada (`RoadProfile`), testes em
 `Private/Tests` com dados próprios em `Tests/Dados` (o `BalanceSpec` usa os
 dados de verdade, de `Data/`).
 
@@ -148,13 +160,13 @@ dados de verdade, de `Data/`).
 (camera, controles e visual.json), `AQuadraCameraPawn`,
 `AQuadraPlayerController` (Enhanced Input criado em código, cursor, ferramentas),
 `QuadraTools` (selecionar, estrada, zona, demolir, serviços), `QuadraGraphics` (painel F10, TSR, DLSS, geração de quadros, Reflex), `AQuadraWorldVisuals` (chão, sol, céu, cursor),
-`AQuadraRoadRenderer` + `QuadraRoadMesh` (malha das estradas em pedaços, prévia, grafo cru),
+`AQuadraTerrainRenderer` (relevo e água em pedaços), `AQuadraRoadRenderer` + `QuadraRoadMesh` (malha das estradas em pedaços, ponte, aterro, prévia, grafo cru),
 `AQuadraZoneRenderer` (células e prédios em instâncias por pedaço), `AQuadraTrafficRenderer` (carros em instâncias, interpolados), `AQuadraMapRenderer` (mapa no chão), `AQuadraHUD` +
 `SQuadraHud` (HUD) + `SQuadraMenus` (principal, pausa, configurações, carregar,
 salvar), `FQuadraUi` (o sistema visual "prancheta" que os dois dividem),
 `FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
 (sons), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno`), testes em `Tests/`.
 Localização: `Config/Localization/Game.ini`, `Ferramentas/localizar.ps1`,
 `Ferramentas/textos_dos_dados.py`, `Ferramentas/conferir_traducoes.py`, `.po`
 em `Localizacao/` (no git) e `.locres` em `Content/Localization/Game`

@@ -22,6 +22,7 @@ namespace QuadraSave
 		constexpr uint32 TagTraffic = Tag('T', 'R', 'A', 'F');
 		constexpr uint32 TagLand = Tag('L', 'A', 'N', 'D');
 		constexpr uint32 TagProgress = Tag('P', 'R', 'O', 'G');
+		constexpr uint32 TagTerrain = Tag('T', 'E', 'R', 'R');
 		constexpr int32 MaxVersionLength = 64;
 		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia. */
 		constexpr int32 EconomyVersion = 2;
@@ -82,6 +83,7 @@ namespace QuadraSave
 			Section(Ar, TagTraffic, 1, [&Sim](FArchive& W) { const_cast<FTrafficSystem&>(Sim.GetTraffic()).SerializeSave(W); });
 			Section(Ar, TagLand, 1, [&Sim](FArchive& W) { const_cast<FLandValueGrid&>(Sim.GetLandValue()).SerializeSave(W); });
 			Section(Ar, TagProgress, 1, [&Sim](FArchive& W) { const_cast<FProgression&>(Sim.GetProgression()).SerializeSave(W); });
+			Section(Ar, TagTerrain, 1, [&Sim](FArchive& W) { const_cast<FTerrain&>(Sim.GetTerrain()).SerializeSave(W); });
 		}
 
 		void WriteShortString(FArchive& Ar, const FString& Text)
@@ -225,6 +227,12 @@ namespace QuadraSave
 				if (!Expect(1, TEXT("marcos"))) { return false; }
 				City.Progression.SerializeSave(Ar);
 			}
+			else if (SectionTag == TagTerrain)
+			{
+				if (!Expect(1, TEXT("relevo"))) { return false; }
+				City.Terrain.SerializeSave(Ar);
+				City.bTerrain = !Ar.IsError();
+			}
 			else
 			{
 				bKnown = false;
@@ -260,6 +268,11 @@ namespace QuadraSave
 			}
 			const int32 GridSize = FMath::Max(1, FMath::CeilToInt32(Data.General.MapSizeM() / Data.LandValue.GridM));
 			if (City.LandValue.GetSize() != GridSize)
+			{
+				OutError = LOCTEXT("OutroMapa", "o save é de um mapa de outro tamanho");
+				return false;
+			}
+			if (City.bTerrain && City.Terrain.GetPointsPerSide() != Data.General.CellsPerSide + 1)
 			{
 				OutError = LOCTEXT("OutroMapa", "o save é de um mapa de outro tamanho");
 				return false;

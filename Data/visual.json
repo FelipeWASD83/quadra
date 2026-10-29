@@ -7,6 +7,25 @@
 		"celulas_por_linha_forte": 8,
 		"espessura_linha_px": 1.2
 	},
+	"terreno": {
+		"grama": "#7F9A5E",
+		"grama_umida": "#5E8447",
+		"grama_seca": "#A9A06C",
+		"terra": "#8C7656",
+		"rocha": "#837F77",
+		"areia": "#CDBE90",
+		"borda": "#6B5A45",
+		"terra_inclinacao_graus": 16,
+		"rocha_inclinacao_graus": 28,
+		"areia_acima_da_agua_m": 1.2,
+		"variacao": 0.05,
+		"pedaco_celulas": 64,
+		"forca_grade": 0.55,
+		"borda_profundidade_m": 20,
+		"agua_rasa": "#4C93A8",
+		"agua_funda": "#1D4A66",
+		"agua_funda_m": 6
+	},
 	"luz": {
 		"sol_lux": 8,
 		"sol_inclinacao_graus": -52,
@@ -24,7 +43,12 @@
 		"previa_erro": "#E5534B",
 		"demolir": "#E5534B",
 		"altura_m": 0.05,
-		"pedaco_m": 256
+		"pedaco_m": 256,
+		"ponte": "#A29E95",
+		"aterro": "#8A8378",
+		"ponte_espessura_m": 1.2,
+		"pilar_cada_m": 24,
+		"pilar_largura_m": 2
 	},
 	"zonas": {
 		"tipos": {
@@ -73,7 +97,8 @@
 		"poluicao_maxima": 6,
 		"cobertura": "#3B8ED9",
 		"energia_agua": { "baixo": "#C0392B", "medio": "#E9C46A", "alto": "#2E9E5B" },
-		"trafego": { "baixo": "#3FAE5A", "medio": "#E9C230", "alto": "#D63A2F" }
+		"trafego": { "baixo": "#3FAE5A", "medio": "#E9C230", "alto": "#D63A2F" },
+		"recursos": { "fertilidade": "#7DBA3C", "madeira": "#1F6B3A", "minerio": "#A0522D", "petroleo": "#26222E", "agua_subterranea": "#2F7FD0" }
 	},
 	"cursor": {
 		"selecionar": "#F4F1E8",

@@ -77,7 +77,9 @@ void AQuadraTrafficRenderer::Tick(float DeltaSeconds)
 	const double Alpha = Sim.GetClock().GetAlpha();
 	const double Length = Sim.GetData().Traffic.VehicleLengthM;
 	const FVector Scale = FVector(Length, Visual.VehicleWidthM, Visual.VehicleHeightM) * QuadraUnitsPerMeter / QuadraBasicShapeSizeUU;
-	const double Z = (Visual.RoadHeightM + Visual.VehicleHeightM * 0.5) * QuadraUnitsPerMeter;
+	const double Lift = Visual.RoadHeightM + Visual.VehicleHeightM * 0.5;
+	const FRoadGraph& Roads = Sim.GetRoads();
+	const bool bRelief = !Sim.GetTerrain().IsFlat();
 	Transforms.SetNum(Vehicles->GetInstanceCount());
 	VisibleVehicles = 0;
 	for (int32 Slot = 0; Slot < Transforms.Num(); ++Slot)
@@ -90,7 +92,15 @@ void AQuadraTrafficRenderer::Tick(float DeltaSeconds)
 		const FTrafficSystem::FVehicleView View = Traffic.GetView(Slot);
 		const FVector2D XY = FMath::Lerp(View.PrevXY, View.XY, Alpha);
 		const float Yaw = View.PrevYawDeg + FMath::FindDeltaAngleDegrees(View.PrevYawDeg, View.YawDeg) * static_cast<float>(Alpha);
-		Transforms[Slot] = FTransform(FRotator(0.0, Yaw, 0.0), FVector(XY.X * QuadraUnitsPerMeter, XY.Y * QuadraUnitsPerMeter, Z), Scale);
+		// No relevo, a altura do tabuleiro onde o carro é desenhado (o perfil do trecho já está guardado).
+		double DeckM = 0.0;
+		if (bRelief)
+		{
+			const FDirectedEdge Edge = Traffic.GetEdgeOf(Slot);
+			const FRoadProfile* Profile = Roads.IsAlive(Edge.Edge) ? City->GetRoadProfile(Edge.Edge) : nullptr;
+			DeckM = Profile ? Profile->DeckAt(Traffic.GetDrawnAlongA(Roads, Sim.GetData(), Slot)) : City->GroundM(XY);
+		}
+		Transforms[Slot] = FTransform(FRotator(0.0, Yaw, 0.0), FVector(XY.X, XY.Y, DeckM + Lift) * QuadraUnitsPerMeter, Scale);
 		++VisibleVehicles;
 	}
 	if (Transforms.Num() > 0)

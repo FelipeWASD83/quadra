@@ -15,6 +15,7 @@ namespace
 	const TCHAR* TrafficFile = TEXT("trafego.json");
 	const TCHAR* ProgressionFile = TEXT("progressao.json");
 	const TCHAR* LandValueFile = TEXT("valor_terreno.json");
+	const TCHAR* TerrainFile = TEXT("terreno.json");
 	const TCHAR* ServiceIds[ServiceKindCount] = { TEXT("energia"), TEXT("agua"), TEXT("policia"), TEXT("bombeiro"), TEXT("saude"), TEXT("lixo") };
 
 	/** Lê a lista "predios" de um dos dois arquivos de prédio público. */
@@ -241,7 +242,7 @@ bool FCityData::ParseRoads(const FString& Text, const FGeneralConfig& General, F
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("regras"), TEXT("tipos"), TEXT("tipo_inicial") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("regras"), TEXT("relevo"), TEXT("tipos"), TEXT("tipo_inicial") });
 
 	FRoadsConfig Config;
 	TSharedPtr<FJsonObject> Rules;
@@ -262,6 +263,23 @@ bool FCityData::ParseRoads(const FString& Text, const FGeneralConfig& General, F
 		R.Number(Rules, P, TEXT("reembolso_demolicao"), 0.0, 1.0, Rr.DemolishRefund);
 		R.Number(Rules, P, TEXT("amostra_curva_m"), 0.5, 50.0, Rr.CurveSampleM);
 		R.Number(Rules, P, TEXT("celula_de_busca_m"), 8.0, 1024.0, Rr.IndexCellM);
+	}
+	TSharedPtr<FJsonObject> Relief;
+	if (R.Object(Root, TEXT(""), TEXT("relevo"), Relief))
+	{
+		const FString P = TEXT("relevo");
+		FRoadRules& Rr = Config.Rules;
+		R.OnlyFields(Relief, P, { TEXT("amostra_perfil_m"), TEXT("suavizacao_m"), TEXT("aterro_max_m"), TEXT("corte_max_m"), TEXT("ponte_folga_agua_m"),
+			TEXT("ponte_fator_custo"), TEXT("ponte_comprimento_max_m"), TEXT("ponte_altura_max_m"), TEXT("plato_no_m") });
+		R.Number(Relief, P, TEXT("amostra_perfil_m"), 1.0, 32.0, Rr.ProfileSampleM);
+		R.Number(Relief, P, TEXT("suavizacao_m"), 0.0, 400.0, Rr.ProfileSmoothM);
+		R.Number(Relief, P, TEXT("aterro_max_m"), 0.1, 50.0, Rr.MaxFillM);
+		R.Number(Relief, P, TEXT("corte_max_m"), 0.1, 50.0, Rr.MaxCutM);
+		R.Number(Relief, P, TEXT("ponte_folga_agua_m"), 0.5, 100.0, Rr.BridgeWaterClearanceM);
+		R.Number(Relief, P, TEXT("ponte_fator_custo"), 1.0, 100.0, Rr.BridgeCostFactor);
+		R.Number(Relief, P, TEXT("ponte_comprimento_max_m"), 8.0, 10000.0, Rr.BridgeMaxLengthM);
+		R.Number(Relief, P, TEXT("ponte_altura_max_m"), 1.0, 500.0, Rr.BridgeMaxHeightM);
+		R.Number(Relief, P, TEXT("plato_no_m"), 0.0, 50.0, Rr.NodePadM);
 		if (Rr.MinLengthM <= Rr.NodeSnapM)
 		{
 			R.Error(TEXT("regras.comprimento_minimo_m"), TEXT("precisa ser maior que raio_encaixe_no_m (senão um trecho curto some no encaixe)"));
@@ -284,7 +302,7 @@ bool FCityData::ParseRoads(const FString& Text, const FGeneralConfig& General, F
 				R.Error(ItemPath, TEXT("esperado objeto"));
 				continue;
 			}
-			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("largura_m"), TEXT("faixas_por_sentido"),
+			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("largura_m"), TEXT("faixas_por_sentido"), TEXT("rampa_max"),
 				TEXT("velocidade_kmh"), TEXT("custo_por_m"), TEXT("manutencao_por_m_mes") });
 			FRoadType Type;
 			R.String(Item, ItemPath, TEXT("id"), Type.Id);
@@ -294,6 +312,7 @@ bool FCityData::ParseRoads(const FString& Text, const FGeneralConfig& General, F
 			R.Number(Item, ItemPath, TEXT("velocidade_kmh"), 5.0, 200.0, Type.SpeedKmh);
 			R.Number(Item, ItemPath, TEXT("custo_por_m"), 0.0, 100000.0, Type.CostPerM);
 			R.Number(Item, ItemPath, TEXT("manutencao_por_m_mes"), 0.0, 10000.0, Type.UpkeepPerMMonth);
+			R.Number(Item, ItemPath, TEXT("rampa_max"), 0.01, 1.0, Type.MaxGrade);
 			if (!Type.Id.IsEmpty() && Config.FindType(Type.Id) != INDEX_NONE)
 			{
 				R.Error(FDataReader::Join(ItemPath, TEXT("id")), FString::Printf(TEXT("id repetido \"%s\""), *Type.Id));
@@ -333,9 +352,10 @@ bool FCityData::ParseZones(const FString& Text, FZonesConfig& Out, TArray<FStrin
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("profundidade_max_celulas"), TEXT("zonas") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("profundidade_max_celulas"), TEXT("inclinacao_max_graus"), TEXT("zonas") });
 	FZonesConfig Config;
 	R.Integer32(Root, TEXT(""), TEXT("profundidade_max_celulas"), 1, 8, Config.MaxDepthCells);
+	R.Number(Root, TEXT(""), TEXT("inclinacao_max_graus"), 0.0, 89.0, Config.MaxSlopeDeg);
 
 	TArray<TSharedPtr<FJsonValue>> Items;
 	if (R.Array(Root, TEXT(""), TEXT("zonas"), 1, 16, Items))
@@ -925,6 +945,12 @@ bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArr
 	if (ReadFile(LandValueFile, LandValueText))
 	{
 		ParseLandValue(LandValueText, Loaded.LandValue, OutErrors);
+	}
+
+	FString TerrainText;
+	if (ReadFile(TerrainFile, TerrainText))
+	{
+		FTerrainConfig::Parse(TerrainText, Loaded.Terrain, OutErrors);
 	}
 
 	// Os marcos citam estradas e prédios públicos pelo id: só com os dois lidos sem erro.

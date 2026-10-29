@@ -523,50 +523,87 @@ escondidas dos 10 idiomas em 3440 x 1440 e 1080 x 1920.
 
 ## M7: Terreno
 
-O marco de maior risco: estradas, zonas e prédios nasceram num plano e agora
-tudo tem altura. Nada existe.
+**Feito em 29/10/2026 (versão 2.0.0), com a verificação visual pendente:** o
+Felipe voltou ao PC no meio do marco e pediu nada de teste pesado; a GPU
+estava em 86% com um jogo dele aberto. Compilação limpa, 158 testes de
+automação e as traduções passaram. **Falta** rodar a cena
+`-QuadraTeste=terreno` (fotos em 3440 x 1440 e 1080 x 1920) e a cena `fps`
+com o relevo, com o PC livre. Até lá, nada do desenho do relevo foi visto
+por mim, só calculado.
 
-- [ ] Relevo procedural por semente (`Data/terreno.json`): ruído em camadas
-      para montanhas e vales, erosão simples (térmica e hidráulica por gotas,
-      poucas passadas) e rios descendo pelo caminho de maior queda até um lago
-      ou a borda. A semente fica no save; mesma semente, mesmo mapa. Mapa de
-      altura importado só se ele pedir.
-- [ ] O relevo e a água moram na simulação (`QuadraSim`, sem `Engine`): grade
-      de alturas no mesmo passo da grade de 8 m, células de água com nível,
-      tipo (rio, lago) e direção do fluxo. Desenho em pedaços com nível de
-      detalhe. Ver `DESIGN.md` seção 16 (por que não o Landscape).
-- [ ] Estradas seguem o relevo: cada ponto da estrada ganha altura,
-      inclinação máxima por tipo no `estradas.json`, prévia vermelha com o
-      motivo quando passa; corte e aterro visuais na beira da estrada.
-- [ ] Pontes sobre água e sobre vale fundo: automáticas quando a estrada
-      cruza água ou fica alta demais sobre o chão, custo por metro próprio,
-      pilares. Túnel só se o resto do marco estiver sólido; senão vira item
-      de marco posterior.
-- [ ] Zonas e prédios em declive: célula com inclinação acima do limite
-      (`zonas.json`) não nasce; abaixo do limite o prédio ganha fundação até o
-      canto mais baixo. Escolhido e justificado no `DESIGN.md` seção 16.
-- [ ] Água: solução própria (malha por pedaço, material com cor por
-      profundidade, ondulação por ruído, espuma na margem, reflexo do céu),
-      porque o plugin Water da 5.8 é Experimental e feito para recortar
-      Landscape no editor. Rios e lagos existem na simulação: não dá para
-      zonear nem construir em cima (só ponte), e a usina e a estação de água
-      do futuro podem exigir margem.
-- [ ] Material do terreno procedural, montado pelo `criar_conteudo.py`:
-      mistura por altura, inclinação e umidade (grama, terra, rocha, areia
-      perto da água, neve no alto), com ruído para quebrar a repetição e a
-      grade de 8 m por cima, sem textura baixada.
-- [ ] Camadas de aptidão por recurso (base do M8): fertilidade, madeira,
-      minério, petróleo e água subterrânea, calculadas do relevo e da
-      umidade, com overlay no menu de mapas.
-- [ ] Terraplanagem no menu Terreno (subir, descer, nivelar com custo), se
-      couber; senão vira item de marco posterior, anotado aqui.
-- [ ] Câmera: a colisão do M6 passa a usar o relevo.
+- [x] Relevo procedural por semente (`Data/terreno.json`): ruído em camadas
+      com cristas, queda suave para a borda, planalto no meio na altura do
+      anel em volta, erosão térmica e por gotas, inundação por prioridade
+      para a direção da água, lagos nas depressões fundas ou por onde passa
+      rio, rios pela vazão acumulada. A partida nova do menu sorteia a
+      semente; a grade inteira vai no save (seção `TERR`, comprimida).
+- [x] O relevo e a água moram na simulação (`FTerrain`, sem `Engine`):
+      alturas na grade de 8 m com interpolação por triângulo igual à malha,
+      água por célula com nível e tipo, umidade, raio contra o relevo para o
+      cursor e a régua. Desenho em pedaços de 64 x 64 células, sem nível de
+      detalhe por enquanto (M12, se a medição pedir).
+- [x] Estradas seguem o relevo (`FRoadProfile`): nó num platô, tabuleiro que
+      segue o chão suavizado sem nunca ficar abaixo dele na largura toda,
+      rampa máxima por tipo (`estradas.json`, rua 10%, avenida 7%), prévia
+      recusada com o motivo ("íngreme demais", "a ponta cairia na água",
+      "ponte longa demais", "vale fundo demais"). Aterro com parede visível;
+      corte não existe (o tabuleiro sobe em vez de cortar).
+- [x] Pontes automáticas sobre água e sobre vale: custo por metro vezes 6,
+      até 400 m de comprimento e 40 m de altura, tabuleiro com fundo e
+      pilares a cada 24 m. A prévia mostra os metros de ponte.
+      **Túnel não entrou** (vai para a lista de adiados, abaixo).
+- [x] Zonas e prédios em declive: célula acima de 10° ou com canto na água
+      não nasce; o prédio vai do canto mais baixo ao mais alto (base como
+      fundação). Prédio público usa as mesmas células.
+- [x] Água própria (`M_Agua`): cor por profundidade, ondas pela posição e
+      pelo tempo na normal, espuma em faixas no raso, brilho do céu.
+- [x] Chão: cor por vértice (grama seca, grama, grama úmida, terra, rocha,
+      areia na margem, variação por vértice) e `M_Terreno` com a grade de
+      8 m, manchas de poucos metros e o mapa no chão. Neve ficou de fora: o
+      relevo de hoje não passa de uns 270 m.
+- [x] Camadas de aptidão (fertilidade, madeira, minério, petróleo, água
+      subterrânea) na grade de 64 m, no ciclo de mapas (M), uma cor cada.
+- [ ] Terraplanagem no menu Terreno: **adiada** (lista abaixo). O save já
+      guarda a grade inteira, então terraplanar depois não muda o formato.
+- [x] Câmera: o pivô acompanha o chão (suavizado) e a colisão do M6 usa o
+      relevo.
 
-**Testes:** mesma semente dá o mesmo relevo e os mesmos rios; rio sempre
-desce; grafo de estradas e pathfinding cobrem rampa, inclinação recusada e
-ponte (o carro atravessa a ponte e não atravessa o rio sem ela); célula
-íngreme não zoneia; save guarda semente e terraplanagem; fps da cidade grande
-num mapa com relevo.
+**Testes (todos passando):** mesma semente dá o mesmo mapa e outra semente
+outro; em cinco sementes o mapa tem desnível, tem água, o planalto não tem
+água e 95% do centro dá para construir; o rio desce; o save guarda o relevo
+(carregar por cima de outra semente dá o mesmo mapa, umidade e recurso);
+rampa forte recusada e curva de nível aceita; rampa suave sem ponte e com o
+custo do plano; rio atravessado com ponte mais cara, tabuleiro acima da água
+com folga, ponta na água recusada; vale fundo e ponte longa recusados; o
+carro acha rota pela ponte e não acha sem ela; célula íngreme e na água não
+nasce; o raio acha o chão do morro e a água. A sonda de balanço do bairro
+inicial roda no mapa de verdade (semente 42) e continua no azul.
+
+**Adiados do M7** (entram no M12, depois do resto):
+
+- Terraplanagem (subir, descer, nivelar com custo) no menu Terreno.
+- Túnel.
+- Nível de detalhe por distância nos pedaços do relevo, se a medição pedir.
+
+**Roteiro de teste manual (para quando ele voltar):**
+
+1. `preparar.ps1` e `jogar.bat`. Cidade nova: o mapa tem morros, rios e
+   lagos, e o centro é um planalto seco.
+2. Afastar o zoom até ver o mapa inteiro: a borda é uma parede de terra até
+   o plano de fora; nada de buraco.
+3. Desenhar uma rua morro acima: a prévia fica vermelha com "íngreme demais
+   (rampa máxima 10%)". Desenhar pela encosta, de lado: passa.
+4. Achar um rio (fora do planalto) e atravessar com uma rua: a prévia diz os
+   metros de ponte; a ponte sai com pilares e fica acima da água. Tentar
+   começar a rua dentro do rio: recusada.
+5. Zonear numa encosta: as células íngremes não aparecem; os prédios do
+   declive têm base do lado da descida.
+6. Os carros passam pela ponte na altura dela, sem afundar nem flutuar.
+7. Câmera: Page Down até deitar e encostar num morro; a câmera não entra
+   nele. O cursor de célula acompanha o chão em morro.
+8. M até os mapas novos (Fertilidade, Madeira, Minério, Petróleo, Água
+   subterrânea): cada um pinta o mapa todo com a cor dele.
+9. Salvar, sair para o menu, carregar: o mesmo relevo.
 
 ---
 
@@ -704,6 +741,8 @@ O antigo M7 com o estado novo.
       os dois candidatos do antigo M7 (sombra dos carros, reconstrução de
       pedaço por camada com orçamento de tempo).
 - [ ] Limpeza da dívida técnica abaixo.
+- [ ] Adiados do M7: terraplanagem no menu Terreno, túnel e nível de detalhe
+      no relevo (se a medição pedir).
 
 ---
 

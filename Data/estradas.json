@@ -11,6 +11,17 @@
 		"amostra_curva_m": 4,
 		"celula_de_busca_m": 64
 	},
+	"relevo": {
+		"amostra_perfil_m": 4,
+		"suavizacao_m": 24,
+		"aterro_max_m": 2.5,
+		"corte_max_m": 3,
+		"ponte_folga_agua_m": 4,
+		"ponte_fator_custo": 6,
+		"ponte_comprimento_max_m": 400,
+		"ponte_altura_max_m": 40,
+		"plato_no_m": 7
+	},
 	"tipos": [
 		{
 			"id": "rua",
@@ -19,7 +30,8 @@
 			"faixas_por_sentido": 1,
 			"velocidade_kmh": 40,
 			"custo_por_m": 12,
-			"manutencao_por_m_mes": 0.5
+			"manutencao_por_m_mes": 0.5,
+			"rampa_max": 0.1
 		},
 		{
 			"id": "avenida",
@@ -28,7 +40,8 @@
 			"faixas_por_sentido": 2,
 			"velocidade_kmh": 60,
 			"custo_por_m": 30,
-			"manutencao_por_m_mes": 1.2
+			"manutencao_por_m_mes": 1.2,
+			"rampa_max": 0.07
 		}
 	],
 	"tipo_inicial": "rua"

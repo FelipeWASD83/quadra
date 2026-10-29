@@ -118,6 +118,8 @@ public:
 	FVehicleView GetView(int32 Slot) const;
 	FDirectedEdge GetEdgeOf(int32 Slot) const { return FDirectedEdge{ FRoadEdgeId{ VEdge[Slot], VGen[Slot] }, VDir[Slot] }; }
 	double GetAlongOf(int32 Slot) const { return VPos[Slot]; }
+	/** Metros desde a ponta A do trecho onde o carro é desenhado (o desenho recua nos cruzamentos). */
+	double GetDrawnAlongA(const FRoadGraph& Roads, const FCityData& Data, int32 Slot) const;
 	int32 GetLaneOf(int32 Slot) const { return VLane[Slot]; }
 
 	/** Ordem e distância em cada faixa, faixa coerente com o veículo, trecho vivo. Vazio = são. */
