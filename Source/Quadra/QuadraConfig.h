@@ -70,6 +70,9 @@ enum class EQuadraMap : uint8
 	Garbage,
 	Power,
 	Water,
+	/** Felicidade de quem mora e aprovação por bairro (M9). */
+	Happiness,
+	Approval,
 	/** Terrenos seus, compráveis e os outros (M8). */
 	Plots,
 	/** Aptidão do solo (M7), na ordem do EResource. */

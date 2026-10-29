@@ -25,12 +25,13 @@ namespace QuadraSave
 		constexpr uint32 TagTerrain = Tag('T', 'E', 'R', 'R');
 		constexpr uint32 TagPlots = Tag('P', 'L', 'O', 'T');
 		constexpr uint32 TagTrade = Tag('T', 'R', 'A', 'D');
+		constexpr uint32 TagPolitics = Tag('P', 'O', 'L', 'I');
 		/** Relevo: 2 (M8) com as regiões dos terrenos. Prédios: 2 (M8) com os dias sem recurso. */
 		constexpr int32 TerrainVersion = 2;
 		constexpr int32 BuildingsVersion = 2;
 		constexpr int32 MaxVersionLength = 64;
-		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia; 3 (M8) com o comércio. */
-		constexpr int32 EconomyVersion = 3;
+		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia; 3 (M8) com o comércio; 4 (M9) com impostos novos e política. */
+		constexpr int32 EconomyVersion = 4;
 
 		void WriteSection(FArchive& Ar, uint32 SectionTag, int32 Version, const TArray<uint8>& Payload)
 		{
@@ -91,6 +92,7 @@ namespace QuadraSave
 			Section(Ar, TagTerrain, TerrainVersion, [&Sim](FArchive& W) { const_cast<FTerrain&>(Sim.GetTerrain()).SerializeSave(W, TerrainVersion); });
 			Section(Ar, TagPlots, 1, [&Sim](FArchive& W) { const_cast<FLandPlots&>(Sim.GetPlots()).SerializeSave(W); });
 			Section(Ar, TagTrade, 1, [&Sim](FArchive& W) { const_cast<FTrade&>(Sim.GetTrade()).SerializeSave(W); });
+			Section(Ar, TagPolitics, 1, [&Sim](FArchive& W) { const_cast<FPolitics&>(Sim.GetPolitics()).SerializeSave(W); });
 		}
 
 		void WriteShortString(FArchive& Ar, const FString& Text)
@@ -251,6 +253,12 @@ namespace QuadraSave
 				if (!Expect(1, TEXT("comércio"))) { return false; }
 				City.Trade.SerializeSave(Ar);
 				City.bTrade = !Ar.IsError();
+			}
+			else if (SectionTag == TagPolitics)
+			{
+				if (!Expect(1, TEXT("política"))) { return false; }
+				City.Politics.SerializeSave(Ar);
+				City.bPolitics = !Ar.IsError();
 			}
 			else
 			{

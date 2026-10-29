@@ -561,6 +561,40 @@ namespace
 			City->GetSim().GetPlotsAllowed(), Plots.NextPrice(City->GetSim().GetData().Plots)));
 	}
 
+	void Politics(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		FPolitics& P = City->GetSim().GetPoliticsMutable();
+		double Value = 0.0;
+		if (Args.Num() == 2 && LexTryParseString(Value, *Args[1]) && (Args[0] == TEXT("aprovacao") || Args[0] == TEXT("agitacao")))
+		{
+			Value = FMath::Clamp(Value, 0.0, 1.0);
+			if (Args[0] == TEXT("aprovacao"))
+			{
+				P.SetStateForTests(Value, P.GetUnrest());
+			}
+			else
+			{
+				P.SetStateForTests(P.GetApproval(), Value);
+			}
+			Report(true, FString::Printf(TEXT("quadra.Politica: %s em %.2f"), *Args[0], Value));
+			return;
+		}
+		if (Args.Num() > 0)
+		{
+			Report(false, TEXT("uso: quadra.Politica [aprovacao 0..1 | agitacao 0..1]"));
+			return;
+		}
+		const FPoliticsConfig& C = City->GetSim().GetData().Politics;
+		Report(true, FString::Printf(TEXT("quadra.Politica: %s, felicidade %.0f%%, aprovação %.0f%% (indo para %.0f%%), agitação %.0f%% (degrau %d), golpe %.0f%%, exército nível %d (força %.0f%%)"),
+			C.Governments.IsValidIndex(P.GetGovernment()) ? *C.Governments[P.GetGovernment()].Id : TEXT("?"), P.GetHappiness() * 100.0, P.GetApproval() * 100.0,
+			P.GetApprovalTarget() * 100.0, P.GetUnrest() * 100.0, P.GetStage(), P.GetCoupRisk() * 100.0, P.GetArmyLevel(), P.GetArmyStrength() * 100.0));
+	}
+
 	void Population(const TArray<FString>& Args, UWorld* World)
 	{
 		UQuadraCitySubsystem* City = CityOf(World);
@@ -600,7 +634,7 @@ namespace
 		TEXT("quadra.Estado [arquivo]: imprime o estado da simulação; com 'arquivo' grava JSON em Saved/QuadraDebug."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&State));
 	FAutoConsoleCommandWithWorldAndArgs CmdOverlay(TEXT("quadra.Overlay"),
-		TEXT("quadra.Overlay [0|1|mapa]: 0 ou 1 liga o painel de números (F3); com um mapa (valor, poluicao, policia, bombeiro, saude, lixo, energia, agua, terrenos, fertilidade, madeira, minerio, petroleo, agua_subterranea, trafego, nenhum) pinta o chão."),
+		TEXT("quadra.Overlay [0|1|mapa]: 0 ou 1 liga o painel de números (F3); com um mapa (valor, poluicao, policia, bombeiro, saude, lixo, energia, agua, felicidade, aprovacao, terrenos, fertilidade, madeira, minerio, petroleo, agua_subterranea, trafego, nenhum) pinta o chão."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Overlay));
 	FAutoConsoleCommandWithWorldAndArgs CmdSave(TEXT("quadra.Salvar"),
 		TEXT("quadra.Salvar [nome]: salva a partida em Saved/SaveGames/<nome>.quadra (padrão: rapido)."),
@@ -653,6 +687,9 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdPlots(TEXT("quadra.Terreno"),
 		TEXT("quadra.Terreno [x y | todos]: sem nada mostra os terrenos; com x y (de 1 ao lado) ou todos, dá de graça, sem marco nem vizinhança."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Plots));
+	FAutoConsoleCommandWithWorldAndArgs CmdPolitics(TEXT("quadra.Politica"),
+		TEXT("quadra.Politica [aprovacao 0..1 | agitacao 0..1]: mostra governo, felicidade, aprovação, agitação e golpe; com valor, força a aprovação ou a agitação (para ver os avisos)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Politics));
 	FAutoConsoleCommandWithWorldAndArgs CmdPopulation(TEXT("quadra.Populacao"),
 		TEXT("quadra.Populacao [n]: mostra os marcos; com n, conta como se a cidade já tivesse chegado a n habitantes (libera os marcos até ali)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Population));

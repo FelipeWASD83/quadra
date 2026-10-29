@@ -222,6 +222,10 @@ void UQuadraCitySubsystem::BackFromMenu()
 		Menu = MenuReturn != EQuadraMenu::None ? MenuReturn : EQuadraMenu::Pause;
 		return;
 	}
+	if (Menu == EQuadraMenu::GameOver)
+	{
+		return;
+	}
 	if (Menu == EQuadraMenu::Pause)
 	{
 		CloseMenu();
@@ -325,6 +329,11 @@ void UQuadraCitySubsystem::Tick(float DeltaTime)
 
 	const double Start = FPlatformTime::Seconds();
 	StepsLastFrame = Sim->Advance(DeltaTime);
+	// O governo caiu: o tempo para e a tela de fim de jogo abre (carregar e configurações voltam para ela).
+	if (Sim->IsGameOver() && Menu != EQuadraMenu::GameOver && Menu != EQuadraMenu::Load && Menu != EQuadraMenu::Settings && Menu != EQuadraMenu::Main)
+	{
+		OpenMenu(EQuadraMenu::GameOver);
+	}
 	if (Sim->GetClock().IsLagging())
 	{
 		LastLagSeconds = FPlatformTime::Seconds();

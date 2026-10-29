@@ -51,6 +51,7 @@ public:
 private:
 	TSharedRef<SWidget> MakeMain();
 	TSharedRef<SWidget> MakePause();
+	TSharedRef<SWidget> MakeGameOver();
 	TSharedRef<SWidget> MakeSettings();
 	TSharedRef<SWidget> MakeLoad();
 	TSharedRef<SWidget> MakeSave();

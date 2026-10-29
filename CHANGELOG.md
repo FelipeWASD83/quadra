@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0.0 (29/10/2026)
+
+**Novo**
+- Felicidade de quem mora e aprovação do governo, no canto de cima e em dois mapas novos no M.
+- Governo: república ou ditadura, na aba Políticas do orçamento. Cada um permite políticas diferentes e reage de um jeito à insatisfação.
+- Nove políticas com custo por mês e efeito de verdade: menos poluição, mais felicidade, mais demanda de comércio, mais receita, repressão e outras.
+- Exército com verba por nível: reprime revolta, mais forte na ditadura, mas custa aprovação. Mal pago, pode dar golpe.
+- Revolta: com a aprovação baixa por muito tempo vêm protesto e greve, cada um com aviso, som e os dias que faltam; se nada mudar, o governo cai e o jogo acaba.
+- Impostos novos: por faixa de renda (pelo nível da casa), tarifa de importação e imposto de exportação.
+
 ## 3.0.0 (29/10/2026)
 
 **Novo**

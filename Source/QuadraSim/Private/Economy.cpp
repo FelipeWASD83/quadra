@@ -74,7 +74,7 @@ FCityStats FEconomy::ComputeStats(const FBuildingSet& Buildings, const FCityData
 	return S;
 }
 
-void FEconomy::ComputeDemand(const FCityStats& S, const FCityData& Data, const TArray<int32>& InTaxes, TArray<double>& OutDemand)
+void FEconomy::ComputeDemand(const FCityStats& S, const FCityData& Data, const TArray<int32>& InTaxes, TArray<double>& OutDemand, const FEconomyExtras* Extras)
 {
 	const FEconomyConfig& E = Data.Economy;
 	const double Unemployment = S.Unemployed / FMath::Max(static_cast<double>(S.Workforce), E.MinScale);
@@ -92,6 +92,17 @@ void FEconomy::ComputeDemand(const FCityStats& S, const FCityData& Data, const T
 	const double IndustryGap = (WantedIndustryJobs - S.JobsByRole[2]) / FMath::Max(WantedIndustryJobs, E.MinScale);
 	ByRole[2] = E.DemandBase[2] + IndustryGap + E.UnemploymentWeight * Unemployment - E.FreeJobsWeight * FreeJobs;
 
+	if (Extras)
+	{
+		// Política e impostos novos: a política soma na demanda do papel; faixa alta espanta morador; exportar caro espanta indústria.
+		const double Brackets = (Extras->Brackets[0] + Extras->Brackets[1] + Extras->Brackets[2]) / 3.0;
+		for (int32 Role = 0; Role < PoliticsRoleCount && Role < ZoneRoleCount; ++Role)
+		{
+			ByRole[Role] += Extras->Policy.Demand[Role];
+		}
+		ByRole[0] -= Brackets * E.DemandPerTaxPoint;
+		ByRole[2] -= Extras->ExportTax * Data.Politics.ExportTaxDemandPerPoint;
+	}
 	OutDemand.SetNum(Data.Zones.Types.Num());
 	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
 	{
@@ -102,15 +113,20 @@ void FEconomy::ComputeDemand(const FCityStats& S, const FCityData& Data, const T
 }
 
 FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads, const FBuildingSet& Buildings, const FCityData& Data, const TArray<int32>& InTaxes,
-	double CommuteEfficiency, double ShoppingEfficiency, const FTradeFigures* Trade)
+	double CommuteEfficiency, double ShoppingEfficiency, const FTradeFigures* Trade, const FEconomyExtras* Extras)
 {
+	static const FEconomyExtras NoExtras;
+	const FEconomyExtras& X = Extras ? *Extras : NoExtras;
+	double UnrestLoss = 0.0;
 	// O mês do comércio é o dia de hoje vezes 30, como o resto da projeção.
 	constexpr double DaysPerMonth = 30.0;
 	const FTradeConfig& T = Data.Trade;
 	const bool bTrade = T.bEnabled && Trade;
 	// Indústria comum: rende cheio com todo o insumo local; importado rende menos; sem insumo, o mínimo.
+	// A tarifa de importação encarece o insumo de fora.
+	const double ImportLoss = T.ImportPenalty + X.ImportTariff * Data.Politics.TariffInputLossPerPoint;
 	const double InputYield = bTrade
-		? T.NoInputYield + (1.0 - T.NoInputYield) * FMath::Clamp(Trade->Satisfaction - Trade->ImportShare * T.ImportPenalty, 0.0, 1.0)
+		? T.NoInputYield + (1.0 - T.NoInputYield) * FMath::Clamp(Trade->Satisfaction - Trade->ImportShare * ImportLoss, 0.0, 1.0)
 		: 1.0;
 	double IndustryLoss = 0.0;
 	const FEconomyConfig& E = Data.Economy;
@@ -138,18 +154,23 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 		const FBuildingType& Type = Data.Buildings.Types[Building.Type];
 		const double Tax = (InTaxes.IsValidIndex(Building.Zone) ? InTaxes[Building.Zone] : E.DefaultTax) / 100.0;
 		const double OccupiedHouseholds = FMath::Min<double>(Type.Households, Building.Occupants / E.PeoplePerHousehold);
-		Income[Building.Zone] += OccupiedHouseholds * E.TaxableIncomePerHousehold * Tax;
+		// Faixa de renda (M9): o nível do prédio diz a faixa, e ela soma pontos ao imposto da zona.
+		const double HouseTax = FMath::Max(0.0, Tax + X.Brackets[FMath::Clamp(Type.Level - 1, 0, 2)] / 100.0);
+		Income[Building.Zone] += OccupiedHouseholds * E.TaxableIncomePerHousehold * (Type.Households > 0 ? HouseTax : Tax);
 		const double JobIncome = Type.Jobs * FilledShare * E.TaxableIncomePerJob * Tax;
 		const double Reach = RoleOf(Data, Building.Zone) == EZoneRole::Commerce ? CommuteEfficiency * ShoppingEfficiency : CommuteEfficiency;
 		const double Input = RoleOf(Data, Building.Zone) == EZoneRole::Industry && Type.Resource == INDEX_NONE ? InputYield : 1.0;
-		Income[Building.Zone] += JobIncome * Reach * Input;
+		const int32 Role = FMath::Clamp(static_cast<int32>(RoleOf(Data, Building.Zone)), 0, PoliticsRoleCount - 1);
+		const double Work = X.Policy.WorkScale[Role];
+		Income[Building.Zone] += JobIncome * Reach * Input * Work;
 		TrafficLoss += JobIncome * (1.0 - Reach);
 		IndustryLoss += JobIncome * Reach * (1.0 - Input);
+		UnrestLoss += JobIncome * Reach * Input * (1.0 - Work);
 		BuildingUpkeep += Type.UpkeepPerMonth;
 	});
 	for (int32 Zone = 0; Zone < Income.Num(); ++Zone)
 	{
-		Report.TaxIncome[Zone] = FMath::RoundToInt64(Income[Zone]);
+		Report.TaxIncome[Zone] = FMath::RoundToInt64(Income[Zone] * X.Policy.TaxIncomeScale);
 	}
 	double RoadUpkeep = 0.0;
 	Roads.ForEachEdge([&](FRoadEdgeId, const FRoadEdge& Edge)
@@ -161,12 +182,23 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 	});
 	Report.RoadUpkeep = FMath::RoundToInt64(RoadUpkeep);
 	Report.BuildingUpkeep = FMath::RoundToInt64(BuildingUpkeep);
-	Report.ServiceUpkeep = FMath::RoundToInt64(ServiceUpkeep);
+	Report.ServiceUpkeep = FMath::RoundToInt64(ServiceUpkeep * X.Policy.ServiceUpkeepScale);
+	Report.PolicyCost = X.Policy.PolicyCost;
+	Report.ArmyCost = X.Policy.ArmyCost;
+	Report.UnrestLoss = FMath::RoundToInt64(UnrestLoss);
 	Report.TrafficLoss = FMath::RoundToInt64(TrafficLoss);
 	Report.IndustryLoss = FMath::RoundToInt64(IndustryLoss);
 	if (bTrade)
 	{
-		Report.ExportIncome = FMath::RoundToInt64(Trade->ExportIncomePerDay * DaysPerMonth);
+		// O imposto de exportação soma à parte da cidade; a tarifa cobra sobre o valor importado.
+		double ExportValue = 0.0, ImportValue = 0.0;
+		for (int32 k = 0; k < ResourceCount; ++k)
+		{
+			ExportValue += Trade->Exported[k] * T.Price[k];
+			ImportValue += Trade->Imported[k] * T.Price[k];
+		}
+		Report.ExportIncome = FMath::RoundToInt64((Trade->ExportIncomePerDay + ExportValue * X.ExportTax / 100.0) * DaysPerMonth);
+		Report.TariffIncome = FMath::RoundToInt64(ImportValue * X.ImportTariff / 100.0 * DaysPerMonth);
 		Report.ImportedUnits = FMath::RoundToInt64(FTradeFigures::Sum(Trade->Imported) * DaysPerMonth);
 		Report.ExportedUnits = FMath::RoundToInt64(FTradeFigures::Sum(Trade->Exported) * DaysPerMonth);
 		Report.StuckUnits = FMath::RoundToInt64(FTradeFigures::Sum(Trade->Stuck) * DaysPerMonth);
@@ -177,8 +209,8 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 void FEconomy::Refresh(const FBuildingSet& Buildings, const FRoadGraph& Roads, const FCityData& Data)
 {
 	Stats = ComputeStats(Buildings, Data);
-	ComputeDemand(Stats, Data, Taxes, Demand);
-	Projection = ComputeMonth(Stats, Roads, Buildings, Data, Taxes, CommuteEfficiency, ShoppingEfficiency, &Trade);
+	ComputeDemand(Stats, Data, Taxes, Demand, &Extras);
+	Projection = ComputeMonth(Stats, Roads, Buildings, Data, Taxes, CommuteEfficiency, ShoppingEfficiency, &Trade, &Extras);
 	Projection.Year = CurrentYear;
 	Projection.Month = CurrentMonth;
 }
@@ -209,7 +241,7 @@ void FEconomy::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoa
 	}
 
 	Stats = ComputeStats(Buildings, Data);
-	ComputeDemand(Stats, Data, Taxes, Demand);
+	ComputeDemand(Stats, Data, Taxes, Demand, &Extras);
 
 	// Crescimento pela demanda: com demanda cheia, BuildingsPerDayAtFullDemand prédios por dia.
 	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
@@ -309,6 +341,10 @@ static void SerializeMonth(FArchive& Ar, FMonthReport& R, int32 Version)
 	{
 		Ar << R.ExportIncome << R.IndustryLoss << R.ImportedUnits << R.ExportedUnits << R.StuckUnits;
 	}
+	if (Version >= 4)
+	{
+		Ar << R.TariffIncome << R.PolicyCost << R.ArmyCost << R.UnrestLoss;
+	}
 }
 
 void FEconomy::SerializeSave(FArchive& Ar, int32 Version)
@@ -324,5 +360,13 @@ void FEconomy::SerializeSave(FArchive& Ar, int32 Version)
 	else if (Ar.IsLoading())
 	{
 		Trade = FTradeFigures();
+	}
+	if (Version >= 4)
+	{
+		Ar << Extras.Brackets[0] << Extras.Brackets[1] << Extras.Brackets[2] << Extras.ImportTariff << Extras.ExportTax << Extras.Policy;
+	}
+	else if (Ar.IsLoading())
+	{
+		Extras = FEconomyExtras();
 	}
 }

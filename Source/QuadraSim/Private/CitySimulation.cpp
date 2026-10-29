@@ -37,6 +37,7 @@ void FCitySimulation::StartNewWithSeed(const FCityData& InData, int32 Seed)
 	LandValue.Reset(Data);
 	Progression.Reset();
 	Trade.Reset(Data, Terrain);
+	Politics.Reset(Data);
 	LinkParts();
 	if (Data.Trade.bCreateConnection)
 	{
@@ -91,6 +92,13 @@ void FCitySimulation::LinkParts()
 	Zones.SetPlots(&Plots);
 	Trade.SetSources(&Terrain, &LandValue);
 	Buildings.SetTrade(&Trade);
+}
+
+void FCitySimulation::RefreshPolitics()
+{
+	Politics.Refresh(Buildings, LandValue, Economy.GetStats(), Economy.GetTaxes(), Economy.GetExtras().Brackets, Data);
+	Economy.SetPolicyEffects(Politics.GetEffects());
+	Economy.Refresh(Buildings, Roads, Data);
 }
 
 void FCitySimulation::GrantPlot(int32 Plot)
@@ -181,11 +189,14 @@ void FCitySimulation::OnNewDay()
 	Services.Update(Buildings, Zones, Roads, Data);
 	Services.DailyUpdate(Buildings, Zones, Data);
 	// Poluição, valor do terreno e níveis, com a cobertura de serviço do dia.
-	LandValue.DailyUpdate(Buildings, Data);
+	LandValue.DailyUpdate(Buildings, Data, Politics.GetEffects().PollutionScale);
 	// Comércio do dia (M8): extrativas tiram do estoque, a indústria consome, a rodovia leva o resto.
 	const FCityStats& Stats = Economy.GetStats();
 	Trade.DailyUpdate(Buildings, Zones, Roads, Data, Stats.Jobs > 0 ? static_cast<double>(Stats.Employed) / Stats.Jobs : 0.0);
 	Economy.SetTrade(Trade.GetFigures());
+	// Política do dia (M9): felicidade, aprovação, agitação; os efeitos valem para o crescimento e o mês.
+	Politics.DailyUpdate(Buildings, LandValue, Stats, Economy.GetTaxes(), Economy.GetExtras().Brackets, Economy.GetMonthsInRed(), Data);
+	Economy.SetPolicyEffects(Politics.GetEffects());
 	const int32 BuildingsBefore = Buildings.Num();
 	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
 		[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); });
@@ -440,6 +451,28 @@ TSharedRef<FJsonObject> FCitySimulation::DumpState() const
 	TradeState->SetNumberField(TEXT("insumo_atendido"), F.Satisfaction);
 	State->SetObjectField(TEXT("comercio"), TradeState);
 
+	TSharedRef<FJsonObject> PoliticsState = MakeShared<FJsonObject>();
+	PoliticsState->SetStringField(TEXT("governo"), Data.Politics.Governments.IsValidIndex(Politics.GetGovernment()) ? Data.Politics.Governments[Politics.GetGovernment()].Id : FString());
+	PoliticsState->SetNumberField(TEXT("felicidade"), Politics.GetHappiness());
+	PoliticsState->SetNumberField(TEXT("aprovacao"), Politics.GetApproval());
+	PoliticsState->SetNumberField(TEXT("aprovacao_alvo"), Politics.GetApprovalTarget());
+	PoliticsState->SetNumberField(TEXT("agitacao"), Politics.GetUnrest());
+	PoliticsState->SetNumberField(TEXT("degrau"), Politics.GetStage());
+	PoliticsState->SetNumberField(TEXT("risco_de_golpe"), Politics.GetCoupRisk());
+	PoliticsState->SetNumberField(TEXT("exercito_nivel"), Politics.GetArmyLevel());
+	PoliticsState->SetNumberField(TEXT("exercito_forca"), Politics.GetArmyStrength());
+	PoliticsState->SetBoolField(TEXT("fim_de_jogo"), IsGameOver());
+	TArray<TSharedPtr<FJsonValue>> ActivePolicies;
+	for (int32 i = 0; i < Data.Politics.Policies.Num(); ++i)
+	{
+		if (Politics.IsPolicyActive(i))
+		{
+			ActivePolicies.Add(MakeShared<FJsonValueString>(Data.Politics.Policies[i].Id));
+		}
+	}
+	PoliticsState->SetArrayField(TEXT("politicas"), ActivePolicies);
+	State->SetObjectField(TEXT("politica"), PoliticsState);
+
 	State->SetStringField(TEXT("hash"), FString::Printf(TEXT("%08x"), ComputeStateHash()));
 	return State;
 }
@@ -466,6 +499,7 @@ void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 	Out.bTerrain = false;
 	Out.bPlots = false;
 	Out.bTrade = false;
+	Out.bPolitics = false;
 	Out.Buildings.Reset();
 	Out.Economy.Reset(Data, Clock.GetDate());
 	Out.Traffic.Reset(Data.General.Seed);
@@ -516,6 +550,14 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	{
 		Trade.Reset(Data, Terrain);
 	}
+	if (City.bPolitics)
+	{
+		Politics = MoveTemp(City.Politics);
+	}
+	else
+	{
+		Politics.Reset(Data);
+	}
 	LinkParts();
 	if (City.bEconomy)
 	{
@@ -533,6 +575,8 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	// vieram no save do jeito que o dia deixou; recalcular agora mudaria a cidade.
 	Economy.Refresh(Buildings, Roads, Data);
 	LandValue.RefreshGrid(Buildings, Data);
+	// A grade de felicidade não vai no save: sai dos prédios, como a do valor.
+	Politics.RebuildGrid(Buildings, LandValue, Economy.GetStats(), Economy.GetTaxes(), Economy.GetExtras().Brackets, Data);
 }
 
 #undef LOCTEXT_NAMESPACE

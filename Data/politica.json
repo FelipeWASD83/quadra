@@ -1,0 +1,54 @@
+{
+	"governos": [
+		{
+			"id": "republica",
+			"nome": "República",
+			"aprovacao_base": 0.55,
+			"peso_da_felicidade": 1.2,
+			"inercia_por_dia": 0.04,
+			"agitacao_abaixo_de": 0.35,
+			"agitacao_por_dia": 0.02,
+			"calma_por_dia": 0.01,
+			"repressao_do_exercito": 0.15,
+			"custo_da_repressao": 0.25,
+			"golpe_abaixo_de": 0.15,
+			"golpe_por_dia": 0.005,
+			"golpe_populacao_minima": 8000,
+			"exercito_inicial": 0
+		},
+		{
+			"id": "ditadura",
+			"nome": "Ditadura",
+			"aprovacao_base": 0.45,
+			"peso_da_felicidade": 0.6,
+			"inercia_por_dia": 0.03,
+			"agitacao_abaixo_de": 0.25,
+			"agitacao_por_dia": 0.03,
+			"calma_por_dia": 0.008,
+			"repressao_do_exercito": 0.6,
+			"custo_da_repressao": 0.1,
+			"golpe_abaixo_de": 0.6,
+			"golpe_por_dia": 0.01,
+			"golpe_populacao_minima": 0,
+			"exercito_inicial": 1
+		}
+	],
+	"governo_inicial": "republica",
+	"felicidade": { "base": 0.55, "por_servico": 0.06, "sem_energia_ou_agua": 0.25, "peso_do_desemprego": 0.6, "por_ponto_de_imposto": 0.01, "por_poluicao": 0.05 },
+	"aprovacao": { "por_ponto_de_imposto": 0.008, "caixa_no_vermelho": 0.1 },
+	"agitacao": { "protesto_em": 0.34, "greve_em": 0.67, "perda_no_protesto": 0.15, "perda_na_greve": 0.4, "aviso_de_golpe_em": 0.5 },
+	"exercito": { "custo_por_nivel_mes": [0, 1500, 4000, 9000, 16000], "necessario_base": 2000, "necessario_por_morador": 0.5 },
+	"troca_de_governo": { "custo": 20000, "perda_de_aprovacao": 0.15 },
+	"impostos": { "faixa_minima": -10, "faixa_maxima": 20, "comercio_exterior_maximo": 40, "demanda_por_ponto_de_exportacao": 0.008, "perda_de_insumo_por_ponto_de_tarifa": 0.01 },
+	"politicas": [
+		{ "id": "incentivo_verde", "nome": "Incentivo verde", "custo_mes": 1500, "governos": ["republica", "ditadura"], "efeitos": { "poluicao": 0.75, "felicidade": 0.02 } },
+		{ "id": "saude_gratuita", "nome": "Saúde gratuita", "custo_mes": 2500, "governos": ["republica", "ditadura"], "efeitos": { "felicidade": 0.05, "aprovacao": 0.03 } },
+		{ "id": "apoio_ao_comercio", "nome": "Apoio ao pequeno comércio", "custo_mes": 1000, "governos": ["republica"], "efeitos": { "demanda_comercio": 0.1, "renda_dos_impostos": 0.97 } },
+		{ "id": "imprensa_livre", "nome": "Imprensa livre", "custo_mes": 0, "governos": ["republica"], "efeitos": { "felicidade": 0.03, "aprovacao": -0.02 } },
+		{ "id": "austeridade", "nome": "Austeridade", "custo_mes": 0, "governos": ["republica", "ditadura"], "efeitos": { "manutencao_dos_servicos": 0.85, "felicidade": -0.04, "aprovacao": -0.03 } },
+		{ "id": "fiscalizacao", "nome": "Fiscalização de impostos", "custo_mes": 800, "governos": ["republica", "ditadura"], "efeitos": { "renda_dos_impostos": 1.06, "aprovacao": -0.02 } },
+		{ "id": "toque_de_recolher", "nome": "Toque de recolher", "custo_mes": 1000, "governos": ["ditadura"], "efeitos": { "repressao": 0.3, "felicidade": -0.05, "demanda_comercio": -0.1 } },
+		{ "id": "propaganda", "nome": "Propaganda", "custo_mes": 2500, "governos": ["ditadura"], "efeitos": { "aprovacao": 0.08 } },
+		{ "id": "policia_secreta", "nome": "Polícia secreta", "custo_mes": 4000, "governos": ["ditadura"], "efeitos": { "repressao": 0.5, "felicidade": -0.04 } }
+	]
+}

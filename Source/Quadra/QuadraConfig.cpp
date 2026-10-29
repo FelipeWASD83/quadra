@@ -8,7 +8,7 @@
 const TCHAR* QuadraMapId(EQuadraMap Map)
 {
 	static const TCHAR* Ids[QuadraMapCount] = { TEXT("nenhum"), TEXT("valor"), TEXT("poluicao"), TEXT("policia"), TEXT("bombeiro"),
-		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("terrenos"), TEXT("fertilidade"), TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"),
+		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("felicidade"), TEXT("aprovacao"), TEXT("terrenos"), TEXT("fertilidade"), TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"),
 		TEXT("agua_subterranea"), TEXT("trafego") };
 	return Ids[static_cast<int32>(Map)];
 }
@@ -25,6 +25,8 @@ FText QuadraMapName(EQuadraMap Map)
 	case EQuadraMap::Garbage: return LOCTEXT("MapaLixo", "Coleta de lixo");
 	case EQuadraMap::Power: return LOCTEXT("MapaEnergia", "Energia");
 	case EQuadraMap::Water: return LOCTEXT("MapaAgua", "Água");
+	case EQuadraMap::Happiness: return LOCTEXT("MapaFelicidade", "Felicidade");
+	case EQuadraMap::Approval: return LOCTEXT("MapaAprovacao", "Aprovação");
 	case EQuadraMap::Plots: return LOCTEXT("MapaTerrenos", "Terrenos");
 	case EQuadraMap::Fertility: return LOCTEXT("MapaFertilidade", "Fertilidade");
 	case EQuadraMap::Wood: return LOCTEXT("MapaMadeira", "Madeira");

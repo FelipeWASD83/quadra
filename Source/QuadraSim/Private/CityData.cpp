@@ -18,6 +18,7 @@ namespace
 	const TCHAR* TerrainFile = TEXT("terreno.json");
 	const TCHAR* PlotsFile = TEXT("terrenos.json");
 	const TCHAR* TradeFile = TEXT("comercio.json");
+	const TCHAR* PoliticsFile = TEXT("politica.json");
 	const TCHAR* ServiceIds[ServiceKindCount] = { TEXT("energia"), TEXT("agua"), TEXT("policia"), TEXT("bombeiro"), TEXT("saude"), TEXT("lixo") };
 
 	/** Lê a lista "predios" de um dos dois arquivos de prédio público. */
@@ -990,6 +991,12 @@ bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArr
 	if (ReadFile(PlotsFile, PlotsText))
 	{
 		FPlotsConfig::Parse(PlotsText, Loaded.Plots, OutErrors);
+	}
+
+	FString PoliticsText;
+	if (ReadFile(PoliticsFile, PoliticsText))
+	{
+		FPoliticsConfig::Parse(PoliticsText, Loaded.Politics, OutErrors);
 	}
 
 	FString TradeText;

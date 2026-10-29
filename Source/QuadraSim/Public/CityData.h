@@ -4,6 +4,7 @@
 #include "Terrain.h"
 #include "LandPlots.h"
 #include "Trade.h"
+#include "Politics.h"
 
 struct FSpeedDef
 {
@@ -345,6 +346,7 @@ struct QUADRASIM_API FCityData
 	FTerrainConfig Terrain;
 	FPlotsConfig Plots;
 	FTradeConfig Trade;
+	FPoliticsConfig Politics;
 
 	/** Carrega os JSON da simulação de uma pasta. Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors);

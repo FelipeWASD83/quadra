@@ -1,4 +1,6 @@
 #include "SQuadraHud.h"
+#include "PoliticsCommands.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraFormat.h"
 #include "QuadraPlayerController.h"
@@ -74,6 +76,17 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 						]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::PopulationText), U.SmallSize, false, FSlateColor(U.Text), 420.f)]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::MilestoneText), U.SmallSize, false, FSlateColor(U.Dim), 420.f)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::PoliticsText), U.SmallSize, false, FSlateColor(U.Text), 420.f)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)
+						[
+							SNew(STextBlock)
+							.Text(Text(&SQuadraHud::WarningText))
+							.Font(U.Font(true, U.SmallSize))
+							.ColorAndOpacity(FSlateColor(U.Error))
+							.AutoWrapText(true)
+							.WrapTextAt(420.f)
+							.Visibility_Lambda([this]() { return WarningText().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+						]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S3, 0.f, 0.f).HAlign(HAlign_Left)
 						[
 							SNew(SHorizontalBox)
@@ -622,17 +635,163 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetTaxes()
 			+ SHorizontalBox::Slot().AutoWidth()[U.Button(FText::AsCultureInvariant(TEXT("+")), [this, Zone]() { ChangeTax(Zone, 1); }, nullptr, EQuadraButton::Normal, true, 32.f)]
 		];
 	}
+
+	// M9: faixa de renda (soma ao imposto residencial pelo nível da casa) e comércio exterior.
+	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S3, 0.f, FQuadraUi::S1)
+	[
+		U.TextBlock(LOCTEXT("ImpostoExtra", "Faixa de renda soma pontos ao imposto residencial pelo nível da casa. Tarifa e exportação valem para o que passa pela rodovia."),
+			U.SmallSize, false, FSlateColor(U.Dim), BudgetWidth - FQuadraUi::S6)
+	];
+	const TPair<EExtraTax, FText> Extras[] = {
+		{ EExtraTax::LowIncome, LOCTEXT("FaixaBaixa", "Renda baixa (nível 1)") },
+		{ EExtraTax::MiddleIncome, LOCTEXT("FaixaMedia", "Renda média (nível 2)") },
+		{ EExtraTax::HighIncome, LOCTEXT("FaixaAlta", "Renda alta (nível 3)") },
+		{ EExtraTax::Import, LOCTEXT("TarifaImportacao", "Tarifa de importação") },
+		{ EExtraTax::Export, LOCTEXT("ImpostoExportacao", "Imposto de exportação") },
+	};
+	for (const TPair<EExtraTax, FText>& Extra : Extras)
+	{
+		const EExtraTax Kind = Extra.Key;
+		Rows->AddSlot().AutoHeight().Padding(0.f, 2.f)
+		[
+			U.StepperRow(Extra.Value,
+				[this, Kind]()
+				{
+					if (!City.IsValid() || !City->IsReady())
+					{
+						return FText::GetEmpty();
+					}
+					const int32 Points = FCmdSetExtraTax::Current(City->GetSim(), Kind);
+					return Kind == EExtraTax::Import || Kind == EExtraTax::Export ? FText::Format(LOCTEXT("Porcento", "{0}%"), Points)
+						: FText::Format(LOCTEXT("Pontos", "{0} pontos"), FText::AsCultureInvariant(FString::Printf(TEXT("%+d"), Points)));
+				},
+				[this, Kind](int32 Delta)
+				{
+					if (City.IsValid() && City->IsReady())
+					{
+						City->Enqueue(MakeUnique<FCmdSetExtraTax>(Kind, FCmdSetExtraTax::Current(City->GetSim(), Kind) + Delta));
+					}
+				},
+				nullptr, BudgetWidth * 0.5f, 130.f)
+		];
+	}
 	return Rows;
 }
 
 TSharedRef<SWidget> SQuadraHud::MakeBudgetPolicies()
 {
 	const FQuadraUi& U = *Ui;
-	return SNew(SBox).MinDesiredHeight(120.f).VAlign(VAlign_Center)
+	const FCityData& Data = City->GetSim().GetData();
+	const FPoliticsConfig& C = Data.Politics;
+	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	auto Ready = [this]() { return City.IsValid() && City->IsReady(); };
+
+	// Situação: felicidade, aprovação (e para onde ela vai), agitação, exército.
+	Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
 	[
-		U.TextBlock(LOCTEXT("PoliticasDepois", "As políticas (com custo e efeito na cidade) chegam numa próxima versão, junto com felicidade e aprovação."),
-			U.SmallSize, false, FSlateColor(U.Dim), BudgetWidth - FQuadraUi::S6)
+		U.TextBlock(TAttribute<FText>::CreateLambda([this, Ready]()
+		{
+			if (!Ready())
+			{
+				return FText::GetEmpty();
+			}
+			const FPolitics& P = City->GetSim().GetPolitics();
+			return FText::Format(LOCTEXT("SituacaoPolitica", "Felicidade {0}. Aprovação {1}, indo para {2}. Agitação {3}. Exército com {4} do que a cidade pede; risco de golpe {5}."),
+				QuadraFormat::Percent(P.GetHappiness()), QuadraFormat::Percent(P.GetApproval()), QuadraFormat::Percent(P.GetApprovalTarget()),
+				QuadraFormat::Percent(P.GetUnrest()), QuadraFormat::Percent(FMath::Min(1.0, P.GetArmyStrength())), QuadraFormat::Percent(P.GetCoupRisk()));
+		}), U.SmallSize, false, FSlateColor(U.Text), BudgetWidth - FQuadraUi::S6)
 	];
+
+	// Governo.
+	TSharedRef<SHorizontalBox> Governments = SNew(SHorizontalBox);
+	for (int32 Gov = 0; Gov < C.Governments.Num(); ++Gov)
+	{
+		Governments->AddSlot().AutoWidth().Padding(0.f, 0.f, FQuadraUi::S2, 0.f)
+		[
+			U.Button(QuadraText::Name(TEXT("governos"), C.Governments[Gov].Id, C.Governments[Gov].Name),
+				[this, Gov]() { if (City.IsValid() && City->IsReady()) { City->Enqueue(MakeUnique<FCmdSetGovernment>(Gov)); } },
+				[this, Gov]() { return City.IsValid() && City->IsReady() && City->GetSim().GetPolitics().GetGovernment() == Gov; })
+		];
+	}
+	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("Governo", "Governo"))];
+	Rows->AddSlot().AutoHeight()[Governments];
+	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, FQuadraUi::S2)
+	[
+		U.TextBlock(FText::Format(LOCTEXT("TrocaGoverno", "Trocar custa {0} e derruba {1} da aprovação. A república aguenta mais antes da revolta; a ditadura reprime com o exército, mas o exército mal pago dá golpe."),
+			QuadraFormat::Money(C.GovernmentChangeCost, Data.General.Currency), QuadraFormat::Percent(C.GovernmentChangeShock)),
+			U.LabelSize + 1, false, FSlateColor(U.Dim), BudgetWidth - FQuadraUi::S6)
+	];
+
+	// Exército.
+	Rows->AddSlot().AutoHeight().Padding(0.f, 2.f)
+	[
+		U.StepperRow(LOCTEXT("Exercito", "Exército"),
+			[this, Ready]()
+			{
+				if (!Ready())
+				{
+					return FText::GetEmpty();
+				}
+				const FCitySimulation& Sim = City->GetSim();
+				const TArray<int64>& Costs = Sim.GetData().Politics.ArmyLevelCost;
+				const int32 Level = Sim.GetPolitics().GetArmyLevel();
+				return FText::Format(LOCTEXT("ExercitoValor", "nível {0}, {1}/mês"), Level,
+					QuadraFormat::Money(Costs.IsValidIndex(Level) ? Costs[Level] : 0, Sim.GetData().General.Currency));
+			},
+			[this, Ready](int32 Delta)
+			{
+				if (Ready())
+				{
+					City->Enqueue(MakeUnique<FCmdSetArmy>(City->GetSim().GetPolitics().GetArmyLevel() + Delta));
+				}
+			},
+			nullptr, BudgetWidth * 0.35f, 220.f)
+	];
+
+	// Políticas.
+	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("Politicas", "Políticas"))];
+	for (int32 Policy = 0; Policy < C.Policies.Num(); ++Policy)
+	{
+		const FPolicyType& P = C.Policies[Policy];
+		TArray<FText> Only;
+		for (const int32 Gov : P.Governments)
+		{
+			Only.Add(QuadraText::Name(TEXT("governos"), C.Governments[Gov].Id, C.Governments[Gov].Name));
+		}
+		const FText Detail = FText::Format(LOCTEXT("PoliticaDetalhe", "{0}/mês · {1}"), QuadraFormat::Money(P.CostPerMonth, Data.General.Currency), QuadraText::JoinAnd(Only));
+		Rows->AddSlot().AutoHeight().Padding(0.f, 2.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(0.f, 0.f, FQuadraUi::S3, 0.f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(QuadraText::Name(TEXT("politicas"), P.Id, P.Name), U.SmallSize, true, FSlateColor(U.Text))]
+				+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(Detail, U.LabelSize, false, FSlateColor(U.Label), BudgetWidth * 0.6f)]
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				U.Button(TAttribute<FText>::CreateLambda([this, Policy]()
+					{
+						return City.IsValid() && City->IsReady() && City->GetSim().GetPolitics().IsPolicyActive(Policy) ? LOCTEXT("Ligada", "Ligada") : LOCTEXT("Desligada", "Desligada");
+					}),
+					[this, Policy]()
+					{
+						if (City.IsValid() && City->IsReady())
+						{
+							City->Enqueue(MakeUnique<FCmdSetPolicy>(Policy, !City->GetSim().GetPolitics().IsPolicyActive(Policy)));
+						}
+					},
+					[this, Policy]() { return City.IsValid() && City->IsReady() && City->GetSim().GetPolitics().IsPolicyActive(Policy); },
+					EQuadraButton::Normal,
+					TAttribute<bool>::CreateLambda([this, Policy]()
+					{
+						return City.IsValid() && City->IsReady() && City->GetSim().GetPolitics().IsPolicyAllowed(Policy, City->GetSim().GetData());
+					}),
+					110.f)
+			]
+		];
+	}
+	return SNew(SScrollBox) + SScrollBox::Slot()[Rows];
 }
 
 void SQuadraHud::ChangeTax(int32 Zone, int32 Delta)
@@ -652,6 +811,15 @@ void SQuadraHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentT
 	bNarrow = AllottedGeometry.GetLocalSize().X < NarrowWidth;
 	UpdateRuler();
 	FollowActiveTool();
+	if (City.IsValid() && City->IsReady())
+	{
+		const int32 Warnings = City->GetSim().GetPolitics().GetWarningCount();
+		if (Warnings > SeenWarnings)
+		{
+			City->PlaySound(EQuadraSound::Refused);
+		}
+		SeenWarnings = Warnings;
+	}
 }
 
 void SQuadraHud::UpdateRuler()
@@ -873,7 +1041,9 @@ TSharedRef<SWidget> SQuadraHud::MakeMapLegend()
 	{
 		switch (City.IsValid() ? City->GetMapMode() : EQuadraMap::None)
 		{
-		case EQuadraMap::LandValue: return &Visual.ValueRamp;
+		case EQuadraMap::LandValue:
+		case EQuadraMap::Happiness:
+		case EQuadraMap::Approval: return &Visual.ValueRamp;
 		case EQuadraMap::Pollution: return &Visual.PollutionRamp;
 		case EQuadraMap::Power:
 		case EQuadraMap::Water: return &Visual.UtilityRamp;
@@ -958,6 +1128,44 @@ FText SQuadraHud::MilestoneText() const
 		QuadraFormat::Integer(Data.Progression.Milestones[Next].Population), FProgression::DescribeUnlocks(Data, Next));
 }
 
+FText SQuadraHud::PoliticsText() const
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return FText::GetEmpty();
+	}
+	const FPolitics& P = City->GetSim().GetPolitics();
+	return FText::Format(LOCTEXT("FelicidadeAprovacao", "Felicidade {0} · Aprovação {1}"), QuadraFormat::Percent(P.GetHappiness()), QuadraFormat::Percent(P.GetApproval()));
+}
+
+FText SQuadraHud::WarningText() const
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return FText::GetEmpty();
+	}
+	const FCitySimulation& Sim = City->GetSim();
+	const FPolitics& P = Sim.GetPolitics();
+	const int32 Days = P.DaysToNextStage(Sim.GetData());
+	FText Text;
+	if (P.GetStage() >= 2)
+	{
+		Text = Days > 0 ? FText::Format(LOCTEXT("AvisoGreve", "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta em uns {0} dias."), Days)
+			: LOCTEXT("AvisoGreveParada", "Greve geral: comércio e indústria rendem menos. A agitação parou de subir.");
+	}
+	else if (P.GetStage() == 1)
+	{
+		Text = Days > 0 ? FText::Format(LOCTEXT("AvisoProtesto", "Protestos: o comércio rende menos. No ritmo de hoje, greve em uns {0} dias."), Days)
+			: LOCTEXT("AvisoProtestoParado", "Protestos: o comércio rende menos. A agitação parou de subir.");
+	}
+	if (P.GetCoupRisk() >= Sim.GetData().Politics.CoupWarnAt)
+	{
+		const FText Coup = LOCTEXT("AvisoGolpe", "O exército está insatisfeito com o pagamento: risco de golpe.");
+		Text = Text.IsEmpty() ? Coup : FText::Format(LOCTEXT("DoisAvisos", "{0}\n{1}"), Text, Coup);
+	}
+	return Text;
+}
+
 bool SQuadraHud::IsToastVisible() const
 {
 	if (!City.IsValid() || !City->IsReady())
@@ -1005,6 +1213,8 @@ FText SQuadraHud::MapLegendText() const
 	case EQuadraMap::Garbage: Help = LOCTEXT("AjudaCobertura", "Azul: aonde o serviço chega."); break;
 	case EQuadraMap::Power:
 	case EQuadraMap::Water: Help = LOCTEXT("AjudaRede", "Verde: prédios atendidos. Vermelho: sem."); break;
+	case EQuadraMap::Happiness: Help = LOCTEXT("AjudaFelicidade", "Felicidade de quem mora: vermelho triste, verde feliz. Serviço, emprego e ar limpo sobem; imposto e poluição descem."); break;
+	case EQuadraMap::Approval: Help = LOCTEXT("AjudaAprovacao", "Aprovação do governo por bairro: segue a da cidade, mais alta onde o povo é mais feliz."); break;
 	case EQuadraMap::Plots: Help = LOCTEXT("AjudaTerrenos", "Verde: seus. Amarelo: dá para comprar agora. Cinza: ainda não."); break;
 	case EQuadraMap::Fertility:
 	case EQuadraMap::Wood:

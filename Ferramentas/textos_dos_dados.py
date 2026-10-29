@@ -28,6 +28,8 @@ LISTAS = [
     ("progressao.json", "marcos", "progressao"),
     ("graficos.json", "escalas", "graficos"),
     ("terrenos.json", "perfis", "terrenos"),
+    ("politica.json", "governos", "governos"),
+    ("politica.json", "politicas", "politicas"),
 ]
 
 

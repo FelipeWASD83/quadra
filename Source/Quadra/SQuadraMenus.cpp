@@ -37,6 +37,7 @@ namespace
 		case EQuadraMenu::Settings: return 2;
 		case EQuadraMenu::Load: return 3;
 		case EQuadraMenu::Save: return 4;
+		case EQuadraMenu::GameOver: return 5;
 		default: return 1;
 		}
 	}
@@ -108,6 +109,7 @@ void SQuadraMenus::Construct(const FArguments& InArgs)
 			+ SWidgetSwitcher::Slot()[MakeSettings()]
 			+ SWidgetSwitcher::Slot()[MakeLoad()]
 			+ SWidgetSwitcher::Slot()[MakeSave()]
+			+ SWidgetSwitcher::Slot()[MakeGameOver()]
 		]
 	];
 	// Refeito no meio de um menu (troca de idioma): a lista de saves precisa aparecer já cheia.
@@ -253,6 +255,43 @@ TSharedRef<SWidget> SQuadraMenus::MakePause()
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("MenuPrincipal", "Sair para o menu"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Main); } }, false)]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("SairDoJogo", "Sair do jogo"), [this]() { Quit(); }, false, TEXT("sair"))]
 			+ SVerticalBox::Slot().AutoHeight()[MessageLine()],
+			FMargin(FQuadraUi::S6, FQuadraUi::S5))
+	];
+}
+
+TSharedRef<SWidget> SQuadraMenus::MakeGameOver()
+{
+	const FQuadraUi& U = *Ui;
+	return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
+	[
+		U.Panel(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("FimDeJogo", "Fim de jogo"))]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)
+			[
+				SNew(STextBlock)
+				.Text_Lambda([this]()
+				{
+					const bool bCoup = City.IsValid() && City->IsReady() && City->GetSim().GetPolitics().GetGameOver() == EGameOver::Coup;
+					return bCoup ? LOCTEXT("GolpeTitulo", "Golpe militar") : LOCTEXT("RevoltaTitulo", "A cidade se revoltou");
+				})
+				.Font(U.Font(true, U.TitleSize))
+				.ColorAndOpacity(FSlateColor(U.Text))
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)
+			[
+				U.TextBlock(TAttribute<FText>::CreateLambda([this]()
+				{
+					const bool bCoup = City.IsValid() && City->IsReady() && City->GetSim().GetPolitics().GetGameOver() == EGameOver::Coup;
+					return bCoup
+						? LOCTEXT("GolpeTexto", "O exército, sem pagamento, tomou o governo. A cidade não é mais sua.")
+						: LOCTEXT("RevoltaTexto", "Depois dos protestos e da greve, a população derrubou o governo. A cidade não é mais sua.");
+				}), U.FontSize, false, FSlateColor(U.Text), 520.f)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Rule()]
+			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("CidadeNova", "Cidade nova"), [this]() { if (City.IsValid()) { City->StartNewFromMenu(); } }, true)]
+			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Carregar", "Carregar"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Load); } }, false)]
+			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("MenuPrincipal", "Sair para o menu"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Main); } }, false)]
+			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("SairDoJogo", "Sair do jogo"), [this]() { Quit(); }, false, TEXT("sair"))],
 			FMargin(FQuadraUi::S6, FQuadraUi::S5))
 	];
 }

@@ -951,3 +951,59 @@ ainda não tem; é dele só o ponto de ligação.
 terrenos), prédios na 2 (dias sem recurso), economia na 3 (linhas do comércio
 no mês). Save de antes do M8 abre com todos os terrenos do jogador e o
 comércio do zero, sem rodovia.
+---
+
+## 19. Política e população (M9)
+
+**Felicidade** é de cada casa, agregada como a economia do M3 (sem cidadão
+individual): base 55%, mais 6% por serviço de raio que cobre a casa, menos 25%
+sem energia ou água, menos o desemprego da cidade vezes 0,6, menos um ponto
+por ponto de imposto acima do padrão (zona mais a faixa de renda da casa),
+menos a poluição do lugar vezes 0,05, mais o que as políticas somam. A da
+cidade é a média pelos moradores. Fica numa grade de 64 m para o mapa.
+
+**Aprovação** é do governo, separada: todo dia anda uma fração (a inércia do
+governo) até um equilíbrio que sai da felicidade (com o peso do governo), do
+imposto médio, do caixa no vermelho, da repressão (que custa aprovação) e das
+políticas. Por bairro, o mapa mostra a da cidade ajustada pela felicidade
+local.
+
+**Agitação, sempre com aviso.** Aprovação abaixo do limite do governo faz a
+agitação subir (mais rápido quanto mais baixo; a repressão freia). Com 34% vem
+o protesto (o comércio rende 15% menos), com 67% a greve (comércio e indústria
+40% menos), com 100% a revolta, que acaba o jogo. Cada degrau toca um alerta e
+fica escrito no HUD com a estimativa de dias até o próximo; na conta de hoje
+são uns dez dias de protesto e uns dez de greve antes do fim (o teste confere
+que a greve vem pelo menos cinco dias antes). Aprovação de volta acima do
+limite faz a agitação baixar.
+
+**Governo.** República (aprovação reage mais à felicidade, agitação só abaixo
+de 35%, exército reprime pouco e a repressão custa caro, golpe só em cidade
+grande com exército quase sem verba) e ditadura (aprovação mais fria, agitação
+só abaixo de 25% mas mais rápida, exército reprime muito e barato, golpe se o
+exército ficar abaixo de 60% do que a cidade pede). Trocar custa e derruba a
+aprovação, e desliga as políticas que o governo novo não permite.
+
+**Exército.** Níveis de verba no orçamento (0 a 16 mil por mês). A força é a
+verba contra o que a cidade pede (base mais um tanto por morador); a força vira
+repressão pelo fator do governo. Mal pago, o risco de golpe sobe; com metade do
+caminho vem o aviso, no fim o golpe acaba o jogo. Não existe guerra.
+
+**Políticas** (`politica.json`): cada uma com custo mensal, os governos que a
+permitem e efeitos de verdade na simulação: felicidade, aprovação, poluição
+emitida, renda dos impostos, manutenção dos serviços, repressão e demanda de
+cada papel de zona. Nove hoje (incentivo verde, saúde gratuita, apoio ao
+pequeno comércio, imprensa livre, austeridade, fiscalização, toque de
+recolher, propaganda, polícia secreta).
+
+**Impostos novos.** Por faixa de renda (o nível da casa soma de -10 a +20
+pontos ao imposto residencial), tarifa de importação (cobra sobre o valor
+importado e encarece o insumo de fora) e imposto de exportação (soma à parte
+da cidade no valor exportado e espanta indústria).
+
+**Save.** Seção `POLI` (governo, políticas, exército, aprovação, agitação,
+golpe, efeitos) e economia na versão 4 (impostos novos e as linhas novas do
+mês). A felicidade sai dos prédios a cada dia; na carga, só a grade do mapa é
+refeita (recalcular o resto mudaria a cidade). Save antigo começa na
+república, do zero.
+

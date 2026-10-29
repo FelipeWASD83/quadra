@@ -17,7 +17,9 @@ enum class EQuadraMenu : uint8
 	Pause,
 	Settings,
 	Load,
-	Save
+	Save,
+	/** Revolta ou golpe (M9): a partida acabou. */
+	GameOver
 };
 
 /** Sons de interface e da cidade (Content/Quadra/Sons, gerados pelo preparar.ps1). */

@@ -26,6 +26,17 @@ struct FCityStats
 	double UnemploymentRate() const { return Workforce > 0 ? static_cast<double>(Unemployed) / Workforce : 0.0; }
 };
 
+/** Impostos além do da zona (M9) e o efeito da política do dia. */
+struct FEconomyExtras
+{
+	/** Pontos somados ao imposto residencial pela faixa de renda (nível do prédio 1, 2 e 3). */
+	int32 Brackets[3] = { 0, 0, 0 };
+	/** Tarifa sobre o que é importado e imposto sobre o que é exportado, em pontos. */
+	int32 ImportTariff = 0;
+	int32 ExportTax = 0;
+	FPolicyEffects Policy;
+};
+
 /** Um mês do orçamento: receita por zona (índice do zonas.json) e despesas. */
 struct FMonthReport
 {
@@ -46,17 +57,22 @@ struct FMonthReport
 	int64 ImportedUnits = 0;
 	int64 ExportedUnits = 0;
 	int64 StuckUnits = 0;
+	/** Política (M9): tarifa de importação, custo das políticas e do exército, e o que protesto e greve levaram. */
+	int64 TariffIncome = 0;
+	int64 PolicyCost = 0;
+	int64 ArmyCost = 0;
+	int64 UnrestLoss = 0;
 
 	int64 Income() const
 	{
-		int64 Total = ExportIncome;
+		int64 Total = ExportIncome + TariffIncome;
 		for (const int64 Value : TaxIncome)
 		{
 			Total += Value;
 		}
 		return Total;
 	}
-	int64 Expenses() const { return RoadUpkeep + BuildingUpkeep + ServiceUpkeep; }
+	int64 Expenses() const { return RoadUpkeep + BuildingUpkeep + ServiceUpkeep + PolicyCost + ArmyCost; }
 	int64 Balance() const { return Income() - Expenses(); }
 };
 
@@ -75,13 +91,13 @@ public:
 
 	/** Fórmulas puras, separadas para os testes. */
 	static FCityStats ComputeStats(const FBuildingSet& Buildings, const FCityData& Data);
-	static void ComputeDemand(const FCityStats& Stats, const FCityData& Data, const TArray<int32>& Taxes, TArray<double>& OutDemandByZone);
+	static void ComputeDemand(const FCityStats& Stats, const FCityData& Data, const TArray<int32>& Taxes, TArray<double>& OutDemandByZone, const FEconomyExtras* Extras = nullptr);
 	/**
 	 * CommuteEfficiency e ShoppingEfficiency (0 a 1): fração das viagens que chegam a tempo.
 	 * Vaga cujo trabalhador não chega não rende; loja sem cliente rende menos ainda.
 	 */
 	static FMonthReport ComputeMonth(const FCityStats& Stats, const FRoadGraph& Roads, const FBuildingSet& Buildings, const FCityData& Data, const TArray<int32>& Taxes,
-		double CommuteEfficiency = 1.0, double ShoppingEfficiency = 1.0, const FTradeFigures* Trade = nullptr);
+		double CommuteEfficiency = 1.0, double ShoppingEfficiency = 1.0, const FTradeFigures* Trade = nullptr, const FEconomyExtras* Extras = nullptr);
 
 	/**
 	 * O dia da cidade: gente se muda para os prédios com vaga, a demanda é
@@ -103,6 +119,12 @@ public:
 	void SetTrafficEfficiency(double Commute, double Shopping) { CommuteEfficiency = FMath::Clamp(Commute, 0.0, 1.0); ShoppingEfficiency = FMath::Clamp(Shopping, 0.0, 1.0); }
 	/** O comércio do dia (M8): entra no mês do jeito que o trânsito entra. */
 	void SetTrade(const FTradeFigures& Figures) { Trade = Figures; }
+	/** Política do dia (M9): entra na demanda e no mês. */
+	void SetPolicyEffects(const FPolicyEffects& Effects) { Extras.Policy = Effects; }
+	const FEconomyExtras& GetExtras() const { return Extras; }
+	void SetBracketTax(int32 Bracket, int32 Points) { if (Bracket >= 0 && Bracket < 3) { Extras.Brackets[Bracket] = Points; } }
+	void SetImportTariff(int32 Points) { Extras.ImportTariff = Points; }
+	void SetExportTax(int32 Points) { Extras.ExportTax = Points; }
 	const FTradeFigures& GetTrade() const { return Trade; }
 	double GetCommuteEfficiency() const { return CommuteEfficiency; }
 	double GetShoppingEfficiency() const { return ShoppingEfficiency; }
@@ -118,7 +140,7 @@ public:
 	void ResetAfterLoad(const FDateTime& Today);
 	void WriteState(FArchive& Ar) const;
 	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 3 (M8) com o comércio. */
-	void SerializeSave(FArchive& Ar, int32 Version = 3);
+	void SerializeSave(FArchive& Ar, int32 Version = 4);
 
 private:
 	void CloseMonth(int64& Money, const FDateTime& Today, int32 BankruptMonths);
@@ -135,6 +157,7 @@ private:
 	double CommuteEfficiency = 1.0;
 	double ShoppingEfficiency = 1.0;
 	FTradeFigures Trade;
+	FEconomyExtras Extras;
 	int32 CurrentMonth = 0;
 	int32 CurrentYear = 0;
 };

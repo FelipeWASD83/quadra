@@ -70,6 +70,9 @@ private:
 	FText BankruptText() const;
 	FText PopulationText() const;
 	FText MilestoneText() const;
+	FText PoliticsText() const;
+	FText WarningText() const;
+	int32 SeenWarnings = 0;
 	FText MilestoneToastText() const;
 	bool IsToastVisible() const;
 	FText MapLegendText() const;

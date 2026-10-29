@@ -5,16 +5,16 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 3.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 4.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
 visual e áudio gerados por código, fechamento) e depois mandou seguir sem
 parar entre marcos ("depois disso já faz todo o resto, vou ficar fora do
 PC"): cada marco fecha com commit, backup e roteiro de teste manual anotado
-no `ROADMAP.md`, e os testes manuais ficam para quando ele voltar. **M6, M7 e
-M8 feitos**; do M7 e do M8 faltam as fotos e o fps (ele voltou ao PC e pediu
-nada de teste pesado), anotados no `ROADMAP.md`.
+no `ROADMAP.md`, e os testes manuais ficam para quando ele voltar. **M6 a M9
+feitos**; deles faltam as fotos e o fps (ele voltou ao PC e pediu nada de
+teste pesado), anotados no `ROADMAP.md`.
 Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 `docs/DESIGN.md`; o que é gerado por código em `docs/ASSETS.md`.
 
@@ -147,6 +147,11 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   a 800 m) é do jogador: roteiro ou teste que constrói fora dele chama
   `FCmdGrantPlots` (ou `quadra.Terreno todos`) antes, como as cenas `fps` e
   `terreno`. A rodovia de fora já existe em toda partida nova com `Data/`.
+- **Política (desde o M9):** nos dados de teste a agitação e o golpe não
+  andam (taxa 0 nos governos de `Tests/Dados/politica.json`), para os testes
+  antigos não verem protesto; teste de política liga a taxa no próprio
+  `FCityData`. Aviso de agitação e de golpe sai no log como Warning: teste que
+  provoca precisa de `AddExpectedMessage`.
 - `Content/` é gerado e fica fora do git.
 
 ## Código
@@ -159,7 +164,8 @@ prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), população e dinheiro
 `ServiceCommands`), trânsito (`Traffic`, `TrafficCommands`), marcos
 (`Progression`), poluição, valor e níveis (`LandValue`), relevo, água e
 recursos (`Terrain`), altura da estrada (`RoadProfile`), terrenos
-(`LandPlots`, `LandCommands`), estoques e comércio (`Trade`), testes em
+(`LandPlots`, `LandCommands`), estoques e comércio (`Trade`), felicidade,
+aprovação e governo (`Politics`, `PoliticsCommands`), testes em
 `Private/Tests` com dados próprios em `Tests/Dados` (o `BalanceSpec` usa os
 dados de verdade, de `Data/`).
 

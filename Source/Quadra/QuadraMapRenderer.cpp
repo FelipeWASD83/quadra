@@ -45,7 +45,8 @@ void AQuadraMapRenderer::Tick(float DeltaSeconds)
 	const bool bShow = Map != EQuadraMap::None && Map != EQuadraMap::Traffic;
 	const FLandValueGrid& Grid = City->GetSim().GetLandValue();
 	// O mapa dos terrenos muda com a compra e com o marco (o que dá para comprar).
-	const int64 TerrainVersion = City->GetSim().GetTerrain().GetVersion() * 1000 + City->GetSim().GetPlots().GetVersion() * 16 + City->GetSim().GetPlotsAllowed();
+	const int64 TerrainVersion = City->GetSim().GetTerrain().GetVersion() * 1000 + City->GetSim().GetPlots().GetVersion() * 16 + City->GetSim().GetPlotsAllowed()
+		+ ((Map == EQuadraMap::Happiness || Map == EQuadraMap::Approval) ? City->GetSim().GetClock().GetDayIndex() * 7919 : 0);
 	if (bShow && (Map != SeenMap || Grid.GetVersion() != SeenVersion || TerrainVersion != SeenTerrainVersion || !Texture || Size != Grid.GetSize()))
 	{
 		Rebuild(*City, Map);
@@ -135,6 +136,18 @@ void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Ma
 			const float Share = Map == EQuadraMap::Power ? Grid.GetPowerShare(Cell) : Grid.GetWaterShare(Cell);
 			Color = Visual.UtilityRamp.Eval(FMath::Max(0.f, Share));
 			Color.A = Share < 0.f ? 0.f : 1.f;
+			break;
+		}
+		case EQuadraMap::Happiness:
+		case EQuadraMap::Approval:
+		{
+			// Só onde mora alguém; a escala vai de 20% (vermelho) a 80% (verde).
+			const FPolitics& Politics = City.GetSim().GetPolitics();
+			const double Value = Map == EQuadraMap::Happiness
+				? (Politics.GetHappinessGrid().IsValidIndex(Cell) ? Politics.GetHappinessGrid()[Cell] : -1.0)
+				: Politics.LocalApproval(Cell);
+			Color = Visual.ValueRamp.Eval(FMath::Clamp((Value - 0.2) / 0.6, 0.0, 1.0));
+			Color.A = Value < 0.0 ? 0.f : 1.f;
 			break;
 		}
 		case EQuadraMap::Plots:

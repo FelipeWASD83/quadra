@@ -175,7 +175,7 @@ void FLandValueGrid::RefreshValues(FBuildingSet& Buildings, const FCityData& Dat
 	}
 }
 
-int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data)
+int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data, double EmissionScale)
 {
 	const FLandValueConfig& L = Data.LandValue;
 	// Emissão do dia: vagas vezes a taxa do papel da zona, na célula do prédio.
@@ -186,7 +186,7 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 			return;
 		}
 		const int32 Role = static_cast<int32>(Data.Zones.Types[Building.Zone].Role);
-		AddPollution(CellOf(Building.Center), Data.Buildings.Types[Building.Type].Jobs * L.EmissionPerJob[Role]);
+		AddPollution(CellOf(Building.Center), Data.Buildings.Types[Building.Type].Jobs * L.EmissionPerJob[Role] * EmissionScale);
 	});
 	DecayAndSpread(Data);
 	ComputeGrid(Buildings, Data);

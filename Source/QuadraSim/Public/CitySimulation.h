@@ -5,6 +5,7 @@
 #include "Terrain.h"
 #include "LandPlots.h"
 #include "Trade.h"
+#include "Politics.h"
 #include "CityClock.h"
 #include "CityCommands.h"
 #include "RoadGraph.h"
@@ -45,6 +46,9 @@ struct FLoadedCity
 	FLandPlots Plots;
 	bool bTrade = false;
 	FTrade Trade;
+	/** Falso em save de antes do M9: a política começa do padrão. */
+	bool bPolitics = false;
+	FPolitics Politics;
 	FProgression Progression;
 };
 
@@ -109,6 +113,12 @@ public:
 	const FTerrain& GetTerrain() const { return Terrain; }
 	const FLandPlots& GetPlots() const { return Plots; }
 	const FTrade& GetTrade() const { return Trade; }
+	const FPolitics& GetPolitics() const { return Politics; }
+	FPolitics& GetPoliticsMutable() { return Politics; }
+	/** Revolta ou golpe (M9): a partida acabou. */
+	bool IsGameOver() const { return Politics.GetGameOver() != EGameOver::None; }
+	/** Depois de mudar governo, política, exército ou imposto: refaz efeitos, felicidade e a projeção do mês. */
+	void RefreshPolitics();
 	/** Quantos terrenos o marco atual deixa ter. */
 	int32 GetPlotsAllowed() const { return Data.Progression.PlotsAllowed(Progression.GetReached()); }
 	/** Compra (ou o console dá) um terreno: as faixas de zona crescem para dentro dele. Não confere nada: quem confere é o comando. */
@@ -161,6 +171,7 @@ private:
 	FTerrain Terrain;
 	FLandPlots Plots;
 	FTrade Trade;
+	FPolitics Politics;
 	FProgression Progression;
 	int64 Money = 0;
 	FRandomStream Random;

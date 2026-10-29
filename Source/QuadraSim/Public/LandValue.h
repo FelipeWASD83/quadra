@@ -24,7 +24,7 @@ public:
 	 * célula e de cada prédio, e os prazos de subir e descer de nível.
 	 * Devolve quantos prédios mudaram de nível.
 	 */
-	int32 DailyUpdate(FBuildingSet& Buildings, const FCityData& Data);
+	int32 DailyUpdate(FBuildingSet& Buildings, const FCityData& Data, double EmissionScale = 1.0);
 	/** Só o valor (depois de construir ou demolir um serviço), sem passar o dia. */
 	void RefreshValues(FBuildingSet& Buildings, const FCityData& Data);
 	/** Só a grade do mapa (valor, cobertura, energia por célula); o valor de cada prédio fica como está. */

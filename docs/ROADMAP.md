@@ -674,28 +674,48 @@ rodovia (insumo 100% atendido por importação) e continua no azul.
 
 ## M9: Política e população
 
-Nada existe. Já há imposto por zona (-30% a 99%) e o efeito dele na demanda.
+**Feito em 29/10/2026 (versão 4.0.0), com a verificação visual pendente**
+(ele no PC; fotos, cena de idiomas e fps ficam para quando sair). Compilação
+sem warning, 173 testes e as traduções passaram. Desenho: `DESIGN.md` seção 19.
 
-- [ ] Felicidade agregada (como a economia do M3), vinda de serviços,
-      emprego, impostos, poluição e políticas.
-- [ ] Aprovação do governo, separada da felicidade.
-- [ ] Impostos novos, editáveis na aba Impostos do Orçamento: por zona (já
-      existe), por faixa de renda, sobre importação e exportação, e o que
-      mais fizer sentido.
-- [ ] Políticas na aba Políticas, com custo e efeito real na simulação.
-- [ ] Governo: no mínimo república e ditadura, cada um mudando quais
-      políticas existem, como a aprovação reage e como a revolta acontece.
-- [ ] Revolta: aprovação baixa por tempo demais vira protesto, depois greve
-      ou revolta, e pode acabar o jogo com tela de fim de jogo. Sempre com
-      aviso antes, nunca de surpresa.
-- [ ] Exército: custa caro no orçamento; reprime revolta, mais forte na
-      ditadura, às custas de aprovação; mal financiado aumenta o risco de
-      golpe. Não existe guerra com outro país.
-- [ ] Overlays: felicidade e aprovação.
+- [x] Felicidade agregada por casa e da cidade (serviços, energia e água,
+      emprego, imposto, poluição, políticas).
+- [x] Aprovação do governo, separada, andando para um equilíbrio.
+- [x] Impostos novos na aba Impostos: faixa de renda (nível da casa), tarifa
+      de importação e imposto de exportação.
+- [x] Políticas na aba Políticas, com custo no orçamento e efeito real.
+- [x] Governo: república e ditadura, cada um com as políticas, a reação da
+      aprovação e a revolta próprias; trocar custa e derruba a aprovação.
+- [x] Revolta: protesto, greve, revolta e tela de fim de jogo, com alerta e
+      estimativa de dias em cada degrau.
+- [x] Exército por nível de verba: reprime (mais na ditadura, custando
+      aprovação); mal pago, risco de golpe com aviso e fim de jogo.
+- [x] Mapas de felicidade e aprovação no M.
 
-**Testes:** felicidade e aprovação seguem as fórmulas; política muda o que
-promete; a revolta passa pelos avisos antes de acabar o jogo; golpe só com
-exército mal financiado; save guarda tudo.
+**Testes (todos passando):** felicidade da casa segue a fórmula; política faz
+o que promete (poluição menor de verdade, demanda, custo no mês) e a troca de
+governo desliga o que não é permitido; imposto alto derruba o equilíbrio e a
+aprovação desce aos poucos; a revolta passa por protesto e greve, com avisos,
+antes do fim, e a greve derruba a receita do comércio; golpe só com exército
+mal pago, com aviso antes, e bem pago nunca; faixa de renda, tarifa e
+exportação entram no mês; save guarda tudo e segue igual. A sonda de balanço
+continua no azul com a política ligada.
+
+**Roteiro de teste manual (para quando ele voltar):**
+
+1. Cidade nova: no canto de cima, embaixo do marco, "Felicidade · Aprovação".
+2. B → Políticas: situação, governo (República marcada), exército e as nove
+   políticas; as da ditadura aparecem travadas. Ligar Incentivo verde: o
+   Resumo ganha o custo dela.
+3. B → Impostos: as faixas de renda e os impostos de importação e exportação
+   andam com − e +.
+4. M até Felicidade e Aprovação: o chão pinta só onde mora gente.
+5. `quadra.Politica aprovacao 0.05`: em alguns dias aparece o aviso de
+   protesto (com som), depois o de greve, com os dias estimados; deixar correr
+   (4x) até a tela "A cidade se revoltou", com Cidade nova, Carregar e Menu.
+6. Trocar para Ditadura, exército no nível 0: aparece o aviso de golpe e,
+   depois, a tela "Golpe militar". Com o exército no nível 2 ou mais, nada.
+7. Salvar e carregar no meio: governo, políticas, exército e aprovação voltam.
 
 ---
 
