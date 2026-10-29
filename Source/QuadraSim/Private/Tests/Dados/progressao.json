@@ -1,0 +1,5 @@
+{
+	"marcos": [
+		{ "id": "vila", "nome": "Vila", "populacao": 0, "libera": ["rua", "avenida", "usina", "estacao_agua", "delegacia", "bombeiros", "posto_saude", "coleta_lixo"] }
+	]
+}

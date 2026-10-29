@@ -39,5 +39,7 @@ namespace QuadraRoadMesh
 	double TrimAt(const FRoadGraph& Graph, const FRoadsConfig& Roads, FRoadNodeId Node);
 	FIntPoint ChunkOf(const FVector2D& PointM, double ChunkM);
 	FBox2D ChunkBounds(const FIntPoint& Chunk, double ChunkM);
-	void BuildChunk(const FRoadGraph& Graph, const FRoadsConfig& Roads, const FQuadraVisualConfig& Visual, const FIntPoint& Chunk, FQuadraMeshData& Out);
+	/** EdgeColor, quando passado, pinta o trecho com outra cor (mapa de trânsito); devolve false para usar a do tipo. */
+	void BuildChunk(const FRoadGraph& Graph, const FRoadsConfig& Roads, const FQuadraVisualConfig& Visual, const FIntPoint& Chunk, FQuadraMeshData& Out,
+		const TFunction<bool(FRoadEdgeId, FLinearColor&)>* EdgeColor = nullptr);
 }

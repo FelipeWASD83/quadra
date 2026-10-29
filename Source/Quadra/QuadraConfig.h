@@ -34,6 +34,8 @@ enum class EQuadraAction : uint8
 	ToggleOverlay,
 	ToggleBudget,
 	ToggleGraphics,
+	/** Próximo mapa no chão (valor, poluição, cobertura, trânsito...). */
+	NextMap,
 	Count
 };
 
@@ -47,6 +49,40 @@ enum class EQuadraTool : uint8
 	/** Usinas, estação de água e prédios de serviço. */
 	Service,
 	Count
+};
+
+/** Os mapas que pintam o chão (ou as ruas, no trânsito). A ordem é a do ciclo da tecla M. */
+enum class EQuadraMap : uint8
+{
+	None,
+	LandValue,
+	Pollution,
+	Police,
+	Fire,
+	Health,
+	Garbage,
+	Power,
+	Water,
+	Traffic,
+	Count
+};
+constexpr int32 QuadraMapCount = static_cast<int32>(EQuadraMap::Count);
+/** Id no console (quadra.Overlay valor) e nome na tela. */
+const TCHAR* QuadraMapId(EQuadraMap Map);
+const TCHAR* QuadraMapName(EQuadraMap Map);
+
+/** Três cores para pintar de 0 a 1 (baixo, meio, alto). */
+struct FQuadraRamp
+{
+	FLinearColor Low = FLinearColor::Red;
+	FLinearColor Mid = FLinearColor::Yellow;
+	FLinearColor High = FLinearColor::Green;
+
+	FLinearColor Eval(double T) const
+	{
+		const float A = static_cast<float>(FMath::Clamp(T, 0.0, 1.0));
+		return A < 0.5f ? FMath::Lerp(Low, Mid, A * 2.f) : FMath::Lerp(Mid, High, (A - 0.5f) * 2.f);
+	}
 };
 
 /** Conversão de metros (simulação e JSON) para unidades da Unreal (cm). */
@@ -133,6 +169,16 @@ struct FQuadraVisualConfig
 	TArray<FLinearColor> VehicleColors;
 	double VehicleWidthM = 1.9;
 	double VehicleHeightM = 1.5;
+
+	/** Mapas no chão (tecla M). */
+	double MapStrength = 0.8;
+	FQuadraRamp ValueRamp;
+	FQuadraRamp PollutionRamp;
+	/** Poluição que já pinta com a cor mais forte. */
+	double PollutionScale = 8.0;
+	FLinearColor CoverageColor;
+	FQuadraRamp UtilityRamp;
+	FQuadraRamp TrafficRamp;
 
 	FLinearColor CursorColors[QuadraToolCount];
 	double CursorHeightM = 0.4;

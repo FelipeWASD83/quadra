@@ -50,6 +50,10 @@ public:
 	bool IsBudgetVisible() const { return bBudget; }
 	void SetBudgetVisible(bool bVisible) { bBudget = bVisible; }
 
+	EQuadraMap GetMapMode() const { return MapMode; }
+	void SetMapMode(EQuadraMap Map) { MapMode = Map; }
+	void CycleMapMode() { MapMode = static_cast<EQuadraMap>((static_cast<int32>(MapMode) + 1) % QuadraMapCount); }
+
 	bool IsGraphicsPanelVisible() const { return bGraphicsPanel; }
 	void SetGraphicsPanelVisible(bool bVisible) { bGraphicsPanel = bVisible; }
 	FQuadraGraphics& GetGraphics() { return Graphics; }
@@ -89,6 +93,7 @@ private:
 	bool bDrawGraph = false;
 	bool bBudget = false;
 	bool bGraphicsPanel = false;
+	EQuadraMap MapMode = EQuadraMap::None;
 
 	double SimMsSmoothed = 0.0;
 	int32 StepsLastFrame = 0;

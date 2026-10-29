@@ -26,6 +26,8 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 	void SetShowUnzoned(bool bShow);
+	/** Com um mapa no chão, as células pintadas somem para o mapa aparecer embaixo dos prédios. */
+	void SetShowZoned(bool bShow);
 
 	int32 GetBuildingInstances() const;
 	double GetWorstChunkMs() const { return WorstChunkMs; }
@@ -58,6 +60,7 @@ private:
 	int64 SeenBuildingVersion = -1;
 	double SeenChunkM = 0.0;
 	bool bShowUnzoned = false;
+	bool bShowZoned = true;
 	double WorstChunkMs = 0.0;
 	int32 Counter = 0;
 };

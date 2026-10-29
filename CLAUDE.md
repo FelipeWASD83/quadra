@@ -5,10 +5,11 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 1.6.0: **M0 a M5 feitos** (base, estradas com curvas, zoneamento,
-população e economia, energia, água e serviços, trânsito) e o painel de
-gráficos com DLSS e geração de quadros. Ele testou até o M5 ("tudo
-funcionando", 29/10/2026); o M6 começa quando ele mandar. Marcos e
+Versão 1.7.0: **M0 a M6 feitos** (base, estradas com curvas, zoneamento,
+população e economia, energia, água e serviços, trânsito, progressão com
+marcos, valor do terreno, poluição, níveis e mapas) e o painel de gráficos com
+DLSS e geração de quadros. Ele testou até o M5; o M6 espera o teste dele, e o
+M7 só começa depois que ele confirmar. Marcos e
 tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 
 ## Regras do projeto (pedidas por ele)
@@ -103,6 +104,12 @@ tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 - **Comando que depende do anterior no mesmo lote:** a economia só recalcula
   no fim do lote (`quadra.Cidadaos` logo depois de `quadra.CrescerPredios` é
   recusado). Mandar no quadro seguinte.
+- **Desde o M6 a avenida e quatro serviços começam bloqueados.** Teste usa a
+  pasta `Tests/Dados`, onde o `progressao.json` libera tudo no primeiro marco;
+  roteiro de fotos que precisa deles chama `ReachPopulation` ou
+  `quadra.Populacao` antes (como a cena `fps`).
+- **Material do chão mudou no M6** (`Overlay`, `OverlayForca`, `MeioOverlay`):
+  depois de mexer no `criar_conteudo.py`, rodar o `preparar.ps1` de novo.
 - `Content/` é gerado e fica fora do git.
 
 ## Código
@@ -112,7 +119,8 @@ tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 (`CitySave`), estradas (`RoadGraph`, `RoadPlanner`, `RoadGeometry`), zonas e
 prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), população e dinheiro
 (`Economy`, `EconomyCommands`), energia, água e serviços (`Services`,
-`ServiceCommands`), trânsito (`Traffic`, `TrafficCommands`), testes em
+`ServiceCommands`), trânsito (`Traffic`, `TrafficCommands`), marcos
+(`Progression`), poluição, valor e níveis (`LandValue`), testes em
 `Private/Tests` com dados próprios em `Tests/Dados`.
 
 `Source/Quadra`: `UQuadraCitySubsystem` (dono da simulação), `QuadraConfig`
@@ -120,8 +128,8 @@ prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), população e dinheiro
 `AQuadraPlayerController` (Enhanced Input criado em código, cursor, ferramentas),
 `QuadraTools` (selecionar, estrada, zona, demolir, serviços), `QuadraGraphics` (painel F10, TSR, DLSS, geração de quadros, Reflex), `AQuadraWorldVisuals` (chão, sol, céu, cursor),
 `AQuadraRoadRenderer` + `QuadraRoadMesh` (malha das estradas em pedaços, prévia, grafo cru),
-`AQuadraZoneRenderer` (células e prédios em instâncias por pedaço), `AQuadraTrafficRenderer` (carros em instâncias, interpolados), `AQuadraHUD` +
+`AQuadraZoneRenderer` (células e prédios em instâncias por pedaço), `AQuadraTrafficRenderer` (carros em instâncias, interpolados), `AQuadraMapRenderer` (mapa no chão), `AQuadraHUD` +
 `SQuadraHud` (Slate), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao`), testes em `Tests/`.
 
 Versão em `Config/DefaultGame.ini` (`ProjectVersion`) e no `CHANGELOG.md`.

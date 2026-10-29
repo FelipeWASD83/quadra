@@ -73,6 +73,7 @@ void AQuadraRoadRenderer::Tick(float DeltaSeconds)
 		return;
 	}
 	Sync(*City);
+	UpdateTrafficColors(*City, DeltaSeconds);
 	if (City->IsGraphDrawn())
 	{
 		DrawGraph(*City);
@@ -142,7 +143,7 @@ void AQuadraRoadRenderer::Sync(const UQuadraCitySubsystem& City)
 void AQuadraRoadRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const FIntPoint& Chunk)
 {
 	FQuadraMeshData Data;
-	QuadraRoadMesh::BuildChunk(City.GetSim().GetRoads(), City.GetSim().GetData().Roads, City.GetPresentation().Visual, Chunk, Data);
+	QuadraRoadMesh::BuildChunk(City.GetSim().GetRoads(), City.GetSim().GetData().Roads, City.GetPresentation().Visual, Chunk, Data, bTrafficColors ? &EdgeColor : nullptr);
 	TObjectPtr<UProceduralMeshComponent>* Existing = Chunks.Find(Chunk);
 	if (Data.IsEmpty())
 	{
@@ -155,6 +156,46 @@ void AQuadraRoadRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 	}
 	UProceduralMeshComponent* Mesh = Existing ? Existing->Get() : Chunks.Add(Chunk, MakeMeshComponent(TEXT("Pedaco"))).Get();
 	Upload(Mesh, Data);
+}
+
+void AQuadraRoadRenderer::UpdateTrafficColors(const UQuadraCitySubsystem& City, float DeltaSeconds)
+{
+	// A ocupação é lida pela simulação a cada poucos segundos; repintar mais que isso não mostra nada novo.
+	constexpr double RecolorEveryS = 2.0;
+	constexpr int32 ChunksPerFrame = 6;
+	const bool bWant = City.GetMapMode() == EQuadraMap::Traffic;
+	if (bWant != bTrafficColors)
+	{
+		bTrafficColors = bWant;
+		if (bWant)
+		{
+			const FTrafficSystem* Traffic = &City.GetSim().GetTraffic();
+			const FRoadGraph* Graph = &City.GetSim().GetRoads();
+			const FQuadraRamp Ramp = City.GetPresentation().Visual.TrafficRamp;
+			EdgeColor = [Traffic, Graph, Ramp](FRoadEdgeId Edge, FLinearColor& Out)
+			{
+				const double Occupancy = FMath::Max(Traffic->GetOccupancy(Edge.Index, 0), Traffic->GetOccupancy(Edge.Index, 1));
+				Out = Ramp.Eval(Occupancy);
+				return true;
+			};
+		}
+		RecolorQueue.Reset();
+		Chunks.GetKeys(RecolorQueue);
+		RecolorClock = 0.0;
+	}
+	if (bTrafficColors)
+	{
+		RecolorClock += DeltaSeconds;
+		if (RecolorClock >= RecolorEveryS && RecolorQueue.Num() == 0)
+		{
+			RecolorClock = 0.0;
+			Chunks.GetKeys(RecolorQueue);
+		}
+	}
+	for (int32 i = 0; i < ChunksPerFrame && RecolorQueue.Num() > 0; ++i)
+	{
+		RebuildChunk(City, RecolorQueue.Pop(EAllowShrinking::No));
+	}
 }
 
 void AQuadraRoadRenderer::SetPreview(const FQuadraToolPreview& Preview)

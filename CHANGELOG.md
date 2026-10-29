@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.0 (29/10/2026)
+
+**Novo**
+- Marcos de população: a partida começa como Vila, só com rua, usina e estação de água. Com 300 habitantes vira Povoado (coleta de lixo e posto de saúde), com 800 Bairro (delegacia e bombeiros), com 2.000 Cidade (avenida). O que ainda está bloqueado não aparece nas ferramentas; o topo mostra o marco atual e o próximo, e um aviso aparece quando um marco novo chega. Marco alcançado não volta, mesmo que a cidade encolha.
+- Poluição: indústria (e um pouco o comércio) polui todo dia; a poluição espalha para os lados e some aos poucos.
+- Valor do terreno: sobe com cada serviço que chega ao lugar (polícia, bombeiros, saúde, lixo) e cai com a poluição.
+- Prédios sobem de nível: com valor alto, energia e água por 10 dias seguidos, a casa vira casa de dois andares, o sobrado vira prédio baixo, a loja vira loja de dois andares, a oficina vira fábrica pequena, e assim até o nível 3 (torres, centro comercial, complexo industrial). Com valor baixo por 20 dias, descem um nível.
+- Mapas (tecla M ou botão Mapas): valor do terreno, poluição, alcance de cada serviço, energia, água e trânsito (as ruas pintadas de verde a vermelho pela ocupação). Com um mapa ligado, as células das zonas somem para o chão aparecer; a legenda fica embaixo à direita.
+- Selecionar mostra o nível do prédio e o valor do terreno dele.
+- Comandos de console `quadra.Populacao` (mostra os marcos; com um número, conta como se a cidade já tivesse chegado lá) e `quadra.Overlay <mapa>`.
+
 ## 1.6.0 (29/10/2026)
 
 **Novo**

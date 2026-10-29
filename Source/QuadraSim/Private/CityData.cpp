@@ -13,6 +13,8 @@ namespace
 	const TCHAR* UtilitiesFile = TEXT("utilidades.json");
 	const TCHAR* ServicesFile = TEXT("servicos.json");
 	const TCHAR* TrafficFile = TEXT("trafego.json");
+	const TCHAR* ProgressionFile = TEXT("progressao.json");
+	const TCHAR* LandValueFile = TEXT("valor_terreno.json");
 	const TCHAR* ServiceIds[ServiceKindCount] = { TEXT("energia"), TEXT("agua"), TEXT("policia"), TEXT("bombeiro"), TEXT("saude"), TEXT("lixo") };
 
 	/** Lê a lista "predios" de um dos dois arquivos de prédio público. */
@@ -443,6 +445,16 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 			}
 			Config.Types.Add(Type);
 		}
+		// Prédio sobe e desce trocando de tipo no mesmo lugar: todo nível acima do 1 precisa do nível
+		// de baixo com a mesma zona e o mesmo tamanho.
+		for (const FBuildingType& Type : Config.Types)
+		{
+			if (Type.Level > 1 && Config.FindLevelType(Type.Zone, Type.WidthCells, Type.DepthCells, Type.Level - 1) == INDEX_NONE)
+			{
+				R.Error(TEXT("tipos"), FString::Printf(TEXT("\"%s\" é nível %d, mas não há nível %d da mesma zona com %d x %d células"),
+					*Type.Id, Type.Level, Type.Level - 1, Type.WidthCells, Type.DepthCells));
+			}
+		}
 		// Toda zona precisa de pelo menos um prédio de nível 1 para crescer.
 		for (int32 Zone = 0; Zone < Zones.Types.Num(); ++Zone)
 		{
@@ -646,6 +658,206 @@ bool FCityData::ParseTraffic(const FString& Text, FTrafficConfig& Out, TArray<FS
 	return true;
 }
 
+bool FCityData::ParseProgression(const FString& Text, const FRoadsConfig& Roads, const FServicesConfig& Services, FProgressionConfig& Out, TArray<FString>& OutErrors)
+{
+	FDataReader R(ProgressionFile, OutErrors);
+	const int32 ErrorsBefore = OutErrors.Num();
+	const TSharedPtr<FJsonObject> Root = R.ParseText(Text);
+	if (!Root.IsValid())
+	{
+		return false;
+	}
+	R.OnlyFields(Root, TEXT(""), { TEXT("marcos") });
+	FProgressionConfig C;
+	C.RoadMilestone.Init(INDEX_NONE, Roads.Types.Num());
+	C.PublicMilestone.Init(INDEX_NONE, Services.Types.Num());
+	TArray<TSharedPtr<FJsonValue>> Items;
+	if (R.Array(Root, TEXT(""), TEXT("marcos"), 1, 64, Items))
+	{
+		for (int32 i = 0; i < Items.Num(); ++i)
+		{
+			const FString ItemPath = FDataReader::Index(TEXT("marcos"), i);
+			const TSharedPtr<FJsonObject> Item = Items[i].IsValid() ? Items[i]->AsObject() : nullptr;
+			if (!Item.IsValid())
+			{
+				R.Error(ItemPath, TEXT("esperado objeto"));
+				continue;
+			}
+			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("populacao"), TEXT("libera") });
+			FMilestone Milestone;
+			R.String(Item, ItemPath, TEXT("id"), Milestone.Id);
+			R.String(Item, ItemPath, TEXT("nome"), Milestone.Name);
+			R.Integer(Item, ItemPath, TEXT("populacao"), 0, 1000000000, Milestone.Population);
+			if (i == 0 && Milestone.Population != 0)
+			{
+				R.Error(FDataReader::Join(ItemPath, TEXT("populacao")), TEXT("o primeiro marco é o começo da partida: populacao 0"));
+			}
+			if (i > 0 && C.Milestones.Num() > 0 && Milestone.Population <= C.Milestones.Last().Population)
+			{
+				R.Error(FDataReader::Join(ItemPath, TEXT("populacao")), TEXT("precisa ser maior que a do marco anterior"));
+			}
+			TArray<FString> Unlocks;
+			R.StringList(Item, ItemPath, TEXT("libera"), 0, Unlocks);
+			for (const FString& Id : Unlocks)
+			{
+				const int32 Road = Roads.FindType(Id);
+				const int32 Public = Services.FindType(Id);
+				if (Road != INDEX_NONE)
+				{
+					Milestone.RoadTypes.Add(Road);
+				}
+				else if (Public != INDEX_NONE)
+				{
+					Milestone.PublicTypes.Add(Public);
+				}
+				else
+				{
+					R.Error(FDataReader::Join(ItemPath, TEXT("libera")), FString::Printf(TEXT("\"%s\" não é tipo de estrada nem prédio público"), *Id));
+					continue;
+				}
+				int32& Slot = Road != INDEX_NONE ? C.RoadMilestone[Road] : C.PublicMilestone[Public];
+				if (Slot != INDEX_NONE)
+				{
+					R.Error(FDataReader::Join(ItemPath, TEXT("libera")), FString::Printf(TEXT("\"%s\" já é liberado por outro marco"), *Id));
+				}
+				Slot = C.Milestones.Num();
+			}
+			C.Milestones.Add(Milestone);
+		}
+	}
+	for (int32 Type = 0; Type < Roads.Types.Num(); ++Type)
+	{
+		if (C.RoadMilestone[Type] == INDEX_NONE)
+		{
+			R.Error(TEXT("marcos"), FString::Printf(TEXT("nenhum marco libera a estrada \"%s\""), *Roads.Types[Type].Id));
+		}
+	}
+	for (int32 Type = 0; Type < Services.Types.Num(); ++Type)
+	{
+		if (C.PublicMilestone[Type] == INDEX_NONE)
+		{
+			R.Error(TEXT("marcos"), FString::Printf(TEXT("nenhum marco libera o prédio \"%s\""), *Services.Types[Type].Id));
+		}
+	}
+	// Sem estrada inicial, energia e água desde o começo, a partida não sai do lugar.
+	if (OutErrors.Num() == ErrorsBefore)
+	{
+		if (C.RoadMilestone[Roads.InitialTypeIndex] != 0)
+		{
+			R.Error(TEXT("marcos"), FString::Printf(TEXT("a estrada inicial \"%s\" precisa estar no primeiro marco"), *Roads.Types[Roads.InitialTypeIndex].Id));
+		}
+		for (const EServiceKind Kind : { EServiceKind::Power, EServiceKind::Water })
+		{
+			bool bFirst = false;
+			for (int32 Type = 0; Type < Services.Types.Num(); ++Type)
+			{
+				bFirst |= Services.Types[Type].Service == Kind && C.PublicMilestone[Type] == 0;
+			}
+			if (!bFirst)
+			{
+				R.Error(TEXT("marcos"), FString::Printf(TEXT("o primeiro marco precisa liberar um prédio de %s"), ServiceKindId(Kind)));
+			}
+		}
+	}
+	if (OutErrors.Num() > ErrorsBefore)
+	{
+		return false;
+	}
+	Out = MoveTemp(C);
+	return true;
+}
+
+bool FCityData::ParseLandValue(const FString& Text, FLandValueConfig& Out, TArray<FString>& OutErrors)
+{
+	FDataReader R(LandValueFile, OutErrors);
+	const int32 ErrorsBefore = OutErrors.Num();
+	const TSharedPtr<FJsonObject> Root = R.ParseText(Text);
+	if (!Root.IsValid())
+	{
+		return false;
+	}
+	R.OnlyFields(Root, TEXT(""), { TEXT("grade_m"), TEXT("poluicao"), TEXT("valor"), TEXT("niveis") });
+	FLandValueConfig C;
+	R.Number(Root, TEXT(""), TEXT("grade_m"), 8.0, 1024.0, C.GridM);
+
+	TSharedPtr<FJsonObject> Pollution;
+	if (R.Object(Root, TEXT(""), TEXT("poluicao"), Pollution))
+	{
+		const FString P = TEXT("poluicao");
+		R.OnlyFields(Pollution, P, { TEXT("emissao_por_vaga"), TEXT("decaimento_dia"), TEXT("espalhamento_dia") });
+		TSharedPtr<FJsonObject> Emission;
+		if (R.Object(Pollution, P, TEXT("emissao_por_vaga"), Emission))
+		{
+			const TCHAR* Roles[ZoneRoleCount] = { TEXT("moradia"), TEXT("comercio"), TEXT("industria") };
+			R.OnlyFields(Emission, TEXT("poluicao.emissao_por_vaga"), { Roles[0], Roles[1], Roles[2] });
+			for (int32 Role = 0; Role < ZoneRoleCount; ++Role)
+			{
+				R.Number(Emission, TEXT("poluicao.emissao_por_vaga"), Roles[Role], 0.0, 1000.0, C.EmissionPerJob[Role]);
+			}
+		}
+		R.Number(Pollution, P, TEXT("decaimento_dia"), 0.0, 1.0, C.DecayPerDay);
+		R.Number(Pollution, P, TEXT("espalhamento_dia"), 0.0, 1.0, C.SpreadPerDay);
+	}
+
+	TSharedPtr<FJsonObject> Value;
+	if (R.Object(Root, TEXT(""), TEXT("valor"), Value))
+	{
+		const FString P = TEXT("valor");
+		R.OnlyFields(Value, P, { TEXT("base"), TEXT("por_servico"), TEXT("por_poluicao"), TEXT("maximo") });
+		R.Number(Value, P, TEXT("base"), 0.0, 1000.0, C.BaseValue);
+		R.Number(Value, P, TEXT("por_poluicao"), 0.0, 1000.0, C.ValuePerPollution);
+		R.Number(Value, P, TEXT("maximo"), 1.0, 10000.0, C.MaxValue);
+		TSharedPtr<FJsonObject> PerService;
+		if (R.Object(Value, P, TEXT("por_servico"), PerService))
+		{
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : PerService->Values)
+			{
+				const int32 Kind = FindServiceKind(Pair.Key);
+				if (Kind == INDEX_NONE || IsUtility(static_cast<EServiceKind>(Kind)))
+				{
+					R.Error(FDataReader::Join(TEXT("valor.por_servico"), *Pair.Key), TEXT("use policia, bombeiro, saude ou lixo"));
+					continue;
+				}
+				R.Number(PerService, TEXT("valor.por_servico"), *Pair.Key, 0.0, 1000.0, C.ServiceValue[Kind]);
+			}
+		}
+	}
+
+	TSharedPtr<FJsonObject> Levels;
+	if (R.Object(Root, TEXT(""), TEXT("niveis"), Levels))
+	{
+		const FString P = TEXT("niveis");
+		R.OnlyFields(Levels, P, { TEXT("valor_minimo"), TEXT("dias_para_subir"), TEXT("dias_para_descer"), TEXT("folga_para_descer") });
+		TArray<TSharedPtr<FJsonValue>> Minimums;
+		if (R.Array(Levels, P, TEXT("valor_minimo"), 1, 5, Minimums))
+		{
+			for (int32 i = 0; i < Minimums.Num(); ++i)
+			{
+				double Minimum = 0.0;
+				if (!Minimums[i].IsValid() || !Minimums[i]->TryGetNumber(Minimum) || Minimum < 0.0)
+				{
+					R.Error(FDataReader::Index(TEXT("niveis.valor_minimo"), i), TEXT("esperado número de 0 para cima"));
+					continue;
+				}
+				if (C.LevelMinimum.Num() > 0 && Minimum <= C.LevelMinimum.Last())
+				{
+					R.Error(FDataReader::Index(TEXT("niveis.valor_minimo"), i), TEXT("cada nível pede mais que o anterior"));
+				}
+				C.LevelMinimum.Add(Minimum);
+			}
+		}
+		R.Integer32(Levels, P, TEXT("dias_para_subir"), 1, 3650, C.DaysToLevelUp);
+		R.Integer32(Levels, P, TEXT("dias_para_descer"), 1, 3650, C.DaysToLevelDown);
+		R.Number(Levels, P, TEXT("folga_para_descer"), 0.0, 1000.0, C.LevelDownMargin);
+	}
+	if (OutErrors.Num() > ErrorsBefore)
+	{
+		return false;
+	}
+	Out = C;
+	return true;
+}
+
 bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors)
 {
 	const int32 ErrorsBefore = OutErrors.Num();
@@ -700,6 +912,19 @@ bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArr
 	if (ReadFile(TrafficFile, TrafficText))
 	{
 		ParseTraffic(TrafficText, Loaded.Traffic, OutErrors);
+	}
+
+	FString LandValueText;
+	if (ReadFile(LandValueFile, LandValueText))
+	{
+		ParseLandValue(LandValueText, Loaded.LandValue, OutErrors);
+	}
+
+	// Os marcos citam estradas e prédios públicos pelo id: só com os dois lidos sem erro.
+	FString ProgressionText;
+	if (ReadFile(ProgressionFile, ProgressionText) && OutErrors.Num() == ErrorsBefore)
+	{
+		ParseProgression(ProgressionText, Loaded.Roads, Loaded.Services, Loaded.Progression, OutErrors);
 	}
 
 	if (OutErrors.Num() > ErrorsBefore)

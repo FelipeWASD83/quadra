@@ -1,0 +1,142 @@
+#include "QuadraMapRenderer.h"
+#include "QuadraCitySubsystem.h"
+#include "QuadraWorldVisuals.h"
+#include "QuadraZoneRenderer.h"
+#include "EngineUtils.h"
+#include "Engine/Texture2D.h"
+#include "TextureResource.h"
+
+AQuadraMapRenderer::AQuadraMapRenderer()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickGroup = TG_PostUpdateWork;
+}
+
+void AQuadraMapRenderer::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	const UQuadraCitySubsystem* City = GetWorld()->GetSubsystem<UQuadraCitySubsystem>();
+	if (!City || !City->IsReady())
+	{
+		return;
+	}
+	if (!Visuals)
+	{
+		for (TActorIterator<AQuadraWorldVisuals> It(GetWorld()); It; ++It)
+		{
+			Visuals = *It;
+			break;
+		}
+		if (!Visuals)
+		{
+			return;
+		}
+	}
+	if (!Zones)
+	{
+		for (TActorIterator<AQuadraZoneRenderer> It(GetWorld()); It; ++It)
+		{
+			Zones = *It;
+			break;
+		}
+	}
+	const EQuadraMap Map = City->GetMapMode();
+	const bool bShow = Map != EQuadraMap::None && Map != EQuadraMap::Traffic;
+	const FLandValueGrid& Grid = City->GetSim().GetLandValue();
+	if (bShow && (Map != SeenMap || Grid.GetVersion() != SeenVersion || !Texture || Size != Grid.GetSize()))
+	{
+		Rebuild(*City, Map);
+		SeenMap = Map;
+		SeenVersion = Grid.GetVersion();
+	}
+	if (bShow != bWasShowing || bShow)
+	{
+		const double HalfExtentUU = Grid.GetSize() * Grid.GetCellM() * 0.5 * QuadraUnitsPerMeter;
+		Visuals->SetOverlay(Texture, bShow ? static_cast<float>(City->GetPresentation().Visual.MapStrength) : 0.f, HalfExtentUU);
+		if (Zones)
+		{
+			Zones->SetShowZoned(!bShow);
+		}
+		bWasShowing = bShow;
+	}
+	if (!bShow)
+	{
+		SeenMap = EQuadraMap::None;
+	}
+}
+
+void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Map)
+{
+	const FLandValueGrid& Grid = City.GetSim().GetLandValue();
+	const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+	const FCityData& Data = City.GetSim().GetData();
+	Size = Grid.GetSize();
+	if (!Texture || Texture->GetSizeX() != Size)
+	{
+		Texture = UTexture2D::CreateTransient(Size, Size, PF_B8G8R8A8, TEXT("MapaNoChao"));
+		Texture->Filter = TF_Bilinear;
+		Texture->SRGB = true;
+		Texture->AddressX = TA_Clamp;
+		Texture->AddressY = TA_Clamp;
+		Texture->UpdateResource();
+	}
+	Pixels.SetNumUninitialized(Size * Size);
+	// Onde há lote (célula de zona, pintada ou não): o valor só pinta ali, não no mapa vazio.
+	TArray<bool> HasLots;
+	HasLots.Init(false, Size * Size);
+	City.GetSim().GetZones().ForEachCell([&](int32, const FZoneCell& Lot)
+	{
+		const int32 Cell = Grid.CellOf(Lot.Center);
+		if (Cell != INDEX_NONE)
+		{
+			HasLots[Cell] = true;
+		}
+	});
+	for (int32 Cell = 0; Cell < Size * Size; ++Cell)
+	{
+		FLinearColor Color = FLinearColor::Transparent;
+		switch (Map)
+		{
+		case EQuadraMap::LandValue:
+			Color = Visual.ValueRamp.Eval(Grid.GetValue(Cell) / Data.LandValue.MaxValue);
+			Color.A = HasLots[Cell] ? 1.f : 0.f;
+			break;
+		case EQuadraMap::Pollution:
+		{
+			// Sem poluição o chão fica como está; a cor aparece com ela e fica forte perto da escala.
+			const double T = Grid.GetPollution(Cell) / Visual.PollutionScale;
+			Color = Visual.PollutionRamp.Eval(T);
+			Color.A = T < 0.01 ? 0.f : static_cast<float>(FMath::Lerp(0.5, 1.0, FMath::Min(1.0, T)));
+			break;
+		}
+		case EQuadraMap::Police:
+		case EQuadraMap::Fire:
+		case EQuadraMap::Health:
+		case EQuadraMap::Garbage:
+		{
+			static const EServiceKind Kinds[] = { EServiceKind::Police, EServiceKind::Fire, EServiceKind::Health, EServiceKind::Garbage };
+			const EServiceKind Kind = Kinds[static_cast<int32>(Map) - static_cast<int32>(EQuadraMap::Police)];
+			Color = Visual.CoverageColor;
+			Color.A = (Grid.GetCoverage(Cell) & (1u << static_cast<int32>(Kind))) ? 1.f : 0.f;
+			break;
+		}
+		case EQuadraMap::Power:
+		case EQuadraMap::Water:
+		{
+			const float Share = Map == EQuadraMap::Power ? Grid.GetPowerShare(Cell) : Grid.GetWaterShare(Cell);
+			Color = Visual.UtilityRamp.Eval(FMath::Max(0.f, Share));
+			Color.A = Share < 0.f ? 0.f : 1.f;
+			break;
+		}
+		default:
+			break;
+		}
+		Pixels[Cell] = Color.ToFColor(true);
+	}
+	FTexture2DMipMap& Mip = Texture->GetPlatformData()->Mips[0];
+	void* Raw = Mip.BulkData.Lock(LOCK_READ_WRITE);
+	FMemory::Memcpy(Raw, Pixels.GetData(), Pixels.Num() * sizeof(FColor));
+	Mip.BulkData.Unlock();
+	Texture->UpdateResource();
+	++Rebuilds;
+}

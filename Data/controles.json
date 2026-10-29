@@ -23,6 +23,7 @@
 		"desacelerar": ["Hyphen", "Subtract"],
 		"overlay": ["F3"],
 		"orcamento": ["B"],
-		"graficos": ["F10"]
+		"graficos": ["F10"],
+		"mapa": ["M"]
 	}
 }

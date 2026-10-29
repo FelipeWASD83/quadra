@@ -93,6 +93,26 @@ namespace
 		{
 			return;
 		}
+		// Com o nome de um mapa, pinta o chão (M6); com 0 ou 1 (ou nada), liga o painel de números (F3).
+		if (Args.Num() > 0 && Args[0] != TEXT("0") && Args[0] != TEXT("1"))
+		{
+			for (int32 Map = 0; Map < QuadraMapCount; ++Map)
+			{
+				if (Args[0] == QuadraMapId(static_cast<EQuadraMap>(Map)))
+				{
+					City->SetMapMode(static_cast<EQuadraMap>(Map));
+					Report(true, FString::Printf(TEXT("quadra.Overlay: mapa %s"), QuadraMapName(static_cast<EQuadraMap>(Map))));
+					return;
+				}
+			}
+			TArray<FString> Ids;
+			for (int32 Map = 0; Map < QuadraMapCount; ++Map)
+			{
+				Ids.Add(QuadraMapId(static_cast<EQuadraMap>(Map)));
+			}
+			Report(false, FString::Printf(TEXT("quadra.Overlay: mapa \"%s\" não existe (%s; ou 0/1 para o painel F3)"), *Args[0], *FString::Join(Ids, TEXT(", "))));
+			return;
+		}
 		const bool bVisible = Args.Num() > 0 ? Args[0] != TEXT("0") : !City->IsOverlayVisible();
 		City->SetOverlayVisible(bVisible);
 		Report(true, FString::Printf(TEXT("quadra.Overlay: %s"), bVisible ? TEXT("ligado") : TEXT("desligado")));
@@ -510,6 +530,35 @@ namespace
 		}
 	}
 
+	void Population(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		if (Args.Num() > 0)
+		{
+			int64 Count = 0;
+			if (!LexTryParseString(Count, *Args[0]) || Count <= 0)
+			{
+				Report(false, TEXT("uso: quadra.Populacao [n] (sem n mostra os marcos; com n conta como se a cidade já tivesse n habitantes)"));
+				return;
+			}
+			City->Enqueue(MakeUnique<FCmdReachPopulation>(Count));
+			Report(true, TEXT("quadra.Populacao: na fila"));
+			return;
+		}
+		const FCitySimulation& Sim = City->GetSim();
+		const TArray<FMilestone>& Milestones = Sim.GetData().Progression.Milestones;
+		for (int32 i = 0; i < Milestones.Num(); ++i)
+		{
+			Report(true, FString::Printf(TEXT("quadra.Populacao: %s %s com %lld habitantes, libera %s"), i <= Sim.GetProgression().GetReached() ? TEXT("[x]") : TEXT("[ ]"),
+				*Milestones[i].Name, Milestones[i].Population, *FProgression::DescribeUnlocks(Sim.GetData(), i)));
+		}
+		Report(true, FString::Printf(TEXT("quadra.Populacao: agora %lld, a maior já alcançada %lld"), Sim.GetPopulation(), Sim.GetProgression().GetBestPopulation()));
+	}
+
 	FAutoConsoleCommandWithWorldAndArgs CmdMoney(TEXT("quadra.Dinheiro"),
 		TEXT("quadra.Dinheiro <valor>: põe (ou tira, se negativo) dinheiro do caixa, pela fila de comandos."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Money));
@@ -520,7 +569,7 @@ namespace
 		TEXT("quadra.Estado [arquivo]: imprime o estado da simulação; com 'arquivo' grava JSON em Saved/QuadraDebug."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&State));
 	FAutoConsoleCommandWithWorldAndArgs CmdOverlay(TEXT("quadra.Overlay"),
-		TEXT("quadra.Overlay [0|1]: liga ou desliga o painel de números da simulação (F3)."),
+		TEXT("quadra.Overlay [0|1|mapa]: 0 ou 1 liga o painel de números (F3); com um mapa (valor, poluicao, policia, bombeiro, saude, lixo, energia, agua, trafego, nenhum) pinta o chão."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Overlay));
 	FAutoConsoleCommandWithWorldAndArgs CmdSave(TEXT("quadra.Salvar"),
 		TEXT("quadra.Salvar [nome]: salva a partida em Saved/SaveGames/<nome>.quadra (padrão: rapido)."),
@@ -570,6 +619,9 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdRoute(TEXT("quadra.Rota"),
 		TEXT("quadra.Rota x1 y1 x2 y2: calcula a rota pelo A* com o trânsito de agora, imprime e desenha por 10 s."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Route));
+	FAutoConsoleCommandWithWorldAndArgs CmdPopulation(TEXT("quadra.Populacao"),
+		TEXT("quadra.Populacao [n]: mostra os marcos; com n, conta como se a cidade já tivesse chegado a n habitantes (libera os marcos até ali)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Population));
 	FAutoConsoleCommandWithWorldAndArgs CmdReload(TEXT("quadra.RecarregarDados"),
 		TEXT("quadra.RecarregarDados: relê os JSON de Data/ sem fechar o jogo; com erro, nada muda."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Reload));

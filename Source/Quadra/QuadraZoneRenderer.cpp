@@ -88,6 +88,7 @@ AQuadraZoneRenderer::FChunk& AQuadraZoneRenderer::GetOrAddChunk(const FIntPoint&
 	Added.Zoned = MakeInstances(false);
 	Added.Unzoned = MakeInstances(false);
 	Added.Unzoned->SetVisibility(bShowUnzoned);
+	Added.Zoned->SetVisibility(bShowZoned);
 	Added.Buildings = MakeInstances(true);
 	return Added;
 }
@@ -102,6 +103,19 @@ void AQuadraZoneRenderer::SetShowUnzoned(bool bShow)
 	for (TPair<FIntPoint, FChunk>& Pair : Chunks)
 	{
 		Pair.Value.Unzoned->SetVisibility(bShow);
+	}
+}
+
+void AQuadraZoneRenderer::SetShowZoned(bool bShow)
+{
+	if (bShow == bShowZoned)
+	{
+		return;
+	}
+	bShowZoned = bShow;
+	for (TPair<FIntPoint, FChunk>& Pair : Chunks)
+	{
+		Pair.Value.Zoned->SetVisibility(bShow);
 	}
 }
 

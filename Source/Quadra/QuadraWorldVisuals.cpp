@@ -114,6 +114,20 @@ void AQuadraWorldVisuals::ApplyConfig(const FQuadraVisualConfig& Visual, double 
 	SkyLight->RecaptureSky();
 }
 
+void AQuadraWorldVisuals::SetOverlay(UTexture* Texture, float Strength, double HalfExtentUU)
+{
+	if (!GroundMaterial)
+	{
+		return;
+	}
+	if (Texture)
+	{
+		GroundMaterial->SetTextureParameterValue(TEXT("Overlay"), Texture);
+	}
+	GroundMaterial->SetScalarParameterValue(TEXT("OverlayForca"), Strength);
+	GroundMaterial->SetScalarParameterValue(TEXT("MeioOverlay"), HalfExtentUU);
+}
+
 void AQuadraWorldVisuals::ShowCursor(bool bVisible, const FVector2D& CellCenterM, EQuadraTool Tool)
 {
 	Cursor->SetVisibility(bVisible);

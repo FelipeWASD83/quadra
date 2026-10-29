@@ -127,6 +127,15 @@ struct FBuildingType
 struct FBuildingsConfig
 {
 	TArray<FBuildingType> Types;
+
+	/** O tipo de um nível na mesma zona e do mesmo tamanho (o prédio troca de tipo sem mudar de lugar). */
+	int32 FindLevelType(int32 Zone, int32 WidthCells, int32 DepthCells, int32 Level) const
+	{
+		return Types.IndexOfByPredicate([=](const FBuildingType& Type)
+		{
+			return Type.Zone == Zone && Type.WidthCells == WidthCells && Type.DepthCells == DepthCells && Type.Level == Level;
+		});
+	}
 };
 
 /** O que um prédio público faz. Energia e água correm pela rede de estradas; o resto atende por raio. */
@@ -210,6 +219,49 @@ struct FTrafficConfig
 	int32 EffectWindowTrips = 200;
 };
 
+/** Um marco do progressao.json: a população que ele pede e o que libera. */
+struct FMilestone
+{
+	FString Id;
+	FString Name;
+	int64 Population = 0;
+	/** Índices no estradas.json e na lista de prédios públicos. */
+	TArray<int32> RoadTypes;
+	TArray<int32> PublicTypes;
+};
+
+/** Data/progressao.json */
+struct FProgressionConfig
+{
+	TArray<FMilestone> Milestones;
+	/** Em que marco cada tipo de estrada e de prédio público é liberado. */
+	TArray<int32> RoadMilestone;
+	TArray<int32> PublicMilestone;
+};
+
+/** Data/valor_terreno.json */
+struct FLandValueConfig
+{
+	double GridM = 64.0;
+	/** Poluição por vaga e por dia, pelo papel da zona. */
+	double EmissionPerJob[ZoneRoleCount] = { 0.0, 0.0, 0.0 };
+	double DecayPerDay = 0.1;
+	/** Fração que vai para os vizinhos por dia. */
+	double SpreadPerDay = 0.25;
+
+	double BaseValue = 30.0;
+	/** Por serviço de raio (EServiceKind); energia e água não entram. */
+	double ServiceValue[ServiceKindCount] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+	double ValuePerPollution = 4.0;
+	double MaxValue = 100.0;
+
+	/** Valor mínimo de cada nível (o primeiro é o nível 1). */
+	TArray<double> LevelMinimum;
+	int32 DaysToLevelUp = 10;
+	int32 DaysToLevelDown = 20;
+	double LevelDownMargin = 5.0;
+};
+
 /** Data/economia.json */
 struct FEconomyConfig
 {
@@ -250,6 +302,8 @@ struct QUADRASIM_API FCityData
 	FEconomyConfig Economy;
 	FServicesConfig Services;
 	FTrafficConfig Traffic;
+	FProgressionConfig Progression;
+	FLandValueConfig LandValue;
 
 	/** Carrega os JSON da simulação de uma pasta. Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors);
@@ -265,4 +319,7 @@ struct QUADRASIM_API FCityData
 	/** Os dois arquivos de prédio público viram uma lista só. */
 	static bool ParseServices(const FString& UtilitiesText, const FString& ServicesText, FServicesConfig& Out, TArray<FString>& OutErrors);
 	static bool ParseTraffic(const FString& Text, FTrafficConfig& Out, TArray<FString>& OutErrors);
+	/** Os marcos apontam para estradas e prédios públicos pelo id: precisa dos dois já lidos. */
+	static bool ParseProgression(const FString& Text, const FRoadsConfig& Roads, const FServicesConfig& Services, FProgressionConfig& Out, TArray<FString>& OutErrors);
+	static bool ParseLandValue(const FString& Text, FLandValueConfig& Out, TArray<FString>& OutErrors);
 };

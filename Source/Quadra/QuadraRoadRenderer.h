@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "RoadGraph.h"
 #include "QuadraRoadRenderer.generated.h"
 
 class UMaterialInterface;
@@ -39,6 +40,8 @@ private:
 	void RebuildChunk(const UQuadraCitySubsystem& City, const FIntPoint& Chunk);
 	UProceduralMeshComponent* MakeMeshComponent(const TCHAR* Prefix);
 	void DrawGraph(const UQuadraCitySubsystem& City) const;
+	/** Mapa de trânsito: repinta os pedaços aos poucos, uns por quadro, a cada tanto. */
+	void UpdateTrafficColors(const UQuadraCitySubsystem& City, float DeltaSeconds);
 
 	UPROPERTY()
 	TMap<FIntPoint, TObjectPtr<UProceduralMeshComponent>> Chunks;
@@ -55,4 +58,8 @@ private:
 	int32 LastRebuiltChunks = 0;
 	double WorstChunkMs = 0.0;
 	int32 MeshCounter = 0;
+	bool bTrafficColors = false;
+	double RecolorClock = 0.0;
+	TArray<FIntPoint> RecolorQueue;
+	TFunction<bool(FRoadEdgeId, FLinearColor&)> EdgeColor;
 };

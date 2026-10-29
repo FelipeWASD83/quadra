@@ -232,6 +232,31 @@ bool FBuildingSet::CountAbandonedDay(int32 Index, int32 DaysToVanish)
 	return ++Buildings[Index].DaysAbandoned >= DaysToVanish;
 }
 
+void FBuildingSet::SetLandState(int32 Index, double Value, int32 DaysUp, int32 DaysDown)
+{
+	if (IsAlive(Index))
+	{
+		Buildings[Index].LandValue = Value;
+		Buildings[Index].DaysToLevelUp = DaysUp;
+		Buildings[Index].DaysToLevelDown = DaysDown;
+	}
+}
+
+void FBuildingSet::ChangeType(int32 Index, int32 NewType, const FCityData& Data)
+{
+	if (!IsAlive(Index) || !Data.Buildings.Types.IsValidIndex(NewType))
+	{
+		return;
+	}
+	FBuilding& Building = Buildings[Index];
+	const FBuildingType& Type = Data.Buildings.Types[NewType];
+	Building.Type = NewType;
+	Building.HeightM = Type.HeightM;
+	// Quem não cabe mais no prédio menor se muda; a cidade não ganha morador do nada.
+	Building.Occupants = FMath::Min(Building.Occupants, FMath::FloorToInt32(Type.Households * Data.Economy.PeoplePerHousehold));
+	Changes.Mark(BoundsOf(Building));
+}
+
 void FBuildingSet::Remove(int32 Index, FZoneGrid& Zones)
 {
 	if (!IsAlive(Index))
@@ -361,6 +386,8 @@ void FBuildingSet::WriteState(FArchive& Ar) const
 		int32 DaysUnserved = Building.DaysUnserved;
 		bool bAbandoned = Building.bAbandoned;
 		int32 DaysAbandoned = Building.DaysAbandoned;
-		Ar << I << Type << Occupants << Cells << PublicType << bPower << bWater << Coverage << DaysUnserved << bAbandoned << DaysAbandoned;
+		int32 DaysUp = Building.DaysToLevelUp;
+		int32 DaysDown = Building.DaysToLevelDown;
+		Ar << I << Type << Occupants << Cells << PublicType << bPower << bWater << Coverage << DaysUnserved << bAbandoned << DaysAbandoned << DaysUp << DaysDown;
 	});
 }

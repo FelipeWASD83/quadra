@@ -154,7 +154,8 @@ namespace
 			{
 				const FBuilding& Building = Sim.GetBuildings().Get(C.Building);
 				const FBuildingType& Type = Sim.GetData().Buildings.Types[Building.Type];
-				Hovered = FString::Printf(TEXT("%s, %s, %d domicílio(s), %d vaga(s)%s"), *Type.Name, *Zone, Type.Households, Type.Jobs, *ServiceSituation(Sim, Building));
+				Hovered = FString::Printf(TEXT("%s (nível %d), %s, valor do terreno %.0f, %d domicílio(s), %d vaga(s)%s"), *Type.Name, Type.Level, *Zone,
+					Building.LandValue, Type.Households, Type.Jobs, *ServiceSituation(Sim, Building));
 			}
 			else
 			{
@@ -206,6 +207,11 @@ namespace
 			const FCitySimulation& Sim = City.GetSim();
 			const FRoadsConfig& Roads = Sim.GetData().Roads;
 			TypeIndex = TypeIndex == INDEX_NONE ? Roads.InitialTypeIndex : TypeIndex % Roads.Types.Num();
+			// Tipo ainda bloqueado pelos marcos não aparece: pula para o próximo liberado.
+			for (int32 i = 0; i < Roads.Types.Num() && !Sim.GetProgression().IsRoadUnlocked(Sim.GetData(), TypeIndex); ++i)
+			{
+				TypeIndex = (TypeIndex + 1) % Roads.Types.Num();
+			}
 			TypeName = Roads.Types[TypeIndex].Name;
 			TypeWidthM = Roads.Types[TypeIndex].WidthM;
 			CellSizeM = Sim.GetData().General.CellSizeM;
@@ -688,6 +694,10 @@ namespace
 			const FServicesConfig& Config = Sim.GetData().Services;
 			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
 			TypeIndex = TypeIndex % Config.Types.Num();
+			for (int32 i = 0; i < Config.Types.Num() && !Sim.GetProgression().IsPublicUnlocked(Sim.GetData(), TypeIndex); ++i)
+			{
+				TypeIndex = (TypeIndex + 1) % Config.Types.Num();
+			}
 			const FPublicBuildingType& Type = Config.Types[TypeIndex];
 			const FString Money = MoneyText(City, Type.Cost);
 			const FString Upkeep = MoneyText(City, FMath::RoundToInt64(Type.UpkeepPerMonth));
@@ -695,9 +705,12 @@ namespace
 				? FString::Printf(TEXT("%s, %s, manutenção %s/mês, capacidade %.0f"), *Type.Name, *Money, *Upkeep, Type.Capacity)
 				: FString::Printf(TEXT("%s, %s, manutenção %s/mês, atende %.0f prédios num raio de %.0f m"), *Type.Name, *Money, *Upkeep, Type.Capacity, Type.RadiusM);
 			TArray<FString> Names;
-			for (const FPublicBuildingType& One : Config.Types)
+			for (int32 One = 0; One < Config.Types.Num(); ++One)
 			{
-				Names.Add(One.Name.ToLower());
+				if (Sim.GetProgression().IsPublicUnlocked(Sim.GetData(), One))
+				{
+					Names.Add(Config.Types[One].Name.ToLower());
+				}
 			}
 			Cycle = FString::Join(Names, TEXT(", "));
 			if (!Cursor.bOnGround)

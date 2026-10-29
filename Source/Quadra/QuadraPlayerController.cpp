@@ -99,6 +99,7 @@ void AQuadraPlayerController::SetupInputComponent()
 	Bind(EQuadraAction::ToggleOverlay, &AQuadraPlayerController::OnToggleOverlay);
 	Bind(EQuadraAction::ToggleBudget, &AQuadraPlayerController::OnToggleBudget);
 	Bind(EQuadraAction::ToggleGraphics, &AQuadraPlayerController::OnToggleGraphics);
+	Bind(EQuadraAction::NextMap, &AQuadraPlayerController::OnNextMap);
 }
 
 void AQuadraPlayerController::ApplyConfig(bool bResetView)
@@ -427,5 +428,13 @@ void AQuadraPlayerController::OnToggleGraphics()
 	if (UQuadraCitySubsystem* CitySubsystem = City())
 	{
 		CitySubsystem->SetGraphicsPanelVisible(!CitySubsystem->IsGraphicsPanelVisible());
+	}
+}
+
+void AQuadraPlayerController::OnNextMap()
+{
+	if (UQuadraCitySubsystem* CitySubsystem = City())
+	{
+		CitySubsystem->CycleMapMode();
 	}
 }

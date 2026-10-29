@@ -66,6 +66,15 @@
 		"largura_m": 1.9,
 		"altura_m": 1.5
 	},
+	"mapas": {
+		"forca": 0.8,
+		"valor": { "baixo": "#B0413E", "medio": "#E9C46A", "alto": "#2A9D5C" },
+		"poluicao": { "baixo": "#D8B45A", "medio": "#9C5B28", "alto": "#4B2440" },
+		"poluicao_maxima": 6,
+		"cobertura": "#3B8ED9",
+		"energia_agua": { "baixo": "#C0392B", "medio": "#E9C46A", "alto": "#2E9E5B" },
+		"trafego": { "baixo": "#3FAE5A", "medio": "#E9C230", "alto": "#D63A2F" }
+	},
 	"cursor": {
 		"selecionar": "#F4F1E8",
 		"estrada": "#4A8FD9",

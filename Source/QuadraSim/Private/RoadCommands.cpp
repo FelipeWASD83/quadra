@@ -9,6 +9,11 @@ FString FCmdBuildRoad::Describe() const
 
 FCommandResult FCmdBuildRoad::Validate(const FCitySimulation& Sim) const
 {
+	if (Sim.GetData().Roads.Types.IsValidIndex(Request.Type) && !Sim.GetProgression().IsRoadUnlocked(Sim.GetData(), Request.Type))
+	{
+		return FCommandResult::Fail(FString::Printf(TEXT("%s: %s"), *Sim.GetData().Roads.Types[Request.Type].Name,
+			*FProgression::LockedReason(Sim.GetData(), Sim.GetData().Progression.RoadMilestone[Request.Type])));
+	}
 	const FRoadPlan Plan = FRoadPlanner::Plan(Sim.GetRoads(), Sim.GetData(), Request);
 	return Plan.bOk ? FCommandResult::Ok(Plan.Cost) : FCommandResult::Fail(Plan.Reason);
 }

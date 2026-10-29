@@ -26,6 +26,11 @@ FString FCmdPlacePublicBuilding::Describe() const
 
 FCommandResult FCmdPlacePublicBuilding::Validate(const FCitySimulation& Sim) const
 {
+	if (Sim.GetData().Services.Types.IsValidIndex(Type) && !Sim.GetProgression().IsPublicUnlocked(Sim.GetData(), Type))
+	{
+		return FCommandResult::Fail(FString::Printf(TEXT("%s: %s"), *Sim.GetData().Services.Types[Type].Name,
+			*FProgression::LockedReason(Sim.GetData(), Sim.GetData().Progression.PublicMilestone[Type])));
+	}
 	FString Reason;
 	if (FootprintAt(Sim, Point, Type, Reason).Num() == 0)
 	{

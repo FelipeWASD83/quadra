@@ -1,0 +1,8 @@
+{
+	"marcos": [
+		{ "id": "vila", "nome": "Vila", "populacao": 0, "libera": ["rua", "usina", "estacao_agua"] },
+		{ "id": "povoado", "nome": "Povoado", "populacao": 300, "libera": ["coleta_lixo", "posto_saude"] },
+		{ "id": "bairro", "nome": "Bairro", "populacao": 800, "libera": ["delegacia", "bombeiros"] },
+		{ "id": "cidade", "nome": "Cidade", "populacao": 2000, "libera": ["avenida"] }
+	]
+}

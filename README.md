@@ -2,7 +2,8 @@
 
 City builder original feito na Unreal Engine 5.8, em C++. Prontos: a base (M0),
 as estradas (M1), o zoneamento (M2), a população e economia (M3) e energia,
-água e serviços (M4) e o trânsito (M5); progressão e informação chegam no M6. O plano inteiro fica em
+água e serviços (M4), o trânsito (M5) e a progressão com mapas (M6); falta o
+fechamento (M7: save completo, menus, configurações). O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Preparar e abrir
@@ -31,6 +32,7 @@ e aperte Play.
 | espaço | pausa e volta |
 | = e - (ou + e - do teclado numérico) | acelera e desacelera |
 | B | orçamento: receita, imposto de cada zona (botões − e +), despesas e saldo |
+| M | troca o mapa no chão: valor do terreno, poluição, polícia, bombeiros, saúde, lixo, energia, água, trânsito, nenhum |
 | F3 | painel de números da simulação |
 | F10 | painel de gráficos |
 | ' (ou ~) | console |
@@ -43,7 +45,8 @@ cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 `Data/economia.json`; usina, estação de água, consumo e prazos de abandono em
 `Data/utilidades.json`; polícia, bombeiros, saúde e lixo em
 `Data/servicos.json`; carros, viagens, cruzamentos e rotas em
-`Data/trafego.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
+`Data/trafego.json`; marcos de população em `Data/progressao.json`; poluição,
+valor do terreno e níveis em `Data/valor_terreno.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
 
 ## Gráficos
 
@@ -74,7 +77,8 @@ por hardware ligado no Windows.
 | `quadra.Dinheiro 5000` | põe (ou tira, se negativo) dinheiro |
 | `quadra.Velocidade 4x` | muda a velocidade (`pausa`, `1x`, `2x`, `4x`) |
 | `quadra.Estado` / `quadra.Estado arquivo` | mostra o estado da simulação; com `arquivo`, grava em `Saved/QuadraDebug` |
-| `quadra.Overlay` | liga ou desliga o painel do F3 |
+| `quadra.Overlay` / `quadra.Overlay valor` | sem nada (ou 0/1) liga o painel do F3; com um mapa (`valor`, `poluicao`, `policia`, `bombeiro`, `saude`, `lixo`, `energia`, `agua`, `trafego`, `nenhum`) pinta o chão |
+| `quadra.Populacao` / `quadra.Populacao 2000` | mostra os marcos; com número, conta como se a cidade já tivesse chegado lá (libera o que vem até ali) |
 | `quadra.Salvar nome` / `quadra.Carregar nome` | salva e carrega em `Saved/SaveGames` |
 | `quadra.RecarregarDados` | relê os JSON sem fechar o jogo |
 | `quadra.Estrada -200 0 200 0 avenida` | constrói uma estrada (metros; `cx cy` no fim faz curva) pelas mesmas regras da ferramenta |

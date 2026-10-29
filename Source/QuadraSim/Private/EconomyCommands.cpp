@@ -81,3 +81,23 @@ void FCmdAdvanceDays::Apply(FCitySimulation& Sim) const
 	}
 	UE_LOG(LogEconomy, Log, TEXT("Avançou até %s"), *Sim.GetClock().GetDate().ToString(TEXT("%d/%m/%Y")));
 }
+
+FString FCmdReachPopulation::Describe() const
+{
+	return FString::Printf(TEXT("contar %lld habitante(s) para os marcos"), Population);
+}
+
+FCommandResult FCmdReachPopulation::Validate(const FCitySimulation& Sim) const
+{
+	if (Population <= Sim.GetProgression().GetBestPopulation())
+	{
+		return FCommandResult::Fail(FString::Printf(TEXT("a cidade já chegou a %lld habitantes"), Sim.GetProgression().GetBestPopulation()));
+	}
+	return FCommandResult::Ok();
+}
+
+void FCmdReachPopulation::Apply(FCitySimulation& Sim) const
+{
+	const TArray<int32> Reached = Sim.ReachPopulation(Population);
+	UE_LOG(LogCity, Log, TEXT("quadra.Populacao: %d marco(s) novo(s)"), Reached.Num());
+}

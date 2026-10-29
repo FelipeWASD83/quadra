@@ -6,6 +6,7 @@
 #include "QuadraZoneRenderer.h"
 #include "QuadraTools.h"
 #include "QuadraTrafficRenderer.h"
+#include "QuadraMapRenderer.h"
 #include "RoadCommands.h"
 #include "ServiceCommands.h"
 #include "EngineUtils.h"
@@ -93,9 +94,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickTraffic();
 	}
+	else if (Scene == TEXT("progressao"))
+	{
+		TickProgression();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -744,6 +749,154 @@ void AQuadraTestRunner::TickTraffic()
 	if (At(12, 9.8)) { Quit(); ++Phase; }
 }
 
+bool AQuadraTestRunner::PlacePublicNear(const TCHAR* Id, const FVector2D& Target) const
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (!CitySubsystem || !CitySubsystem->IsReady())
+	{
+		return false;
+	}
+	FCitySimulation& Sim = CitySubsystem->GetSim();
+	const int32 Type = Sim.GetData().Services.FindType(Id);
+	for (int32 Tries = 0; Tries < 60; ++Tries)
+	{
+		const FVector2D At = Target + FVector2D((Tries % 10 - 5) * 8.0, (Tries / 10 % 2 == 0 ? 1.0 : -1.0) * (6.0 + (Tries / 20) * 6.0));
+		if (Sim.Preview(FCmdPlacePublicBuilding(At, Type)).bOk)
+		{
+			CitySubsystem->Enqueue(MakeUnique<FCmdPlacePublicBuilding>(At, Type));
+			return true;
+		}
+	}
+	return false;
+}
+
+void AQuadraTestRunner::TickProgression()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraMapRenderer* Maps = nullptr;
+	for (TActorIterator<AQuadraMapRenderer> It(GetWorld()); It; ++It)
+	{
+		Maps = *It;
+	}
+	if (!Pawn || !CitySubsystem || !CitySubsystem->IsReady() || !Maps)
+	{
+		return;
+	}
+	FCitySimulation& Sim = CitySubsystem->GetSim();
+	const FCityData& Data = Sim.GetData();
+	auto LevelCount = [&Sim, &Data](int32 Level)
+	{
+		int32 Count = 0;
+		Sim.GetBuildings().ForEach([&](int32, const FBuilding& B) { Count += !B.IsPublic() && Data.Buildings.Types[B.Type].Level == Level ? 1 : 0; });
+		return Count;
+	};
+
+	if (At(0, 1.0))
+	{
+		Console(TEXT("quadra.Dinheiro 10000000"));
+		for (int32 i = -2; i <= 2; ++i)
+		{
+			Console(*FString::Printf(TEXT("quadra.Estrada -160 %d 160 %d"), i * 80, i * 80));
+			Console(*FString::Printf(TEXT("quadra.Estrada %d -160 %d 160"), i * 80, i * 80));
+		}
+		Pawn->SetView(FVector2D(0.0, 0.0), 40.0, 560.0);
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		FRoadRequest Avenue;
+		Avenue.From = FVector2D(-320, -240);
+		Avenue.To = FVector2D(320, -240);
+		Avenue.Type = Data.Roads.FindType(TEXT("avenida"));
+		const FCommandResult Road = Sim.Preview(FCmdBuildRoad(Avenue));
+		Check(!Road.bOk && Road.Reason.Contains(TEXT("marco")), FString::Printf(TEXT("avenida bloqueada no começo: %s"), *Road.Reason));
+		const FCommandResult Police = Sim.Preview(FCmdPlacePublicBuilding(FVector2D(-40, -154), Data.Services.FindType(TEXT("delegacia"))));
+		Check(!Police.bOk && Police.Reason.Contains(TEXT("marco")), FString::Printf(TEXT("delegacia bloqueada no começo: %s"), *Police.Reason));
+		Check(PlacePublicNear(TEXT("usina"), FVector2D(-40, -160)) && PlacePublicNear(TEXT("estacao_agua"), FVector2D(40, -160)), TEXT("usina e estação na primeira rua"));
+		++Phase;
+	}
+	if (At(2, 1.5))
+	{
+		Console(TEXT("quadra.Populacao 2000"));
+		++Phase;
+	}
+	if (At(3, 1.7))
+	{
+		Check(Sim.GetProgression().GetNext(Data) == INDEX_NONE, FString::Printf(TEXT("todos os marcos alcançados (%d)"), Sim.GetProgression().GetReached()));
+		Photo(TEXT("marco"));
+		// Serviços na primeira rua, a mais antiga (rua feita depois fica sem frente no meio do quarteirão).
+		// Dois por quadro: a procura de lugar livre só enxerga o que já foi aplicado.
+		Check(PlacePublicNear(TEXT("delegacia"), FVector2D(-120, -160)) && PlacePublicNear(TEXT("bombeiros"), FVector2D(120, -160)), TEXT("delegacia e bombeiros postos"));
+		++Phase;
+	}
+	if (At(4, 1.8))
+	{
+		Check(PlacePublicNear(TEXT("posto_saude"), FVector2D(-120, -160)) && PlacePublicNear(TEXT("coleta_lixo"), FVector2D(120, -160)), TEXT("posto de saúde e coleta de lixo postos"));
+		++Phase;
+	}
+	if (At(5, 2.0))
+	{
+		Console(TEXT("quadra.Zona residencial -170 -170 0 170"));
+		Console(TEXT("quadra.Zona comercial 0 -170 170 0"));
+		Console(TEXT("quadra.Zona industrial 0 0 170 170"));
+		Console(TEXT("quadra.CrescerPredios 400"));
+		++Phase;
+	}
+	if (At(6, 2.2))
+	{
+		Console(TEXT("quadra.Cidadaos 100000"));
+		Console(TEXT("quadra.Veiculos 300"));
+		++Phase;
+	}
+	if (At(7, 2.4))
+	{
+		Console(TEXT("quadra.AvancarDias 25"));
+		++Phase;
+	}
+	if (At(8, 3.4))
+	{
+		const FLandValueGrid& Land = Sim.GetLandValue();
+		Check(Land.GetLevelUps() > 0 && LevelCount(2) + LevelCount(3) > 0,
+			FString::Printf(TEXT("prédios subiram de nível: %lld subidas, nível 1 %d, nível 2 %d, nível 3 %d"), Land.GetLevelUps(), LevelCount(1), LevelCount(2), LevelCount(3)));
+		Check(Land.GetMaxPollution() > 0.0, FString::Printf(TEXT("a indústria poluiu (máximo %.2f)"), Land.GetMaxPollution()));
+		Pawn->SetView(FVector2D(0.0, 0.0), 70.0, 640.0);
+		CitySubsystem->SetMapMode(EQuadraMap::LandValue);
+		MapRebuildsBefore = Maps->GetRebuilds();
+		++Phase;
+	}
+	if (At(9, 4.2))
+	{
+		Check(Maps->GetRebuilds() > MapRebuildsBefore, FString::Printf(TEXT("mapa de valor desenhado (%d x %d)"), Maps->GetSize(), Maps->GetSize()));
+		Photo(TEXT("mapa-valor"));
+		++Phase;
+	}
+	if (At(10, 4.3)) { CitySubsystem->SetMapMode(EQuadraMap::Pollution); ++Phase; }
+	if (At(11, 5.0)) { Photo(TEXT("mapa-poluicao")); ++Phase; }
+	if (At(12, 5.1)) { CitySubsystem->SetMapMode(EQuadraMap::Police); ++Phase; }
+	if (At(13, 5.8)) { Photo(TEXT("mapa-policia")); ++Phase; }
+	if (At(14, 5.9))
+	{
+		CitySubsystem->SetMapMode(EQuadraMap::Traffic);
+		Pawn->SetView(FVector2D(0.0, 0.0), 45.0, 520.0);
+		++Phase;
+	}
+	if (At(15, 8.5)) { Photo(TEXT("mapa-trafego")); ++Phase; }
+	if (At(16, 8.6))
+	{
+		CitySubsystem->SetMapMode(EQuadraMap::None);
+		Pawn->SetView(FVector2D(-60.0, -80.0), 35.0, 200.0);
+		++Phase;
+	}
+	if (At(17, 9.4))
+	{
+		CheckGraph(TEXT("depois dos níveis"));
+		Photo(TEXT("niveis"));
+		++Phase;
+	}
+	if (At(18, 9.7)) { Quit(); ++Phase; }
+}
+
 void AQuadraTestRunner::TickFps(float DeltaSeconds)
 {
 	if (Phase == 0 && GEngine)
@@ -758,7 +911,9 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 			CitySubsystem->SetOverlayVisible(true);
 			CitySubsystem->SetSpeedIndex(CitySubsystem->GetSim().GetClock().FindSpeed(TEXT("4x")));
 			// Grade de 21 x 21 ruas a cada 80 m: 441 cruzamentos para a medição ter estrada na tela.
+			// As avenidas são do último marco (M6): libera tudo antes.
 			CitySubsystem->GetSim().AddMoney(100000000);
+			CitySubsystem->GetSim().ReachPopulation(TNumericLimits<int32>::Max());
 			for (int32 Axis = 0; Axis < 2; ++Axis)
 			{
 				for (int32 i = -10; i <= 10; ++i)

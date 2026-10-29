@@ -99,6 +99,8 @@ public:
 	const FTrafficStats& GetStats() const { return Stats; }
 	int32 Num() const { return Stats.Vehicles; }
 	int64 GetPassesAt(int32 NodeIndex) const { const int64* Found = NodePasses.Find(NodeIndex); return Found ? *Found : 0; }
+	/** Ocupação do trecho no sentido (0 a 1,5) da última leitura de congestionamento. */
+	double GetOccupancy(int32 EdgeIndex, uint8 Dir) const { const double* Found = Occupancy.Find(OccupancyKey(EdgeIndex, Dir)); return Found ? *Found : 0.0; }
 
 	/** Para desenhar: posição e direção no passo anterior e no atual. */
 	struct FVehicleView

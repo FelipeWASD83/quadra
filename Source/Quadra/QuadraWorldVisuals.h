@@ -7,6 +7,7 @@
 
 class UDirectionalLightComponent;
 class UMaterialInstanceDynamic;
+class UTexture;
 class USkyAtmosphereComponent;
 class USkyLightComponent;
 class UStaticMeshComponent;
@@ -25,6 +26,8 @@ public:
 	AQuadraWorldVisuals();
 
 	void ApplyConfig(const FQuadraVisualConfig& Visual, double CellSizeM, int32 CellsPerSide);
+	/** Mapa no chão: textura da grade, força da mistura (0 apaga) e meia largura da grade em unidades da Unreal. */
+	void SetOverlay(UTexture* Texture, float Strength, double HalfExtentUU);
 	void ShowCursor(bool bVisible, const FVector2D& CellCenterM, EQuadraTool Tool);
 
 	static const TCHAR* GroundMaterialPath;

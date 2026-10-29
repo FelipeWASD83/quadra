@@ -345,20 +345,47 @@ ganhar da célula funda de outra rua.
 
 ## M6: Progressão e informação
 
-- [ ] `Data/progressao.json`: marcos de população que liberam serviços e tipos
-      de estrada; HUD mostra o próximo marco; ferramenta esconde o bloqueado.
-- [ ] Grades de 64 m: valor do terreno e poluição (industrial emite, espalha
-      e decai).
-- [ ] Overlays por textura dinâmica no chão: valor do terreno, poluição,
-      cobertura de cada serviço, tráfego (cor da estrada por ocupação).
-- [ ] Níveis de prédio: sobe quando valor do terreno e serviços passam do
-      limite por N dias, cai quando perde; `predios.json` ganha os níveis 2+.
+Feito em 29/10/2026 (versão 1.7.0). Ele testou o M5 ("tudo funcionando") e
+mandou seguir. 135 testes de automação passando, compilação limpa sem warning,
+fotos escondidas, fps medido.
 
-**Comandos:** `quadra.Overlay <mapa>`, `quadra.Populacao`.
+- [x] `Data/progressao.json`: Vila (rua, usina, estação), Povoado 300 (lixo,
+      saúde), Bairro 800 (delegacia, bombeiros), Cidade 2.000 (avenida). O
+      comando recusa o bloqueado dizendo o marco; as ferramentas pulam o
+      bloqueado; o HUD mostra o marco atual, o próximo e um aviso quando chega
+      um novo. Marco alcançado não volta (vale a maior população já vista).
+- [x] Grade de 64 m (`Data/valor_terreno.json`): poluição por vaga e por papel
+      da zona, decai e espalha para os quatro vizinhos uma vez por dia; valor =
+      base + serviços de raio que cobrem o lugar - poluição.
+- [x] Mapas: textura com um pixel por célula da grade, misturada no material
+      do chão (`M_Chao` ganhou o parâmetro `Overlay`); com mapa ligado, as
+      células de zona somem para o chão aparecer. O de trânsito repinta as
+      ruas pela ocupação, uns pedaços por quadro, a cada 2 s.
+- [x] Níveis: `predios.json` ganhou os níveis 2 e 3 de cada tamanho de prédio;
+      sobe com valor acima do mínimo do próximo nível, energia e água por 10
+      dias seguidos; desce com valor abaixo do mínimo do próprio nível menos
+      a folga por 20 dias seguidos.
+
+**Comandos:** `quadra.Overlay <mapa>` (com 0 ou 1 continua ligando o painel
+F3), `quadra.Populacao [n]`. Roteiro de fotos `-QuadraTeste=progressao`; a cena
+`fps` libera todos os marcos antes de montar a grade (ela usa avenidas).
 
 **Testes** (`Quadra.Sim.Progression`, `Quadra.Sim.LandValue`): marco libera
 exatamente no limite; poluição espalha e decai como a fórmula; valor sobe com
-serviço e cai com poluição; prédio sobe e desce de nível nos prazos.
+serviço e cai com poluição; prédio sobe e desce de nível nos prazos; mais: a
+população de verdade alcança o marco e ele não volta, prédio público bloqueado
+é recusado, dados do `progressao.json` conferidos, a indústria polui e derruba
+o valor ao lado.
+
+**Medido (cena `fps`, 3440 x 1440, DLAA, 1.793 carros, Wallpaper Engine com
+34% da GPU antes de começar):** 60,5 fps de média, pior 1% em 21,5 ms, GPU em
+16 ms (14,2 no M5). A cidade de teste agora tem prédios de nível 2 e 3, mais
+altos e com mais sombra; não separei quanto disso é a sombra. Medir de novo
+com a GPU livre.
+
+**Balanço provisório:** com os quatro serviços, o valor chega a 72; o nível 2
+pede 50 e o nível 3 pede 70, então o nível 3 exige todos os serviços e quase
+nenhuma poluição. A escala do mapa de valor vai até 80.
 
 ---
 

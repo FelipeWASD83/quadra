@@ -22,6 +22,8 @@ void FCitySimulation::StartNew(const FCityData& InData)
 	Economy.Reset(Data, Clock.GetDate());
 	Services.Reset();
 	Traffic.Reset(Data.General.Seed);
+	LandValue.Reset(Data);
+	Progression.Reset();
 	Economy.Refresh(Buildings, Roads, Data);
 	Pending.Reset();
 	AppliedCount = 0;
@@ -37,6 +39,7 @@ void FCitySimulation::ReplaceData(const FCityData& InData)
 	// A célula do índice espacial só muda numa partida nova; a amostra de curva vale para as próximas curvas.
 	Roads.SetCurveSample(Data.Roads.Rules.CurveSampleM);
 	Economy.OnDataChanged(Data);
+	LandValue.OnDataChanged(Data);
 	RefreshServices();
 }
 
@@ -75,6 +78,8 @@ void FCitySimulation::OnNewDay()
 	Economy.SetTrafficEfficiency(Traffic.GetStats().CommuteEfficiency, Traffic.GetStats().ShoppingEfficiency);
 	Services.Update(Buildings, Zones, Roads, Data);
 	Services.DailyUpdate(Buildings, Zones, Data);
+	// Poluição, valor do terreno e níveis, com a cobertura de serviço do dia.
+	LandValue.DailyUpdate(Buildings, Data);
 	const int32 BuildingsBefore = Buildings.Num();
 	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
 		[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); });
@@ -83,12 +88,20 @@ void FCitySimulation::OnNewDay()
 	{
 		Services.Update(Buildings, Zones, Roads, Data);
 	}
+	Progression.Update(Economy.GetStats().Residents, Data);
+}
+
+TArray<int32> FCitySimulation::ReachPopulation(int64 Population)
+{
+	return Progression.Update(Population, Data);
 }
 
 void FCitySimulation::RefreshServices()
 {
 	Services.Update(Buildings, Zones, Roads, Data);
+	LandValue.RefreshValues(Buildings, Data);
 	Economy.Refresh(Buildings, Roads, Data);
+	Progression.Update(Economy.GetStats().Residents, Data);
 }
 
 void FCitySimulation::SyncZones()
@@ -269,6 +282,37 @@ TSharedRef<FJsonObject> FCitySimulation::DumpState() const
 	TrafficState->SetNumberField(TEXT("eficiencia_compras"), T.ShoppingEfficiency);
 	State->SetObjectField(TEXT("trafego"), TrafficState);
 
+	TSharedRef<FJsonObject> ProgressState = MakeShared<FJsonObject>();
+	const int32 Reached = Progression.GetReached();
+	ProgressState->SetStringField(TEXT("marco"), Data.Progression.Milestones.IsValidIndex(Reached) ? Data.Progression.Milestones[Reached].Id : FString());
+	ProgressState->SetNumberField(TEXT("maior_populacao"), static_cast<double>(Progression.GetBestPopulation()));
+	const int32 Next = Progression.GetNext(Data);
+	ProgressState->SetStringField(TEXT("proximo"), Next != INDEX_NONE ? Data.Progression.Milestones[Next].Id : FString());
+	State->SetObjectField(TEXT("progressao"), ProgressState);
+
+	TSharedRef<FJsonObject> LandState = MakeShared<FJsonObject>();
+	LandState->SetNumberField(TEXT("celulas_por_lado"), LandValue.GetSize());
+	LandState->SetNumberField(TEXT("poluicao_maxima"), LandValue.GetMaxPollution());
+	LandState->SetNumberField(TEXT("subiram_de_nivel"), static_cast<double>(LandValue.GetLevelUps()));
+	LandState->SetNumberField(TEXT("desceram_de_nivel"), static_cast<double>(LandValue.GetLevelDowns()));
+	TArray<int32> PerLevel;
+	Buildings.ForEach([&](int32, const FBuilding& Building)
+	{
+		if (!Building.IsPublic())
+		{
+			const int32 Level = Data.Buildings.Types[Building.Type].Level;
+			PerLevel.SetNumZeroed(FMath::Max(PerLevel.Num(), Level + 1));
+			++PerLevel[Level];
+		}
+	});
+	TSharedRef<FJsonObject> LevelState = MakeShared<FJsonObject>();
+	for (int32 Level = 1; Level < PerLevel.Num(); ++Level)
+	{
+		LevelState->SetNumberField(FString::FromInt(Level), PerLevel[Level]);
+	}
+	LandState->SetObjectField(TEXT("predios_por_nivel"), LevelState);
+	State->SetObjectField(TEXT("terreno"), LandState);
+
 	State->SetStringField(TEXT("hash"), FString::Printf(TEXT("%08x"), ComputeStateHash()));
 	return State;
 }
@@ -283,6 +327,8 @@ uint32 FCitySimulation::ComputeStateHash() const
 	Buildings.WriteState(Writer);
 	Economy.WriteState(Writer);
 	Traffic.WriteState(Writer);
+	LandValue.WriteState(Writer);
+	Progression.WriteState(Writer);
 	return HashCombine(QuadraSave::HashState(*this), FCrc::MemCrc32(RoadBytes.GetData(), RoadBytes.Num()));
 }
 

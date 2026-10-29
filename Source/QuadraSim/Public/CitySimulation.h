@@ -10,6 +10,8 @@
 #include "Economy.h"
 #include "Services.h"
 #include "Traffic.h"
+#include "LandValue.h"
+#include "Progression.h"
 #include "Math/RandomStream.h"
 
 class FJsonObject;
@@ -69,6 +71,10 @@ public:
 	const FTrafficSystem& GetTraffic() const { return Traffic; }
 	/** Comandos, console e testes (rota e veículos de teste). */
 	FTrafficSystem& GetTrafficMutable() { return Traffic; }
+	const FLandValueGrid& GetLandValue() const { return LandValue; }
+	const FProgression& GetProgression() const { return Progression; }
+	/** quadra.Populacao: conta como se a cidade já tivesse chegado a Population habitantes. */
+	TArray<int32> ReachPopulation(int64 Population);
 	/** Depois de mexer em prédio público fora de comando (testes): refaz o atendimento. */
 	void RefreshServices();
 
@@ -103,6 +109,8 @@ private:
 	FEconomy Economy;
 	FCityServices Services;
 	FTrafficSystem Traffic;
+	FLandValueGrid LandValue;
+	FProgression Progression;
 	int64 Money = 0;
 	FRandomStream Random;
 

@@ -37,6 +37,12 @@ struct FBuilding
 	bool bAbandoned = false;
 	int32 DaysAbandoned = 0;
 
+	/** Valor do terreno do último dia (valor_terreno.json). */
+	double LandValue = 0.0;
+	/** Dias seguidos com valor para subir (ou para descer) de nível. */
+	int32 DaysToLevelUp = 0;
+	int32 DaysToLevelDown = 0;
+
 	bool IsPublic() const { return PublicType != INDEX_NONE; }
 	bool HasCoverage(int32 Kind) const { return (Coverage & (1u << Kind)) != 0; }
 };
@@ -73,6 +79,17 @@ public:
 	bool CountUnservedDay(int32 Building, bool bUnserved, int32 DaysToAbandon);
 	/** Conta um dia de abandono; devolve true quando é hora de sumir. */
 	bool CountAbandonedDay(int32 Building, int32 DaysToVanish);
+
+	void SetLandValue(int32 Building, double Value)
+	{
+		if (IsAlive(Building))
+		{
+			Buildings[Building].LandValue = Value;
+		}
+	}
+	void SetLandState(int32 Building, double Value, int32 DaysUp, int32 DaysDown);
+	/** Sobe ou desce de nível: troca o tipo no mesmo lugar (mesmo tamanho), com a altura nova. */
+	void ChangeType(int32 Building, int32 NewType, const FCityData& Data);
 
 	/** Depois de as faixas serem refeitas: prédio acha as células novas no mesmo lugar ou some. */
 	void Relink(FZoneGrid& Zones, const TArray<FRemovedZoneCell>& Removed);

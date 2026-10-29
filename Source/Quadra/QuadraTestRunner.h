@@ -36,6 +36,9 @@ private:
 	void TickEconomy();
 	void TickServices();
 	void TickTraffic();
+	void TickProgression();
+	/** Põe um prédio público no primeiro lugar livre perto do alvo (procura com a mesma conta do comando). */
+	bool PlacePublicNear(const TCHAR* Id, const FVector2D& Target) const;
 	void Console(const TCHAR* Command) const;
 	void CheckGraph(const TCHAR* When) const;
 
@@ -70,4 +73,5 @@ private:
 	TArray<float> GpuMs;
 	TArray<float> TrafficMs;
 	int32 VehiclesBefore = 0;
+	int32 MapRebuildsBefore = 0;
 };

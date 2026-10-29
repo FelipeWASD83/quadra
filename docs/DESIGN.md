@@ -108,8 +108,8 @@ FCitySimulation
   FEconomy          M3 (o dinheiro existe desde o M0)
   FCityServices     M4 (energia e água pela rede, serviços por raio)
   FTrafficSystem    M5
-  FProgression      M6
-  FLandValueGrid    M6
+  FProgression      M6 (marcos)
+  FLandValueGrid    M6 (poluição, valor do terreno, níveis)
 ```
 
 Cada sistema nasce no marco dele. No M0 só existem relógio, dados e dinheiro.
@@ -296,6 +296,28 @@ Como ficou no M4:
 de estrada e serviços. Grades grossas (64 m) de valor do terreno e poluição.
 Overlays desenhados como textura dinâmica projetada no chão. Prédio sobe de
 nível quando valor do terreno e serviços passam do limite por N dias.
+
+Como ficou no M6:
+- `FProgression` guarda o marco alcançado e a maior população já vista; o
+  marco não volta. Os comandos de estrada e de prédio público recusam o tipo
+  bloqueado com o nome e a população do marco; as ferramentas pulam o
+  bloqueado ao trocar de tipo.
+- `FLandValueGrid`: a grade cobre o mapa inteiro (125 x 125 no mapa de 8 km).
+  Poluição: emissão do dia (vagas vezes a taxa do papel da zona) na célula do
+  prédio, depois decai e cada célula fica com (1 - s) do que tem mais s vezes
+  a média dos quatro vizinhos (na borda, o vizinho que falta conta como a
+  própria célula, então espalhar não cria nem some poluição). Valor da célula
+  (para o mapa): base + serviços cujo raio alcança o centro dela - poluição.
+  Valor do prédio (para o nível): o mesmo, mas com a cobertura de verdade do
+  prédio, que respeita a capacidade do serviço.
+- Nível: o prédio troca de tipo no mesmo lugar, para um tipo da mesma zona e
+  do mesmo tamanho (`predios.json` confere que todo nível acima do 1 tem o de
+  baixo). Ao descer, quem não cabe no prédio menor se muda.
+- O dia agora roda: atendimento de serviço, prazos de abandono, poluição,
+  valor e níveis, crescimento, marcos.
+- Mapas: `AQuadraMapRenderer` monta uma textura (um pixel por célula) e o
+  `M_Chao` mistura pela força; o de trânsito usa a cor por trecho da malha
+  das estradas (`QuadraRoadMesh::BuildChunk` aceita uma cor por trecho).
 
 ---
 
@@ -486,7 +508,7 @@ cada marco ter número, não impressão.
 | Automation Spec | M0 | `Quadra.Sim.*` para lógica, `Quadra.Jogo.*` para o que precisa de mundo |
 | `Ferramentas\testar.ps1` | M0 | roda os testes sem tela (`-nullrhi`), lê o relatório JSON, sai com erro se algo falhou |
 | `Ferramentas\compilar.ps1` | M0 | compila, conta warnings do nosso código e compara com `Ferramentas\warnings-base.txt` (regra "sem warnings novos"; `-Limpo` recompila todos os arquivos dos módulos), e contorna o Smart App Control (seção 12) |
-| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`) com `-QuadraTeste=hud\|camera\|fps\|estradas\|zonas\|economia\|servicos\|trafego`, tira fotos, confere o roteiro e mede fps; `-Comandos` passa comandos de console para testar hipótese sem recompilar |
+| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`) com `-QuadraTeste=hud\|camera\|fps\|estradas\|zonas\|economia\|servicos\|trafego\|progressao`, tira fotos, confere o roteiro e mede fps; `-Comandos` passa comandos de console para testar hipótese sem recompilar |
 
 Comandos, cada um no marco em que o sistema existe:
 
@@ -504,7 +526,8 @@ Comandos, cada um no marco em que o sistema existe:
   `-QuadraTeste=servicos`
 - M5: `quadra.Veiculos <n>`, `quadra.Rota x1 y1 x2 y2`; roteiro de fotos
   `-QuadraTeste=trafego`
-- M6: `quadra.Overlay <mapa>`, `quadra.Populacao <n>`
+- M6: `quadra.Overlay <mapa>`, `quadra.Populacao [n]`; roteiro de fotos
+  `-QuadraTeste=progressao`
 
 Testes e fotos rodam **escondidos**, nunca em janela (regra dele). Com ele
 usando o PC, uma coisa pesada por vez.

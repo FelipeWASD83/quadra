@@ -45,3 +45,18 @@ public:
 private:
 	int32 Days;
 };
+
+/** Depuração (quadra.Populacao): conta como se a cidade já tivesse chegado a Population habitantes (libera os marcos até ali). */
+class QUADRASIM_API FCmdReachPopulation final : public FCityCommand
+{
+public:
+	explicit FCmdReachPopulation(int64 InPopulation) : Population(InPopulation) {}
+
+	virtual FString Describe() const override;
+	virtual FCommandResult Validate(const FCitySimulation& Sim) const override;
+	virtual void Apply(FCitySimulation& Sim) const override;
+	virtual bool AllowedWhenBankrupt() const override { return true; }
+
+private:
+	int64 Population;
+};

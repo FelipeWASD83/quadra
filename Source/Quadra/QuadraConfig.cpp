@@ -3,6 +3,20 @@
 #include "Misc/Paths.h"
 #include "Dom/JsonObject.h"
 
+const TCHAR* QuadraMapId(EQuadraMap Map)
+{
+	static const TCHAR* Ids[QuadraMapCount] = { TEXT("nenhum"), TEXT("valor"), TEXT("poluicao"), TEXT("policia"), TEXT("bombeiro"),
+		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("trafego") };
+	return Ids[static_cast<int32>(Map)];
+}
+
+const TCHAR* QuadraMapName(EQuadraMap Map)
+{
+	static const TCHAR* Names[QuadraMapCount] = { TEXT("Nenhum"), TEXT("Valor do terreno"), TEXT("Poluição"), TEXT("Polícia"), TEXT("Bombeiros"),
+		TEXT("Saúde"), TEXT("Coleta de lixo"), TEXT("Energia"), TEXT("Água"), TEXT("Trânsito") };
+	return Names[static_cast<int32>(Map)];
+}
+
 const TCHAR* QuadraWindowModeId(EQuadraWindowMode Mode)
 {
 	static const TCHAR* Ids[] = { TEXT("tela_cheia_sem_borda"), TEXT("tela_cheia"), TEXT("janela") };
@@ -136,7 +150,7 @@ const TCHAR* QuadraActionId(EQuadraAction Action)
 		TEXT("girar_com_mouse"), TEXT("confirmar"), TEXT("cancelar"),
 		TEXT("ferramenta_selecionar"), TEXT("ferramenta_estrada"), TEXT("ferramenta_zona"), TEXT("ferramenta_demolir"), TEXT("ferramenta_servico"),
 		TEXT("proximo_tipo"), TEXT("alternar_curva"),
-		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay"), TEXT("orcamento"), TEXT("graficos")
+		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay"), TEXT("orcamento"), TEXT("graficos"), TEXT("mapa")
 	};
 	return Ids[static_cast<int32>(Action)];
 }
@@ -250,7 +264,7 @@ namespace
 
 	void ReadVisual(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraVisualConfig& C)
 	{
-		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("servicos"), TEXT("veiculos"), TEXT("cursor"), TEXT("hud") });
+		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("servicos"), TEXT("veiculos"), TEXT("mapas"), TEXT("cursor"), TEXT("hud") });
 
 		TSharedPtr<FJsonObject> Ground;
 		if (R.Object(Root, TEXT(""), TEXT("chao"), Ground))
@@ -381,6 +395,32 @@ namespace
 			}
 			R.Number(Vehicles, P, TEXT("largura_m"), 0.5, 10.0, C.VehicleWidthM);
 			R.Number(Vehicles, P, TEXT("altura_m"), 0.5, 10.0, C.VehicleHeightM);
+		}
+
+		TSharedPtr<FJsonObject> Maps;
+		if (R.Object(Root, TEXT(""), TEXT("mapas"), Maps))
+		{
+			const FString P = TEXT("mapas");
+			R.OnlyFields(Maps, P, { TEXT("forca"), TEXT("valor"), TEXT("poluicao"), TEXT("poluicao_maxima"), TEXT("cobertura"), TEXT("energia_agua"), TEXT("trafego") });
+			R.Number(Maps, P, TEXT("forca"), 0.0, 1.0, C.MapStrength);
+			R.Number(Maps, P, TEXT("poluicao_maxima"), 0.01, 100000.0, C.PollutionScale);
+			R.Color(Maps, P, TEXT("cobertura"), C.CoverageColor);
+			auto ReadRamp = [&R, &Maps](const TCHAR* Field, FQuadraRamp& Out)
+			{
+				TSharedPtr<FJsonObject> Ramp;
+				const FString Path = FDataReader::Join(TEXT("mapas"), Field);
+				if (R.Object(Maps, TEXT("mapas"), Field, Ramp))
+				{
+					R.OnlyFields(Ramp, Path, { TEXT("baixo"), TEXT("medio"), TEXT("alto") });
+					R.Color(Ramp, Path, TEXT("baixo"), Out.Low);
+					R.Color(Ramp, Path, TEXT("medio"), Out.Mid);
+					R.Color(Ramp, Path, TEXT("alto"), Out.High);
+				}
+			};
+			ReadRamp(TEXT("valor"), C.ValueRamp);
+			ReadRamp(TEXT("poluicao"), C.PollutionRamp);
+			ReadRamp(TEXT("energia_agua"), C.UtilityRamp);
+			ReadRamp(TEXT("trafego"), C.TrafficRamp);
 		}
 
 		TSharedPtr<FJsonObject> Cursor;

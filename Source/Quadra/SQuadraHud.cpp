@@ -85,11 +85,22 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 							.ColorAndOpacity_Lambda([this]() { return FSlateColor(City.IsValid() && City->IsReady() && City->GetSim().GetMoney() < 0 ? ErrorColor : TextColor); })
 						]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[MakeText(Text(&SQuadraHud::PopulationText), 0, false, DimColor)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[MakeText(Text(&SQuadraHud::MilestoneText), -2, false, DimColor)]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, Gap, 0.f, 0.f).HAlign(HAlign_Left)
 						[
-							MakeButton(TEXT("Orçamento (B)"),
-								[this]() { return City.IsValid() && City->IsBudgetVisible(); },
-								[this]() { if (City.IsValid()) { City->SetBudgetVisible(!City->IsBudgetVisible()); } })
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().AutoWidth()
+							[
+								MakeButton(TEXT("Orçamento (B)"),
+									[this]() { return City.IsValid() && City->IsBudgetVisible(); },
+									[this]() { if (City.IsValid()) { City->SetBudgetVisible(!City->IsBudgetVisible()); } })
+							]
+							+ SHorizontalBox::Slot().AutoWidth().Padding(Gap, 0.f, 0.f, 0.f)
+							[
+								MakeButton(TEXT("Mapas (M)"),
+									[this]() { return City.IsValid() && City->GetMapMode() != EQuadraMap::None; },
+									[this]() { if (City.IsValid()) { City->CycleMapMode(); } })
+							]
 						]
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(Gap * 3.f, 0.f, 0.f, 0.f)
@@ -169,6 +180,24 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 			.Visibility(bReady ? EVisibility::Collapsed : EVisibility::HitTestInvisible)
 			[
 				MakePanel(MakeText(Text(&SQuadraHud::ErrorText), 0, false, ErrorColor))
+			]
+		]
+
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(ScreenMargin)
+		[
+			SNew(SBox)
+			.Visibility_Lambda([this, bReady]() { return bReady && City.IsValid() && City->GetMapMode() != EQuadraMap::None ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			[
+				bReady ? MakeMapLegend() : SNullWidget::NullWidget
+			]
+		]
+
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(ScreenMargin)
+		[
+			SNew(SBox)
+			.Visibility_Lambda([this]() { return IsToastVisible() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			[
+				MakePanel(MakeText(Text(&SQuadraHud::MilestoneToastText), 2, true, HighlightColor))
 			]
 		]
 
@@ -480,6 +509,119 @@ FText SQuadraHud::PopulationText() const
 		*QuadraFormat::Integer(S.Employed), *QuadraFormat::Integer(S.Jobs)));
 }
 
+FText SQuadraHud::MilestoneText() const
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return FText::GetEmpty();
+	}
+	const FCitySimulation& Sim = City->GetSim();
+	const FCityData& Data = Sim.GetData();
+	const FProgression& Progress = Sim.GetProgression();
+	const TArray<FMilestone>& Milestones = Data.Progression.Milestones;
+	const FString Current = Milestones.IsValidIndex(Progress.GetReached()) ? Milestones[Progress.GetReached()].Name : FString();
+	const int32 Next = Progress.GetNext(Data);
+	if (Next == INDEX_NONE)
+	{
+		return FText::FromString(FString::Printf(TEXT("%s · todos os marcos alcançados"), *Current));
+	}
+	return FText::FromString(FString::Printf(TEXT("%s · próximo: %s com %s habitantes (libera %s)"), *Current, *Milestones[Next].Name,
+		*QuadraFormat::Integer(Milestones[Next].Population), *FProgression::DescribeUnlocks(Data, Next)));
+}
+
+bool SQuadraHud::IsToastVisible() const
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return false;
+	}
+	const FCitySimulation& Sim = City->GetSim();
+	const int32 Reached = Sim.GetProgression().GetReached();
+	if (SeenMilestone == INDEX_NONE)
+	{
+		SeenMilestone = Reached;
+	}
+	if (Reached > SeenMilestone)
+	{
+		// Marco novo: o aviso fica uns segundos no alto da tela.
+		constexpr double ToastSeconds = 6.0;
+		const FMilestone& M = Sim.GetData().Progression.Milestones[Reached];
+		ToastMessage = FString::Printf(TEXT("Novo marco: %s! Liberou %s."), *M.Name, *FProgression::DescribeUnlocks(Sim.GetData(), Reached));
+		ToastUntil = FPlatformTime::Seconds() + ToastSeconds;
+		SeenMilestone = Reached;
+	}
+	return FPlatformTime::Seconds() < ToastUntil;
+}
+
+FText SQuadraHud::MilestoneToastText() const
+{
+	return FText::FromString(ToastMessage);
+}
+
+FText SQuadraHud::MapLegendText() const
+{
+	if (!City.IsValid())
+	{
+		return FText::GetEmpty();
+	}
+	const EQuadraMap Map = City->GetMapMode();
+	const TCHAR* Help = TEXT("");
+	switch (Map)
+	{
+	case EQuadraMap::LandValue: Help = TEXT("Vermelho barato, verde caro. Sobe com serviço, cai com poluição."); break;
+	case EQuadraMap::Pollution: Help = TEXT("A indústria polui; a poluição espalha e some aos poucos."); break;
+	case EQuadraMap::Police:
+	case EQuadraMap::Fire:
+	case EQuadraMap::Health:
+	case EQuadraMap::Garbage: Help = TEXT("Azul: aonde o serviço chega."); break;
+	case EQuadraMap::Power:
+	case EQuadraMap::Water: Help = TEXT("Verde: prédios atendidos. Vermelho: sem."); break;
+	case EQuadraMap::Traffic: Help = TEXT("Ruas pela ocupação: verde livre, vermelho cheia."); break;
+	default: break;
+	}
+	return FText::FromString(FString::Printf(TEXT("Mapa: %s (M troca)\n%s"), QuadraMapName(Map), Help));
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeMapLegend()
+{
+	constexpr float Swatch = 18.f;
+	const FQuadraVisualConfig& Visual = City->GetPresentation().Visual;
+	auto Ramp = [this, &Visual]() -> const FQuadraRamp*
+	{
+		switch (City.IsValid() ? City->GetMapMode() : EQuadraMap::None)
+		{
+		case EQuadraMap::LandValue: return &Visual.ValueRamp;
+		case EQuadraMap::Pollution: return &Visual.PollutionRamp;
+		case EQuadraMap::Power:
+		case EQuadraMap::Water: return &Visual.UtilityRamp;
+		case EQuadraMap::Traffic: return &Visual.TrafficRamp;
+		default: return nullptr;
+		}
+	};
+	TSharedRef<SHorizontalBox> Swatches = SNew(SHorizontalBox);
+	for (int32 i = 0; i < 3; ++i)
+	{
+		Swatches->AddSlot().AutoWidth().Padding(i > 0 ? 2.f : 0.f, 0.f, 0.f, 0.f)
+		[
+			SNew(SBox).WidthOverride(Swatch * 2.f).HeightOverride(Swatch)
+			[
+				SNew(SImage).Image(&BarBrush).ColorAndOpacity_Lambda([this, Ramp, i]()
+				{
+					const FQuadraRamp* R = Ramp();
+					if (!R)
+					{
+						return FSlateColor(City.IsValid() ? City->GetPresentation().Visual.CoverageColor : FLinearColor::Blue);
+					}
+					return FSlateColor(i == 0 ? R->Low : i == 1 ? R->Mid : R->High);
+				})
+			]
+		];
+	}
+	return MakePanel(SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[MakeText(TAttribute<FText>::CreateSP(this, &SQuadraHud::MapLegendText), -1, false, TextColor)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, Gap, 0.f, 0.f)[Swatches]);
+}
+
 FText SQuadraHud::DateText() const
 {
 	if (!City.IsValid() || !City->IsReady())
@@ -521,6 +663,12 @@ FText SQuadraHud::OverlayText() const
 		DemandParts.Add(FString::Printf(TEXT("%s %+.2f"), *Sim.GetData().Zones.Types[Zone].Id.Left(3), Sim.GetEconomy().GetDemand(Zone)));
 	}
 	Lines.Add(FString::Printf(TEXT("demanda: %s  mês: %+lld"), *FString::Join(DemandParts, TEXT(", ")), Sim.GetEconomy().GetProjection().Balance()));
+	const FProgression& Progress = Sim.GetProgression();
+	const FLandValueGrid& Land = Sim.GetLandValue();
+	const TArray<FMilestone>& Milestones = Sim.GetData().Progression.Milestones;
+	Lines.Add(FString::Printf(TEXT("marco: %s (maior população %lld)  terreno: poluição máxima %.2f, subiram %lld, desceram %lld  mapa: %s"),
+		Milestones.IsValidIndex(Progress.GetReached()) ? *Milestones[Progress.GetReached()].Id : TEXT("-"), Progress.GetBestPopulation(),
+		Land.GetMaxPollution(), Land.GetLevelUps(), Land.GetLevelDowns(), QuadraMapId(City->GetMapMode())));
 	const FCityServices& Services = Sim.GetServices();
 	TArray<FString> ServiceParts;
 	for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)

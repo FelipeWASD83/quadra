@@ -196,7 +196,8 @@ namespace QuadraRoadMesh
 		return FBox2D(FVector2D(Chunk.X * ChunkM, Chunk.Y * ChunkM), FVector2D((Chunk.X + 1) * ChunkM, (Chunk.Y + 1) * ChunkM));
 	}
 
-	void BuildChunk(const FRoadGraph& Graph, const FRoadsConfig& Roads, const FQuadraVisualConfig& Visual, const FIntPoint& Chunk, FQuadraMeshData& Out)
+	void BuildChunk(const FRoadGraph& Graph, const FRoadsConfig& Roads, const FQuadraVisualConfig& Visual, const FIntPoint& Chunk, FQuadraMeshData& Out,
+		const TFunction<bool(FRoadEdgeId, FLinearColor&)>* EdgeColor)
 	{
 		Out.Reset();
 		const double ChunkM = Visual.RoadChunkM;
@@ -217,7 +218,12 @@ namespace QuadraRoadMesh
 			{
 				continue;
 			}
-			AppendRibbon(Out, Edge.Points, From, To, HalfWidthOf(Roads, Edge.Type) * 2.0, Visual.RoadHeightM, ColorOf(Roads, Visual, Edge.Type));
+			FLinearColor Color = ColorOf(Roads, Visual, Edge.Type);
+			if (EdgeColor && *EdgeColor)
+			{
+				(*EdgeColor)(EdgeId, Color);
+			}
+			AppendRibbon(Out, Edge.Points, From, To, HalfWidthOf(Roads, Edge.Type) * 2.0, Visual.RoadHeightM, Color);
 			AppendRibbon(Out, Edge.Points, From, To, Visual.RoadLineWidthM, Visual.RoadHeightM + LineLiftM, Visual.RoadLine);
 		}
 

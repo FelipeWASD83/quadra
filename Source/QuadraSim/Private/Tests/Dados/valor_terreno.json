@@ -1,0 +1,20 @@
+{
+	"grade_m": 64,
+	"poluicao": {
+		"emissao_por_vaga": { "moradia": 0, "comercio": 0.003, "industria": 0.03 },
+		"decaimento_dia": 0.15,
+		"espalhamento_dia": 0.25
+	},
+	"valor": {
+		"base": 30,
+		"por_servico": { "policia": 12, "bombeiro": 8, "saude": 12, "lixo": 10 },
+		"por_poluicao": 1.5,
+		"maximo": 80
+	},
+	"niveis": {
+		"valor_minimo": [0, 50, 70],
+		"dias_para_subir": 10,
+		"dias_para_descer": 20,
+		"folga_para_descer": 5
+	}
+}

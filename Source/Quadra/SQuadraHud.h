@@ -35,12 +35,17 @@ private:
 	TSharedRef<SWidget> MakeDemandBars();
 	TSharedRef<SWidget> MakeBudgetPanel();
 	TSharedRef<SWidget> MakeGraphicsPanel();
+	TSharedRef<SWidget> MakeMapLegend();
 	void ChangeTax(int32 Zone, int32 Delta);
 
 	FText MoneyText() const;
 	FText BudgetSummaryText() const;
 	FText BankruptText() const;
 	FText PopulationText() const;
+	FText MilestoneText() const;
+	FText MilestoneToastText() const;
+	bool IsToastVisible() const;
+	FText MapLegendText() const;
 	FText DateText() const;
 	FText ToolStatusText() const;
 	FText OverlayText() const;
@@ -61,4 +66,8 @@ private:
 	TArray<FLinearColor> ZoneColors;
 	FButtonStyle ButtonStyle;
 	mutable double SmoothedFrameSeconds = 1.0 / 60.0;
+	/** Marco que o HUD já mostrou; quando a simulação passa dele, aparece o aviso. */
+	mutable int32 SeenMilestone = INDEX_NONE;
+	mutable double ToastUntil = 0.0;
+	mutable FString ToastMessage;
 };
