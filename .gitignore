@@ -1,0 +1,11 @@
+# Gerado pela Unreal
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+*.sln
+*.VC.db
+
+# Gerado pelo Ferramentas\criar_conteudo.py (preparar.ps1 recria)
+Content/
