@@ -2,7 +2,7 @@
 
 City builder original feito na Unreal Engine 5.8, em C++. Prontos: a base (M0),
 as estradas (M1), o zoneamento (M2), a população e economia (M3) e energia,
-água e serviços (M4); o tráfego chega no M5. O plano inteiro fica em
+água e serviços (M4) e o trânsito (M5); progressão e informação chegam no M6. O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Preparar e abrir
@@ -42,7 +42,8 @@ cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
 `Data/predios.json`; população, demanda, impostos e falência em
 `Data/economia.json`; usina, estação de água, consumo e prazos de abandono em
 `Data/utilidades.json`; polícia, bombeiros, saúde e lixo em
-`Data/servicos.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
+`Data/servicos.json`; carros, viagens, cruzamentos e rotas em
+`Data/trafego.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
 
 ## Gráficos
 
@@ -86,5 +87,7 @@ por hardware ligado no Windows.
 | `quadra.AvancarDias 30` | roda 30 dias de simulação na hora |
 | `quadra.Imposto residencial 12` | muda o imposto de uma zona |
 | `quadra.Servico usina -200 6` | constrói um prédio público (`usina`, `estacao_agua`, `delegacia`, `bombeiros`, `posto_saude`, `coleta_lixo`) numa célula ao lado da rua |
+| `quadra.Veiculos 500` | solta 500 carros de teste entre pontos sorteados da malha (não contam para a economia) |
+| `quadra.Rota -150 -160 150 160` | calcula a rota entre dois pontos com o trânsito de agora e desenha por 10 s |
 | `quadra.Graficos` / `quadra.Graficos suavizacao` | mostra o que está aplicado; com uma opção, passa para o próximo valor (`-` no fim volta) |
 | `quadra.Cobertura` / `quadra.Cobertura energia` | capacidade, uso e prédios atendidos de cada serviço, redes de estrada e abandonados |

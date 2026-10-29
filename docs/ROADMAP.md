@@ -280,29 +280,57 @@ geração de quadros ("é projeto público, quem baixar pode ter, e eu vou pôr 
 
 ## M5: Tráfego
 
-- [ ] `Data/trafego.json`: veículos por viagem, aceleração, distância mínima,
-      vazão de cruzamento, escala de viagens.
-- [ ] Geração de viagens casa-trabalho e casa-comércio a partir da população.
-- [ ] `FTrafficSystem` em SoA: movimento ao longo da aresta, seguimento,
-      filas por aresta e sentido.
-- [ ] A\* no grafo com custo por tempo e congestionamento; cache de rotas
-      invalidado pela versão do grafo; rota refeita quando a estrada some.
-- [ ] Interseção com prioridade por hierarquia e ordem de chegada, vazão por
-      passo.
-- [ ] Congestionamento afeta a simulação: viagem lenta demais reduz emprego
-      efetivo e clientes do comércio.
-- [ ] Veículos em ISM com interpolação; `LogTraffic`.
-- [ ] Medir: centenas de veículos é o pedido; a meta que eu persigo é 2.000
-      com 60 fps em 3440 x 1440 e passo de até 2 ms.
+Feito em 29/10/2026 (versão 1.6.0). Ele testou o M4 ("tá tudo funcionando",
+150 fps de média) e mandou seguir, junto com o pedido de gráficos (1.5.0,
+seção acima). 126 testes de automação passando, compilação limpa sem warning,
+fotos escondidas.
 
-**Comandos:** `quadra.Veiculos`, `quadra.Rota`.
+- [x] `Data/trafego.json`: tamanho do carro, distância mínima, aceleração,
+      pessoas por veículo, intervalo entre viagens, fração de compras, fator
+      e folga de atraso, espera máxima, limite de veículos, vazão de
+      cruzamento, peso do congestionamento.
+- [x] Viagens casa-trabalho (pelos empregados) e casa-comércio (pelos
+      moradores), origem e destino sorteados pelo peso de moradores e vagas.
+- [x] `FTrafficSystem` em SoA: posição ao longo do trecho, faixa, seguimento
+      (acelera até a velocidade da via e para antes do da frente), filas por
+      trecho, sentido e faixa.
+- [x] A\* de nó a nó com custo por tempo e congestionamento (ocupação lida a
+      cada 4 s); cache por par de nós zerado pela versão do grafo e a cada
+      leitura de ocupação; rota refeita quando a estrada muda; carro em trecho
+      demolido sai.
+- [x] Cruzamento com vazão por segundo, prioridade pela velocidade da via,
+      depois ordem de chegada; quem espera mais de metade da espera máxima
+      passa na frente; parado mais que a espera máxima desiste (desfaz
+      impasse).
+- [x] Congestionamento afeta a simulação: a fração de viagens que chegam a
+      tempo (média das últimas 200) multiplica a renda das vagas; no comércio,
+      a dos clientes também. Linha "perdido no trânsito" no orçamento.
+- [x] Veículos em ISM (uma instância por vaga), interpolados entre o passo
+      anterior e o atual; no desenho o carro para antes da via que cruza;
+      `LogTraffic`.
+- [ ] Medir fps com 2.000 veículos em 3440 x 1440: a medição do fim do marco
+      não rodou porque ele estava jogando (GPU em 88% antes de começar). O
+      passo do tráfego foi medido sem tela: 0,34 ms de mediana e 0,49 ms no
+      pior 1% com uns 2.000 veículos (meta: 2 ms).
+
+**Comandos:** `quadra.Veiculos`, `quadra.Rota`. Roteiro de fotos
+`-QuadraTeste=trafego`; o roteiro `fps` agora põe usinas e estações (senão a
+grade abandona no meio da medição) e 2.000 veículos.
 
 **Testes** (`Quadra.Sim.Pathfinding`, `Quadra.Sim.Traffic`): A\* acha o
 caminho mais curto em grade conhecida; sem caminho devolve falha; desvio de
 estrada congestionada; cache invalidado depois de demolir; dois veículos não
 se atravessam na mesma faixa; cruzamento não deixa passar mais que a vazão;
-nada trava para sempre num cruzamento de quatro vias cheio (teste de
-impasse); determinismo com 1.000 veículos.
+nada trava para sempre numa quadra cheia (teste de impasse); determinismo com
+1.000 veículos; mais: rota de um trecho só, rota refeita quando a estrada some,
+carro em trecho demolido sai, passo com 2.000 veículos, a população gera
+viagens, trânsito ruim tira receita, dados do `trafego.json` conferidos.
+
+**Achado fora do escopo (M2):** rua feita depois das transversais fica sem
+frente no meio do quarteirão, porque as células fundas das transversais
+chegaram antes ("a célula mais antiga fica"). Numa grade montada rua a rua,
+a avenida do meio fica quase sem lote. Proposta: célula de frente (fundo 0)
+ganhar da célula funda de outra rua.
 
 ---
 

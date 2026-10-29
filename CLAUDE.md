@@ -5,9 +5,10 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 1.5.0: **M0 a M4 feitos** (base, estradas com curvas, zoneamento,
-população e economia, energia, água e serviços) e o painel de gráficos com
-DLSS e geração de quadros. Ele testou até o M4 e mandou seguir para o M5. Marcos e
+Versão 1.6.0: **M0 a M5 feitos** (base, estradas com curvas, zoneamento,
+população e economia, energia, água e serviços, trânsito) e o painel de
+gráficos com DLSS e geração de quadros. Ele testou até o M4; o M5 espera o
+teste dele, e o M6 só começa depois que ele confirmar. Marcos e
 tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 
 ## Regras do projeto (pedidas por ele)
@@ -91,6 +92,17 @@ tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
   `ApplyNonResolutionSettings`.
 - **Medir fps com a GPU livre:** o Wallpaper Engine sozinho deixa a GPU em ~40%
   e embaralha a medição. Conferir com `nvidia-smi` antes.
+- **Unity build junta arquivos:** constante em `namespace {}` com o mesmo nome
+  em dois `.cpp` do mesmo módulo quebra a compilação quando um arquivo novo
+  muda o agrupamento. Constante comum mora num header (`QuadraBasicShapeSizeUU`
+  no `QuadraConfig.h`).
+- **Roteiro que põe prédio público em grade montada rua a rua:** a rua feita
+  depois das transversais fica sem frente no meio do quarteirão (achado do M5,
+  registrado no `ROADMAP.md`). Usar a primeira rua feita, ou procurar o lugar
+  com `FCmdPlacePublicBuilding::FootprintAt` (como a cena `fps`).
+- **Comando que depende do anterior no mesmo lote:** a economia só recalcula
+  no fim do lote (`quadra.Cidadaos` logo depois de `quadra.CrescerPredios` é
+  recusado). Mandar no quadro seguinte.
 - `Content/` é gerado e fica fora do git.
 
 ## Código
@@ -100,7 +112,7 @@ tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 (`CitySave`), estradas (`RoadGraph`, `RoadPlanner`, `RoadGeometry`), zonas e
 prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), população e dinheiro
 (`Economy`, `EconomyCommands`), energia, água e serviços (`Services`,
-`ServiceCommands`), testes em
+`ServiceCommands`), trânsito (`Traffic`, `TrafficCommands`), testes em
 `Private/Tests` com dados próprios em `Tests/Dados`.
 
 `Source/Quadra`: `UQuadraCitySubsystem` (dono da simulação), `QuadraConfig`
@@ -108,8 +120,8 @@ prédios (`ZoneGrid`, `BuildingSet`, `ZoneCommands`), população e dinheiro
 `AQuadraPlayerController` (Enhanced Input criado em código, cursor, ferramentas),
 `QuadraTools` (selecionar, estrada, zona, demolir, serviços), `QuadraGraphics` (painel F10, TSR, DLSS, geração de quadros, Reflex), `AQuadraWorldVisuals` (chão, sol, céu, cursor),
 `AQuadraRoadRenderer` + `QuadraRoadMesh` (malha das estradas em pedaços, prévia, grafo cru),
-`AQuadraZoneRenderer` (células e prédios em instâncias por pedaço), `AQuadraHUD` +
+`AQuadraZoneRenderer` (células e prédios em instâncias por pedaço), `AQuadraTrafficRenderer` (carros em instâncias, interpolados), `AQuadraHUD` +
 `SQuadraHud` (Slate), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego`), testes em `Tests/`.
 
 Versão em `Config/DefaultGame.ini` (`ProjectVersion`) e no `CHANGELOG.md`.

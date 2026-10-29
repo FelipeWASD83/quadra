@@ -35,6 +35,7 @@ private:
 	void TickZones();
 	void TickEconomy();
 	void TickServices();
+	void TickTraffic();
 	void Console(const TCHAR* Command) const;
 	void CheckGraph(const TCHAR* When) const;
 
@@ -67,4 +68,6 @@ private:
 	TArray<float> GameThreadMs;
 	TArray<float> RenderThreadMs;
 	TArray<float> GpuMs;
+	TArray<float> TrafficMs;
+	int32 VehiclesBefore = 0;
 };

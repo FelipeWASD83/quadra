@@ -10,8 +10,6 @@
 
 namespace
 {
-	/** As malhas básicas da engine têm 100 uu de lado. */
-	constexpr double BasicShapeSizeUU = 100.0;
 	/** A célula pintada ocupa quase a célula inteira, para a grade aparecer entre elas. */
 	constexpr double TileFill = 0.9;
 	constexpr int32 ColorFloats = 3;
@@ -20,7 +18,7 @@ namespace
 	{
 		const FRotator Rotation(0.0, FMath::RadiansToDegrees(FMath::Atan2(Forward.Y, Forward.X)), 0.0);
 		const FVector Location = FVector(CenterM.X, CenterM.Y, BaseM + HeightM * 0.5) * QuadraUnitsPerMeter;
-		const FVector Scale = FVector(LengthM, WidthM, HeightM) * QuadraUnitsPerMeter / BasicShapeSizeUU;
+		const FVector Scale = FVector(LengthM, WidthM, HeightM) * QuadraUnitsPerMeter / QuadraBasicShapeSizeUU;
 		return FTransform(Rotation, Location, Scale);
 	}
 

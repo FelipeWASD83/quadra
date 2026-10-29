@@ -401,22 +401,34 @@ Por quê:
    velocidade passam disso com folga num núcleo só. Mass compensa com dezenas
    de milhares e lógica variada por entidade, que não é o caso.
 
-Como funciona (detalhe fecha no M5):
+Como ficou no M5 (o que mudou do plano está marcado):
 
 - Veículo = índice em arrays: aresta atual, sentido, distância percorrida,
   velocidade, rota (índice num pool de rotas), origem e destino.
 - Cada aresta e sentido tem uma fila ordenada de veículos. Seguimento simples:
   acelera até a velocidade da via, freia para manter distância do da frente.
 - Interseção: o veículo pede passagem ao nó. Prioridade por hierarquia de via,
-  depois ordem de chegada, com vazão máxima por passo (no JSON).
+  depois ordem de chegada, com vazão por segundo (no JSON, com crédito de no
+  máximo um carro guardado). Quem espera mais que metade da espera máxima
+  passa na frente; parado mais que ela, desiste. **Mudou:** o carro atravessa
+  o cruzamento num passo (do fim de um trecho ao começo do outro); o desenho
+  esconde isso parando o carro antes da via que cruza.
 - Rota por **A\*** no grafo, heurística distância / velocidade máxima, custo da
-  aresta = tempo de travessia com o fator de congestionamento. Cache de rotas
-  por (origem, destino, versão do grafo). Pedidos de rota do mesmo passo podem
-  ir em `ParallelFor`, escrevendo por índice para não perder o determinismo.
+  aresta = tempo de travessia com o fator de congestionamento. **Mudou:** o
+  cache é por par de nós (o A* vai do nó da frente do carro até a ponta do
+  trecho de destino; a rota completa testa os dois sentidos de saída e as
+  duas pontas de chegada) e zera também a cada leitura de ocupação. Sem
+  `ParallelFor`: com o cache, 2.000 veículos cabem em 0,34 ms por passo.
 - Um veículo representa um grupo de viagens (escala no JSON), como todo city
   builder faz para não simular cada pessoa.
 - Apresentação: um ISM por tipo de veículo, transformações atualizadas em lote
   uma vez por quadro, interpoladas.
+- O tempo dos carros é o do passo (0,05 s), não o do calendário: um dia do
+  jogo passa em 3 s a 1x, e uma viagem leva dezenas de segundos. Por isso o
+  ritmo das viagens é por segundo (`intervalo_entre_viagens_s`) e o efeito na
+  economia vem da fração de viagens que chegam a tempo, não de horário.
+- O tráfego tem sorte própria (semente da partida com outro sal) para ligar o
+  tráfego não mudar o crescimento dos prédios.
 
 **Quando rever:** se o M5 mostrar que preciso de dezenas de milhares de agentes
 ou de pedestres com comportamento rico. Como o estado já é SoA, migrar para
@@ -462,14 +474,14 @@ cada marco ter número, não impressão.
 
 | Ferramenta | Nasce no | O que faz |
 |---|---|---|
-| Categorias de log | M0 (cada marco cria a sua) | `LogCity`, `LogRoads`, `LogZoning`, `LogEconomy`, `LogServices`, `LogTraffic`, `LogCitySave` (até o M4 existem as seis primeiras e a de save) |
+| Categorias de log | M0 (cada marco cria a sua) | `LogCity`, `LogRoads`, `LogZoning`, `LogEconomy`, `LogServices`, `LogTraffic`, `LogCitySave` |
 | Comandos `quadra.*` | M0 a infraestrutura; cada comando no marco do sistema dele | ver lista abaixo |
 | Overlay de debug | M0 | painel de texto com números da simulação, liga e desliga por tecla (F3) e comando |
 | Despejo de estado | M0 | `quadra.Estado` no log; `quadra.Estado arquivo` grava JSON em `Saved/QuadraDebug/` |
 | Automation Spec | M0 | `Quadra.Sim.*` para lógica, `Quadra.Jogo.*` para o que precisa de mundo |
 | `Ferramentas\testar.ps1` | M0 | roda os testes sem tela (`-nullrhi`), lê o relatório JSON, sai com erro se algo falhou |
 | `Ferramentas\compilar.ps1` | M0 | compila, conta warnings do nosso código e compara com `Ferramentas\warnings-base.txt` (regra "sem warnings novos"; `-Limpo` recompila todos os arquivos dos módulos), e contorna o Smart App Control (seção 12) |
-| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`) com `-QuadraTeste=hud\|camera\|fps\|estradas\|zonas\|economia\|servicos`, tira fotos, confere o roteiro e mede fps; `-Comandos` passa comandos de console para testar hipótese sem recompilar |
+| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`) com `-QuadraTeste=hud\|camera\|fps\|estradas\|zonas\|economia\|servicos\|trafego`, tira fotos, confere o roteiro e mede fps; `-Comandos` passa comandos de console para testar hipótese sem recompilar |
 
 Comandos, cada um no marco em que o sistema existe:
 
@@ -485,7 +497,8 @@ Comandos, cada um no marco em que o sistema existe:
   `quadra.Imposto <zona> <percentual>`; roteiro de fotos `-QuadraTeste=economia`
 - M4: `quadra.Servico <id> x y`, `quadra.Cobertura [servico]`; roteiro de fotos
   `-QuadraTeste=servicos`
-- M5: `quadra.Veiculos <n>`, `quadra.Rota x1 y1 x2 y2`
+- M5: `quadra.Veiculos <n>`, `quadra.Rota x1 y1 x2 y2`; roteiro de fotos
+  `-QuadraTeste=trafego`
 - M6: `quadra.Overlay <mapa>`, `quadra.Populacao <n>`
 
 Testes e fotos rodam **escondidos**, nunca em janela (regra dele). Com ele

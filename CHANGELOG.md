@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0 (29/10/2026)
+
+**Novo**
+- Trânsito: carros andam pelas ruas, cada um levando um grupo de pessoas de casa para o trabalho ou para as compras. Andam pela direita, uma fila por faixa (a avenida tem duas por sentido), freiam para não bater no da frente e param antes do cruzamento esperando a vez.
+- Cruzamento com vazão limitada: passa um tanto de carros por segundo, a avenida tem preferência sobre a rua, e quem espera há muito passa na frente para a rua pequena não ficar presa. Carro parado tempo demais desiste da viagem, então nada trava para sempre.
+- Rotas pelo caminho mais rápido, desviando das ruas congestionadas. Demolir ou cortar uma rua faz os carros recalcularem o caminho; quem estava no trecho demolido sai da rua.
+- O trânsito pesa no bolso: vaga cujo trabalhador não chega a tempo não rende imposto, e o comércio perde também os clientes que não chegam. O orçamento mostra quanto foi perdido no trânsito e quantos chegam ao trabalho a tempo.
+- Comandos de console `quadra.Veiculos` (solta carros de teste) e `quadra.Rota` (calcula e desenha a rota entre dois pontos); o F3 mostra carros, velocidade média, chegadas, atrasos e desistências.
+
 ## 1.5.0 (29/10/2026)
 
 **Novo**

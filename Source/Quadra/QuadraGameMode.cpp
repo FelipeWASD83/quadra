@@ -4,6 +4,7 @@
 #include "QuadraPlayerController.h"
 #include "QuadraRoadRenderer.h"
 #include "QuadraTestRunner.h"
+#include "QuadraTrafficRenderer.h"
 #include "QuadraWorldVisuals.h"
 #include "QuadraZoneRenderer.h"
 
@@ -23,6 +24,7 @@ void AQuadraGameMode::BeginPlay()
 	GetWorld()->SpawnActor<AQuadraWorldVisuals>(AQuadraWorldVisuals::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraRoadRenderer>(AQuadraRoadRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraZoneRenderer>(AQuadraZoneRenderer::StaticClass(), FTransform::Identity, Params);
+	GetWorld()->SpawnActor<AQuadraTrafficRenderer>(AQuadraTrafficRenderer::StaticClass(), FTransform::Identity, Params);
 
 	if (AQuadraTestRunner::IsRequested())
 	{

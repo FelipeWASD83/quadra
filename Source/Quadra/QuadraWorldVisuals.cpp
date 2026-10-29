@@ -15,8 +15,6 @@ namespace
 {
 	/** O chão cobre três vezes o mapa, para a borda não acabar no vazio quando a câmera olha longe. */
 	constexpr double GroundScaleOverMap = 3.0;
-	/** As malhas básicas da engine têm 100 uu de lado. */
-	constexpr double BasicShapeSizeUU = 100.0;
 
 	UMaterialInstanceDynamic* MakeMaterial(UStaticMeshComponent* Component, const TCHAR* Path, UObject* Outer)
 	{
@@ -83,7 +81,7 @@ void AQuadraWorldVisuals::ApplyConfig(const FQuadraVisualConfig& Visual, double 
 
 	const double MapSizeUU = CellSizeM * CellsPerSide * QuadraUnitsPerMeter;
 	const double GroundSizeUU = MapSizeUU * GroundScaleOverMap;
-	Ground->SetWorldScale3D(FVector(GroundSizeUU / BasicShapeSizeUU, GroundSizeUU / BasicShapeSizeUU, 1.0));
+	Ground->SetWorldScale3D(FVector(GroundSizeUU / QuadraBasicShapeSizeUU, GroundSizeUU / QuadraBasicShapeSizeUU, 1.0));
 	Ground->SetWorldLocation(FVector::ZeroVector);
 
 	if (!GroundMaterial)
@@ -108,7 +106,7 @@ void AQuadraWorldVisuals::ApplyConfig(const FQuadraVisualConfig& Visual, double 
 		CursorMaterial = MakeMaterial(Cursor, SolidMaterialPath, this);
 	}
 	const double CellUU = CellSizeM * QuadraUnitsPerMeter;
-	Cursor->SetWorldScale3D(FVector(CellUU / BasicShapeSizeUU, CellUU / BasicShapeSizeUU, CursorHeightM * QuadraUnitsPerMeter / BasicShapeSizeUU));
+	Cursor->SetWorldScale3D(FVector(CellUU / QuadraBasicShapeSizeUU, CellUU / QuadraBasicShapeSizeUU, CursorHeightM * QuadraUnitsPerMeter / QuadraBasicShapeSizeUU));
 
 	Sun->SetIntensity(Visual.SunLux);
 	Sun->SetWorldRotation(FRotator(Visual.SunPitchDeg, Visual.SunYawDeg, 0.0));

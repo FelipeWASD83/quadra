@@ -6,6 +6,8 @@
 #include "ZoneCommands.h"
 #include "EconomyCommands.h"
 #include "ServiceCommands.h"
+#include "TrafficCommands.h"
+#include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 
@@ -456,6 +458,58 @@ namespace
 		Report(true, FString::Printf(TEXT("quadra.Graficos: %s"), *City->GetGraphics().Describe()));
 	}
 
+	void Vehicles(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		int32 Count = 0;
+		if (!City || !City->IsReady() || Args.Num() != 1 || !LexTryParseString(Count, *Args[0]) || Count <= 0)
+		{
+			Report(false, TEXT("uso: quadra.Veiculos <n> (põe n viagens de teste entre pontos sorteados da malha)"));
+			return;
+		}
+		City->Enqueue(MakeUnique<FCmdSpawnVehicles>(Count));
+		Report(true, TEXT("quadra.Veiculos: na fila"));
+	}
+
+	void Route(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 4, N))
+		{
+			Report(false, TEXT("uso: quadra.Rota x1 y1 x2 y2 (metros; desenha a rota por 10 s)"));
+			return;
+		}
+		FCitySimulation& Sim = City->GetSim();
+		const double Reach = 20.0;
+		double FromAlong = 0.0;
+		double ToAlong = 0.0;
+		const FRoadEdgeId From = Sim.GetRoads().FindNearestEdge(FVector2D(N[0], N[1]), Reach, &FromAlong);
+		const FRoadEdgeId To = Sim.GetRoads().FindNearestEdge(FVector2D(N[2], N[3]), Reach, &ToAlong);
+		if (!From.IsSet() || !To.IsSet())
+		{
+			Report(false, TEXT("quadra.Rota: algum dos pontos não está a até 20 m de uma estrada"));
+			return;
+		}
+		const FTrafficRoute Found = Sim.GetTrafficMutable().FindRoute(Sim.GetRoads(), Sim.GetData(), From, FromAlong, To, ToAlong);
+		if (!Found.bOk)
+		{
+			Report(false, TEXT("quadra.Rota: sem caminho pela estrada"));
+			return;
+		}
+		Report(true, FString::Printf(TEXT("quadra.Rota: %d trecho(s), %.0f m, %.1f s com o trânsito de agora (%.1f s com a rua livre)"),
+			Found.Steps.Num(), Found.LengthM, Found.Seconds, Found.FreeSeconds));
+		const double Z = 2.0 * QuadraUnitsPerMeter;
+		for (const FDirectedEdge& Step : Found.Steps)
+		{
+			const TArray<FVector2D>& Points = Sim.GetRoads().GetEdge(Step.Edge).Points;
+			for (int32 i = 1; i < Points.Num(); ++i)
+			{
+				DrawDebugLine(World, FVector(Points[i - 1] * QuadraUnitsPerMeter, Z), FVector(Points[i] * QuadraUnitsPerMeter, Z), FColor::Magenta, false, 10.f, 0, 60.f);
+			}
+		}
+	}
+
 	FAutoConsoleCommandWithWorldAndArgs CmdMoney(TEXT("quadra.Dinheiro"),
 		TEXT("quadra.Dinheiro <valor>: põe (ou tira, se negativo) dinheiro do caixa, pela fila de comandos."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Money));
@@ -510,6 +564,12 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdGraphics(TEXT("quadra.Graficos"),
 		TEXT("quadra.Graficos [opção] [+|-]: mostra as opções de gráficos aplicadas; com opção, passa para o próximo (ou anterior) valor, como o painel F10."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Graphics));
+	FAutoConsoleCommandWithWorldAndArgs CmdVehicles(TEXT("quadra.Veiculos"),
+		TEXT("quadra.Veiculos <n>: põe n viagens de teste entre pontos sorteados da malha (não contam para a economia)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Vehicles));
+	FAutoConsoleCommandWithWorldAndArgs CmdRoute(TEXT("quadra.Rota"),
+		TEXT("quadra.Rota x1 y1 x2 y2: calcula a rota pelo A* com o trânsito de agora, imprime e desenha por 10 s."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Route));
 	FAutoConsoleCommandWithWorldAndArgs CmdReload(TEXT("quadra.RecarregarDados"),
 		TEXT("quadra.RecarregarDados: relê os JSON de Data/ sem fechar o jogo; com erro, nada muda."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Reload));

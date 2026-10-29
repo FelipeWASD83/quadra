@@ -12,6 +12,7 @@ namespace
 	const TCHAR* EconomyFile = TEXT("economia.json");
 	const TCHAR* UtilitiesFile = TEXT("utilidades.json");
 	const TCHAR* ServicesFile = TEXT("servicos.json");
+	const TCHAR* TrafficFile = TEXT("trafego.json");
 	const TCHAR* ServiceIds[ServiceKindCount] = { TEXT("energia"), TEXT("agua"), TEXT("policia"), TEXT("bombeiro"), TEXT("saude"), TEXT("lixo") };
 
 	/** Lê a lista "predios" de um dos dois arquivos de prédio público. */
@@ -579,6 +580,72 @@ bool FCityData::ParseServices(const FString& UtilitiesText, const FString& Servi
 	return true;
 }
 
+bool FCityData::ParseTraffic(const FString& Text, FTrafficConfig& Out, TArray<FString>& OutErrors)
+{
+	FDataReader R(TrafficFile, OutErrors);
+	const int32 ErrorsBefore = OutErrors.Num();
+	const TSharedPtr<FJsonObject> Root = R.ParseText(Text);
+	if (!Root.IsValid())
+	{
+		return false;
+	}
+	R.OnlyFields(Root, TEXT(""), { TEXT("veiculo"), TEXT("viagens"), TEXT("cruzamento"), TEXT("rotas"), TEXT("efeito") });
+	FTrafficConfig C;
+
+	TSharedPtr<FJsonObject> Vehicle;
+	if (R.Object(Root, TEXT(""), TEXT("veiculo"), Vehicle))
+	{
+		R.OnlyFields(Vehicle, TEXT("veiculo"), { TEXT("comprimento_m"), TEXT("distancia_minima_m"), TEXT("aceleracao_ms2") });
+		R.Number(Vehicle, TEXT("veiculo"), TEXT("comprimento_m"), 1.0, 30.0, C.VehicleLengthM);
+		R.Number(Vehicle, TEXT("veiculo"), TEXT("distancia_minima_m"), 0.1, 30.0, C.MinGapM);
+		R.Number(Vehicle, TEXT("veiculo"), TEXT("aceleracao_ms2"), 0.1, 20.0, C.AccelerationMs2);
+	}
+
+	TSharedPtr<FJsonObject> Trips;
+	if (R.Object(Root, TEXT(""), TEXT("viagens"), Trips))
+	{
+		const FString P = TEXT("viagens");
+		R.OnlyFields(Trips, P, { TEXT("pessoas_por_veiculo"), TEXT("intervalo_entre_viagens_s"), TEXT("fracao_compras"), TEXT("fator_atraso"),
+			TEXT("folga_atraso_s"), TEXT("espera_max_s"), TEXT("limite_veiculos") });
+		R.Number(Trips, P, TEXT("pessoas_por_veiculo"), 1.0, 10000.0, C.PeoplePerVehicle);
+		R.Number(Trips, P, TEXT("intervalo_entre_viagens_s"), 1.0, 100000.0, C.SecondsBetweenTrips);
+		R.Number(Trips, P, TEXT("fracao_compras"), 0.0, 1.0, C.ShoppingShare);
+		R.Number(Trips, P, TEXT("fator_atraso"), 1.0, 100.0, C.LateFactor);
+		R.Number(Trips, P, TEXT("folga_atraso_s"), 0.0, 3600.0, C.LateAllowanceS);
+		R.Number(Trips, P, TEXT("espera_max_s"), 1.0, 3600.0, C.MaxWaitS);
+		R.Integer32(Trips, P, TEXT("limite_veiculos"), 0, 100000, C.MaxVehicles);
+	}
+
+	TSharedPtr<FJsonObject> Node;
+	if (R.Object(Root, TEXT(""), TEXT("cruzamento"), Node))
+	{
+		R.OnlyFields(Node, TEXT("cruzamento"), { TEXT("vazao_por_segundo") });
+		R.Number(Node, TEXT("cruzamento"), TEXT("vazao_por_segundo"), 0.1, 1000.0, C.NodeThroughputPerS);
+	}
+
+	TSharedPtr<FJsonObject> Routes;
+	if (R.Object(Root, TEXT(""), TEXT("rotas"), Routes))
+	{
+		R.OnlyFields(Routes, TEXT("rotas"), { TEXT("peso_congestionamento"), TEXT("recalcular_congestionamento_s") });
+		R.Number(Routes, TEXT("rotas"), TEXT("peso_congestionamento"), 0.0, 100.0, C.CongestionWeight);
+		R.Number(Routes, TEXT("rotas"), TEXT("recalcular_congestionamento_s"), 0.05, 3600.0, C.CongestionRefreshS);
+	}
+
+	TSharedPtr<FJsonObject> Effect;
+	if (R.Object(Root, TEXT(""), TEXT("efeito"), Effect))
+	{
+		R.OnlyFields(Effect, TEXT("efeito"), { TEXT("janela_viagens") });
+		R.Integer32(Effect, TEXT("efeito"), TEXT("janela_viagens"), 1, 100000, C.EffectWindowTrips);
+	}
+
+	if (OutErrors.Num() > ErrorsBefore)
+	{
+		return false;
+	}
+	Out = C;
+	return true;
+}
+
 bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors)
 {
 	const int32 ErrorsBefore = OutErrors.Num();
@@ -627,6 +694,12 @@ bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArr
 	if (bUtilitiesRead && bServicesRead)
 	{
 		ParseServices(UtilitiesText, ServicesText, Loaded.Services, OutErrors);
+	}
+
+	FString TrafficText;
+	if (ReadFile(TrafficFile, TrafficText))
+	{
+		ParseTraffic(TrafficText, Loaded.Traffic, OutErrors);
 	}
 
 	if (OutErrors.Num() > ErrorsBefore)

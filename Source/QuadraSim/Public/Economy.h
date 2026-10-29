@@ -36,6 +36,8 @@ struct FMonthReport
 	int64 BuildingUpkeep = 0;
 	/** Usinas, estações e prédios de serviço. */
 	int64 ServiceUpkeep = 0;
+	/** Quanto de imposto o trânsito levou (viagem atrasada ou perdida); já está fora da receita. */
+	int64 TrafficLoss = 0;
 
 	int64 Income() const
 	{
@@ -66,7 +68,12 @@ public:
 	/** Fórmulas puras, separadas para os testes. */
 	static FCityStats ComputeStats(const FBuildingSet& Buildings, const FCityData& Data);
 	static void ComputeDemand(const FCityStats& Stats, const FCityData& Data, const TArray<int32>& Taxes, TArray<double>& OutDemandByZone);
-	static FMonthReport ComputeMonth(const FCityStats& Stats, const FRoadGraph& Roads, const FBuildingSet& Buildings, const FCityData& Data, const TArray<int32>& Taxes);
+	/**
+	 * CommuteEfficiency e ShoppingEfficiency (0 a 1): fração das viagens que chegam a tempo.
+	 * Vaga cujo trabalhador não chega não rende; loja sem cliente rende menos ainda.
+	 */
+	static FMonthReport ComputeMonth(const FCityStats& Stats, const FRoadGraph& Roads, const FBuildingSet& Buildings, const FCityData& Data, const TArray<int32>& Taxes,
+		double CommuteEfficiency = 1.0, double ShoppingEfficiency = 1.0);
 
 	/**
 	 * O dia da cidade: gente se muda para os prédios com vaga, a demanda é
@@ -84,6 +91,10 @@ public:
 	int32 GetTax(int32 Zone) const { return Taxes.IsValidIndex(Zone) ? Taxes[Zone] : 0; }
 	const TArray<int32>& GetTaxes() const { return Taxes; }
 	void SetTax(int32 Zone, int32 Percent);
+	/** O tráfego avisa, uma vez por dia, quanto das viagens chega a tempo. */
+	void SetTrafficEfficiency(double Commute, double Shopping) { CommuteEfficiency = FMath::Clamp(Commute, 0.0, 1.0); ShoppingEfficiency = FMath::Clamp(Shopping, 0.0, 1.0); }
+	double GetCommuteEfficiency() const { return CommuteEfficiency; }
+	double GetShoppingEfficiency() const { return ShoppingEfficiency; }
 
 	double GetDemand(int32 Zone) const { return Demand.IsValidIndex(Zone) ? Demand[Zone] : 0.0; }
 	const FCityStats& GetStats() const { return Stats; }
@@ -108,6 +119,8 @@ private:
 	FMonthReport Projection;
 	int32 MonthsInRed = 0;
 	bool bBankrupt = false;
+	double CommuteEfficiency = 1.0;
+	double ShoppingEfficiency = 1.0;
 	int32 CurrentMonth = 0;
 	int32 CurrentYear = 0;
 };

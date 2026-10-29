@@ -5,7 +5,9 @@
 #include "QuadraRoadRenderer.h"
 #include "QuadraZoneRenderer.h"
 #include "QuadraTools.h"
+#include "QuadraTrafficRenderer.h"
 #include "RoadCommands.h"
+#include "ServiceCommands.h"
 #include "EngineUtils.h"
 #include "QuadraSimLog.h"
 #include "Engine/Engine.h"
@@ -87,9 +89,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickServices();
 	}
+	else if (Scene == TEXT("trafego"))
+	{
+		TickTraffic();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -638,6 +644,106 @@ void AQuadraTestRunner::TickServices()
 	if (At(14, 6.3)) { Quit(); ++Phase; }
 }
 
+void AQuadraTestRunner::TickTraffic()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (!Pawn || !CitySubsystem || !CitySubsystem->IsReady())
+	{
+		return;
+	}
+	FCitySimulation& Sim = CitySubsystem->GetSim();
+	const FTrafficSystem& Traffic = Sim.GetTraffic();
+	auto CheckTraffic = [&](const TCHAR* When)
+	{
+		const TArray<FString> Problems = Traffic.Validate(Sim.GetRoads(), Sim.GetData());
+		Check(Problems.Num() == 0, FString::Printf(TEXT("tráfego são %s: %d veículos%s%s"), When, Traffic.Num(),
+			Problems.Num() ? TEXT(" | ") : TEXT(""), *FString::Join(Problems, TEXT(" | "))));
+	};
+
+	if (At(0, 1.0))
+	{
+		Console(TEXT("quadra.Dinheiro 10000000"));
+		for (int32 i = -2; i <= 2; ++i)
+		{
+			const TCHAR* Type = i == 0 ? TEXT(" avenida") : TEXT("");
+			Console(*FString::Printf(TEXT("quadra.Estrada -160 %d 160 %d%s"), i * 80, i * 80, Type));
+			Console(*FString::Printf(TEXT("quadra.Estrada %d -160 %d 160%s"), i * 80, i * 80, Type));
+		}
+		Pawn->SetView(FVector2D(0.0, 0.0), 35.0, 520.0);
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		// Na beira da primeira rua feita (y = -160): rua feita depois das transversais fica sem
+		// frente no meio do quarteirão, porque as células fundas delas chegaram antes.
+		Console(TEXT("quadra.Servico usina -40 -154"));
+		Console(TEXT("quadra.Servico estacao_agua -40 -166"));
+		Console(TEXT("quadra.Servico usina 120 86"));
+		Console(TEXT("quadra.Servico estacao_agua 120 74"));
+		++Phase;
+	}
+	if (At(2, 1.5))
+	{
+		Console(TEXT("quadra.Zona residencial -170 -170 0 170"));
+		Console(TEXT("quadra.Zona comercial 0 -170 170 0"));
+		Console(TEXT("quadra.Zona industrial 0 0 170 170"));
+		Console(TEXT("quadra.CrescerPredios 400"));
+		Console(TEXT("quadra.Veiculos 400"));
+		CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("1x")));
+		CitySubsystem->SetOverlayVisible(true);
+		++Phase;
+	}
+	if (At(3, 2.0))
+	{
+		// No lote seguinte ao crescimento: a economia só vê as casas novas no fim do lote.
+		Console(TEXT("quadra.Cidadaos 100000"));
+		VehiclesBefore = Traffic.Num();
+		Check(VehiclesBefore > 200, FString::Printf(TEXT("veículos na rua: %d"), VehiclesBefore));
+		CheckTraffic(TEXT("logo depois de soltar"));
+		++Phase;
+	}
+	if (At(4, 6.0))
+	{
+		const FTrafficStats& Stats = Traffic.GetStats();
+		Check(Stats.Arrived > 0 && Stats.NodePasses > 0 && Stats.MeanSpeedKmh > 0.0,
+			FString::Printf(TEXT("andando: %lld chegaram, %lld passagens em cruzamento, %.0f km/h de média, %lld viagens da população"),
+				Stats.Arrived, Stats.NodePasses, Stats.MeanSpeedKmh, Stats.Spawned - VehiclesBefore));
+		CheckTraffic(TEXT("andando"));
+		Photo(TEXT("trafego"));
+		++Phase;
+	}
+	if (At(5, 6.1)) { Pawn->SetView(FVector2D(10.0, 10.0), 40.0, 80.0); ++Phase; }
+	if (At(6, 7.0)) { Photo(TEXT("trafego-perto")); ++Phase; }
+	if (At(7, 7.1))
+	{
+		Pawn->SetView(FVector2D(0.0, 0.0), 35.0, 520.0);
+		Console(TEXT("quadra.Rota -150 -160 150 160"));
+		const FTrafficRoute Route = Sim.GetTrafficMutable().FindRoute(Sim.GetRoads(), Sim.GetData(),
+			Sim.GetRoads().FindNearestEdge(FVector2D(-150, -160), 5.0), 10.0, Sim.GetRoads().FindNearestEdge(FVector2D(150, 160), 5.0), 70.0);
+		Check(Route.bOk && Route.LengthM > 500.0, FString::Printf(TEXT("rota de canto a canto: %d trechos, %.0f m, %.1f s (livre %.1f s)"),
+			Route.Steps.Num(), Route.LengthM, Route.Seconds, Route.FreeSeconds));
+		++Phase;
+	}
+	if (At(8, 8.0)) { Photo(TEXT("trafego-rota")); ++Phase; }
+	if (At(9, 8.1))
+	{
+		// Demole a avenida do meio com carros em cima.
+		Console(TEXT("quadra.Demolir 0 40"));
+		Console(TEXT("quadra.Demolir 40 0"));
+		++Phase;
+	}
+	if (At(10, 8.6))
+	{
+		CheckTraffic(TEXT("depois de demolir a avenida"));
+		const FTrafficStats& Stats = Traffic.GetStats();
+		Check(Stats.Rerouted > 0, FString::Printf(TEXT("refizeram a rota %lld, tirados pela obra %lld, ainda na rua %d"), Stats.Rerouted, Stats.Removed, Traffic.Num()));
+		++Phase;
+	}
+	if (At(11, 9.5)) { Photo(TEXT("trafego-obra")); ++Phase; }
+	if (At(12, 9.8)) { Quit(); ++Phase; }
+}
+
 void AQuadraTestRunner::TickFps(float DeltaSeconds)
 {
 	if (Phase == 0 && GEngine)
@@ -682,6 +788,42 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 	}
 	if (At(2, 2.2))
 	{
+		// Usinas e estações espalhadas pela grade: sem elas (desde o M4) tudo abandona no meio da medição.
+		// Cada uma vai no primeiro lugar livre perto do alvo: rua feita depois das transversais fica
+		// sem frente no meio do quarteirão, e a avenida é mais larga que a rua.
+		if (UQuadraCitySubsystem* CitySubsystem = City(); CitySubsystem && CitySubsystem->IsReady())
+		{
+			FCitySimulation& Sim = CitySubsystem->GetSim();
+			const int32 Plant = Sim.GetData().Services.FindType(TEXT("usina"));
+			const int32 Water = Sim.GetData().Services.FindType(TEXT("estacao_agua"));
+			int32 Placed = 0;
+			TSet<int32> Used;
+			auto PlaceNear = [&](int32 Type, const FVector2D& Target)
+			{
+				for (int32 Tries = 0; Tries < 60; ++Tries)
+				{
+					const FVector2D At = Target + FVector2D((Tries % 10 - 5) * 8.0, (Tries / 10 % 2 == 0 ? 1.0 : -1.0) * (6.0 + (Tries / 20) * 6.0));
+					FString Reason;
+					const TArray<int32> Cells = FCmdPlacePublicBuilding::FootprintAt(Sim, At, Type, Reason);
+					if (Cells.Num() > 0 && !Cells.ContainsByPredicate([&Used](int32 Cell) { return Used.Contains(Cell); }))
+					{
+						Used.Append(Cells);
+						CitySubsystem->Enqueue(MakeUnique<FCmdPlacePublicBuilding>(At, Type));
+						++Placed;
+						return;
+					}
+				}
+			};
+			for (int32 Row = -8; Row <= 8; Row += 4)
+			{
+				for (int32 Column = -9; Column <= 8; Column += 3)
+				{
+					PlaceNear(Plant, FVector2D(Column * 80.0 + 40.0, Row * 80.0));
+					PlaceNear(Water, FVector2D(Column * 80.0 + 40.0, (Row + 1) * 80.0));
+				}
+			}
+			Check(Placed >= 50, FString::Printf(TEXT("usinas e estações na grade: %d"), Placed));
+		}
 		Console(TEXT("quadra.Zona residencial -800 -800 0 800"));
 		Console(TEXT("quadra.Zona comercial 0 -800 800 0"));
 		Console(TEXT("quadra.Zona industrial 0 0 800 800"));
@@ -697,6 +839,9 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 			Check(CitySubsystem->GetSim().GetBuildings().Num() > 2000, FString::Printf(TEXT("grade zoneada: %d células, %d prédios, %d instâncias de prédio, pior pedaço %.2f ms"),
 				CitySubsystem->GetSim().GetZones().NumCells(), CitySubsystem->GetSim().GetBuildings().Num(), Zones->GetBuildingInstances(), Zones->GetWorstChunkMs()));
 		}
+		// A meta do M5: 2.000 veículos na tela durante a medição.
+		Console(TEXT("quadra.Veiculos 2000"));
+		Console(TEXT("quadra.Cidadaos 100000"));
 		++Phase;
 	}
 
@@ -714,6 +859,10 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		GameThreadMs.Add(FPlatformTime::ToMilliseconds(GGameThreadTime));
 		RenderThreadMs.Add(FPlatformTime::ToMilliseconds(GRenderThreadTime));
 		GpuMs.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0)));
+		if (const UQuadraCitySubsystem* CitySubsystem = City(); CitySubsystem && CitySubsystem->IsReady())
+		{
+			TrafficMs.Add(static_cast<float>(CitySubsystem->GetSim().GetTraffic().GetStats().LastStepMs));
+		}
 	}
 	if (At(4, 19.0))
 	{
@@ -732,10 +881,11 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		const IConsoleVariable* ScreenPercentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
 		const UQuadraCitySubsystem* CitySubsystem = City();
 		const FString Report = FString::Printf(
-			TEXT("resolucao=%dx%d quadros=%d fps_media=%.1f ms_pior1=%.1f ms_jogo=%.2f ms_render=%.2f ms_gpu=%.2f ms_simulacao=%.3f tela=%.0f%%\n"),
+			TEXT("resolucao=%dx%d quadros=%d fps_media=%.1f ms_pior1=%.1f ms_jogo=%.2f ms_render=%.2f ms_gpu=%.2f ms_simulacao=%.3f tela=%.0f%% veiculos=%d ms_passo_trafego=%.3f\n"),
 			Size.X, Size.Y, Sorted.Num(), MeanFps, Worst1 * 1000.f,
 			Median(GameThreadMs), Median(RenderThreadMs), Median(GpuMs), CitySubsystem ? CitySubsystem->GetSimMsPerFrame() : 0.0,
-			ScreenPercentage ? ScreenPercentage->GetFloat() : 0.f);
+			ScreenPercentage ? ScreenPercentage->GetFloat() : 0.f,
+			CitySubsystem ? CitySubsystem->GetSim().GetTraffic().Num() : 0, Median(TrafficMs));
 		FFileHelper::SaveStringToFile(Report, *FPaths::Combine(OutputDirectory(), TEXT("fps.txt")));
 		UE_LOG(LogCity, Display, TEXT("QUADRA: %s"), *Report.TrimEnd());
 		++Phase;

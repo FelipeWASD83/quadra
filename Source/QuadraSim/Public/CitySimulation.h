@@ -9,6 +9,7 @@
 #include "BuildingSet.h"
 #include "Economy.h"
 #include "Services.h"
+#include "Traffic.h"
 #include "Math/RandomStream.h"
 
 class FJsonObject;
@@ -65,6 +66,9 @@ public:
 	const FEconomy& GetEconomy() const { return Economy; }
 	FEconomy& GetEconomyMutable() { return Economy; }
 	const FCityServices& GetServices() const { return Services; }
+	const FTrafficSystem& GetTraffic() const { return Traffic; }
+	/** Comandos, console e testes (rota e veículos de teste). */
+	FTrafficSystem& GetTrafficMutable() { return Traffic; }
 	/** Depois de mexer em prédio público fora de comando (testes): refaz o atendimento. */
 	void RefreshServices();
 
@@ -98,6 +102,7 @@ private:
 	FBuildingSet Buildings;
 	FEconomy Economy;
 	FCityServices Services;
+	FTrafficSystem Traffic;
 	int64 Money = 0;
 	FRandomStream Random;
 

@@ -366,6 +366,8 @@ FText SQuadraHud::BudgetSummaryText() const
 	Lines.Add(FString::Printf(TEXT("Manutenção das estradas: %s"), *QuadraFormat::Money(Now.RoadUpkeep, Currency)));
 	Lines.Add(FString::Printf(TEXT("Manutenção dos prédios: %s"), *QuadraFormat::Money(Now.BuildingUpkeep, Currency)));
 	Lines.Add(FString::Printf(TEXT("Manutenção dos serviços: %s"), *QuadraFormat::Money(Now.ServiceUpkeep, Currency)));
+	Lines.Add(FString::Printf(TEXT("Perdido no trânsito: %s (%.0f%% chegam ao trabalho a tempo)"), *QuadraFormat::Money(Now.TrafficLoss, Currency),
+		Economy.GetCommuteEfficiency() * 100.0));
 	Lines.Add(FString::Printf(TEXT("Saldo do mês: %s"), *QuadraFormat::Money(Now.Balance(), Currency)));
 	if (Last.Month > 0)
 	{
@@ -528,6 +530,11 @@ FText SQuadraHud::OverlayText() const
 	}
 	Lines.Add(FString::Printf(TEXT("serviços: %s"), *FString::Join(ServiceParts, TEXT(", "))));
 	Lines.Add(FString::Printf(TEXT("redes %d  abandonados %d"), Services.NumComponents(), Services.GetAbandoned()));
+	const FTrafficStats& Traffic = Sim.GetTraffic().GetStats();
+	Lines.Add(FString::Printf(TEXT("trânsito: %d veículos, %.0f km/h de média, chegaram %lld (atrasadas %lld), desistiram %lld, sem caminho %lld"),
+		Traffic.Vehicles, Traffic.MeanSpeedKmh, Traffic.Arrived, Traffic.Late, Traffic.GaveUp, Traffic.NoRoute));
+	Lines.Add(FString::Printf(TEXT("    a tempo: trabalho %.0f%%, compras %.0f%%  rotas: cache %lld/%lld"),
+		Traffic.CommuteEfficiency * 100.0, Traffic.ShoppingEfficiency * 100.0, Traffic.CacheHits, Traffic.CacheHits + Traffic.CacheMisses));
 	// Duas linhas: a escolha e o que o motor recebeu; numa só ela alarga o painel do dinheiro.
 	Lines.Add(FString::Printf(TEXT("gráficos: %s"), *City->GetGraphics().Describe().Replace(TEXT(" | "), TEXT("\n    "))));
 	const FRoadGraph& Roads = Sim.GetRoads();

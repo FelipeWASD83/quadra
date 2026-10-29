@@ -8,6 +8,7 @@ DEFINE_LOG_CATEGORY(LogRoads);
 DEFINE_LOG_CATEGORY(LogZoning);
 DEFINE_LOG_CATEGORY(LogEconomy);
 DEFINE_LOG_CATEGORY(LogServices);
+DEFINE_LOG_CATEGORY(LogTraffic);
 
 class FQuadraSimModule : public IModuleInterface
 {

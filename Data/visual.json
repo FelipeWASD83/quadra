@@ -52,6 +52,20 @@
 		"mistura_alerta": 0.65,
 		"raio": "#F2B544"
 	},
+	"veiculos": {
+		"cores": {
+			"branco": "#E9E7E1",
+			"prata": "#A9ADB2",
+			"grafite": "#4A4E55",
+			"preto": "#24262A",
+			"vermelho": "#B4372F",
+			"azul": "#2F5E9E",
+			"verde": "#4E7A4A",
+			"areia": "#C9B48A"
+		},
+		"largura_m": 1.9,
+		"altura_m": 1.5
+	},
 	"cursor": {
 		"selecionar": "#F4F1E8",
 		"estrada": "#4A8FD9",

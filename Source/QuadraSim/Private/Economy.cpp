@@ -30,6 +30,8 @@ void FEconomy::Reset(const FCityData& Data, const FDateTime& Today)
 	Projection = LastMonth;
 	MonthsInRed = 0;
 	bBankrupt = false;
+	CommuteEfficiency = 1.0;
+	ShoppingEfficiency = 1.0;
 	CurrentMonth = Today.GetMonth();
 	CurrentYear = Today.GetYear();
 }
@@ -99,7 +101,8 @@ void FEconomy::ComputeDemand(const FCityStats& S, const FCityData& Data, const T
 	}
 }
 
-FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads, const FBuildingSet& Buildings, const FCityData& Data, const TArray<int32>& InTaxes)
+FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads, const FBuildingSet& Buildings, const FCityData& Data, const TArray<int32>& InTaxes,
+	double CommuteEfficiency, double ShoppingEfficiency)
 {
 	const FEconomyConfig& E = Data.Economy;
 	FMonthReport Report;
@@ -110,6 +113,7 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 	Income.Init(0.0, Data.Zones.Types.Num());
 	double BuildingUpkeep = 0.0;
 	double ServiceUpkeep = 0.0;
+	double TrafficLoss = 0.0;
 	Buildings.ForEach([&](int32, const FBuilding& Building)
 	{
 		if (Building.IsPublic())
@@ -126,7 +130,10 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 		const double Tax = (InTaxes.IsValidIndex(Building.Zone) ? InTaxes[Building.Zone] : E.DefaultTax) / 100.0;
 		const double OccupiedHouseholds = FMath::Min<double>(Type.Households, Building.Occupants / E.PeoplePerHousehold);
 		Income[Building.Zone] += OccupiedHouseholds * E.TaxableIncomePerHousehold * Tax;
-		Income[Building.Zone] += Type.Jobs * FilledShare * E.TaxableIncomePerJob * Tax;
+		const double JobIncome = Type.Jobs * FilledShare * E.TaxableIncomePerJob * Tax;
+		const double Reach = RoleOf(Data, Building.Zone) == EZoneRole::Commerce ? CommuteEfficiency * ShoppingEfficiency : CommuteEfficiency;
+		Income[Building.Zone] += JobIncome * Reach;
+		TrafficLoss += JobIncome * (1.0 - Reach);
 		BuildingUpkeep += Type.UpkeepPerMonth;
 	});
 	for (int32 Zone = 0; Zone < Income.Num(); ++Zone)
@@ -144,6 +151,7 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 	Report.RoadUpkeep = FMath::RoundToInt64(RoadUpkeep);
 	Report.BuildingUpkeep = FMath::RoundToInt64(BuildingUpkeep);
 	Report.ServiceUpkeep = FMath::RoundToInt64(ServiceUpkeep);
+	Report.TrafficLoss = FMath::RoundToInt64(TrafficLoss);
 	return Report;
 }
 
@@ -151,7 +159,7 @@ void FEconomy::Refresh(const FBuildingSet& Buildings, const FRoadGraph& Roads, c
 {
 	Stats = ComputeStats(Buildings, Data);
 	ComputeDemand(Stats, Data, Taxes, Demand);
-	Projection = ComputeMonth(Stats, Roads, Buildings, Data, Taxes);
+	Projection = ComputeMonth(Stats, Roads, Buildings, Data, Taxes, CommuteEfficiency, ShoppingEfficiency);
 	Projection.Year = CurrentYear;
 	Projection.Month = CurrentMonth;
 }

@@ -181,6 +181,35 @@ struct FServicesConfig
 	}
 };
 
+/** Data/trafego.json */
+struct FTrafficConfig
+{
+	double VehicleLengthM = 4.5;
+	double MinGapM = 2.5;
+	double AccelerationMs2 = 2.5;
+
+	/** Um veículo leva este tanto de gente (cada carro é um grupo de viagens). */
+	double PeoplePerVehicle = 12.0;
+	/** Cada pessoa sai a cada tantos segundos, em média. */
+	double SecondsBetweenTrips = 240.0;
+	double ShoppingShare = 0.35;
+	/** Viagem que leva mais que isso vezes o tempo de estrada livre conta como atrasada. */
+	double LateFactor = 2.5;
+	/** Somada ao limite: viagem curta não fica atrasada por uma espera de cruzamento. */
+	double LateAllowanceS = 30.0;
+	/** Parado por mais que isso, o veículo desiste (desfaz impasse). */
+	double MaxWaitS = 25.0;
+	int32 MaxVehicles = 4000;
+
+	double NodeThroughputPerS = 3.0;
+
+	double CongestionWeight = 3.0;
+	double CongestionRefreshS = 4.0;
+
+	/** As últimas tantas viagens decidem quanto da cidade chega ao destino a tempo. */
+	int32 EffectWindowTrips = 200;
+};
+
 /** Data/economia.json */
 struct FEconomyConfig
 {
@@ -220,6 +249,7 @@ struct QUADRASIM_API FCityData
 	FBuildingsConfig Buildings;
 	FEconomyConfig Economy;
 	FServicesConfig Services;
+	FTrafficConfig Traffic;
 
 	/** Carrega os JSON da simulação de uma pasta. Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors);
@@ -234,4 +264,5 @@ struct QUADRASIM_API FCityData
 	static bool ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FString>& OutErrors);
 	/** Os dois arquivos de prédio público viram uma lista só. */
 	static bool ParseServices(const FString& UtilitiesText, const FString& ServicesText, FServicesConfig& Out, TArray<FString>& OutErrors);
+	static bool ParseTraffic(const FString& Text, FTrafficConfig& Out, TArray<FString>& OutErrors);
 };

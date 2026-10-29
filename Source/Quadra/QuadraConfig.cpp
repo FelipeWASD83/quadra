@@ -250,7 +250,7 @@ namespace
 
 	void ReadVisual(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraVisualConfig& C)
 	{
-		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("servicos"), TEXT("cursor"), TEXT("hud") });
+		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("servicos"), TEXT("veiculos"), TEXT("cursor"), TEXT("hud") });
 
 		TSharedPtr<FJsonObject> Ground;
 		if (R.Object(Root, TEXT(""), TEXT("chao"), Ground))
@@ -356,6 +356,31 @@ namespace
 			R.Color(Services, P, TEXT("abandonado"), C.Abandoned);
 			R.Number(Services, P, TEXT("mistura_alerta"), 0.0, 1.0, C.AlertMix);
 			R.Color(Services, P, TEXT("raio"), C.ServiceRadius);
+		}
+
+		TSharedPtr<FJsonObject> Vehicles;
+		if (R.Object(Root, TEXT(""), TEXT("veiculos"), Vehicles))
+		{
+			const FString P = TEXT("veiculos");
+			R.OnlyFields(Vehicles, P, { TEXT("cores"), TEXT("largura_m"), TEXT("altura_m") });
+			TSharedPtr<FJsonObject> Colors;
+			if (R.Object(Vehicles, P, TEXT("cores"), Colors))
+			{
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Colors->Values)
+				{
+					FLinearColor Color;
+					if (R.Color(Colors, TEXT("veiculos.cores"), *Pair.Key, Color))
+					{
+						C.VehicleColors.Add(Color);
+					}
+				}
+				if (Colors->Values.Num() == 0)
+				{
+					R.Error(TEXT("veiculos.cores"), TEXT("precisa de pelo menos uma cor"));
+				}
+			}
+			R.Number(Vehicles, P, TEXT("largura_m"), 0.5, 10.0, C.VehicleWidthM);
+			R.Number(Vehicles, P, TEXT("altura_m"), 0.5, 10.0, C.VehicleHeightM);
 		}
 
 		TSharedPtr<FJsonObject> Cursor;

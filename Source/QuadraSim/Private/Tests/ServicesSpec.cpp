@@ -416,6 +416,18 @@ void FQuadraServicesSpec::Define()
 		TestEqual(TEXT("cobrou o custo"), City.Sim->GetMoney(), Money - Type.Cost);
 	});
 
+	It(TEXT("cabe na beira da avenida também"), [this]()
+	{
+		City.Start();
+		FRoadRequest Request;
+		Request.From = FVector2D(-160, 0);
+		Request.To = FVector2D(160, 0);
+		Request.Type = City.Data.Roads.FindType(TEXT("avenida"));
+		City.Run(MakeUnique<FCmdBuildRoad>(Request));
+		City.Road(FVector2D(-80, -160), FVector2D(-80, 160));
+		TestTrue(TEXT("usina na avenida"), City.Place(FVector2D(-120, 12), TEXT("usina")));
+	});
+
 	It(TEXT("o pincel de zona passa por cima do prédio público"), [this]()
 	{
 		Street();

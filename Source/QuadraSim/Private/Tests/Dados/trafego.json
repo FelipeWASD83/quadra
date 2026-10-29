@@ -1,0 +1,26 @@
+{
+	"veiculo": {
+		"comprimento_m": 4.5,
+		"distancia_minima_m": 2.5,
+		"aceleracao_ms2": 2.5
+	},
+	"viagens": {
+		"pessoas_por_veiculo": 12,
+		"intervalo_entre_viagens_s": 240,
+		"fracao_compras": 0.35,
+		"fator_atraso": 2.5,
+		"folga_atraso_s": 30,
+		"espera_max_s": 25,
+		"limite_veiculos": 4000
+	},
+	"cruzamento": {
+		"vazao_por_segundo": 3
+	},
+	"rotas": {
+		"peso_congestionamento": 3,
+		"recalcular_congestionamento_s": 4
+	},
+	"efeito": {
+		"janela_viagens": 200
+	}
+}

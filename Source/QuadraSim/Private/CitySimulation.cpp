@@ -21,6 +21,7 @@ void FCitySimulation::StartNew(const FCityData& InData)
 	Random.Initialize(Data.General.Seed);
 	Economy.Reset(Data, Clock.GetDate());
 	Services.Reset();
+	Traffic.Reset(Data.General.Seed);
 	Economy.Refresh(Buildings, Roads, Data);
 	Pending.Reset();
 	AppliedCount = 0;
@@ -58,7 +59,10 @@ int32 FCitySimulation::Advance(double RealSeconds)
 
 void FCitySimulation::Step()
 {
-	if (Clock.CompleteStep())
+	const bool bNewDay = Clock.CompleteStep();
+	const FCityStats& Stats = Economy.GetStats();
+	Traffic.Step(Clock.GetStepSeconds(), Roads, Buildings, Zones, Data, Stats.Employed, Stats.Residents);
+	if (bNewDay)
 	{
 		UE_LOG(LogCity, Verbose, TEXT("Dia %lld (%s)"), Clock.GetDayIndex(), *Clock.GetDate().ToString(TEXT("%d/%m/%Y")));
 		OnNewDay();
@@ -68,6 +72,7 @@ void FCitySimulation::Step()
 void FCitySimulation::OnNewDay()
 {
 	// Atendimento do dia, depois os prazos de abandono, depois o crescimento só onde a rede tem folga.
+	Economy.SetTrafficEfficiency(Traffic.GetStats().CommuteEfficiency, Traffic.GetStats().ShoppingEfficiency);
 	Services.Update(Buildings, Zones, Roads, Data);
 	Services.DailyUpdate(Buildings, Zones, Data);
 	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
@@ -219,6 +224,7 @@ TSharedRef<FJsonObject> FCitySimulation::DumpState() const
 	EconomyState->SetObjectField(TEXT("impostos"), TaxState);
 	EconomyState->SetNumberField(TEXT("receita_mes_projetada"), static_cast<double>(Economy.GetProjection().Income()));
 	EconomyState->SetNumberField(TEXT("manutencao_servicos_mes"), static_cast<double>(Economy.GetProjection().ServiceUpkeep));
+	EconomyState->SetNumberField(TEXT("perdido_no_transito_mes"), static_cast<double>(Economy.GetProjection().TrafficLoss));
 	EconomyState->SetNumberField(TEXT("despesa_mes_projetada"), static_cast<double>(Economy.GetProjection().Expenses()));
 	EconomyState->SetNumberField(TEXT("saldo_ultimo_mes"), static_cast<double>(Economy.GetLastMonth().Balance()));
 	EconomyState->SetNumberField(TEXT("meses_no_vermelho"), Economy.GetMonthsInRed());
@@ -242,6 +248,23 @@ TSharedRef<FJsonObject> FCitySimulation::DumpState() const
 	ServiceState->SetNumberField(TEXT("redes"), Services.NumComponents());
 	State->SetObjectField(TEXT("servicos"), ServiceState);
 
+	const FTrafficStats& T = Traffic.GetStats();
+	TSharedRef<FJsonObject> TrafficState = MakeShared<FJsonObject>();
+	TrafficState->SetNumberField(TEXT("veiculos"), T.Vehicles);
+	TrafficState->SetNumberField(TEXT("velocidade_media_kmh"), T.MeanSpeedKmh);
+	TrafficState->SetNumberField(TEXT("viagens_criadas"), static_cast<double>(T.Spawned));
+	TrafficState->SetNumberField(TEXT("chegaram"), static_cast<double>(T.Arrived));
+	TrafficState->SetNumberField(TEXT("atrasadas"), static_cast<double>(T.Late));
+	TrafficState->SetNumberField(TEXT("desistiram"), static_cast<double>(T.GaveUp));
+	TrafficState->SetNumberField(TEXT("sem_caminho"), static_cast<double>(T.NoRoute));
+	TrafficState->SetNumberField(TEXT("tirados_pela_obra"), static_cast<double>(T.Removed));
+	TrafficState->SetNumberField(TEXT("passagens_em_cruzamento"), static_cast<double>(T.NodePasses));
+	TrafficState->SetNumberField(TEXT("cache_acertos"), static_cast<double>(T.CacheHits));
+	TrafficState->SetNumberField(TEXT("cache_erros"), static_cast<double>(T.CacheMisses));
+	TrafficState->SetNumberField(TEXT("eficiencia_trabalho"), T.CommuteEfficiency);
+	TrafficState->SetNumberField(TEXT("eficiencia_compras"), T.ShoppingEfficiency);
+	State->SetObjectField(TEXT("trafego"), TrafficState);
+
 	State->SetStringField(TEXT("hash"), FString::Printf(TEXT("%08x"), ComputeStateHash()));
 	return State;
 }
@@ -255,6 +278,7 @@ uint32 FCitySimulation::ComputeStateHash() const
 	Zones.WriteState(Writer);
 	Buildings.WriteState(Writer);
 	Economy.WriteState(Writer);
+	Traffic.WriteState(Writer);
 	return HashCombine(QuadraSave::HashState(*this), FCrc::MemCrc32(RoadBytes.GetData(), RoadBytes.Num()));
 }
 

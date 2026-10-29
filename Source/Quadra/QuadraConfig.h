@@ -51,6 +51,8 @@ enum class EQuadraTool : uint8
 
 /** Conversão de metros (simulação e JSON) para unidades da Unreal (cm). */
 constexpr double QuadraUnitsPerMeter = 100.0;
+/** As malhas básicas da engine (/Engine/BasicShapes) têm 100 uu de lado. */
+constexpr double QuadraBasicShapeSizeUU = 100.0;
 
 constexpr int32 QuadraActionCount = static_cast<int32>(EQuadraAction::Count);
 constexpr int32 QuadraToolCount = static_cast<int32>(EQuadraTool::Count);
@@ -126,6 +128,11 @@ struct FQuadraVisualConfig
 	/** Quanto o prédio sem energia ou sem água puxa para a cor de alerta (0 a 1). */
 	double AlertMix = 0.6;
 	FLinearColor ServiceRadius;
+
+	/** Cores sorteadas para os carros (cada vaga do tráfego fica com uma). */
+	TArray<FLinearColor> VehicleColors;
+	double VehicleWidthM = 1.9;
+	double VehicleHeightM = 1.5;
 
 	FLinearColor CursorColors[QuadraToolCount];
 	double CursorHeightM = 0.4;
