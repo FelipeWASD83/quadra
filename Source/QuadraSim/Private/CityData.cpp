@@ -420,9 +420,9 @@ bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FS
 		const FString P = TEXT("impostos");
 		R.OnlyFields(Taxes, P, { TEXT("padrao_percentual"), TEXT("minimo_percentual"), TEXT("maximo_percentual"),
 			TEXT("renda_tributavel_por_domicilio_mes"), TEXT("renda_tributavel_por_vaga_mes"), TEXT("efeito_na_demanda_por_ponto") });
-		R.Integer32(Taxes, P, TEXT("minimo_percentual"), 0, 100, C.MinTax);
+		R.Integer32(Taxes, P, TEXT("minimo_percentual"), -100, 100, C.MinTax);
 		R.Integer32(Taxes, P, TEXT("maximo_percentual"), 0, 100, C.MaxTax);
-		R.Integer32(Taxes, P, TEXT("padrao_percentual"), 0, 100, C.DefaultTax);
+		R.Integer32(Taxes, P, TEXT("padrao_percentual"), -100, 100, C.DefaultTax);
 		R.Number(Taxes, P, TEXT("renda_tributavel_por_domicilio_mes"), 0.0, 1000000.0, C.TaxableIncomePerHousehold);
 		R.Number(Taxes, P, TEXT("renda_tributavel_por_vaga_mes"), 0.0, 1000000.0, C.TaxableIncomePerJob);
 		R.Number(Taxes, P, TEXT("efeito_na_demanda_por_ponto"), 0.0, 1.0, C.DemandPerTaxPoint);

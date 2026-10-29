@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 (29/10/2026)
+
+**Mudou**
+- O imposto agora vai de -30% a 99%. Imposto negativo é subsídio: a cidade paga para morarem e trabalharem nela (a receita da zona vira despesa e a demanda sobe). Imposto lá em cima arrecada muito e zera a vontade de gente nova chegar; quem já mora fica pagando.
+
 ## 1.3.0 (29/10/2026)
 
 **Novo**

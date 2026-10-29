@@ -211,15 +211,30 @@ void FQuadraEconomySpec::Define()
 		TestTrue(TEXT("cidade com gente fecha no azul"), Month.Balance() > 0);
 	});
 
-	It(TEXT("imposto zero e máximo não geram número absurdo"), [this]()
+	It(TEXT("imposto zero, negativo e máximo não geram número absurdo"), [this]()
 	{
 		Neighbourhood();
 		Run(MakeUnique<FCmdAddResidents>(100000));
-		for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+		auto SetAll = [this](int32 Percent)
 		{
-			Run(MakeUnique<FCmdSetTax>(Zone, Data.Economy.MinTax));
-		}
+			for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+			{
+				Run(MakeUnique<FCmdSetTax>(Zone, Percent));
+			}
+		};
+		const double NormalDemand = Sim->GetEconomy().GetDemand(0);
+		SetAll(0);
 		TestEqual(TEXT("imposto zero não arrecada"), Sim->GetEconomy().GetProjection().Income(), int64(0));
+
+		// Imposto negativo é subsídio: a cidade paga para morarem e trabalharem nela.
+		TestTrue(TEXT("o mínimo do economia.json é negativo"), Data.Economy.MinTax < 0);
+		SetAll(Data.Economy.MinTax);
+		TestTrue(FString::Printf(TEXT("subsídio vira despesa (%lld)"), Sim->GetEconomy().GetProjection().Income()), Sim->GetEconomy().GetProjection().Income() < 0);
+		TestTrue(TEXT("subsídio levanta a demanda"), Sim->GetEconomy().GetDemand(0) > NormalDemand || Sim->GetEconomy().GetDemand(0) == 1.0);
+		AddExpectedMessage(TEXT("recusado"), ELogVerbosity::Warning, EAutomationExpectedMessageFlags::Contains, 2);
+		Run(MakeUnique<FCmdSetTax>(0, Data.Economy.MinTax - 1));
+		TestEqual(TEXT("abaixo do mínimo é recusado"), Sim->GetEconomy().GetTax(0), Data.Economy.MinTax);
+
 		for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
 		{
 			Run(MakeUnique<FCmdSetTax>(Zone, Data.Economy.MaxTax));
@@ -228,7 +243,7 @@ void FQuadraEconomySpec::Define()
 		const double Ceiling = (S.Households * Data.Economy.TaxableIncomePerHousehold + S.Jobs * Data.Economy.TaxableIncomePerJob) * Data.Economy.MaxTax / 100.0;
 		const int64 Income = Sim->GetEconomy().GetProjection().Income();
 		TestTrue(FString::Printf(TEXT("imposto máximo arrecada mais, mas dentro do teto (%lld de %.0f)"), Income, Ceiling), Income > 0 && Income <= Ceiling + 1.0);
-		AddExpectedMessage(TEXT("recusado"), ELogVerbosity::Warning, EAutomationExpectedMessageFlags::Contains, 1);
+		TestEqual(TEXT("imposto máximo zera a demanda nova"), Sim->GetEconomy().GetDemand(0), -1.0);
 		Run(MakeUnique<FCmdSetTax>(0, Data.Economy.MaxTax + 1));
 		TestEqual(TEXT("acima do máximo é recusado"), Sim->GetEconomy().GetTax(0), Data.Economy.MaxTax);
 	});

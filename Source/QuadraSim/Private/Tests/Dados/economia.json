@@ -15,8 +15,8 @@
 	},
 	"impostos": {
 		"padrao_percentual": 9,
-		"minimo_percentual": 0,
-		"maximo_percentual": 29,
+		"minimo_percentual": -30,
+		"maximo_percentual": 99,
 		"renda_tributavel_por_domicilio_mes": 400,
 		"renda_tributavel_por_vaga_mes": 300,
 		"efeito_na_demanda_por_ponto": 0.03
