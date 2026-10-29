@@ -1,0 +1,88 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/PlayerController.h"
+#include "QuadraConfig.h"
+#include "QuadraTools.h"
+#include "QuadraPlayerController.generated.h"
+
+class AQuadraCameraPawn;
+class AQuadraWorldVisuals;
+class UInputAction;
+class UInputMappingContext;
+class UQuadraCitySubsystem;
+
+/**
+ * Lê teclado e mouse (Enhanced Input, com as ações criadas em código e as
+ * teclas vindas do controles.json), move a câmera, acha o cursor no chão e
+ * repassa clique e cancelamento para a ferramenta ativa.
+ */
+UCLASS()
+class QUADRA_API AQuadraPlayerController : public APlayerController
+{
+	GENERATED_BODY()
+
+public:
+	AQuadraPlayerController();
+
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void PlayerTick(float DeltaTime) override;
+	virtual void SetupInputComponent() override;
+
+	EQuadraTool GetActiveTool() const { return ActiveTool; }
+	void SetActiveTool(EQuadraTool Tool);
+	const FQuadraTool& GetTool(EQuadraTool Tool) const { return *Tools[static_cast<int32>(Tool)]; }
+	FString GetToolStatus() const;
+	const FQuadraCursor& GetCursor() const { return Cursor; }
+
+	/** Testes automáticos desligam a rolagem pela borda (o mouse invisível fica num canto). */
+	void SetEdgeScrollAllowed(bool bAllowed) { bEdgeScrollAllowed = bAllowed; }
+	/** Testes automáticos: o modo escondido não tem mouse, então o roteiro diz onde o cursor está (em metros). */
+	void SetTestCursor(const TOptional<FVector2D>& WorldM) { TestCursorM = WorldM; }
+
+private:
+	void ApplyConfig(bool bResetView);
+	void RebuildKeyMappings();
+	bool IsDown(EQuadraAction Action) const;
+	void UpdateCamera(float DeltaTime);
+	void UpdateCursor();
+
+	UQuadraCitySubsystem* City() const;
+	AQuadraCameraPawn* CameraPawn() const;
+
+	void OnConfirm();
+	void OnCancel();
+	void OnZoomIn();
+	void OnZoomOut();
+	void OnTogglePause();
+	void OnSpeedUp();
+	void OnSpeedDown();
+	void OnToggleOverlay();
+	void OnToolSelect() { SetActiveTool(EQuadraTool::Select); }
+	void OnToolRoad() { SetActiveTool(EQuadraTool::Road); }
+	void OnToolZone() { SetActiveTool(EQuadraTool::Zone); }
+	void OnToolDemolish() { SetActiveTool(EQuadraTool::Demolish); }
+
+	UPROPERTY()
+	TObjectPtr<UInputMappingContext> Mapping;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UInputAction>> Actions;
+
+	UPROPERTY()
+	TObjectPtr<AQuadraWorldVisuals> Visuals;
+
+	/** Pawn que já recebeu a configuração da câmera (o pawn chega depois do BeginPlay). */
+	TWeakObjectPtr<AQuadraCameraPawn> ConfiguredPawn;
+
+	TArray<TUniquePtr<FQuadraTool>> Tools;
+	EQuadraTool ActiveTool = EQuadraTool::Select;
+	FQuadraCursor Cursor;
+
+	bool bEdgeScrollAllowed = true;
+	TOptional<FVector2D> TestCursorM;
+	bool bHasLastMouse = false;
+	FVector2D LastMouse = FVector2D::ZeroVector;
+	FDelegateHandle ReloadHandle;
+};

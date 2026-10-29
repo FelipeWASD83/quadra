@@ -5,34 +5,73 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 0.1.0: só o plano (`docs/DESIGN.md` e `docs/ROADMAP.md`), esperando a
-aprovação dele. Nenhum código ainda.
+Versão 1.0.0: **M0 (base) feito**, esperando o teste manual dele. Marcos e
+tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
 
 ## Regras do projeto (pedidas por ele)
 
 - **Fluxo por marco:** cada marco do `docs/ROADMAP.md` é uma tarefa. Não
   adiantar feature de marco futuro. No fim de cada marco: compilar sem erro e
-  sem warning novo, rodar os testes de automação, entregar um roteiro curto de
-  teste manual no editor e **parar até ele confirmar que funcionou**.
-- **C++ em tudo.** Blueprint só no mínimo inevitável (subclasse vazia para
-  apontar asset). Asset necessário é gerado por script Python do editor, nunca
-  editado à mão.
+  sem warning novo (`compilar.ps1 -Limpo`), rodar os testes de automação,
+  entregar um roteiro curto de teste manual no editor e **parar até ele
+  confirmar que funcionou**.
+- **C++ em tudo.** Blueprint só no mínimo inevitável. Asset necessário é gerado
+  pelo `Ferramentas\criar_conteudo.py`, nunca editado à mão.
 - **Data-driven:** número de jogo vem dos JSON em `Data/`. Nada de número
-  mágico no código.
-- **Simulação separada da apresentação:** o módulo `QuadraSim` não depende de
-  `Engine` e roda nos testes sem renderizar.
+  mágico no código. Campo novo entra no leitor com validação (`FDataReader`).
+- **Simulação separada da apresentação:** o módulo `QuadraSim` só depende de
+  `Core` e `Json` (sem `Engine`) e roda nos testes sem renderizar.
 - **Passo fixo** independente do framerate, com pausa, 1x, 2x e 4x.
 - **Instâncias** (ISM/HISM) para prédios, árvores e props; veículos e
-  pedestres **nunca** um Actor por agente (sistema próprio em SoA, justificado
-  no `DESIGN.md`, seção 8).
+  pedestres **nunca** um Actor por agente (sistema próprio em SoA, `DESIGN.md`
+  seção 8).
 - **Arte placeholder** (malhas básicas da engine, cor sólida) enquanto os
   sistemas são feitos.
 - Ferramentas de verificação (log, comandos `quadra.*`, overlay, despejo de
-  estado, Automation Spec) crescem junto com cada sistema.
+  estado, Automation Spec, roteiros de foto) crescem com cada sistema.
 
-## Herdado do `cata-orbes`
+## Como roda
 
-Smart App Control barrando a DLL (checar e recompilar com outro carimbo),
-`Fab` e `AndroidFileServer` desligados no `.uproject`, sem `.exe` empacotado,
-teste visual só escondido (`-RenderOffscreen -ForceRes`). Detalhes no
-`cata-orbes/CLAUDE.md`.
+- `preparar.ps1`: compila e gera materiais e mapa. Rodar depois de clonar.
+- `jogar.bat`: abre pelo `UnrealEditor.exe -game -fullscreen`. **Sem `.exe`
+  empacotado** (Smart App Control). Para o editor: abrir `Quadra.uproject`.
+- `Ferramentas\compilar.ps1 [-Limpo]`: compila, conta warnings contra
+  `warnings-base.txt` e contorna o SAC.
+- `Ferramentas\testar.ps1 [-Filtro Quadra.Sim]`: testes sem tela.
+- `Ferramentas\fotografar.ps1 -Cenas hud,camera,fps -Resolucoes 3440x1440,1080x1920`:
+  roda escondido e salva fotos e `fps.txt` em `Saved\QuadraTeste\<resolução>\`.
+  **Nunca testar em janela** (regra dele).
+
+## Decisões que não se desfazem
+
+- **Smart App Control:** barra DLL do jogo **e** a DLL das regras de build
+  (`Intermediate\Build\BuildRules\QuadraModuleRules.dll`, erro 0x800711C7). O
+  `compilar.ps1` resolve com carimbos gerados (fora do git):
+  `Source\Quadra\QuadraCarimbo.h`, `Source\QuadraSim\Private\QuadraCarimbo.h`
+  e o módulo vazio `Source\QuadraCarimbo\`. O carimbo é um bloco de letras de
+  tamanho sorteado; variável de ambiente não serve (a UBT não recompila) e
+  bytes aleatórios fizeram o SAC barrar mais. Já foram 12 bloqueios seguidos
+  num dia; o script tenta 10 vezes.
+- **Plugins desligados no `.uproject`:** `Fab` e `AndroidFileServer` (mesmo
+  motivo do `cata-orbes`).
+- **Nomes de teste em `TEXT()`:** `It("...")` sem `TEXT` quebra os acentos no
+  relatório.
+- **Fps no modo escondido:** usar a média (quadros ÷ tempo) e o `ms_pior1`. A
+  mediana engana ali, e há engasgos que parecem ser do modo escondido (dívida
+  técnica no `ROADMAP.md`).
+- `Content/` é gerado e fica fora do git.
+
+## Código
+
+`Source/QuadraSim`: `FDataReader` (leitor de JSON com validação), `FCityData`,
+`FCityClock`, `FCitySimulation`, comandos (`CityCommands`), save
+(`CitySave`), testes em `Private/Tests` com dados próprios em `Tests/Dados`.
+
+`Source/Quadra`: `UQuadraCitySubsystem` (dono da simulação), `QuadraConfig`
+(camera, controles e visual.json), `AQuadraCameraPawn`,
+`AQuadraPlayerController` (Enhanced Input criado em código, cursor, ferramentas),
+`QuadraTools`, `AQuadraWorldVisuals` (chão, sol, céu, cursor), `AQuadraHUD` +
+`SQuadraHud` (Slate), `QuadraConsole` (comandos `quadra.*`),
+`AQuadraTestRunner` (roteiros `-QuadraTeste=`), teste `Tests/QuadraGameSpec`.
+
+Versão em `Config/DefaultGame.ini` (`ProjectVersion`) e no `CHANGELOG.md`.

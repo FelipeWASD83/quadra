@@ -1,0 +1,338 @@
+#include "QuadraPlayerController.h"
+#include "QuadraCameraPawn.h"
+#include "QuadraCitySubsystem.h"
+#include "QuadraWorldVisuals.h"
+#include "QuadraSimLog.h"
+#include "EngineUtils.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "EnhancedPlayerInput.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
+#include "UnrealClient.h"
+
+AQuadraPlayerController::AQuadraPlayerController()
+{
+	bShowMouseCursor = true;
+	bEnableClickEvents = false;
+	bEnableMouseOverEvents = false;
+
+	// Ações criadas em código, não como asset: as teclas de cada uma vêm do controles.json.
+	Mapping = CreateDefaultSubobject<UInputMappingContext>(TEXT("Mapeamento"));
+	for (int32 i = 0; i < QuadraActionCount; ++i)
+	{
+		const FString Name = FString::Printf(TEXT("Acao_%s"), QuadraActionId(static_cast<EQuadraAction>(i)));
+		UInputAction* Action = CreateDefaultSubobject<UInputAction>(FName(*Name));
+		Action->ValueType = EInputActionValueType::Boolean;
+		Actions.Add(Action);
+	}
+
+	// No construtor e não no BeginPlay: o HUD pode montar a barra antes do BeginPlay do controle.
+	for (int32 i = 0; i < QuadraToolCount; ++i)
+	{
+		Tools.Add(MakeQuadraTool(static_cast<EQuadraTool>(i)));
+	}
+}
+
+void AQuadraPlayerController::BeginPlay()
+{
+	Super::BeginPlay();
+
+	FInputModeGameAndUI Mode;
+	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockInFullscreen);
+	Mode.SetHideCursorDuringCapture(false);
+	SetInputMode(Mode);
+
+	if (UQuadraCitySubsystem* CitySubsystem = City())
+	{
+		ReloadHandle = CitySubsystem->OnDataReloaded.AddUObject(this, &AQuadraPlayerController::ApplyConfig, false);
+	}
+	ApplyConfig(true);
+
+	if (UEnhancedInputLocalPlayerSubsystem* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+	{
+		Input->AddMappingContext(Mapping, 0);
+	}
+}
+
+void AQuadraPlayerController::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (UQuadraCitySubsystem* CitySubsystem = City())
+	{
+		CitySubsystem->OnDataReloaded.Remove(ReloadHandle);
+	}
+	Super::EndPlay(Reason);
+}
+
+void AQuadraPlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+	UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(InputComponent);
+	if (!Input)
+	{
+		UE_LOG(LogCity, Error, TEXT("InputComponent não é Enhanced Input; confira o DefaultInput.ini."));
+		return;
+	}
+	auto Bind = [this, Input](EQuadraAction Action, void (AQuadraPlayerController::*Handler)())
+	{
+		Input->BindAction(Actions[static_cast<int32>(Action)], ETriggerEvent::Started, this, Handler);
+	};
+	Bind(EQuadraAction::Confirm, &AQuadraPlayerController::OnConfirm);
+	Bind(EQuadraAction::Cancel, &AQuadraPlayerController::OnCancel);
+	Bind(EQuadraAction::ZoomIn, &AQuadraPlayerController::OnZoomIn);
+	Bind(EQuadraAction::ZoomOut, &AQuadraPlayerController::OnZoomOut);
+	Bind(EQuadraAction::ToolSelect, &AQuadraPlayerController::OnToolSelect);
+	Bind(EQuadraAction::ToolRoad, &AQuadraPlayerController::OnToolRoad);
+	Bind(EQuadraAction::ToolZone, &AQuadraPlayerController::OnToolZone);
+	Bind(EQuadraAction::ToolDemolish, &AQuadraPlayerController::OnToolDemolish);
+	Bind(EQuadraAction::TogglePause, &AQuadraPlayerController::OnTogglePause);
+	Bind(EQuadraAction::SpeedUp, &AQuadraPlayerController::OnSpeedUp);
+	Bind(EQuadraAction::SpeedDown, &AQuadraPlayerController::OnSpeedDown);
+	Bind(EQuadraAction::ToggleOverlay, &AQuadraPlayerController::OnToggleOverlay);
+}
+
+void AQuadraPlayerController::ApplyConfig(bool bResetView)
+{
+	RebuildKeyMappings();
+
+	const UQuadraCitySubsystem* CitySubsystem = City();
+	if (!CitySubsystem || !CitySubsystem->IsReady())
+	{
+		return;
+	}
+	const FGeneralConfig& General = CitySubsystem->GetSim().GetData().General;
+	if (AQuadraCameraPawn* CamPawn = CameraPawn())
+	{
+		CamPawn->ApplyConfig(CitySubsystem->GetPresentation().Camera, General.MapSizeM() * 0.5, bResetView);
+		ConfiguredPawn = CamPawn;
+	}
+	if (Visuals)
+	{
+		Visuals->ApplyConfig(CitySubsystem->GetPresentation().Visual, General.CellSizeM, General.CellsPerSide);
+	}
+}
+
+void AQuadraPlayerController::RebuildKeyMappings()
+{
+	const UQuadraCitySubsystem* CitySubsystem = City();
+	if (!CitySubsystem || !Mapping)
+	{
+		return;
+	}
+	Mapping->UnmapAll();
+	const FQuadraInputConfig& InputConfig = CitySubsystem->GetPresentation().Input;
+	for (int32 i = 0; i < QuadraActionCount; ++i)
+	{
+		for (const FKey& Key : InputConfig.Keys[i])
+		{
+			Mapping->MapKey(Actions[i], Key);
+		}
+	}
+	if (UEnhancedInputLocalPlayerSubsystem* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+	{
+		Input->RequestRebuildControlMappings();
+	}
+}
+
+void AQuadraPlayerController::PlayerTick(float DeltaTime)
+{
+	Super::PlayerTick(DeltaTime);
+
+	if (!Visuals)
+	{
+		for (TActorIterator<AQuadraWorldVisuals> It(GetWorld()); It; ++It)
+		{
+			Visuals = *It;
+			ApplyConfig(false);
+			break;
+		}
+	}
+	if (CameraPawn() && ConfiguredPawn.Get() != CameraPawn())
+	{
+		ApplyConfig(true);
+	}
+
+	UpdateCamera(DeltaTime);
+	UpdateCursor();
+}
+
+bool AQuadraPlayerController::IsDown(EQuadraAction Action) const
+{
+	const UEnhancedPlayerInput* Input = Cast<UEnhancedPlayerInput>(PlayerInput);
+	return Input && Input->GetActionValue(Actions[static_cast<int32>(Action)]).Get<bool>();
+}
+
+void AQuadraPlayerController::UpdateCamera(float DeltaTime)
+{
+	AQuadraCameraPawn* CamPawn = CameraPawn();
+	const UQuadraCitySubsystem* CitySubsystem = City();
+	if (!CamPawn || !CitySubsystem || !CitySubsystem->IsReady())
+	{
+		return;
+	}
+	const FQuadraCameraConfig& Config = CitySubsystem->GetPresentation().Camera;
+
+	FVector2D Direction = FVector2D::ZeroVector;
+	Direction.X += IsDown(EQuadraAction::MoveForward) ? 1.0 : 0.0;
+	Direction.X -= IsDown(EQuadraAction::MoveBack) ? 1.0 : 0.0;
+	Direction.Y += IsDown(EQuadraAction::MoveRight) ? 1.0 : 0.0;
+	Direction.Y -= IsDown(EQuadraAction::MoveLeft) ? 1.0 : 0.0;
+
+	float MouseX = 0.f, MouseY = 0.f;
+	const bool bHasMouse = GetMousePosition(MouseX, MouseY);
+	const FViewport* Viewport = GetLocalPlayer() && GetLocalPlayer()->ViewportClient ? GetLocalPlayer()->ViewportClient->Viewport : nullptr;
+	if (bHasMouse && bEdgeScrollAllowed && Config.bEdgeScroll && Viewport && Viewport->HasFocus())
+	{
+		int32 Width = 0, Height = 0;
+		GetViewportSize(Width, Height);
+		const float Edge = static_cast<float>(Config.EdgePixels);
+		Direction.Y -= MouseX <= Edge ? 1.0 : 0.0;
+		Direction.Y += MouseX >= Width - 1 - Edge ? 1.0 : 0.0;
+		Direction.X += MouseY <= Edge ? 1.0 : 0.0;
+		Direction.X -= MouseY >= Height - 1 - Edge ? 1.0 : 0.0;
+	}
+	CamPawn->Pan(Direction, DeltaTime);
+
+	double Turn = 0.0;
+	Turn -= IsDown(EQuadraAction::RotateLeft) ? 1.0 : 0.0;
+	Turn += IsDown(EQuadraAction::RotateRight) ? 1.0 : 0.0;
+	CamPawn->Rotate(Turn * Config.RotateDegPerSecond * DeltaTime);
+
+	if (bHasMouse && bHasLastMouse && IsDown(EQuadraAction::MouseRotate))
+	{
+		CamPawn->Rotate((MouseX - LastMouse.X) * Config.RotateDegPerPixel);
+	}
+	bHasLastMouse = bHasMouse;
+	LastMouse = FVector2D(MouseX, MouseY);
+}
+
+void AQuadraPlayerController::UpdateCursor()
+{
+	Cursor = FQuadraCursor();
+	const UQuadraCitySubsystem* CitySubsystem = City();
+	if (CitySubsystem && CitySubsystem->IsReady())
+	{
+		FVector Origin, Direction;
+		bool bHit = false;
+		if (TestCursorM.IsSet())
+		{
+			Cursor.WorldM = TestCursorM.GetValue();
+			bHit = true;
+		}
+		else if (DeprojectMousePositionToWorld(Origin, Direction) && Direction.Z < -KINDA_SMALL_NUMBER)
+		{
+			// O chão é o plano Z = 0: cruzamento em conta, sem colisão física.
+			const FVector Hit = Origin + Direction * (-Origin.Z / Direction.Z);
+			Cursor.WorldM = FVector2D(Hit.X, Hit.Y) / QuadraUnitsPerMeter;
+			bHit = true;
+		}
+		if (bHit)
+		{
+			const FGeneralConfig& General = CitySubsystem->GetSim().GetData().General;
+			const double Half = General.MapSizeM() * 0.5;
+			Cursor.bOnGround = true;
+			Cursor.Cell = FIntPoint(FMath::FloorToInt32((Cursor.WorldM.X + Half) / General.CellSizeM),
+				FMath::FloorToInt32((Cursor.WorldM.Y + Half) / General.CellSizeM));
+			Cursor.bInsideMap = Cursor.Cell.X >= 0 && Cursor.Cell.Y >= 0 && Cursor.Cell.X < General.CellsPerSide && Cursor.Cell.Y < General.CellsPerSide;
+			Cursor.CellCenterM = FVector2D((Cursor.Cell.X + 0.5) * General.CellSizeM - Half, (Cursor.Cell.Y + 0.5) * General.CellSizeM - Half);
+		}
+	}
+	if (Visuals)
+	{
+		Visuals->ShowCursor(Cursor.bOnGround && Cursor.bInsideMap, Cursor.CellCenterM, ActiveTool);
+	}
+}
+
+void AQuadraPlayerController::SetActiveTool(EQuadraTool Tool)
+{
+	if (Tool == ActiveTool || Tools.Num() != QuadraToolCount)
+	{
+		return;
+	}
+	Tools[static_cast<int32>(ActiveTool)]->OnCancel();
+	ActiveTool = Tool;
+	UE_LOG(LogCity, Log, TEXT("Ferramenta: %s"), *Tools[static_cast<int32>(Tool)]->GetName());
+}
+
+FString AQuadraPlayerController::GetToolStatus() const
+{
+	return Tools.Num() == QuadraToolCount ? Tools[static_cast<int32>(ActiveTool)]->GetStatus(Cursor) : FString();
+}
+
+UQuadraCitySubsystem* AQuadraPlayerController::City() const
+{
+	return GetWorld() ? GetWorld()->GetSubsystem<UQuadraCitySubsystem>() : nullptr;
+}
+
+AQuadraCameraPawn* AQuadraPlayerController::CameraPawn() const
+{
+	return Cast<AQuadraCameraPawn>(GetPawn());
+}
+
+void AQuadraPlayerController::OnConfirm()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (CitySubsystem && CitySubsystem->IsReady() && Tools.Num() == QuadraToolCount)
+	{
+		Tools[static_cast<int32>(ActiveTool)]->OnConfirm(Cursor, *CitySubsystem);
+	}
+}
+
+void AQuadraPlayerController::OnCancel()
+{
+	if (Tools.Num() == QuadraToolCount)
+	{
+		Tools[static_cast<int32>(ActiveTool)]->OnCancel();
+	}
+	SetActiveTool(EQuadraTool::Select);
+}
+
+void AQuadraPlayerController::OnZoomIn()
+{
+	if (AQuadraCameraPawn* CamPawn = CameraPawn())
+	{
+		CamPawn->Zoom(1);
+	}
+}
+
+void AQuadraPlayerController::OnZoomOut()
+{
+	if (AQuadraCameraPawn* CamPawn = CameraPawn())
+	{
+		CamPawn->Zoom(-1);
+	}
+}
+
+void AQuadraPlayerController::OnTogglePause()
+{
+	if (UQuadraCitySubsystem* CitySubsystem = City())
+	{
+		CitySubsystem->TogglePause();
+	}
+}
+
+void AQuadraPlayerController::OnSpeedUp()
+{
+	if (UQuadraCitySubsystem* CitySubsystem = City())
+	{
+		CitySubsystem->ChangeSpeed(1);
+	}
+}
+
+void AQuadraPlayerController::OnSpeedDown()
+{
+	if (UQuadraCitySubsystem* CitySubsystem = City())
+	{
+		CitySubsystem->ChangeSpeed(-1);
+	}
+}
+
+void AQuadraPlayerController::OnToggleOverlay()
+{
+	if (UQuadraCitySubsystem* CitySubsystem = City())
+	{
+		CitySubsystem->SetOverlayVisible(!CitySubsystem->IsOverlayVisible());
+	}
+}

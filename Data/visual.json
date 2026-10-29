@@ -1,0 +1,32 @@
+{
+	"chao": {
+		"cor": "#8C9A72",
+		"cor_linha": "#7A8762",
+		"cor_linha_forte": "#66724F",
+		"cor_fora_do_mapa": "#5E6650",
+		"celulas_por_linha_forte": 8,
+		"espessura_linha_px": 1.2
+	},
+	"luz": {
+		"sol_lux": 8,
+		"sol_inclinacao_graus": -52,
+		"sol_direcao_graus": 35,
+		"ceu_intensidade": 1
+	},
+	"cursor": {
+		"selecionar": "#F4F1E8",
+		"estrada": "#4A8FD9",
+		"zona": "#4FB36A",
+		"demolir": "#D9534F",
+		"altura_m": 0.4
+	},
+	"hud": {
+		"fundo": "#1B2028D9",
+		"fundo_botao": "#2C333D",
+		"texto": "#EEF1F4",
+		"texto_fraco": "#9AA3AD",
+		"destaque": "#F2B544",
+		"erro": "#E5534B",
+		"tamanho_fonte": 15
+	}
+}

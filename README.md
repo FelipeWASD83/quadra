@@ -1,0 +1,43 @@
+# Quadra
+
+City builder original feito na Unreal Engine 5.8, em C++. Está no começo: o M0
+(a base) está pronto, e as estradas chegam no M1. O plano inteiro fica em
+[`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+## Preparar e abrir
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\preparar.ps1
+```
+
+Depois, `jogar.bat` abre direto no jogo. Para o editor, abra `Quadra.uproject`
+e aperte Play.
+
+## Controles
+
+| Tecla | O que faz |
+|---|---|
+| W A S D ou setas, mouse na borda da tela | anda com a câmera |
+| Q / E, ou botão do meio arrastando | gira |
+| roda do mouse | zoom |
+| 1 2 3 4 | ferramenta: selecionar, estrada, zona, demolir |
+| botão direito ou Esc | volta para selecionar |
+| espaço | pausa e volta |
+| = e - (ou + e - do teclado numérico) | acelera e desacelera |
+| F3 | painel de números da simulação |
+| ' (ou ~) | console |
+
+As teclas ficam em `Data/controles.json`; a câmera em `Data/camera.json`; as
+cores em `Data/visual.json`; tempo, mapa e dinheiro inicial em
+`Data/geral.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
+
+## Comandos de console
+
+| Comando | O que faz |
+|---|---|
+| `quadra.Dinheiro 5000` | põe (ou tira, se negativo) dinheiro |
+| `quadra.Velocidade 4x` | muda a velocidade (`pausa`, `1x`, `2x`, `4x`) |
+| `quadra.Estado` / `quadra.Estado arquivo` | mostra o estado da simulação; com `arquivo`, grava em `Saved/QuadraDebug` |
+| `quadra.Overlay` | liga ou desliga o painel do F3 |
+| `quadra.Salvar nome` / `quadra.Carregar nome` | salva e carrega em `Saved/SaveGames` |
+| `quadra.RecarregarDados` | relê os JSON sem fechar o jogo |

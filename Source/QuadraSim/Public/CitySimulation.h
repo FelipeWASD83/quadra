@@ -1,0 +1,82 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "CityData.h"
+#include "CityClock.h"
+#include "CityCommands.h"
+#include "Math/RandomStream.h"
+
+class FJsonObject;
+
+struct FCommandLogEntry
+{
+	int64 Step = 0;
+	bool bOk = true;
+	FString Text;
+};
+
+/**
+ * O estado inteiro da cidade, em C++ puro. Não sabe que existe mundo, actor
+ * ou tela: a apresentação lê daqui e manda comandos para cá.
+ */
+class QUADRASIM_API FCitySimulation
+{
+public:
+	FCitySimulation() = default;
+	FCitySimulation(const FCitySimulation&) = delete;
+	FCitySimulation& operator=(const FCitySimulation&) = delete;
+
+	/** Começa uma partida nova com estes dados. */
+	void StartNew(const FCityData& InData);
+	/** Troca os dados sem perder o estado da partida (quadra.RecarregarDados). */
+	void ReplaceData(const FCityData& InData);
+
+	/** Aplica os comandos pendentes e roda os passos que couberem no tempo real. Devolve quantos passos rodou. */
+	int32 Advance(double RealSeconds);
+	/** Um passo fixo. Público para os testes rodarem sem relógio de verdade. */
+	void Step();
+
+	void Enqueue(TUniquePtr<FCityCommand> Command);
+	void ApplyPendingCommands();
+	/** O que aconteceria se o comando fosse aplicado agora, sem aplicar. */
+	FCommandResult Preview(const FCityCommand& Command) const;
+
+	const FCityData& GetData() const { return Data; }
+	const FCityClock& GetClock() const { return Clock; }
+	FCityClock& GetClock() { return Clock; }
+
+	int64 GetMoney() const { return Money; }
+	void AddMoney(int64 Amount);
+	/** A população de verdade nasce no M3; até lá a cidade não tem morador. */
+	int64 GetPopulation() const { return 0; }
+
+	int32 GetPendingCount() const { return Pending.Num(); }
+	int64 GetAppliedCount() const { return AppliedCount; }
+	int64 GetRejectedCount() const { return RejectedCount; }
+	const TArray<FCommandLogEntry>& GetRecentCommands() const { return RecentCommands; }
+
+	FRandomStream& GetRandom() { return Random; }
+	int32 GetRandomSeed() const { return Random.GetCurrentSeed(); }
+
+	/** Resumo legível do estado (quadra.Estado). */
+	TSharedRef<FJsonObject> DumpState() const;
+	/** Impressão digital do estado salvo; dois estados iguais dão o mesmo número. */
+	uint32 ComputeStateHash() const;
+
+	/** Usado pelo load: os valores vêm de um save já validado. */
+	void RestoreEconomy(int64 InMoney);
+	void RestoreRandom(int32 InSeed);
+
+private:
+	void LogCommand(bool bOk, const FString& Text);
+
+	FCityData Data;
+	FCityClock Clock;
+	int64 Money = 0;
+	FRandomStream Random;
+
+	TArray<TUniquePtr<FCityCommand>> Pending;
+	int64 AppliedCount = 0;
+	int64 RejectedCount = 0;
+	TArray<FCommandLogEntry> RecentCommands;
+};

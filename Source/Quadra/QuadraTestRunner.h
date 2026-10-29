@@ -1,0 +1,53 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "QuadraTestRunner.generated.h"
+
+class AQuadraCameraPawn;
+class AQuadraPlayerController;
+class UQuadraCitySubsystem;
+
+/**
+ * Roteiros fixos para conferir o jogo sem abrir janela (Ferramentas\fotografar.ps1
+ * roda o jogo com -RenderOffscreen -QuadraTeste=<cena>). Tira fotos, mede fps e
+ * escreve "QUADRA: ok ..." ou "QUADRA: FALHA ..." no log.
+ */
+UCLASS()
+class QUADRA_API AQuadraTestRunner : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AQuadraTestRunner();
+
+	virtual void Tick(float DeltaSeconds) override;
+
+	static bool IsRequested();
+
+private:
+	void TickHud();
+	void TickCamera();
+	void TickFps(float DeltaSeconds);
+
+	bool At(int32 Index, double Seconds) const { return Phase == Index && Clock >= Seconds; }
+	void Photo(const FString& Name) const;
+	void Check(bool bOk, const FString& What) const;
+	void Quit();
+
+	UQuadraCitySubsystem* City() const;
+	AQuadraPlayerController* Controller() const;
+	AQuadraCameraPawn* Camera() const;
+
+	FString Scene;
+	double Clock = 0.0;
+	int32 Phase = 0;
+
+	int64 SavedMoney = 0;
+	int64 MoneyBeforeCommand = 0;
+
+	TArray<float> FrameSeconds;
+	TArray<float> GameThreadMs;
+	TArray<float> RenderThreadMs;
+	TArray<float> GpuMs;
+};

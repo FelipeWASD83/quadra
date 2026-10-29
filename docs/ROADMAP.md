@@ -28,43 +28,46 @@ Versões: o M0 fecha em `1.0.0` (primeira entrega que roda); cada marco seguinte
 
 ## M0: Base
 
+Feito em 29/10/2026 (versão 1.0.0), esperando o teste manual dele. 43 testes
+de automação passando, compilação limpa sem warning, fps medido escondido.
+
 **Projeto e ferramentas**
-- [ ] `Quadra.uproject` com módulos `QuadraSim` (sem `Engine`) e `Quadra`;
+- [x] `Quadra.uproject` com módulos `QuadraSim` (sem `Engine`) e `Quadra`;
       `Fab` e `AndroidFileServer` desligados; Python do editor só no editor.
-- [ ] `Config/` com mapa padrão, game mode, Lumen desligado.
-- [ ] `Ferramentas\criar_conteudo.py`: gera `M_Solido`, `M_Chao` e o mapa vazio.
-- [ ] `Ferramentas\checar_dll.py` e o laço de recompilar com outro carimbo
+- [x] `Config/` com mapa padrão, game mode, Lumen desligado.
+- [x] `Ferramentas\criar_conteudo.py`: gera `M_Solido`, `M_Chao` e o mapa vazio.
+- [x] `Ferramentas\checar_dll.py` e o laço de recompilar com outro carimbo
       (copiado do `cata-orbes`).
-- [ ] `preparar.ps1` (gera conteúdo e compila), `jogar.bat`,
+- [x] `preparar.ps1` (gera conteúdo e compila), `jogar.bat`,
       `Ferramentas\compilar.ps1`, `testar.ps1`, `fotografar.ps1`.
-- [ ] Categoria de log `LogCity` e a infraestrutura de comandos `quadra.*`.
+- [x] Categoria de log `LogCity` e a infraestrutura de comandos `quadra.*`.
 
 **Dados**
-- [ ] Carregador de JSON com validação e erro legível; `Data/geral.json`.
-- [ ] `quadra.RecarregarDados`.
+- [x] Carregador de JSON com validação e erro legível; `Data/geral.json`.
+- [x] `quadra.RecarregarDados`.
 
 **Simulação**
-- [ ] `FCitySimulation`, `FCityClock` (passo fixo, calendário, velocidades),
+- [x] `FCitySimulation`, `FCityClock` (passo fixo, calendário, velocidades),
       dinheiro, fila de comandos com `Validate`/`Apply`.
-- [ ] `UQuadraCitySubsystem` com acumulador, limite de passos por quadro e
+- [x] `UQuadraCitySubsystem` com acumulador, limite de passos por quadro e
       aviso de atraso.
 
 **Apresentação**
-- [ ] Câmera RTS: pan por teclado e borda, rotação, zoom com limites,
+- [x] Câmera RTS: pan por teclado e borda, rotação, zoom com limites,
       inclinação acompanhando o zoom.
-- [ ] Entrada criada em C++ a partir do mapa de teclas no JSON.
-- [ ] Chão de 8 x 8 km com grade de 8 m visível.
-- [ ] HUD em Slate: dinheiro, população (zero por enquanto), data,
+- [x] Entrada criada em C++ a partir do mapa de teclas no JSON.
+- [x] Chão de 8 x 8 km com grade de 8 m visível.
+- [x] HUD em Slate: dinheiro, população (zero por enquanto), data,
       velocidade com botões. Ancorado nos cantos; conferido em 3440 x 1440 e
       em 1080 x 1920.
-- [ ] Sistema de ferramentas: troca entre estrada, zona, demolir e selecionar,
+- [x] Sistema de ferramentas: troca entre estrada, zona, demolir e selecionar,
       com a ferramenta ativa na tela. No M0 elas só existem como modo (cursor e
       nome); o que cada uma faz chega no marco dela.
-- [ ] Overlay de debug (F3): passos/s, tempo de simulação por quadro, data,
+- [x] Overlay de debug (F3): passos/s, tempo de simulação por quadro, data,
       velocidade, dinheiro, fila de comandos.
 
 **Save**
-- [ ] Formato com cabeçalho, versão e seções; salva e carrega relógio e
+- [x] Formato com cabeçalho, versão e seções; salva e carrega relógio e
       dinheiro; `quadra.Salvar`, `quadra.Carregar`.
 
 **Testes**
@@ -79,7 +82,9 @@ Versões: o M0 fecha em `1.0.0` (primeira entrega que roda); cada marco seguinte
 - `Quadra.Sim.Determinism`: mesma semente e comandos, mesmo estado depois de
   N passos.
 
-**Fps:** medir sombra VSM contra cascata e ficar com a que segura 60.
+**Fps (medido escondido, 3440 x 1440, Wallpaper Engine aberto):** média de 101 a
+124 fps, GPU em 8,7 ms; com VSM desligado, 8,0 ms. VSM ficou. Em 1080 x 1920,
+183 fps.
 
 ---
 
@@ -254,4 +259,13 @@ serviço e cai com poluição; prédio sobe e desce de nível nos prazos.
 Anotada conforme os marcos andam. Cada item: marco de origem, o que é, por que
 ficou.
 
-(vazio)
+- **M0, engasgos no modo escondido.** Medindo com `-RenderOffscreen`, uns 3% dos
+  quadros levam de 35 a 43 ms, mais ou menos a cada seis quadros, com GPU,
+  render e jogo baixos (9,5 / 9 / 1,7 ms): o tempo vai em espera, fora do nosso
+  trabalho. Sem nenhum profiler ligado a espera chega a 400 ms. Suspeitos: o
+  próprio modo escondido (sem tela de verdade para apresentar) e o Wallpaper
+  Engine dividindo a GPU. Não dá para fechar sem janela; o teste manual dele
+  diz se aparece jogando. Rever no M7 com Unreal Insights.
+- **M0, aviso "ATRASADA" do overlay.** Acende no quadro em que a simulação
+  descartou passo, então pisca a cada engasgo. Trocar por "atrasou no último
+  segundo" quando o M5 tiver simulação pesada de verdade.

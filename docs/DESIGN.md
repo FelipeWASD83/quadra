@@ -3,8 +3,8 @@
 City builder original na **Unreal Engine 5.8** (C++). Este arquivo diz como o
 jogo é montado e por quê. O que entra em cada marco está no `ROADMAP.md`.
 
-Escrito em 29/10/2026. Estado: **plano esperando aprovação**, nenhum código
-ainda.
+Escrito em 29/10/2026 e aprovado no mesmo dia. O M0 está feito; onde a
+implementação mudou alguma coisa do plano, o texto abaixo já diz como ficou.
 
 ---
 
@@ -59,7 +59,7 @@ quadra/
   Config/               DefaultEngine.ini, DefaultGame.ini, DefaultInput.ini
   Data/                 JSON de jogo (estradas, zonas, prédios, economia...)
   Source/
-    QuadraSim/          simulação pura (Core, CoreUObject, Json)
+    QuadraSim/          simulação pura (só Core e Json)
       Public/ Private/ Private/Tests/
     Quadra/             apresentação e jogo (Engine, Slate, InputCore,
                         EnhancedInput, ProceduralMeshComponent)
@@ -138,7 +138,9 @@ Cada sistema nasce no marco dele. No M0 só existem relógio, dados e dinheiro.
 
 Toda ação do jogador vira um `FCityCommand` (construir estrada, demolir,
 pintar zona, mudar imposto...). A ferramenta não mexe no estado: enfileira o
-comando, que é aplicado no início do próximo passo.
+comando, que é aplicado na próxima fronteira de passo: no começo de cada
+quadro, antes dos passos daquele quadro. Pausado também, porque dá para
+construir com o jogo parado.
 
 Cada comando tem `Validate()` (devolve custo e motivo de recusa, sem alterar
 nada) e `Apply()`. **O preview da ferramenta chama o mesmo `Validate()`**, então
@@ -220,8 +222,10 @@ com confiança. JSON eu escrevo, ele lê e o git mostra a diferença.
   dinheiro inicial), `estradas.json`, `zonas.json`, `predios.json`,
   `economia.json`, `utilidades.json`, `servicos.json`, `trafego.json`,
   `progressao.json`. Cada arquivo nasce no marco que usa ele.
-- Lidos por `FJsonObjectConverter` para `USTRUCT`s (que ficam no `QuadraSim`;
-  `USTRUCT` precisa só de `CoreUObject`).
+- Lidos campo a campo pelo `FDataReader` (`QuadraSim`) para structs C++
+  comuns. O plano dizia `FJsonObjectConverter`, mas ele preenche campo que
+  falta com zero, calado, e isso fura a validação abaixo. Com o leitor próprio
+  o `QuadraSim` também não precisa de `CoreUObject`.
 - **Validação na carga:** campo faltando, número fora da faixa, id repetido ou
   referência a id inexistente vira erro em `LogCity` com arquivo e campo. Dado
   inválido não sobe a simulação.
@@ -261,15 +265,18 @@ simples, mas vira milhares de draw calls numa cidade média.
 
 **Arte placeholder.** Malhas básicas da engine (`/Engine/BasicShapes/Cube`,
 `Cylinder`, `Cone`), referenciadas, não copiadas. Cores sólidas por tipo, do
-JSON. Dois materiais gerados por script: `M_Solido` (cor por custom data) e
-`M_Chao` (grade de 8 m desenhada por coordenada de mundo, some com a
-distância; no M6 ganha a textura de overlay).
+JSON. Dois materiais gerados por script: `M_Solido` (cor por custom data de
+instância; em malha comum, o parâmetro `Cor`) e `M_Chao` (grade de 8 m com
+linha forte a cada 8 células, espessura medida em pixels para não serrilhar, e
+some quando fica densa demais na tela; fora do mapa, uma cor lisa; no M6 ganha
+a textura de overlay).
 
 **Luz.** Uma luz direcional, sky light e céu simples, **Lumen desligado**
 (iluminação global e reflexo), porque visão de cima com cor sólida não ganha
 nada com ele e o `cata-orbes` mostrou que a RTX 3060 já fica no limite dos
-60 fps em 3440 x 1440 com uma arena simples. Sombra: medir Virtual Shadow Maps
-contra cascata no M0 e ficar com a que segurar 60.
+60 fps em 3440 x 1440 com uma arena simples. Sombra: Virtual Shadow Maps
+ficou. Medido no M0: GPU em 8,7 ms com VSM e 8,0 ms sem, os dois muito acima
+dos 60 fps; revejo quando houver prédio fazendo sombra.
 
 **HUD e menus em Slate puro** (C++), não UMG: UMG precisa de Widget Blueprint.
 Ancoragem por canto (dinheiro e população à esquerda, data e velocidade à
@@ -370,13 +377,13 @@ cada marco ter número, não impressão.
 | Overlay de debug | M0 | painel de texto com números da simulação, liga e desliga por tecla (F3) e comando |
 | Despejo de estado | M0 | `quadra.Estado` no log; `quadra.Estado arquivo` grava JSON em `Saved/QuadraDebug/` |
 | Automation Spec | M0 | `Quadra.Sim.*` para lógica, `Quadra.Jogo.*` para o que precisa de mundo |
-| `Ferramentas\testar.ps1` | M0 | compila, roda os testes sem tela (`-nullrhi`), lê o relatório JSON, sai com erro se algo falhou |
-| `Ferramentas\compilar.ps1` | M0 | compila, conta warnings do nosso código e compara com `Ferramentas\warnings-base.txt` (regra "sem warnings novos") |
-| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`), roda comandos de cenário, tira foto e mede fps; eu leio a imagem |
+| `Ferramentas\testar.ps1` | M0 | roda os testes sem tela (`-nullrhi`), lê o relatório JSON, sai com erro se algo falhou |
+| `Ferramentas\compilar.ps1` | M0 | compila, conta warnings do nosso código e compara com `Ferramentas\warnings-base.txt` (regra "sem warnings novos"; `-Limpo` recompila todos os arquivos dos módulos), e contorna o Smart App Control (seção 12) |
+| `Ferramentas\fotografar.ps1` | M0 | abre o jogo escondido (`-RenderOffscreen -ForceRes`) com `-QuadraTeste=hud\|camera\|fps`, tira fotos, confere o roteiro e mede fps; `-Comandos` passa comandos de console para testar hipótese sem recompilar |
 
 Comandos, cada um no marco em que o sistema existe:
 
-- M0: `quadra.Dinheiro <n>`, `quadra.Velocidade <0|1|2|4>`, `quadra.Estado`,
+- M0: `quadra.Dinheiro <n>`, `quadra.Velocidade <pausa|1x|2x|4x>`, `quadra.Estado`,
   `quadra.Overlay`, `quadra.Salvar <slot>`, `quadra.Carregar <slot>`,
   `quadra.RecarregarDados`
 - M1: `quadra.Estrada x1 y1 x2 y2 [tipo]`, `quadra.ValidarGrafo`,
@@ -394,8 +401,16 @@ usando o PC, uma coisa pesada por vez.
 
 ## 12. Riscos conhecidos
 
-- **Smart App Control barrando a DLL do jogo.** Mitigação herdada do
-  `cata-orbes`. Se barrar 6 seguidas, paro e aviso.
+- **Smart App Control barrando as DLLs.** Pior do que o `cata-orbes` contava:
+  no M0 ele barrou a DLL do jogo até 12 vezes seguidas e barrou também a DLL
+  que a UBT compila dos `Build.cs`. O que funciona: o `compilar.ps1` confere
+  cada DLL e, se barrou, reescreve um header de carimbo (gerado, fora do git)
+  com um bloco de letras de tamanho sorteado, o que obriga a recompilar e
+  religar só aquele módulo com bytes diferentes. Para a DLL das regras, um
+  módulo vazio gerado (`Source/QuadraCarimbo`) cumpre o mesmo papel. Duas
+  coisas que **não** funcionam: trocar variável de ambiente (a UBT não percebe e
+  responde "Target is up to date") e bloco de bytes aleatórios (entropia alta,
+  e o SAC barrou mais). Até 10 tentativas; depois disso paro e aviso.
 - **Slate puro dá mais trabalho que UMG.** Aceito: é o único caminho de UI que
   eu escrevo inteiro.
 - **API da 5.8 que eu não conheço de memória** (ISM, Enhanced Input sem asset,

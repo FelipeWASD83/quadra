@@ -9,3 +9,8 @@ DerivedDataCache/
 
 # Gerado pelo Ferramentas\criar_conteudo.py (preparar.ps1 recria)
 Content/
+
+# Carimbo da compilação, gerado pelo Ferramentas\compilar.ps1 (Smart App Control)
+Source/QuadraSim/Private/QuadraCarimbo.h
+Source/Quadra/QuadraCarimbo.h
+Source/QuadraCarimbo/

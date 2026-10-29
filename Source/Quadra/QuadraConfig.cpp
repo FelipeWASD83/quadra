@@ -1,0 +1,201 @@
+#include "QuadraConfig.h"
+#include "DataReader.h"
+#include "Misc/Paths.h"
+
+const TCHAR* QuadraActionId(EQuadraAction Action)
+{
+	static const TCHAR* Ids[QuadraActionCount] = {
+		TEXT("mover_frente"), TEXT("mover_tras"), TEXT("mover_esquerda"), TEXT("mover_direita"),
+		TEXT("girar_esquerda"), TEXT("girar_direita"), TEXT("aproximar"), TEXT("afastar"),
+		TEXT("girar_com_mouse"), TEXT("confirmar"), TEXT("cancelar"),
+		TEXT("ferramenta_selecionar"), TEXT("ferramenta_estrada"), TEXT("ferramenta_zona"), TEXT("ferramenta_demolir"),
+		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay")
+	};
+	return Ids[static_cast<int32>(Action)];
+}
+
+const TCHAR* QuadraToolId(EQuadraTool Tool)
+{
+	static const TCHAR* Ids[QuadraToolCount] = { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir") };
+	return Ids[static_cast<int32>(Tool)];
+}
+
+namespace
+{
+	void ReadCamera(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraCameraConfig& C)
+	{
+		R.OnlyFields(Root, TEXT(""), { TEXT("pan"), TEXT("rotacao"), TEXT("zoom"), TEXT("lente"), TEXT("inicio") });
+
+		TSharedPtr<FJsonObject> Pan;
+		if (R.Object(Root, TEXT(""), TEXT("pan"), Pan))
+		{
+			R.OnlyFields(Pan, TEXT("pan"), { TEXT("velocidade_por_distancia"), TEXT("borda_px"), TEXT("borda_ativa") });
+			R.Number(Pan, TEXT("pan"), TEXT("velocidade_por_distancia"), 0.05, 10.0, C.PanSpeedPerDistance);
+			R.Integer32(Pan, TEXT("pan"), TEXT("borda_px"), 1, 200, C.EdgePixels);
+			R.Bool(Pan, TEXT("pan"), TEXT("borda_ativa"), C.bEdgeScroll);
+		}
+
+		TSharedPtr<FJsonObject> Rotate;
+		if (R.Object(Root, TEXT(""), TEXT("rotacao"), Rotate))
+		{
+			R.OnlyFields(Rotate, TEXT("rotacao"), { TEXT("graus_por_s_teclado"), TEXT("graus_por_px_mouse") });
+			R.Number(Rotate, TEXT("rotacao"), TEXT("graus_por_s_teclado"), 1.0, 720.0, C.RotateDegPerSecond);
+			R.Number(Rotate, TEXT("rotacao"), TEXT("graus_por_px_mouse"), 0.01, 5.0, C.RotateDegPerPixel);
+		}
+
+		TSharedPtr<FJsonObject> Zoom;
+		if (R.Object(Root, TEXT(""), TEXT("zoom"), Zoom))
+		{
+			R.OnlyFields(Zoom, TEXT("zoom"), { TEXT("distancia_min_m"), TEXT("distancia_max_m"), TEXT("distancia_inicial_m"),
+				TEXT("passo_roda"), TEXT("suavizacao"), TEXT("inclinacao_perto_graus"), TEXT("inclinacao_longe_graus") });
+			R.Number(Zoom, TEXT("zoom"), TEXT("distancia_min_m"), 5.0, 1000.0, C.MinDistanceM);
+			R.Number(Zoom, TEXT("zoom"), TEXT("distancia_max_m"), 50.0, 20000.0, C.MaxDistanceM);
+			R.Number(Zoom, TEXT("zoom"), TEXT("distancia_inicial_m"), 5.0, 20000.0, C.StartDistanceM);
+			R.Number(Zoom, TEXT("zoom"), TEXT("passo_roda"), 0.01, 0.9, C.ZoomStep);
+			R.Number(Zoom, TEXT("zoom"), TEXT("suavizacao"), 0.5, 100.0, C.ZoomSmoothing);
+			R.Number(Zoom, TEXT("zoom"), TEXT("inclinacao_perto_graus"), 5.0, 89.0, C.PitchNearDeg);
+			R.Number(Zoom, TEXT("zoom"), TEXT("inclinacao_longe_graus"), 5.0, 89.0, C.PitchFarDeg);
+			if (C.MinDistanceM >= C.MaxDistanceM)
+			{
+				R.Error(TEXT("zoom"), TEXT("distancia_min_m precisa ser menor que distancia_max_m"));
+			}
+			else if (C.StartDistanceM < C.MinDistanceM || C.StartDistanceM > C.MaxDistanceM)
+			{
+				R.Error(TEXT("zoom.distancia_inicial_m"), TEXT("precisa ficar entre a mínima e a máxima"));
+			}
+		}
+
+		TSharedPtr<FJsonObject> Lens;
+		if (R.Object(Root, TEXT(""), TEXT("lente"), Lens))
+		{
+			R.OnlyFields(Lens, TEXT("lente"), { TEXT("fov_graus") });
+			R.Number(Lens, TEXT("lente"), TEXT("fov_graus"), 20.0, 120.0, C.FovDeg);
+		}
+
+		TSharedPtr<FJsonObject> Start;
+		if (R.Object(Root, TEXT(""), TEXT("inicio"), Start))
+		{
+			R.OnlyFields(Start, TEXT("inicio"), { TEXT("direcao_graus") });
+			R.Number(Start, TEXT("inicio"), TEXT("direcao_graus"), -360.0, 360.0, C.StartYawDeg);
+		}
+	}
+
+	void ReadInput(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraInputConfig& C)
+	{
+		R.OnlyFields(Root, TEXT(""), { TEXT("acoes") });
+		TSharedPtr<FJsonObject> Actions;
+		if (!R.Object(Root, TEXT(""), TEXT("acoes"), Actions))
+		{
+			return;
+		}
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Actions->Values)
+		{
+			bool bKnown = false;
+			for (int32 i = 0; i < QuadraActionCount; ++i)
+			{
+				bKnown |= Pair.Key == QuadraActionId(static_cast<EQuadraAction>(i));
+			}
+			if (!bKnown)
+			{
+				R.Error(FDataReader::Join(TEXT("acoes"), *Pair.Key), TEXT("ação desconhecida"));
+			}
+		}
+		for (int32 i = 0; i < QuadraActionCount; ++i)
+		{
+			const TCHAR* Id = QuadraActionId(static_cast<EQuadraAction>(i));
+			TArray<FString> Names;
+			if (!R.StringList(Actions, TEXT("acoes"), Id, 1, Names))
+			{
+				continue;
+			}
+			for (int32 k = 0; k < Names.Num(); ++k)
+			{
+				const FKey Key{ FName(*Names[k]) };
+				if (!Key.IsValid())
+				{
+					R.Error(FDataReader::Index(FDataReader::Join(TEXT("acoes"), Id), k), FString::Printf(TEXT("tecla \"%s\" não existe na Unreal"), *Names[k]));
+					continue;
+				}
+				C.Keys[i].Add(Key);
+			}
+		}
+	}
+
+	void ReadVisual(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraVisualConfig& C)
+	{
+		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("luz"), TEXT("cursor"), TEXT("hud") });
+
+		TSharedPtr<FJsonObject> Ground;
+		if (R.Object(Root, TEXT(""), TEXT("chao"), Ground))
+		{
+			R.OnlyFields(Ground, TEXT("chao"), { TEXT("cor"), TEXT("cor_linha"), TEXT("cor_linha_forte"), TEXT("cor_fora_do_mapa"),
+				TEXT("celulas_por_linha_forte"), TEXT("espessura_linha_px") });
+			R.Color(Ground, TEXT("chao"), TEXT("cor"), C.Ground);
+			R.Color(Ground, TEXT("chao"), TEXT("cor_linha"), C.GridLine);
+			R.Color(Ground, TEXT("chao"), TEXT("cor_linha_forte"), C.GridLineMajor);
+			R.Color(Ground, TEXT("chao"), TEXT("cor_fora_do_mapa"), C.OutsideMap);
+			R.Integer32(Ground, TEXT("chao"), TEXT("celulas_por_linha_forte"), 2, 64, C.CellsPerMajorLine);
+			R.Number(Ground, TEXT("chao"), TEXT("espessura_linha_px"), 0.25, 8.0, C.GridLinePixels);
+		}
+
+		TSharedPtr<FJsonObject> Light;
+		if (R.Object(Root, TEXT(""), TEXT("luz"), Light))
+		{
+			R.OnlyFields(Light, TEXT("luz"), { TEXT("sol_lux"), TEXT("sol_inclinacao_graus"), TEXT("sol_direcao_graus"), TEXT("ceu_intensidade") });
+			R.Number(Light, TEXT("luz"), TEXT("sol_lux"), 0.0, 150000.0, C.SunLux);
+			R.Number(Light, TEXT("luz"), TEXT("sol_inclinacao_graus"), -90.0, 0.0, C.SunPitchDeg);
+			R.Number(Light, TEXT("luz"), TEXT("sol_direcao_graus"), -360.0, 360.0, C.SunYawDeg);
+			R.Number(Light, TEXT("luz"), TEXT("ceu_intensidade"), 0.0, 20.0, C.SkyIntensity);
+		}
+
+		TSharedPtr<FJsonObject> Cursor;
+		if (R.Object(Root, TEXT(""), TEXT("cursor"), Cursor))
+		{
+			R.OnlyFields(Cursor, TEXT("cursor"), { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("altura_m") });
+			for (int32 i = 0; i < QuadraToolCount; ++i)
+			{
+				R.Color(Cursor, TEXT("cursor"), QuadraToolId(static_cast<EQuadraTool>(i)), C.CursorColors[i]);
+			}
+			R.Number(Cursor, TEXT("cursor"), TEXT("altura_m"), 0.01, 10.0, C.CursorHeightM);
+		}
+
+		TSharedPtr<FJsonObject> Hud;
+		if (R.Object(Root, TEXT(""), TEXT("hud"), Hud))
+		{
+			R.OnlyFields(Hud, TEXT("hud"), { TEXT("fundo"), TEXT("fundo_botao"), TEXT("texto"), TEXT("texto_fraco"), TEXT("destaque"), TEXT("erro"), TEXT("tamanho_fonte") });
+			R.Color(Hud, TEXT("hud"), TEXT("fundo"), C.HudBackground);
+			R.Color(Hud, TEXT("hud"), TEXT("fundo_botao"), C.HudButton);
+			R.Color(Hud, TEXT("hud"), TEXT("texto"), C.HudText);
+			R.Color(Hud, TEXT("hud"), TEXT("texto_fraco"), C.HudDim);
+			R.Color(Hud, TEXT("hud"), TEXT("destaque"), C.HudHighlight);
+			R.Color(Hud, TEXT("hud"), TEXT("erro"), C.HudError);
+			R.Integer32(Hud, TEXT("hud"), TEXT("tamanho_fonte"), 8, 48, C.HudFontSize);
+		}
+	}
+
+	template <typename TConfig, typename TReadFn>
+	void ReadFile(const FString& Directory, const TCHAR* FileName, TConfig& Out, TArray<FString>& Errors, TReadFn Read)
+	{
+		FDataReader R(FileName, Errors);
+		const TSharedPtr<FJsonObject> Root = R.ParseFile(FPaths::Combine(Directory, FileName));
+		if (Root.IsValid())
+		{
+			Read(R, Root, Out);
+		}
+	}
+}
+
+bool FQuadraPresentationConfig::LoadFromDirectory(const FString& Directory, FQuadraPresentationConfig& Out, TArray<FString>& OutErrors)
+{
+	const int32 ErrorsBefore = OutErrors.Num();
+	FQuadraPresentationConfig Loaded;
+	ReadFile(Directory, TEXT("camera.json"), Loaded.Camera, OutErrors, &ReadCamera);
+	ReadFile(Directory, TEXT("controles.json"), Loaded.Input, OutErrors, &ReadInput);
+	ReadFile(Directory, TEXT("visual.json"), Loaded.Visual, OutErrors, &ReadVisual);
+	if (OutErrors.Num() > ErrorsBefore)
+	{
+		return false;
+	}
+	Out = MoveTemp(Loaded);
+	return true;
+}

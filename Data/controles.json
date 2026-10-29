@@ -1,0 +1,23 @@
+{
+	"acoes": {
+		"mover_frente": ["W", "Up"],
+		"mover_tras": ["S", "Down"],
+		"mover_esquerda": ["A", "Left"],
+		"mover_direita": ["D", "Right"],
+		"girar_esquerda": ["Q"],
+		"girar_direita": ["E"],
+		"aproximar": ["MouseScrollUp"],
+		"afastar": ["MouseScrollDown"],
+		"girar_com_mouse": ["MiddleMouseButton"],
+		"confirmar": ["LeftMouseButton"],
+		"cancelar": ["RightMouseButton", "Escape"],
+		"ferramenta_selecionar": ["One"],
+		"ferramenta_estrada": ["Two"],
+		"ferramenta_zona": ["Three"],
+		"ferramenta_demolir": ["Four"],
+		"pausar": ["SpaceBar"],
+		"acelerar": ["Equals", "Add"],
+		"desacelerar": ["Hyphen", "Subtract"],
+		"overlay": ["F3"]
+	}
+}

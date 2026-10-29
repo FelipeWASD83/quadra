@@ -1,0 +1,113 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "InputCoreTypes.h"
+
+/** Ações de entrada; as teclas de cada uma vêm do Data/controles.json. */
+enum class EQuadraAction : uint8
+{
+	MoveForward,
+	MoveBack,
+	MoveLeft,
+	MoveRight,
+	RotateLeft,
+	RotateRight,
+	ZoomIn,
+	ZoomOut,
+	MouseRotate,
+	Confirm,
+	Cancel,
+	ToolSelect,
+	ToolRoad,
+	ToolZone,
+	ToolDemolish,
+	TogglePause,
+	SpeedUp,
+	SpeedDown,
+	ToggleOverlay,
+	Count
+};
+
+/** Ferramentas do jogador. A ordem é a da barra do HUD. */
+enum class EQuadraTool : uint8
+{
+	Select,
+	Road,
+	Zone,
+	Demolish,
+	Count
+};
+
+/** Conversão de metros (simulação e JSON) para unidades da Unreal (cm). */
+constexpr double QuadraUnitsPerMeter = 100.0;
+
+constexpr int32 QuadraActionCount = static_cast<int32>(EQuadraAction::Count);
+constexpr int32 QuadraToolCount = static_cast<int32>(EQuadraTool::Count);
+
+/** Nome da ação no controles.json. */
+const TCHAR* QuadraActionId(EQuadraAction Action);
+/** Nome da ferramenta nos JSON ("estrada", "zona"...). */
+const TCHAR* QuadraToolId(EQuadraTool Tool);
+
+/** Data/camera.json */
+struct FQuadraCameraConfig
+{
+	double PanSpeedPerDistance = 1.0;
+	int32 EdgePixels = 10;
+	bool bEdgeScroll = true;
+	double RotateDegPerSecond = 90.0;
+	double RotateDegPerPixel = 0.3;
+	double MinDistanceM = 30.0;
+	double MaxDistanceM = 3500.0;
+	double StartDistanceM = 450.0;
+	double ZoomStep = 0.15;
+	double ZoomSmoothing = 12.0;
+	double PitchNearDeg = 28.0;
+	double PitchFarDeg = 72.0;
+	double FovDeg = 60.0;
+	double StartYawDeg = 45.0;
+};
+
+/** Data/controles.json */
+struct FQuadraInputConfig
+{
+	TArray<FKey> Keys[QuadraActionCount];
+};
+
+/** Data/visual.json */
+struct FQuadraVisualConfig
+{
+	FLinearColor Ground;
+	FLinearColor GridLine;
+	FLinearColor GridLineMajor;
+	FLinearColor OutsideMap;
+	int32 CellsPerMajorLine = 8;
+	double GridLinePixels = 1.2;
+
+	double SunLux = 8.0;
+	double SunPitchDeg = -52.0;
+	double SunYawDeg = 35.0;
+	double SkyIntensity = 1.0;
+
+	FLinearColor CursorColors[QuadraToolCount];
+	double CursorHeightM = 0.4;
+
+	FLinearColor HudBackground;
+	FLinearColor HudButton;
+	FLinearColor HudText;
+	FLinearColor HudDim;
+	FLinearColor HudHighlight;
+	FLinearColor HudError;
+	int32 HudFontSize = 15;
+};
+
+/** Os JSON da apresentação (câmera, teclas, cores). A simulação não lê nenhum deles. */
+struct FQuadraPresentationConfig
+{
+	FQuadraCameraConfig Camera;
+	FQuadraInputConfig Input;
+	FQuadraVisualConfig Visual;
+
+	/** Com qualquer erro devolve false e Out fica como estava. */
+	static bool LoadFromDirectory(const FString& Directory, FQuadraPresentationConfig& Out, TArray<FString>& OutErrors);
+};

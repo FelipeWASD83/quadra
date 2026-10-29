@@ -1,0 +1,152 @@
+#include "CitySimulation.h"
+#include "CitySave.h"
+#include "QuadraSimLog.h"
+#include "Dom/JsonObject.h"
+
+namespace
+{
+	constexpr int32 RecentCommandLimit = 8;
+}
+
+void FCitySimulation::StartNew(const FCityData& InData)
+{
+	Data = InData;
+	Clock.Configure(Data.General);
+	Clock.ResetProgress();
+	Money = Data.General.StartMoney;
+	Random.Initialize(Data.General.Seed);
+	Pending.Reset();
+	AppliedCount = 0;
+	RejectedCount = 0;
+	RecentCommands.Reset();
+	UE_LOG(LogCity, Log, TEXT("Partida nova: %s, dinheiro %lld, semente %d"), *Clock.GetDate().ToString(TEXT("%d/%m/%Y")), Money, Data.General.Seed);
+}
+
+void FCitySimulation::ReplaceData(const FCityData& InData)
+{
+	Data = InData;
+	Clock.Configure(Data.General);
+}
+
+int32 FCitySimulation::Advance(double RealSeconds)
+{
+	// Entre quadros é sempre fronteira de passo, inclusive pausado: dá para construir com o jogo parado.
+	ApplyPendingCommands();
+	const int32 Steps = Clock.ConsumeRealTime(RealSeconds);
+	for (int32 i = 0; i < Steps; ++i)
+	{
+		Step();
+	}
+	return Steps;
+}
+
+void FCitySimulation::Step()
+{
+	if (Clock.CompleteStep())
+	{
+		UE_LOG(LogCity, Verbose, TEXT("Dia %lld (%s)"), Clock.GetDayIndex(), *Clock.GetDate().ToString(TEXT("%d/%m/%Y")));
+	}
+}
+
+void FCitySimulation::Enqueue(TUniquePtr<FCityCommand> Command)
+{
+	if (Command.IsValid())
+	{
+		Pending.Add(MoveTemp(Command));
+	}
+}
+
+FCommandResult FCitySimulation::Preview(const FCityCommand& Command) const
+{
+	FCommandResult Result = Command.Validate(*this);
+	if (Result.bOk && Result.Cost > 0 && Result.Cost > Money)
+	{
+		return FCommandResult::Fail(FString::Printf(TEXT("dinheiro insuficiente (custa %lld, caixa %lld)"), Result.Cost, Money));
+	}
+	return Result;
+}
+
+void FCitySimulation::ApplyPendingCommands()
+{
+	if (Pending.Num() == 0)
+	{
+		return;
+	}
+	// Um comando pode enfileirar outro; o novo fica para a próxima fronteira.
+	TArray<TUniquePtr<FCityCommand>> Batch = MoveTemp(Pending);
+	Pending.Reset();
+	for (const TUniquePtr<FCityCommand>& Command : Batch)
+	{
+		const FCommandResult Result = Preview(*Command);
+		if (!Result.bOk)
+		{
+			++RejectedCount;
+			LogCommand(false, FString::Printf(TEXT("%s: recusado, %s"), *Command->Describe(), *Result.Reason));
+			continue;
+		}
+		Money -= Result.Cost;
+		Command->Apply(*this);
+		++AppliedCount;
+		LogCommand(true, Result.Cost > 0
+			? FString::Printf(TEXT("%s: feito, custou %lld"), *Command->Describe(), Result.Cost)
+			: FString::Printf(TEXT("%s: feito"), *Command->Describe()));
+	}
+}
+
+void FCitySimulation::LogCommand(bool bOk, const FString& Text)
+{
+	if (bOk)
+	{
+		UE_LOG(LogCity, Log, TEXT("Comando no passo %lld: %s"), Clock.GetStepIndex(), *Text);
+	}
+	else
+	{
+		UE_LOG(LogCity, Warning, TEXT("Comando no passo %lld: %s"), Clock.GetStepIndex(), *Text);
+	}
+	if (RecentCommands.Num() >= RecentCommandLimit)
+	{
+		RecentCommands.RemoveAt(0);
+	}
+	RecentCommands.Add({ Clock.GetStepIndex(), bOk, Text });
+}
+
+void FCitySimulation::AddMoney(int64 Amount)
+{
+	constexpr int64 Limit = 1000000000000000LL;
+	Money = FMath::Clamp(Money + Amount, -Limit, Limit);
+}
+
+TSharedRef<FJsonObject> FCitySimulation::DumpState() const
+{
+	TSharedRef<FJsonObject> State = MakeShared<FJsonObject>();
+	State->SetNumberField(TEXT("passo"), static_cast<double>(Clock.GetStepIndex()));
+	State->SetNumberField(TEXT("dia"), static_cast<double>(Clock.GetDayIndex()));
+	State->SetNumberField(TEXT("passo_no_dia"), Clock.GetStepInDay());
+	State->SetStringField(TEXT("data"), Clock.GetDate().ToString(TEXT("%Y-%m-%d")));
+	State->SetStringField(TEXT("velocidade"), Clock.GetSpeedCount() > 0 ? Clock.GetSpeed(Clock.GetSpeedIndex()).Id : FString());
+	State->SetBoolField(TEXT("atrasada"), Clock.IsLagging());
+	State->SetNumberField(TEXT("passos_descartados"), static_cast<double>(Clock.GetDroppedStepsTotal()));
+	State->SetNumberField(TEXT("dinheiro"), static_cast<double>(Money));
+	State->SetNumberField(TEXT("populacao"), static_cast<double>(GetPopulation()));
+	State->SetNumberField(TEXT("semente_atual"), Random.GetCurrentSeed());
+	State->SetNumberField(TEXT("comandos_pendentes"), Pending.Num());
+	State->SetNumberField(TEXT("comandos_aplicados"), static_cast<double>(AppliedCount));
+	State->SetNumberField(TEXT("comandos_recusados"), static_cast<double>(RejectedCount));
+	State->SetStringField(TEXT("hash"), FString::Printf(TEXT("%08x"), ComputeStateHash()));
+	return State;
+}
+
+uint32 FCitySimulation::ComputeStateHash() const
+{
+	return QuadraSave::HashState(*this);
+}
+
+void FCitySimulation::RestoreEconomy(int64 InMoney)
+{
+	Money = InMoney;
+}
+
+void FCitySimulation::RestoreRandom(int32 InSeed)
+{
+	Random.Initialize(InSeed);
+}

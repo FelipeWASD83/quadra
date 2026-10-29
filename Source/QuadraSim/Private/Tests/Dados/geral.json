@@ -1,0 +1,24 @@
+{
+	"mapa": {
+		"tamanho_celula_m": 8,
+		"celulas_por_lado": 100
+	},
+	"tempo": {
+		"passo_s": 0.05,
+		"passos_por_dia": 10,
+		"max_passos_por_quadro": 8,
+		"data_inicial": { "ano": 2031, "mes": 1, "dia": 30 },
+		"velocidades": [
+			{ "id": "pausa", "multiplicador": 0 },
+			{ "id": "1x", "multiplicador": 1 },
+			{ "id": "2x", "multiplicador": 2 },
+			{ "id": "4x", "multiplicador": 4 }
+		],
+		"velocidade_inicial": "1x"
+	},
+	"partida": {
+		"dinheiro_inicial": 1000,
+		"moeda": "$",
+		"semente": 42
+	}
+}
