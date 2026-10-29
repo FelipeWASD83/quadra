@@ -2,6 +2,8 @@
 #include "CitySimulation.h"
 #include "QuadraSimLog.h"
 
+#define LOCTEXT_NAMESPACE "Quadra.Zonas"
+
 namespace
 {
 	/** Célula de prédio público não recebe zona: o pincel passa por cima sem mexer. */
@@ -34,11 +36,11 @@ FCommandResult FCmdPaintZone::Validate(const FCitySimulation& Sim) const
 {
 	if (Zone != INDEX_NONE && !Sim.GetData().Zones.Types.IsValidIndex(Zone))
 	{
-		return FCommandResult::Fail(TEXT("zona desconhecida"));
+		return FCommandResult::Fail(LOCTEXT("ZonaDesconhecida", "zona desconhecida"));
 	}
 	if (CountChanges(Sim, Area, Zone) == 0)
 	{
-		return FCommandResult::Fail(Zone == INDEX_NONE ? TEXT("nada para apagar aqui") : TEXT("nenhuma célula para zonear aqui"));
+		return FCommandResult::Fail(Zone == INDEX_NONE ? LOCTEXT("NadaApagar", "nada para apagar aqui") : LOCTEXT("NadaZonear", "nenhuma célula para zonear aqui"));
 	}
 	return FCommandResult::Ok();
 }
@@ -73,11 +75,11 @@ FCommandResult FCmdGrowBuildings::Validate(const FCitySimulation& Sim) const
 {
 	if (Count <= 0)
 	{
-		return FCommandResult::Fail(TEXT("quantidade precisa ser maior que zero"));
+		return FCommandResult::Fail(LOCTEXT("QuantidadeZero", "quantidade precisa ser maior que zero"));
 	}
 	if (Zone != INDEX_NONE && !Sim.GetData().Zones.Types.IsValidIndex(Zone))
 	{
-		return FCommandResult::Fail(TEXT("zona desconhecida"));
+		return FCommandResult::Fail(LOCTEXT("ZonaDesconhecida", "zona desconhecida"));
 	}
 	return FCommandResult::Ok();
 }
@@ -94,3 +96,5 @@ void FCmdGrowBuildings::Apply(FCitySimulation& Sim) const
 	}
 	UE_LOG(LogZoning, Log, TEXT("Crescimento forçado: %d prédio(s)"), Placed);
 }
+
+#undef LOCTEXT_NAMESPACE

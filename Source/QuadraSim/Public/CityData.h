@@ -154,7 +154,7 @@ inline bool IsUtility(EServiceKind Kind) { return Kind == EServiceKind::Power ||
 /** Id do serviço nos JSON e nos comandos (energia, agua, policia...). */
 QUADRASIM_API const TCHAR* ServiceKindId(EServiceKind Kind);
 /** Nome para a tela. */
-QUADRASIM_API const TCHAR* ServiceKindName(EServiceKind Kind);
+QUADRASIM_API FText ServiceKindName(EServiceKind Kind);
 /** INDEX_NONE se o id não é de serviço nenhum. */
 QUADRASIM_API int32 FindServiceKind(const FString& Id);
 

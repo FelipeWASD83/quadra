@@ -42,10 +42,10 @@ public:
 
 	const FQuadraGraphicsSettings& GetSettings() const { return Settings; }
 
-	FString GetLabel(EQuadraGraphicsOption Option) const;
-	FString GetValue(EQuadraGraphicsOption Option) const;
+	FText GetLabel(EQuadraGraphicsOption Option) const;
+	FText GetValue(EQuadraGraphicsOption Option) const;
 	/** Por que a opção não muda nesta máquina; vazio se muda. */
-	FString GetBlockedReason(EQuadraGraphicsOption Option) const;
+	FText GetBlockedReason(EQuadraGraphicsOption Option) const;
 	void Step(EQuadraGraphicsOption Option, int32 Delta);
 	/** Volta ao padrão do graficos.json (menu Configurações). */
 	void ResetToDefaults();
@@ -80,7 +80,7 @@ private:
 	bool bDLSSSupported = false;
 	bool bReflexSupported = false;
 	bool FrameGenSupported[static_cast<int32>(EQuadraFrameGen::Count)] = {};
-	FString DLSSReason;
-	FString FrameGenReason;
-	FString ReflexReason;
+	FText DLSSReason;
+	FText FrameGenReason;
+	FText ReflexReason;
 };

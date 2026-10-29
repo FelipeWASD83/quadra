@@ -36,7 +36,7 @@ struct FQuadraSaveInfo
 	FString Slot;
 	FDateTime Modified;
 	FString GameVersion;
-	FString CityDate;
+	FText CityDate;
 	int64 Money = 0;
 	bool bReadable = true;
 };
@@ -73,8 +73,8 @@ public:
 	void TogglePause();
 	void ChangeSpeed(int32 Delta);
 
-	bool SaveGame(const FString& Slot, FString& OutMessage);
-	bool LoadGame(const FString& Slot, FString& OutMessage);
+	bool SaveGame(const FString& Slot, FText& OutMessage);
+	bool LoadGame(const FString& Slot, FText& OutMessage);
 	/** Relê todos os JSON. Com erro, nada muda e a mensagem diz o quê. */
 	bool ReloadData(FString& OutMessage);
 	/** Estado em JSON; com bToFile grava em Saved/QuadraDebug e devolve o caminho. */
@@ -131,13 +131,23 @@ public:
 	void NewGame();
 	/** Botões dos menus: fecham o menu quando dá certo e a partida segue na velocidade de antes. */
 	void StartNewFromMenu();
-	bool LoadFromMenu(const FString& Slot, FString& OutMessage);
+	bool LoadFromMenu(const FString& Slot, FText& OutMessage);
 	/** Grava a velocidade de antes do menu, não a pausa que o menu pôs. */
-	bool SaveFromMenu(const FString& Slot, FString& OutMessage);
+	bool SaveFromMenu(const FString& Slot, FText& OutMessage);
 	/** Já houve partida nesta sessão (o menu principal mostra "Continuar"). */
 	bool HasSessionStarted() const { return bSessionStarted; }
 	TArray<FQuadraSaveInfo> ListSaves() const;
-	bool DeleteSave(const FString& Slot, FString& OutMessage);
+	bool DeleteSave(const FString& Slot, FText& OutMessage);
+
+	/** Aplica o idioma das configurações (ou o do Windows) e refaz HUD e menus. */
+	void ApplyLanguage();
+	/** Roteiro de teste: troca o idioma sem gravar nada. */
+	void SetLanguageForTest(const FString& Culture);
+	/** Dispara depois de trocar o idioma: HUD e menus se refazem com os textos novos. */
+	FSimpleMulticastDelegate OnLanguageChanged;
+	/** A aba aberta das configurações sobrevive a refazer os menus (trocar idioma refaz tudo). */
+	int32 GetSettingsTab() const { return SettingsTab; }
+	void SetSettingsTab(int32 Tab) { SettingsTab = Tab; }
 
 	void RegisterAudio(AQuadraAudio* InAudio);
 	AQuadraAudio* GetAudio() const;
@@ -165,6 +175,8 @@ private:
 	EQuadraMenu MenuReturn = EQuadraMenu::None;
 	int32 SpeedBeforeMenu = INDEX_NONE;
 	bool bSessionStarted = false;
+	int32 SettingsTab = 0;
+	FString AppliedCulture;
 	TWeakObjectPtr<AQuadraAudio> Audio;
 
 	int32 LastRunningSpeed = INDEX_NONE;

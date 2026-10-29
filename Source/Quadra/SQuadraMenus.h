@@ -11,18 +11,19 @@ class SVerticalBox;
 /** Abas da tela de configurações, na ordem dos botões. */
 enum class EQuadraSettingsTab : uint8
 {
-	Graphics,
+	Video,
 	Audio,
+	Language,
 	Camera,
-	Keys,
+	Controls,
 	Count
 };
 
 /**
- * Menu principal, pausa, configurações (gráficos, áudio, câmera, teclas),
- * carregar e salvar. O estado (qual tela está aberta) mora no subsistema; aqui
- * só se desenha e se repassa o clique. Com menu aberto o tempo para e as
- * ferramentas não respondem (o controle confere).
+ * Menu principal, pausa, configurações (vídeo, áudio, idioma, câmera,
+ * controles), carregar e salvar. O estado (qual tela está aberta, qual aba)
+ * mora no subsistema; aqui só se desenha e se repassa o clique. Com menu
+ * aberto o tempo para e as ferramentas não respondem (o controle confere).
  */
 class SQuadraMenus : public SCompoundWidget
 {
@@ -41,7 +42,8 @@ public:
 	virtual FReply OnMouseWheel(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 
 	/** Para o roteiro de teste: abre uma aba e diz quantas linhas a lista de saves tem. */
-	void SetTab(EQuadraSettingsTab InTab) { Tab = InTab; }
+	void SetTab(EQuadraSettingsTab InTab);
+	EQuadraSettingsTab GetTab() const;
 	int32 GetSaveRows() const { return SaveRows; }
 	/** Para o roteiro de teste: começa a trocar a tecla de uma ação e recebe a tecla como se fosse apertada. */
 	void SimulateRebind(EQuadraAction Action, const FKey& Key);
@@ -53,20 +55,21 @@ private:
 	TSharedRef<SWidget> MakeLoad();
 	TSharedRef<SWidget> MakeSave();
 	TSharedRef<SWidget> MakeAudioTab();
+	TSharedRef<SWidget> MakeLanguageTab();
 	TSharedRef<SWidget> MakeCameraTab();
 	TSharedRef<SWidget> MakeKeysTab();
 	/** Coluna de botões grandes do menu principal e da pausa. */
-	TSharedRef<SWidget> MenuButton(const FString& Label, TFunction<void()> OnClick, bool bPrimary, const FString& ConfirmId = FString());
+	TSharedRef<SWidget> MenuButton(const FText& Label, TFunction<void()> OnClick, bool bPrimary, const FString& ConfirmId = FString());
 	TSharedRef<SWidget> MessageLine();
 	TSharedRef<SWidget> Footer(TFunction<void()> OnReset);
 
 	void RefreshSaves();
-	void ShowMessage(const FString& Text, bool bOk);
+	void ShowMessage(const FText& Text, bool bOk);
 	void ChangeSettings(TFunction<void(FQuadraUserSettings&)> Edit);
 	void StartCapture(EQuadraAction Action);
 	void FinishCapture(const FKey& Key);
 	void CancelCapture();
-	FString KeysText(EQuadraAction Action) const;
+	FText KeysText(EQuadraAction Action) const;
 	/** Botão com confirmação: o primeiro clique arma, o segundo faz. */
 	bool Confirm(const FString& Id);
 	void DoSave();
@@ -81,11 +84,10 @@ private:
 	TSharedPtr<class SScrollBox> KeysScroll;
 
 	EQuadraMenu LastMenu = EQuadraMenu::None;
-	EQuadraSettingsTab Tab = EQuadraSettingsTab::Graphics;
 	EQuadraAction Capturing = EQuadraAction::Count;
 	int32 SaveRows = 0;
 
-	FString Message;
+	FText Message;
 	bool bMessageOk = true;
 	double MessageUntil = 0.0;
 	FString ArmedConfirm;

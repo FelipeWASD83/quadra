@@ -445,83 +445,79 @@ passando, fotos escondidas em 3440 x 1440 e 1080 x 1920.
 
 ## M6: Localização e interface
 
-Localização vem antes da interface nova para não escrever texto duas vezes.
+Feito em 29/10/2026 (versão 1.9.0). Ele aprovou o plano novo ("Aprovado, vai
+M6") e depois mandou seguir sem parar ("depois disso já faz todo o resto, vou
+ficar fora do PC"): o roteiro manual deste marco fica para quando ele voltar.
+146 testes de automação passando, compilação limpa sem warning, fotos
+escondidas dos 10 idiomas em 3440 x 1440 e 1080 x 1920.
 
 **Localização**
 
-- [ ] Todo texto que aparece na tela vira `FText` (`LOCTEXT`/`NSLOCTEXT`):
-      HUD, menus, ferramentas, mensagens da simulação (motivo de recusa,
-      aviso de marco). A simulação fica sem `Engine`: `FText` mora no `Core`.
-      *Nada existe: hoje são `FString` em todo lugar.*
-- [ ] Textos dos JSON (nome de zona, de prédio, de marco, de serviço): o JSON
-      continua sendo a fonte em pt-BR, e um script gera deles uma tabela de
-      textos (CSV) que o jogo lê com `LOCTABLE_FROMFILE_GAME`; a coleta da
-      Unreal pega essa tabela junto com o código. Campo de texto novo num JSON
-      entra na tabela sem mexer em C++.
-- [ ] Pipeline da Unreal por linha de comando (`Ferramentas\localizar.ps1`):
-      coleta (GatherText) → `.po` por idioma → compila os `.locres`.
-- [ ] Idiomas: pt-BR (base), inglês, espanhol, francês, alemão, italiano,
-      japonês, coreano, chinês simplificado e russo. Tradução minha, nos
-      `.po`, com um comentário em cada arquivo dizendo que não foi revisada
-      por nativo.
-- [x] Fontes: as da engine cobrem tudo, conferido no `cmap` de cada arquivo
-      em 29/10/2026. Roboto e DroidSansMono cobrem latim e cirílico; o
-      DroidSansFallback, que a fonte padrão da Unreal já usa como reserva,
-      cobre japonês, coreano e chinês. Nada a baixar. Limite conhecido: o
-      fallback só tem um peso (negrito em CJK sai regular) e o kanji usa o
-      desenho chinês da unificação Han; vai para o `ASSETS.md` como abaixo
-      do ideal.
-- [ ] Teste de cada idioma na tela: roteiro `-QuadraTeste=idiomas` fotografa
-      HUD, menus e configurações nos 10 idiomas, nas duas resoluções, e um
-      teste confere que nenhum texto passa da largura do botão ou do painel
-      (alemão e russo são os longos) e que todo caractere tem glifo.
+- [x] Todo texto da tela é `FText` (`LOCTEXT`/`NSLOCTEXT`): HUD, menus,
+      ferramentas, motivos de recusa da simulação, erros de save, nomes de
+      tecla. A simulação continua sem `Engine` (`QuadraText` no `QuadraSim`).
+      Ficam em pt-BR, de propósito, as ferramentas de quem desenvolve: painel
+      F3, console, log e o detalhe da lista de erros de dados.
+- [x] Textos dos JSON: `Ferramentas/textos_dos_dados.py` gera
+      `Content/Localization/QuadraDados.csv` (47 nomes) e o jogo registra com
+      `LOCTABLE_FROMFILE_GAME`. Nome mudado no JSON depois da última geração
+      aparece como está escrito (nunca o nome velho traduzido).
+- [x] Pipeline: `Ferramentas\localizar.ps1` (coleta, importa os `.po` de
+      `Localizacao/`, compila os `.locres`, exporta as chaves novas de volta,
+      marca cada `.po` como não revisado e roda o conferidor). O
+      `preparar.ps1` chama.
+- [x] 10 idiomas, 365 textos cada (352 distintos), tradução minha marcada no
+      topo de cada `.po` e na aba Idioma.
+- [x] Fontes: as da engine, sem baixar nada (conferido no `cmap`).
+- [x] Teste de cada idioma: roteiro `-QuadraTeste=idiomas` fotografa HUD
+      (orçamento e submenu abertos), controles, vídeo e pausa nos 10 idiomas
+      e varre a árvore de widgets procurando texto mais largo que o espaço
+      dele; `Ferramentas/conferir_traducoes.py` confere tradução vazia,
+      marcador `{0}` perdido, glifo que nenhuma fonte tem e `FText::FromString`
+      na interface. Achou e corrigiu: botões de categoria e janela de
+      orçamento com largura fixa ("Zoneamento" em pt-BR, palavras longas em
+      russo, "Schließen" no monitor em pé).
 
 **Interface por menus**
 
-- [ ] Barra de categorias embaixo (Estradas, Zoneamento, Serviços,
-      Utilidades; Terreno e Transporte externo aparecem quando os marcos deles
-      existirem), cada uma abrindo um submenu com os tipos (rua, avenida;
-      residencial, comercial, industrial; usina, estação...). Selecionar e
-      Demolir ficam como botões fixos ao lado. *Em parte: hoje são cinco
-      ferramentas fixas no código e o tipo troca na tecla R.*
-- [ ] Categorias e itens vêm de `Data/menus.json` (categoria, ícone,
-      ferramenta, tipo, ordem), não do HUD: marco futuro acrescenta item sem
-      mexer na interface. Ver a decisão sobre DataAsset no `DESIGN.md`
-      seção 15.
-- [ ] Atalhos continuam (1 a 5, R, C), mas tudo dá para fazer pelo mouse.
-- [ ] Item bloqueado aparece apagado, com o requisito escrito ("libera com
-      Povoado, 300 habitantes"). *Em parte: hoje o bloqueado some da
-      ferramenta.*
-- [ ] Ícones gerados por código: SVG escrito por um script Python e
-      rasterizado em PNG pelo Edge sem janela (o mesmo caminho dos ícones de
-      atalho da pasta), importado como textura pelo `criar_conteudo.py`. Um
-      desenho por item, com a mesma grossura de traço e a cor do papel da
-      prancheta.
-- [ ] Orçamento como janela própria, separada dos menus de construção, com
-      abas Resumo, Impostos e Políticas (Políticas aparece com "chega no M9").
-      *Em parte: hoje é um painel na tecla B com o imposto de cada zona.*
-- [x] Menu principal: novo jogo, carregar, configurações, sair. *Já existe
-      (1.8.0); muda só o texto para FText.*
-- [x] Pausa no Esc pausando a simulação: continuar, salvar, carregar,
-      configurações, sair para o menu, sair do jogo. *Já existe (1.8.0).*
-- [ ] Configurações:
-      - vídeo: resolução, modo de janela, qualidade, upscaler. *Já existe.*
-      - áudio: geral, música, efeitos, ambiente. *Em parte: falta o grupo
-        música; o grupo "interface" que já existe continua.*
-      - idioma. *Não existe; troca na hora, sem reiniciar, e fica gravado.*
-      - controles. *Já existe (troca de tecla e restaurar).*
-- [ ] Câmera com inclinação própria: arrastar com o botão do meio na
-      vertical (e duas teclas no `controles.json`) inclina de uns 15° acima
-      do horizonte até quase de cima; o zoom deixa de mandar na inclinação.
-      Com colisão: a câmera nunca desce abaixo do chão mais uma folga, olhando
-      a altura do terreno embaixo e entre ela e o pivô (no plano de hoje é o
-      chão; no M7 passa a ser o relevo). *Em parte: hoje a inclinação vem do
-      zoom, de 28° perto a 72° longe.*
+- [x] Barra de construção embaixo: Selecionar e Demolir fixos, depois as
+      categorias do `Data/menus.json` (Estradas, Zoneamento, Utilidades,
+      Serviços), cada uma com o submenu dos tipos (ícone, nome, custo).
+      Terreno e Transporte externo entram no JSON nos marcos deles.
+- [x] Item bloqueado aparece apagado com o marco e a população que libera.
+- [x] Ícones desenhados por código (`Ferramentas/desenhar_icones_jogo.py`,
+      Pillow, traço único), lidos do disco como textura em tempo de jogo.
+- [x] Atalhos continuam (1 a 5, R, C) e nada depende deles.
+- [x] Orçamento em janela própria com abas Resumo, Impostos e Políticas
+      (Políticas avisa que chega depois).
+- [x] Menu principal e pausa (do antigo M7), agora traduzidos.
+- [x] Configurações em abas: Vídeo (resolução, janela, qualidade, upscaler),
+      Áudio (geral, música, efeitos, ambiente, interface), Idioma (o do
+      Windows ou um dos dez, cada um escrito na própria língua, troca na hora),
+      Câmera, Controles.
+- [x] Câmera com inclinação própria de 12° a 88° (botão do meio na vertical,
+      Page Up e Page Down), o zoom não mexe mais nela, e colisão com o chão
+      (plano por enquanto; o M7 liga ao relevo).
 
-**Testes:** todo texto da tela tem chave (teste que varre o HUD e os menus e
-recusa texto sem namespace de localização); troca de idioma em tempo de jogo;
-menu montado do `menus.json`, item bloqueado com requisito; câmera não
-atravessa o chão em nenhuma inclinação; roteiro `idiomas` sem estouro.
+**Medido (cena `fps`, 3440 x 1440, DLAA, 1.793 carros, Wallpaper Engine com
+18% da GPU):** 67,5 fps de média, pior 1% em 18,4 ms, GPU em 13,9 ms.
+
+**Roteiro de teste manual (para quando ele voltar):**
+
+1. `preparar.ps1` e `jogar.bat`. O jogo abre no menu principal em pt-BR.
+2. Cidade nova. Na barra de baixo, clicar em Estradas: o submenu mostra Rua,
+   Avenida (apagada, com "Cidade, 2.000 hab.") e Curva. Clicar em Rua e
+   desenhar; clicar em Curva e desenhar uma curva.
+3. Zoneamento → Residencial; Utilidades → Usina; Serviços: os bloqueados
+   aparecem apagados com o requisito.
+4. B abre o Orçamento: abas Resumo, Impostos (− e + mudam o imposto) e
+   Políticas.
+5. Botão do meio arrastando para cima e para baixo inclina a câmera; Page Up
+   e Page Down também. Chegar bem perto do chão: a câmera não entra nele.
+6. Esc → Configurações → Idioma → Deutsch: tudo vira alemão na hora. Passar
+   por 日本語, 한국어, 简体中文 e Русский: nada de quadradinho. Voltar para o do
+   Windows.
+7. Fechar e abrir o jogo: o idioma escolhido continua.
 
 ---
 

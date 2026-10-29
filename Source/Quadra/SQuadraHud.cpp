@@ -2,15 +2,20 @@
 #include "QuadraCitySubsystem.h"
 #include "QuadraFormat.h"
 #include "QuadraPlayerController.h"
+#include "QuadraText.h"
 #include "QuadraUi.h"
 #include "EconomyCommands.h"
 #include "Misc/App.h"
+#include "Internationalization/Culture.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
+
+#define LOCTEXT_NAMESPACE "Quadra.Hud"
 
 namespace
 {
@@ -21,7 +26,11 @@ namespace
 	constexpr float RulerHeight = 6.f;
 	/** Abaixo desta largura (unidades do Slate) os painéis de cima não cabem lado a lado. */
 	constexpr float NarrowWidth = 1400.f;
-	constexpr float NarrowRulerLift = 96.f;
+	/** Quanto a régua sobe na tela estreita para não encostar na barra de construção. */
+	constexpr float NarrowRulerLift = 150.f;
+	constexpr float CategoryWidth = 112.f;
+	constexpr float ItemWidth = 132.f;
+	constexpr float BudgetWidth = 460.f;
 }
 
 void SQuadraHud::Construct(const FArguments& InArgs)
@@ -55,7 +64,7 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)
 					[
 						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight()[U.Caption(TEXT("Caixa"))]
+						+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("Caixa", "Caixa"))]
 						+ SVerticalBox::Slot().AutoHeight()
 						[
 							SNew(STextBlock)
@@ -63,20 +72,20 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 							.Font(U.Font(true, U.TitleSize))
 							.ColorAndOpacity_Lambda([this]() { return FSlateColor(City.IsValid() && City->IsReady() && City->GetSim().GetMoney() < 0 ? Ui->Error : Ui->Text); })
 						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::PopulationText), U.SmallSize, false, FSlateColor(U.Text))]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::PopulationText), U.SmallSize, false, FSlateColor(U.Text), 420.f)]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::MilestoneText), U.SmallSize, false, FSlateColor(U.Dim), 420.f)]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S3, 0.f, 0.f).HAlign(HAlign_Left)
 						[
 							SNew(SHorizontalBox)
 							+ SHorizontalBox::Slot().AutoWidth()
 							[
-								U.Button(FText::FromString(TEXT("Orçamento  B")),
+								U.Button(LOCTEXT("BotaoOrcamento", "Orçamento  B"),
 									[this]() { if (City.IsValid()) { City->SetBudgetVisible(!City->IsBudgetVisible()); } },
 									[this]() { return City.IsValid() && City->IsBudgetVisible(); })
 							]
 							+ SHorizontalBox::Slot().AutoWidth().Padding(FQuadraUi::S2, 0.f, 0.f, 0.f)
 							[
-								U.Button(FText::FromString(TEXT("Mapas  M")),
+								U.Button(LOCTEXT("BotaoMapas", "Mapas  M"),
 									[this]() { if (City.IsValid()) { City->CycleMapMode(); } },
 									[this]() { return City.IsValid() && City->GetMapMode() != EQuadraMap::None; })
 							]
@@ -85,7 +94,7 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(FQuadraUi::S5, 0.f, 0.f, 0.f)
 					[
 						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)[U.Caption(TEXT("Demanda"))]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("Demanda", "Demanda"))]
 						+ SVerticalBox::Slot().AutoHeight()[bReady ? MakeDemandBars() : SNullWidget::NullWidget]
 					])
 			]
@@ -102,7 +111,7 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 				SNew(SBox)
 				.Visibility_Lambda([this]() { return City.IsValid() && City->IsBudgetVisible() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
 				[
-					bReady ? MakeBudgetPanel() : SNullWidget::NullWidget
+					bReady ? MakeBudgetWindow() : SNullWidget::NullWidget
 				]
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
@@ -131,9 +140,9 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 			.Visibility_Lambda([this, bReady]() { return bReady && City.IsValid() && City->IsGraphicsPanelVisible() && !City->IsMenuOpen() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
 			[
 				U.Panel(SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[U.Caption(TEXT("F10 fecha"))]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Title(TEXT("Gráficos"))]
-					+ SVerticalBox::Slot().AutoHeight()[bReady ? U.GraphicsRows(190.f, 230.f) : SNullWidget::NullWidget],
+					+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("F10Fecha", "F10 fecha"))]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Title(LOCTEXT("Graficos", "Gráficos"))]
+					+ SVerticalBox::Slot().AutoHeight()[bReady ? U.GraphicsRows(220.f, 250.f) : SNullWidget::NullWidget],
 					FMargin(FQuadraUi::S5, FQuadraUi::S4))
 			]
 		]
@@ -143,16 +152,11 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 			SNew(SBox)
 			.Visibility(Shown(true))
 			[
-				U.Panel(SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[MakeToolButtons()]
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
-					[
-						U.TextBlock(Text(&SQuadraHud::ToolStatusText), U.SmallSize, false, FSlateColor(U.Dim))
-					])
+				bReady ? MakeBuildBar() : SNullWidget::NullWidget
 			]
 		]
 
-		// Em tela estreita a barra de ferramentas ocupa a largura toda: a régua sobe acima dela.
+		// Em tela estreita a barra de construção ocupa a largura toda: a régua sobe acima dela.
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom)
 			.Padding(TAttribute<FMargin>::CreateLambda([this]() { return FMargin(ScreenMargin, ScreenMargin, ScreenMargin, ScreenMargin + (bNarrow ? NarrowRulerLift : 0.f)); }))
 		[
@@ -172,7 +176,8 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 			]
 		]
 
-		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(ScreenMargin)
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom)
+			.Padding(TAttribute<FMargin>::CreateLambda([this]() { return FMargin(ScreenMargin, ScreenMargin, ScreenMargin, ScreenMargin + (bNarrow ? NarrowRulerLift : 0.f)); }))
 		[
 			SNew(SBox)
 			.Visibility_Lambda([this, bReady]() { return bReady && City.IsValid() && City->GetMapMode() != EQuadraMap::None ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
@@ -187,8 +192,8 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 			.Visibility_Lambda([this]() { return IsToastVisible() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 			[
 				U.Panel(SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[U.Caption(TEXT("Marco alcançado"))]
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[U.TextBlock(Text(&SQuadraHud::MilestoneToastText), U.FontSize + 2, true, FSlateColor(U.Action))])
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[U.Caption(LOCTEXT("MarcoAlcancado", "Marco alcançado"))]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[U.TextBlock(Text(&SQuadraHud::MilestoneToastText), U.FontSize + 2, true, FSlateColor(U.Action), 640.f)])
 			]
 		]
 
@@ -197,7 +202,7 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 			SNew(SBox)
 			.Visibility_Lambda([this]() { return City.IsValid() && City->IsReady() && City->GetSim().GetEconomy().IsBankrupt() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 			[
-				U.Panel(U.TextBlock(Text(&SQuadraHud::BankruptText), U.FontSize + 2, true, FSlateColor(U.Error)))
+				U.Panel(U.TextBlock(Text(&SQuadraHud::BankruptText), U.FontSize + 2, true, FSlateColor(U.Error), 640.f))
 			]
 		]
 	];
@@ -210,7 +215,7 @@ TSharedRef<SWidget> SQuadraHud::MakeDatePanel(bool bReady)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, FQuadraUi::S4, 0.f)
 		[
 			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[U.Caption(TEXT("Data"))]
+			+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("Data", "Data"))]
 			+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(TAttribute<FText>::CreateSP(this, &SQuadraHud::DateText), U.FontSize + 2, true, FSlateColor(U.Text))]
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
@@ -219,16 +224,416 @@ TSharedRef<SWidget> SQuadraHud::MakeDatePanel(bool bReady)
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S4, 0.f, 0.f, 0.f)
 		[
-			U.Button(FText::FromString(TEXT("Gráficos  F10")),
+			U.Button(LOCTEXT("BotaoGraficos", "Gráficos  F10"),
 				[this]() { if (City.IsValid()) { City->SetGraphicsPanelVisible(!City->IsGraphicsPanelVisible()); } },
 				[this]() { return City.IsValid() && City->IsGraphicsPanelVisible(); })
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S2, 0.f, 0.f, 0.f)
 		[
-			U.Button(FText::FromString(TEXT("Menu  Esc")),
+			U.Button(LOCTEXT("BotaoMenu", "Menu  Esc"),
 				[this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Pause); } })
 		]);
 }
+
+// ---------------------------------------------------------------- barra de construção
+
+int32 SQuadraHud::CategoryOfActiveTool() const
+{
+	const AQuadraPlayerController* PC = Controller.Get();
+	if (!PC || !City.IsValid() || !City->IsReady())
+	{
+		return INDEX_NONE;
+	}
+	const TArray<FQuadraMenuCategory>& Categories = City->GetPresentation().Menus.Categories;
+	for (int32 c = 0; c < Categories.Num(); ++c)
+	{
+		for (const FQuadraMenuItem& Item : Categories[c].Items)
+		{
+			if (Item.Toggle.IsEmpty() && PC->IsMenuItemActive(Item))
+			{
+				return c;
+			}
+		}
+	}
+	return INDEX_NONE;
+}
+
+void SQuadraHud::FollowActiveTool()
+{
+	const AQuadraPlayerController* PC = Controller.Get();
+	if (!PC)
+	{
+		return;
+	}
+	const uint8 Tool = static_cast<uint8>(PC->GetActiveTool());
+	if (Tool == LastActiveTool)
+	{
+		return;
+	}
+	LastActiveTool = Tool;
+	const EQuadraTool Active = PC->GetActiveTool();
+	// Selecionar e Demolir fecham o submenu; ferramenta de construção abre o da categoria dela.
+	OpenCategory = Active == EQuadraTool::Select || Active == EQuadraTool::Demolish ? INDEX_NONE : CategoryOfActiveTool();
+}
+
+bool SQuadraHud::IsItemLocked(const FQuadraMenuItem& Item) const
+{
+	if (!City.IsValid() || !City->IsReady() || Item.Type.IsEmpty())
+	{
+		return false;
+	}
+	const FCitySimulation& Sim = City->GetSim();
+	if (Item.Tool == EQuadraTool::Road)
+	{
+		const int32 Type = Sim.GetData().Roads.FindType(Item.Type);
+		return Type != INDEX_NONE && !Sim.GetProgression().IsRoadUnlocked(Sim.GetData(), Type);
+	}
+	if (Item.Tool == EQuadraTool::Service)
+	{
+		const int32 Type = Sim.GetData().Services.FindType(Item.Type);
+		return Type != INDEX_NONE && !Sim.GetProgression().IsPublicUnlocked(Sim.GetData(), Type);
+	}
+	return false;
+}
+
+FText SQuadraHud::ItemName(int32 Category, const FQuadraMenuItem& Item) const
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return FText::GetEmpty();
+	}
+	const FCityData& Data = City->GetSim().GetData();
+	if (!Item.Name.IsEmpty())
+	{
+		const FString& CategoryId = City->GetPresentation().Menus.Categories[Category].Id;
+		return QuadraText::Data(FString::Printf(TEXT("menus.%s.%s.nome"), *CategoryId, *Item.Id), Item.Name);
+	}
+	if (Item.Tool == EQuadraTool::Road)
+	{
+		const int32 Type = Data.Roads.FindType(Item.Type);
+		return Type == INDEX_NONE ? FText::AsCultureInvariant(Item.Type) : QuadraText::Name(TEXT("estradas"), Data.Roads.Types[Type].Id, Data.Roads.Types[Type].Name);
+	}
+	if (Item.Tool == EQuadraTool::Zone)
+	{
+		const int32 Type = Data.Zones.FindType(Item.Type);
+		return Type == INDEX_NONE ? FText::AsCultureInvariant(Item.Type) : QuadraText::Name(TEXT("zonas"), Data.Zones.Types[Type].Id, Data.Zones.Types[Type].Name);
+	}
+	const int32 Type = Data.Services.FindType(Item.Type);
+	return Type == INDEX_NONE ? FText::AsCultureInvariant(Item.Type) : QuadraText::Name(TEXT("servicos"), Data.Services.Types[Type].Id, Data.Services.Types[Type].Name);
+}
+
+FText SQuadraHud::ItemDetail(const FQuadraMenuItem& Item) const
+{
+	if (!City.IsValid() || !City->IsReady() || Item.Type.IsEmpty())
+	{
+		return FText::GetEmpty();
+	}
+	const FCitySimulation& Sim = City->GetSim();
+	const FCityData& Data = Sim.GetData();
+	auto Requirement = [&Data](int32 Milestone)
+	{
+		return FText::Format(LOCTEXT("LiberaCom", "{0}, {1} hab."), FProgression::MilestoneName(Data, Milestone),
+			QuadraText::Number(Data.Progression.Milestones.IsValidIndex(Milestone) ? Data.Progression.Milestones[Milestone].Population : 0));
+	};
+	if (Item.Tool == EQuadraTool::Road)
+	{
+		const int32 Type = Data.Roads.FindType(Item.Type);
+		if (Type == INDEX_NONE)
+		{
+			return FText::GetEmpty();
+		}
+		if (!Sim.GetProgression().IsRoadUnlocked(Data, Type))
+		{
+			return Requirement(Data.Progression.RoadMilestone[Type]);
+		}
+		return FText::Format(LOCTEXT("CustoPorMetro", "{0}/m"), QuadraFormat::Money(FMath::RoundToInt64(Data.Roads.Types[Type].CostPerM), Data.General.Currency));
+	}
+	if (Item.Tool == EQuadraTool::Service)
+	{
+		const int32 Type = Data.Services.FindType(Item.Type);
+		if (Type == INDEX_NONE)
+		{
+			return FText::GetEmpty();
+		}
+		if (!Sim.GetProgression().IsPublicUnlocked(Data, Type))
+		{
+			return Requirement(Data.Progression.PublicMilestone[Type]);
+		}
+		return QuadraFormat::Money(Data.Services.Types[Type].Cost, Data.General.Currency);
+	}
+	return FText::GetEmpty();
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
+{
+	const FQuadraUi& U = *Ui;
+	const FQuadraMenuCategory& Cat = City->GetPresentation().Menus.Categories[Category];
+	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+	for (int32 i = 0; i < Cat.Items.Num(); ++i)
+	{
+		const FQuadraMenuItem Item = Cat.Items[i];
+		Row->AddSlot().AutoWidth().Padding(i > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
+		[
+			U.IconButton(Item.Icon,
+				TAttribute<FText>::CreateLambda([this, Category, Item]() { return ItemName(Category, Item); }),
+				TAttribute<FText>::CreateLambda([this, Item]() { return ItemDetail(Item); }),
+				[this, Item]() { if (Controller.IsValid()) { Controller->ChooseMenuItem(Item); } },
+				[this, Item]() { return Controller.IsValid() && Controller->IsMenuItemActive(Item); },
+				[this, Item]() { return IsItemLocked(Item); },
+				ItemWidth)
+		];
+	}
+	return U.Panel(SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
+		[
+			U.Caption(QuadraText::Data(FString::Printf(TEXT("menus.%s.nome"), *Cat.Id), Cat.Name))
+		]
+		+ SVerticalBox::Slot().AutoHeight()[Row], FMargin(FQuadraUi::S3, FQuadraUi::S2));
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeBuildBar()
+{
+	const FQuadraUi& U = *Ui;
+	TSharedRef<SHorizontalBox> Bar = SNew(SHorizontalBox);
+	const TPair<EQuadraTool, FString> Fixed[] = { { EQuadraTool::Select, TEXT("selecionar") }, { EQuadraTool::Demolish, TEXT("demolir") } };
+	for (int32 i = 0; i < UE_ARRAY_COUNT(Fixed); ++i)
+	{
+		const EQuadraTool Tool = Fixed[i].Key;
+		Bar->AddSlot().AutoWidth().Padding(i > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
+		[
+			U.IconButton(Fixed[i].Value,
+				TAttribute<FText>::CreateLambda([this, Tool]() { return Controller.IsValid() ? Controller->GetTool(Tool).GetName() : FText::GetEmpty(); }),
+				FText::GetEmpty(),
+				[this, Tool]() { if (Controller.IsValid()) { Controller->SetActiveTool(Tool); } },
+				[this, Tool]() { return Controller.IsValid() && Controller->GetActiveTool() == Tool; },
+				nullptr, CategoryWidth)
+		];
+	}
+	// Divisória fina entre as ferramentas fixas e as categorias de construção.
+	Bar->AddSlot().AutoWidth().Padding(FQuadraUi::S3, FQuadraUi::S2)
+	[
+		SNew(SBox).WidthOverride(1.f)[SNew(SImage).Image(U.Solid()).ColorAndOpacity(FSlateColor(U.Border))]
+	];
+	const TArray<FQuadraMenuCategory>& Categories = City->GetPresentation().Menus.Categories;
+	for (int32 c = 0; c < Categories.Num(); ++c)
+	{
+		const FQuadraMenuCategory& Cat = Categories[c];
+		Bar->AddSlot().AutoWidth().Padding(c > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
+		[
+			U.IconButton(Cat.Icon,
+				QuadraText::Data(FString::Printf(TEXT("menus.%s.nome"), *Cat.Id), Cat.Name),
+				FText::GetEmpty(),
+				[this, c]() { OpenCategory = OpenCategory == c ? INDEX_NONE : c; },
+				[this, c]() { return OpenCategory == c || (OpenCategory == INDEX_NONE && CategoryOfActiveTool() == c); },
+				nullptr, CategoryWidth)
+		];
+	}
+
+	TSharedRef<SWidgetSwitcher> Submenus = SNew(SWidgetSwitcher)
+		.WidgetIndex_Lambda([this]() { return FMath::Max(0, OpenCategory); });
+	for (int32 c = 0; c < Categories.Num(); ++c)
+	{
+		Submenus->AddSlot()[MakeSubmenu(c)];
+	}
+
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
+		[
+			SNew(SBox)
+			.Visibility_Lambda([this]() { return OpenCategory != INDEX_NONE ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+			[
+				Submenus
+			]
+		]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+		[
+			U.Panel(SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Bar]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
+				[
+					U.TextBlock(TAttribute<FText>::CreateSP(this, &SQuadraHud::ToolStatusText), U.SmallSize, false, FSlateColor(U.Dim), 900.f)
+				], FMargin(FQuadraUi::S3, FQuadraUi::S2))
+		];
+}
+
+// ---------------------------------------------------------------- orçamento
+
+TSharedRef<SWidget> SQuadraHud::MakeBudgetWindow()
+{
+	const FQuadraUi& U = *Ui;
+	const FText TabNames[] = { LOCTEXT("AbaResumo", "Resumo"), LOCTEXT("AbaImpostos", "Impostos"), LOCTEXT("AbaPoliticas", "Políticas") };
+	TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
+	for (int32 i = 0; i < static_cast<int32>(EQuadraBudgetTab::Count); ++i)
+	{
+		const EQuadraBudgetTab Tab = static_cast<EQuadraBudgetTab>(i);
+		Tabs->AddSlot().AutoWidth().Padding(i > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
+		[
+			U.Button(TabNames[i], [this, Tab]() { BudgetTab = Tab; }, [this, Tab]() { return BudgetTab == Tab; })
+		];
+	}
+	Tabs->AddSlot().FillWidth(1.f);
+	Tabs->AddSlot().AutoWidth()
+	[
+		U.Button(LOCTEXT("Fechar", "Fechar"), [this]() { if (City.IsValid()) { City->SetBudgetVisible(false); } }, nullptr, EQuadraButton::Quiet)
+	];
+	// Largura mínima: o rótulo das abas cresce em alemão e russo.
+	return SNew(SBox).MinDesiredWidth(BudgetWidth)
+	[
+		U.Panel(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("ProjecaoMes", "Projeção do mês"))]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)[U.Title(LOCTEXT("Orcamento", "Orçamento"))]
+			+ SVerticalBox::Slot().AutoHeight()[Tabs]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S2)[U.Rule()]
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SWidgetSwitcher)
+				.WidgetIndex_Lambda([this]() { return static_cast<int32>(BudgetTab); })
+				+ SWidgetSwitcher::Slot()[MakeBudgetSummary()]
+				+ SWidgetSwitcher::Slot()[MakeBudgetTaxes()]
+				+ SWidgetSwitcher::Slot()[MakeBudgetPolicies()]
+			], FMargin(FQuadraUi::S4, FQuadraUi::S3))
+	];
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeBudgetSummary()
+{
+	const FQuadraUi& U = *Ui;
+	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	// Uma linha "rótulo ... valor" por conta; o valor fica à direita para a coluna de números se alinhar.
+	auto Line = [&U, &Rows](const FText& Label, TFunction<FText()> Value, bool bStrong)
+	{
+		Rows->AddSlot().AutoHeight().Padding(0.f, 2.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(0.f, 0.f, FQuadraUi::S3, 0.f)
+			[
+				U.TextBlock(Label, U.SmallSize, bStrong, FSlateColor(bStrong ? U.Text : U.Dim), BudgetWidth * 0.55f)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(STextBlock).Text_Lambda([Value]() { return Value(); }).Font(U.Font(bStrong, U.SmallSize)).ColorAndOpacity(FSlateColor(U.Text))
+			]
+		];
+	};
+	auto Money = [this](TFunction<int64(const FMonthReport&)> Pick)
+	{
+		return [this, Pick]()
+		{
+			if (!City.IsValid() || !City->IsReady())
+			{
+				return FText::GetEmpty();
+			}
+			const FCitySimulation& Sim = City->GetSim();
+			return QuadraFormat::Money(Pick(Sim.GetEconomy().GetProjection()), Sim.GetData().General.Currency);
+		};
+	};
+	Line(LOCTEXT("ReceitaImpostos", "Receita de impostos"), Money([](const FMonthReport& R) { int64 Sum = 0; for (const int64 V : R.TaxIncome) { Sum += V; } return Sum; }), false);
+	Line(LOCTEXT("ManutencaoEstradas", "Manutenção das estradas"), Money([](const FMonthReport& R) { return -R.RoadUpkeep; }), false);
+	Line(LOCTEXT("ManutencaoPredios", "Manutenção dos prédios"), Money([](const FMonthReport& R) { return -R.BuildingUpkeep; }), false);
+	Line(LOCTEXT("ManutencaoServicos", "Manutenção dos serviços"), Money([](const FMonthReport& R) { return -R.ServiceUpkeep; }), false);
+	Line(LOCTEXT("PerdidoTransito", "Perdido no trânsito"), Money([](const FMonthReport& R) { return -R.TrafficLoss; }), false);
+	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1)[U.Rule()];
+	Line(LOCTEXT("SaldoMes", "Saldo do mês"), Money([](const FMonthReport& R) { return R.Balance(); }), true);
+	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
+	[
+		SNew(STextBlock)
+		.Text_Lambda([this]()
+		{
+			if (!City.IsValid() || !City->IsReady())
+			{
+				return FText::GetEmpty();
+			}
+			const FCitySimulation& Sim = City->GetSim();
+			const FEconomy& Economy = Sim.GetEconomy();
+			FText Text = FText::Format(LOCTEXT("ATempo", "{0} chegam ao trabalho a tempo."), QuadraFormat::Percent(Economy.GetCommuteEfficiency()));
+			const FMonthReport& Last = Economy.GetLastMonth();
+			if (Last.Month > 0)
+			{
+				const FDateTime Month(Last.Year, Last.Month, 1);
+				Text = FText::Format(LOCTEXT("MesPassado", "{0}\nMês passado ({1}): {2}"), Text,
+					FText::AsCultureInvariant(Month.ToString(TEXT("%m/%Y"))), QuadraFormat::Money(Last.Balance(), Sim.GetData().General.Currency));
+			}
+			if (Economy.GetMonthsInRed() > 0)
+			{
+				Text = FText::Format(LOCTEXT("NoVermelho", "{0}\nNo vermelho há {1} mês(es); com {2} a cidade quebra."), Text, Economy.GetMonthsInRed(), Sim.GetData().Economy.BankruptMonths);
+			}
+			return Text;
+		})
+		.Font(U.Font(false, U.SmallSize)).ColorAndOpacity(FSlateColor(U.Dim)).AutoWrapText(true)
+	];
+	return Rows;
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeBudgetTaxes()
+{
+	const FQuadraUi& U = *Ui;
+	const FCityData& Data = City->GetSim().GetData();
+	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
+	[
+		U.TextBlock(LOCTEXT("ImpostoPorZona", "Imposto por zona. Mais imposto rende mais e derruba a demanda."), U.SmallSize, false, FSlateColor(U.Dim), BudgetWidth - FQuadraUi::S6)
+	];
+	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+	{
+		const FText Name = QuadraText::Name(TEXT("zonas"), Data.Zones.Types[Zone].Id, Data.Zones.Types[Zone].Name);
+		Rows->AddSlot().AutoHeight().Padding(0.f, 2.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(0.f, 0.f, FQuadraUi::S3, 0.f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(Name, U.SmallSize, true, FSlateColor(U.Text))]
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(STextBlock)
+					.Text_Lambda([this, Zone]()
+					{
+						if (!City.IsValid() || !City->IsReady())
+						{
+							return FText::GetEmpty();
+						}
+						const FCitySimulation& Sim = City->GetSim();
+						const TArray<int64>& Income = Sim.GetEconomy().GetProjection().TaxIncome;
+						return FText::Format(LOCTEXT("RendeNoMes", "rende {0} no mês"), QuadraFormat::Money(Income.IsValidIndex(Zone) ? Income[Zone] : 0, Sim.GetData().General.Currency));
+					})
+					.Font(U.Mono(U.LabelSize)).ColorAndOpacity(FSlateColor(U.Label))
+				]
+			]
+			+ SHorizontalBox::Slot().AutoWidth()[U.Button(FText::AsCultureInvariant(TEXT("−")), [this, Zone]() { ChangeTax(Zone, -1); }, nullptr, EQuadraButton::Normal, true, 32.f)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(SBox).WidthOverride(64.f).HAlign(HAlign_Center)
+				[
+					SNew(STextBlock)
+					.Text_Lambda([this, Zone]() { return City.IsValid() && City->IsReady() ? FText::Format(LOCTEXT("Porcento", "{0}%"), City->GetSim().GetEconomy().GetTax(Zone)) : FText::GetEmpty(); })
+					.Font(U.Font(true, U.SmallSize)).ColorAndOpacity(FSlateColor(U.Text))
+				]
+			]
+			+ SHorizontalBox::Slot().AutoWidth()[U.Button(FText::AsCultureInvariant(TEXT("+")), [this, Zone]() { ChangeTax(Zone, 1); }, nullptr, EQuadraButton::Normal, true, 32.f)]
+		];
+	}
+	return Rows;
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeBudgetPolicies()
+{
+	const FQuadraUi& U = *Ui;
+	return SNew(SBox).MinDesiredHeight(120.f).VAlign(VAlign_Center)
+	[
+		U.TextBlock(LOCTEXT("PoliticasDepois", "As políticas (com custo e efeito na cidade) chegam numa próxima versão, junto com felicidade e aprovação."),
+			U.SmallSize, false, FSlateColor(U.Dim), BudgetWidth - FQuadraUi::S6)
+	];
+}
+
+void SQuadraHud::ChangeTax(int32 Zone, int32 Delta)
+{
+	if (City.IsValid() && City->IsReady())
+	{
+		City->Enqueue(MakeUnique<FCmdSetTax>(Zone, City->GetSim().GetEconomy().GetTax(Zone) + Delta));
+	}
+}
+
+// ---------------------------------------------------------------- partes pequenas
 
 void SQuadraHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
 {
@@ -236,6 +641,7 @@ void SQuadraHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentT
 	DpiScale = FMath::Max(0.1f, AllottedGeometry.Scale);
 	bNarrow = AllottedGeometry.GetLocalSize().X < NarrowWidth;
 	UpdateRuler();
+	FollowActiveTool();
 }
 
 void SQuadraHud::UpdateRuler()
@@ -294,15 +700,20 @@ void SQuadraHud::UpdateRuler()
 
 FText SQuadraHud::RulerText(int32 Part) const
 {
-	const double Value = RulerMeters * Part * 0.5;
 	if (Part == 0)
 	{
-		return FText::FromString(TEXT("0"));
+		return FText::AsCultureInvariant(TEXT("0"));
 	}
+	const double Value = RulerMeters * Part * 0.5;
 	const bool bKm = RulerMeters >= 1000.0;
-	const double Shown = bKm ? Value / 1000.0 : Value;
-	const FString Number = FMath::IsNearlyEqual(Shown, FMath::RoundToDouble(Shown)) ? FString::Printf(TEXT("%.0f"), Shown) : FString::Printf(TEXT("%.1f"), Shown);
-	return FText::FromString(Part == 2 ? Number + (bKm ? TEXT(" km") : TEXT(" m")) : Number);
+	FNumberFormattingOptions Options;
+	Options.MaximumFractionalDigits = 1;
+	const FText Number = FText::AsNumber(bKm ? Value / 1000.0 : Value, &Options);
+	if (Part < 2)
+	{
+		return Number;
+	}
+	return FText::Format(bKm ? LOCTEXT("Km", "{0} km") : LOCTEXT("M", "{0} m"), Number);
 }
 
 TSharedRef<SWidget> SQuadraHud::MakeRuler()
@@ -315,7 +726,7 @@ TSharedRef<SWidget> SQuadraHud::MakeRuler()
 	};
 	// Régua de mapa: meia barra cheia, meia vazada, com o zero, o meio e o total escritos embaixo.
 	return U.Panel(SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)[U.Caption(TEXT("Escala"))]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("Escala", "Escala"))]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
 			SNew(SHorizontalBox)
@@ -339,7 +750,7 @@ TSharedRef<SWidget> SQuadraHud::MakeRuler()
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)
 		[
-			SNew(SBox).WidthOverride_Lambda([this]() { return FOptionalSize(RulerWidth + 40.f); })
+			SNew(SBox).WidthOverride_Lambda([this]() { return FOptionalSize(RulerWidth + 48.f); })
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot().HAlign(HAlign_Left)[Label(0)]
@@ -367,6 +778,8 @@ TSharedRef<SWidget> SQuadraHud::MakeDemandBars()
 			const double Demand = City.IsValid() && City->IsReady() ? City->GetSim().GetEconomy().GetDemand(Zone) : 0.0;
 			return FOptionalSize(static_cast<float>(FMath::Max(0.0, bPositive ? Demand : -Demand)) * HalfHeight);
 		};
+		// A letra embaixo da barra é a inicial do nome no idioma de agora (R, C, I em pt-BR).
+		const FString Initial = QuadraText::Name(TEXT("zonas"), Data.Zones.Types[Zone].Id, Data.Zones.Types[Zone].Name).ToString().Left(1).ToUpper();
 		Row->AddSlot().AutoWidth().Padding(Zone > 0 ? FQuadraUi::S2 : 0.f, 0.f, 0.f, 0.f)
 		[
 			SNew(SVerticalBox)
@@ -416,59 +829,11 @@ TSharedRef<SWidget> SQuadraHud::MakeDemandBars()
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, FQuadraUi::S1, 0.f, 0.f)
 			[
-				SNew(STextBlock).Text(FText::FromString(Data.Zones.Types[Zone].Name.Left(1).ToUpper())).Font(U.Mono(U.LabelSize)).ColorAndOpacity(FSlateColor(U.Dim))
+				SNew(STextBlock).Text(FText::AsCultureInvariant(Initial)).Font(U.Mono(U.LabelSize)).ColorAndOpacity(FSlateColor(U.Dim))
 			]
 		];
 	}
 	return Row;
-}
-
-TSharedRef<SWidget> SQuadraHud::MakeBudgetPanel()
-{
-	const FQuadraUi& U = *Ui;
-	const FCityData& Data = City->GetSim().GetData();
-	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
-	Rows->AddSlot().AutoHeight()[U.Caption(TEXT("Projeção do mês"))];
-	Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)[U.TextBlock(FText::FromString(TEXT("Orçamento")), U.FontSize + 2, true, FSlateColor(U.Text))];
-	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
-	{
-		auto ZoneLine = [this, Zone]()
-		{
-			if (!City.IsValid() || !City->IsReady())
-			{
-				return FText::GetEmpty();
-			}
-			const FCitySimulation& Sim = City->GetSim();
-			const TArray<int64>& Income = Sim.GetEconomy().GetProjection().TaxIncome;
-			return FText::FromString(FString::Printf(TEXT("%s: %s   imposto %d%%"), *Sim.GetData().Zones.Types[Zone].Name,
-				*QuadraFormat::Money(Income.IsValidIndex(Zone) ? Income[Zone] : 0, Sim.GetData().General.Currency), Sim.GetEconomy().GetTax(Zone)));
-		};
-		Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1 * 0.5f)
-		[
-			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(0.f, 0.f, FQuadraUi::S4, 0.f)
-			[
-				SNew(STextBlock).Text_Lambda(ZoneLine).Font(U.Font(false, U.SmallSize)).ColorAndOpacity(FSlateColor(U.Text))
-			]
-			+ SHorizontalBox::Slot().AutoWidth()[U.Button(FText::FromString(TEXT("−")), [this, Zone]() { ChangeTax(Zone, -1); }, nullptr, EQuadraButton::Normal, true, 32.f)]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)[U.Button(FText::FromString(TEXT("+")), [this, Zone]() { ChangeTax(Zone, 1); }, nullptr, EQuadraButton::Normal, true, 32.f)]
-		];
-	}
-	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S3)[U.Rule()];
-	Rows->AddSlot().AutoHeight()
-	[
-		SNew(STextBlock).Text(TAttribute<FText>::CreateSP(this, &SQuadraHud::BudgetSummaryText))
-		.Font(U.Font(false, U.SmallSize)).ColorAndOpacity(FSlateColor(U.Dim))
-	];
-	return U.Panel(Rows);
-}
-
-void SQuadraHud::ChangeTax(int32 Zone, int32 Delta)
-{
-	if (City.IsValid() && City->IsReady())
-	{
-		City->Enqueue(MakeUnique<FCmdSetTax>(Zone, City->GetSim().GetEconomy().GetTax(Zone) + Delta));
-	}
 }
 
 TSharedRef<SWidget> SQuadraHud::MakeSpeedButtons()
@@ -478,34 +843,16 @@ TSharedRef<SWidget> SQuadraHud::MakeSpeedButtons()
 	const FCityClock& Clock = City->GetSim().GetClock();
 	for (int32 i = 0; i < Clock.GetSpeedCount(); ++i)
 	{
+		const double Multiplier = Clock.GetSpeed(i).Multiplier;
+		FNumberFormattingOptions Options;
+		Options.MaximumFractionalDigits = 1;
+		const FText Label = Multiplier <= 0.0 ? LOCTEXT("Pausa", "pausa") : FText::Format(LOCTEXT("Velocidade", "{0}x"), FText::AsNumber(Multiplier, &Options));
 		Row->AddSlot().AutoWidth().Padding(i > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
 		[
-			U.Button(FText::FromString(Clock.GetSpeed(i).Id),
+			U.Button(Label,
 				[this, i]() { if (City.IsValid()) { City->SetSpeedIndex(i); } },
 				[this, i]() { return City.IsValid() && City->IsReady() && City->GetSim().GetClock().GetSpeedIndex() == i; },
 				EQuadraButton::Normal, true, 48.f)
-		];
-	}
-	return Row;
-}
-
-TSharedRef<SWidget> SQuadraHud::MakeToolButtons()
-{
-	const FQuadraUi& U = *Ui;
-	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
-	if (!Controller.IsValid())
-	{
-		return Row;
-	}
-	for (int32 i = 0; i < QuadraToolCount; ++i)
-	{
-		const EQuadraTool Tool = static_cast<EQuadraTool>(i);
-		Row->AddSlot().AutoWidth().Padding(i > 0 ? FQuadraUi::S2 : 0.f, 0.f, 0.f, 0.f)
-		[
-			U.Button(FText::FromString(FString::Printf(TEXT("%d  %s"), i + 1, *Controller->GetTool(Tool).GetName())),
-				[this, Tool]() { if (Controller.IsValid()) { Controller->SetActiveTool(Tool); } },
-				[this, Tool]() { return Controller.IsValid() && Controller->GetActiveTool() == Tool; },
-				EQuadraButton::Normal, true, 120.f)
 		];
 	}
 	return Row;
@@ -548,39 +895,12 @@ TSharedRef<SWidget> SQuadraHud::MakeMapLegend()
 		];
 	}
 	return U.Panel(SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight()[U.Caption(TEXT("Legenda do mapa"))]
+		+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("LegendaMapa", "Legenda do mapa"))]
 		+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(TAttribute<FText>::CreateSP(this, &SQuadraHud::MapLegendText), U.SmallSize, false, FSlateColor(U.Text), 360.f)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)[Swatches]);
 }
 
-FText SQuadraHud::BudgetSummaryText() const
-{
-	if (!City.IsValid() || !City->IsReady())
-	{
-		return FText::GetEmpty();
-	}
-	const FCitySimulation& Sim = City->GetSim();
-	const FEconomy& Economy = Sim.GetEconomy();
-	const FString& Currency = Sim.GetData().General.Currency;
-	const FMonthReport& Now = Economy.GetProjection();
-	const FMonthReport& Last = Economy.GetLastMonth();
-	TArray<FString> Lines;
-	Lines.Add(FString::Printf(TEXT("Manutenção das estradas: %s"), *QuadraFormat::Money(Now.RoadUpkeep, Currency)));
-	Lines.Add(FString::Printf(TEXT("Manutenção dos prédios: %s"), *QuadraFormat::Money(Now.BuildingUpkeep, Currency)));
-	Lines.Add(FString::Printf(TEXT("Manutenção dos serviços: %s"), *QuadraFormat::Money(Now.ServiceUpkeep, Currency)));
-	Lines.Add(FString::Printf(TEXT("Perdido no trânsito: %s (%.0f%% chegam ao trabalho a tempo)"), *QuadraFormat::Money(Now.TrafficLoss, Currency),
-		Economy.GetCommuteEfficiency() * 100.0));
-	Lines.Add(FString::Printf(TEXT("Saldo do mês: %s"), *QuadraFormat::Money(Now.Balance(), Currency)));
-	if (Last.Month > 0)
-	{
-		Lines.Add(FString::Printf(TEXT("Mês passado (%02d/%d): %s"), Last.Month, Last.Year, *QuadraFormat::Money(Last.Balance(), Currency)));
-	}
-	if (Economy.GetMonthsInRed() > 0)
-	{
-		Lines.Add(FString::Printf(TEXT("No vermelho há %d mês(es); com %d a cidade quebra"), Economy.GetMonthsInRed(), Sim.GetData().Economy.BankruptMonths));
-	}
-	return FText::FromString(FString::Join(Lines, TEXT("\n")));
-}
+// ---------------------------------------------------------------- textos
 
 FText SQuadraHud::BankruptText() const
 {
@@ -588,8 +908,8 @@ FText SQuadraHud::BankruptText() const
 	{
 		return FText::GetEmpty();
 	}
-	return FText::FromString(FString::Printf(TEXT("A cidade faliu: %d meses seguidos no vermelho. O tempo parou; carregue um save pelo menu (Esc)."),
-		City->GetSim().GetEconomy().GetMonthsInRed()));
+	return FText::Format(LOCTEXT("Faliu", "A cidade faliu: {0} meses seguidos no vermelho. O tempo parou; carregue um save pelo menu (Esc)."),
+		City->GetSim().GetEconomy().GetMonthsInRed());
 }
 
 FText SQuadraHud::MoneyText() const
@@ -599,7 +919,7 @@ FText SQuadraHud::MoneyText() const
 		return FText::GetEmpty();
 	}
 	const FCitySimulation& Sim = City->GetSim();
-	return FText::FromString(QuadraFormat::Money(Sim.GetMoney(), Sim.GetData().General.Currency));
+	return QuadraFormat::Money(Sim.GetMoney(), Sim.GetData().General.Currency);
 }
 
 FText SQuadraHud::PopulationText() const
@@ -609,8 +929,8 @@ FText SQuadraHud::PopulationText() const
 		return FText::GetEmpty();
 	}
 	const FCityStats& S = City->GetSim().GetEconomy().GetStats();
-	return FText::FromString(FString::Printf(TEXT("População %s · empregos %s de %s"), *QuadraFormat::Integer(S.Residents),
-		*QuadraFormat::Integer(S.Employed), *QuadraFormat::Integer(S.Jobs)));
+	return FText::Format(LOCTEXT("Populacao", "População {0} · empregos {1} de {2}"), QuadraFormat::Integer(S.Residents),
+		QuadraFormat::Integer(S.Employed), QuadraFormat::Integer(S.Jobs));
 }
 
 FText SQuadraHud::MilestoneText() const
@@ -622,15 +942,14 @@ FText SQuadraHud::MilestoneText() const
 	const FCitySimulation& Sim = City->GetSim();
 	const FCityData& Data = Sim.GetData();
 	const FProgression& Progress = Sim.GetProgression();
-	const TArray<FMilestone>& Milestones = Data.Progression.Milestones;
-	const FString Current = Milestones.IsValidIndex(Progress.GetReached()) ? Milestones[Progress.GetReached()].Name : FString();
+	const FText Current = FProgression::MilestoneName(Data, Progress.GetReached());
 	const int32 Next = Progress.GetNext(Data);
 	if (Next == INDEX_NONE)
 	{
-		return FText::FromString(FString::Printf(TEXT("%s · todos os marcos alcançados"), *Current));
+		return FText::Format(LOCTEXT("TodosMarcos", "{0} · todos os marcos alcançados"), Current);
 	}
-	return FText::FromString(FString::Printf(TEXT("%s · próximo: %s com %s habitantes (libera %s)"), *Current, *Milestones[Next].Name,
-		*QuadraFormat::Integer(Milestones[Next].Population), *FProgression::DescribeUnlocks(Data, Next)));
+	return FText::Format(LOCTEXT("ProximoMarco", "{0} · próximo: {1} com {2} habitantes (libera {3})"), Current, FProgression::MilestoneName(Data, Next),
+		QuadraFormat::Integer(Data.Progression.Milestones[Next].Population), FProgression::DescribeUnlocks(Data, Next));
 }
 
 bool SQuadraHud::IsToastVisible() const
@@ -649,8 +968,8 @@ bool SQuadraHud::IsToastVisible() const
 	{
 		// Marco novo: o aviso fica uns segundos no alto da tela.
 		constexpr double ToastSeconds = 6.0;
-		const FMilestone& M = Sim.GetData().Progression.Milestones[Reached];
-		ToastMessage = FString::Printf(TEXT("Novo marco: %s! Liberou %s."), *M.Name, *FProgression::DescribeUnlocks(Sim.GetData(), Reached));
+		ToastMessage = FText::Format(LOCTEXT("NovoMarco", "{0}! Liberou {1}."), FProgression::MilestoneName(Sim.GetData(), Reached),
+			FProgression::DescribeUnlocks(Sim.GetData(), Reached));
 		ToastUntil = FPlatformTime::Seconds() + ToastSeconds;
 		SeenMilestone = Reached;
 	}
@@ -659,7 +978,7 @@ bool SQuadraHud::IsToastVisible() const
 
 FText SQuadraHud::MilestoneToastText() const
 {
-	return FText::FromString(ToastMessage);
+	return ToastMessage;
 }
 
 FText SQuadraHud::MapLegendText() const
@@ -669,21 +988,21 @@ FText SQuadraHud::MapLegendText() const
 		return FText::GetEmpty();
 	}
 	const EQuadraMap Map = City->GetMapMode();
-	const TCHAR* Help = TEXT("");
+	FText Help;
 	switch (Map)
 	{
-	case EQuadraMap::LandValue: Help = TEXT("Vermelho barato, verde caro. Sobe com serviço, cai com poluição."); break;
-	case EQuadraMap::Pollution: Help = TEXT("A indústria polui; a poluição espalha e some aos poucos."); break;
+	case EQuadraMap::LandValue: Help = LOCTEXT("AjudaValor", "Vermelho barato, verde caro. Sobe com serviço, cai com poluição."); break;
+	case EQuadraMap::Pollution: Help = LOCTEXT("AjudaPoluicao", "A indústria polui; a poluição espalha e some aos poucos."); break;
 	case EQuadraMap::Police:
 	case EQuadraMap::Fire:
 	case EQuadraMap::Health:
-	case EQuadraMap::Garbage: Help = TEXT("Azul: aonde o serviço chega."); break;
+	case EQuadraMap::Garbage: Help = LOCTEXT("AjudaCobertura", "Azul: aonde o serviço chega."); break;
 	case EQuadraMap::Power:
-	case EQuadraMap::Water: Help = TEXT("Verde: prédios atendidos. Vermelho: sem."); break;
-	case EQuadraMap::Traffic: Help = TEXT("Ruas pela ocupação: verde livre, vermelho cheia."); break;
+	case EQuadraMap::Water: Help = LOCTEXT("AjudaRede", "Verde: prédios atendidos. Vermelho: sem."); break;
+	case EQuadraMap::Traffic: Help = LOCTEXT("AjudaTransito", "Ruas pela ocupação: verde livre, vermelho cheia."); break;
 	default: break;
 	}
-	return FText::FromString(FString::Printf(TEXT("Mapa: %s (M troca)\n%s"), QuadraMapName(Map), Help));
+	return FText::Format(LOCTEXT("Mapa", "Mapa: {0} (M troca)\n{1}"), QuadraMapName(Map), Help);
 }
 
 FText SQuadraHud::DateText() const
@@ -692,16 +1011,17 @@ FText SQuadraHud::DateText() const
 	{
 		return FText::GetEmpty();
 	}
-	return FText::FromString(QuadraFormat::Date(City->GetSim().GetClock().GetDate()));
+	return QuadraFormat::Date(City->GetSim().GetClock().GetDate());
 }
 
 FText SQuadraHud::ToolStatusText() const
 {
-	return Controller.IsValid() ? FText::FromString(Controller->GetToolStatus()) : FText::GetEmpty();
+	return Controller.IsValid() ? Controller->GetToolStatus() : FText::GetEmpty();
 }
 
 FText SQuadraHud::OverlayText() const
 {
+	// Painel do F3: ferramenta de desenvolvimento, fica em pt-BR (não é texto de jogador).
 	if (!City.IsValid() || !City->IsReady())
 	{
 		return FText::GetEmpty();
@@ -761,6 +1081,7 @@ FText SQuadraHud::OverlayText() const
 	{
 		Lines.Add(FString::Printf(TEXT("último: %s"), *Sim.GetRecentCommands().Last().Text));
 	}
+	Lines.Add(FString::Printf(TEXT("idioma: %s"), *FInternationalization::Get().GetCurrentCulture()->GetName()));
 	if (Controller.IsValid())
 	{
 		const FQuadraCursor& Cursor = Controller->GetCursor();
@@ -768,7 +1089,7 @@ FText SQuadraHud::OverlayText() const
 			? FString::Printf(TEXT("cursor %.1f, %.1f m  célula %d, %d%s"), Cursor.WorldM.X, Cursor.WorldM.Y, Cursor.Cell.X, Cursor.Cell.Y, Cursor.bInsideMap ? TEXT("") : TEXT(" (fora)"))
 			: FString(TEXT("cursor fora do chão")));
 	}
-	return FText::FromString(FString::Join(Lines, TEXT("\n")));
+	return FText::AsCultureInvariant(FString::Join(Lines, TEXT("\n")));
 }
 
 FText SQuadraHud::ErrorText() const
@@ -777,16 +1098,18 @@ FText SQuadraHud::ErrorText() const
 	{
 		return FText::GetEmpty();
 	}
+	// O motivo de cada erro cita arquivo e campo do JSON: fica como o leitor escreveu (ferramenta de quem edita os dados).
 	const TArray<FString>& Errors = City->GetDataErrors();
-	TArray<FString> Lines;
-	Lines.Add(TEXT("Os dados do jogo têm erro; corrija em Data/ e rode quadra.RecarregarDados no console."));
+	FString Detail;
 	for (int32 i = 0; i < FMath::Min(Errors.Num(), 8); ++i)
 	{
-		Lines.Add(Errors[i]);
+		Detail += TEXT("\n") + Errors[i];
 	}
 	if (Errors.Num() > 8)
 	{
-		Lines.Add(FString::Printf(TEXT("... e mais %d (veja o log)"), Errors.Num() - 8));
+		Detail += FString::Printf(TEXT("\n... +%d"), Errors.Num() - 8);
 	}
-	return FText::FromString(FString::Join(Lines, TEXT("\n")));
+	return FText::Format(LOCTEXT("ErroDados", "Os dados do jogo têm erro; corrija em Data/ e rode quadra.RecarregarDados no console.{0}"), FText::AsCultureInvariant(Detail));
 }
+
+#undef LOCTEXT_NAMESPACE

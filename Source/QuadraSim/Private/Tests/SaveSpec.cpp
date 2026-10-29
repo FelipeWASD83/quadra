@@ -23,9 +23,9 @@ BEGIN_DEFINE_SPEC(FQuadraSaveSpec, "Quadra.Sim.Save", QUADRA_TEST_FLAGS)
 	void ExpectRefused(const FString& Fragment)
 	{
 		const uint32 Before = Fresh->ComputeStateHash();
-		FString Error;
+		FText Error;
 		TestFalse(TEXT("save recusado"), QuadraSave::Read(*Fresh, Bytes, Error));
-		TestTrue(FString::Printf(TEXT("erro fala de \"%s\" (veio: %s)"), *Fragment, *Error), Error.Contains(Fragment));
+		TestTrue(FString::Printf(TEXT("erro fala de \"%s\" (veio: %s)"), *Fragment, *Error.ToString()), Error.ToString().Contains(Fragment));
 		TestEqual(TEXT("partida intacta"), Fresh->ComputeStateHash(), Before);
 	}
 END_DEFINE_SPEC(FQuadraSaveSpec)
@@ -59,8 +59,8 @@ void FQuadraSaveSpec::Define()
 
 	It(TEXT("ida e volta dá o mesmo estado"), [this]()
 	{
-		FString Error;
-		TestTrue(FString::Printf(TEXT("leu o save (%s)"), *Error), QuadraSave::Read(*Fresh, Bytes, Error));
+		FText Error;
+		TestTrue(FString::Printf(TEXT("leu o save (%s)"), *Error.ToString()), QuadraSave::Read(*Fresh, Bytes, Error));
 		TestEqual(TEXT("hash do que o save guarda"), QuadraSave::HashState(*Fresh), QuadraSave::HashState(*Played));
 		TestEqual(TEXT("dinheiro"), Fresh->GetMoney(), int64(679));
 		TestEqual(TEXT("passo"), Fresh->GetClock().GetStepIndex(), int64(37));
@@ -71,7 +71,7 @@ void FQuadraSaveSpec::Define()
 	It(TEXT("o cabeçalho guarda a versão do jogo"), [this]()
 	{
 		QuadraSave::FHeader Header;
-		FString Error;
+		FText Error;
 		TestTrue(TEXT("cabeçalho lido"), QuadraSave::ReadHeader(Bytes, Header, Error));
 		TestEqual(TEXT("versão do jogo"), Header.GameVersion, FString(TEXT("1.2.3")));
 		TestEqual(TEXT("versão do formato"), Header.FormatVersion, QuadraSave::FormatVersion);
@@ -80,8 +80,8 @@ void FQuadraSaveSpec::Define()
 	It(TEXT("o resumo da lista de saves lê dia e dinheiro sem carregar a cidade"), [this]()
 	{
 		QuadraSave::FSummary Summary;
-		FString Error;
-		TestTrue(FString::Printf(TEXT("resumo lido (%s)"), *Error), QuadraSave::ReadSummary(Bytes, Summary, Error));
+		FText Error;
+		TestTrue(FString::Printf(TEXT("resumo lido (%s)"), *Error.ToString()), QuadraSave::ReadSummary(Bytes, Summary, Error));
 		TestEqual(TEXT("dia"), Summary.DayIndex, Played->GetClock().GetDayIndex());
 		TestEqual(TEXT("dinheiro"), Summary.Money, Played->GetMoney());
 		TestEqual(TEXT("versão do jogo"), Summary.Header.GameVersion, FString(TEXT("1.2.3")));
@@ -126,8 +126,8 @@ void FQuadraSaveSpec::Define()
 		int32 Payload = 12345;
 		Writer << Tag << Version << Size << Payload;
 
-		FString Error;
-		TestTrue(FString::Printf(TEXT("leu com seção extra (%s)"), *Error), QuadraSave::Read(*Fresh, Bytes, Error));
+		FText Error;
+		TestTrue(FString::Printf(TEXT("leu com seção extra (%s)"), *Error.ToString()), QuadraSave::Read(*Fresh, Bytes, Error));
 		TestEqual(TEXT("hash do que o save guarda"), QuadraSave::HashState(*Fresh), QuadraSave::HashState(*Played));
 	});
 
@@ -184,8 +184,8 @@ void FQuadraSaveSpec::Define()
 
 		TArray<uint8> Saved;
 		QuadraSave::Write(City, TEXT("1.7.0"), Saved);
-		FString Error;
-		TestTrue(FString::Printf(TEXT("leu (%s)"), *Error), QuadraSave::Read(*Fresh, Saved, Error));
+		FText Error;
+		TestTrue(FString::Printf(TEXT("leu (%s)"), *Error.ToString()), QuadraSave::Read(*Fresh, Saved, Error));
 		TestEqual(TEXT("mesmo estado salvável"), QuadraSave::HashState(*Fresh), QuadraSave::HashState(City));
 		TestEqual(TEXT("mesmo estado inteiro"), Fresh->ComputeStateHash(), City.ComputeStateHash());
 		TArray<uint8> Again;
@@ -261,8 +261,8 @@ void FQuadraSaveSpec::Define()
 		Fresh->Enqueue(MakeUnique<FCmdSetTax>(0, 20));
 		Fresh->ApplyPendingCommands();
 		TestEqual(TEXT("tinha estrada"), Fresh->GetRoads().NumEdges(), 1);
-		FString Error;
-		TestTrue(FString::Printf(TEXT("leu o formato 1 (%s)"), *Error), QuadraSave::Read(*Fresh, Old, Error));
+		FText Error;
+		TestTrue(FString::Printf(TEXT("leu o formato 1 (%s)"), *Error.ToString()), QuadraSave::Read(*Fresh, Old, Error));
 		TestEqual(TEXT("dinheiro do save"), Fresh->GetMoney(), Played->GetMoney());
 		TestEqual(TEXT("dia do save"), Fresh->GetClock().GetDayIndex(), Played->GetClock().GetDayIndex());
 		TestEqual(TEXT("cidade vazia"), Fresh->GetRoads().NumEdges(), 0);
@@ -284,9 +284,9 @@ void FQuadraSaveSpec::Define()
 	It(TEXT("grava e lê de arquivo"), [this]()
 	{
 		const FString Path = FPaths::Combine(FPaths::AutomationTransientDir(), TEXT("quadra-teste.quadra"));
-		FString Error;
-		TestTrue(FString::Printf(TEXT("gravou (%s)"), *Error), QuadraSave::SaveToFile(*Played, TEXT("1.2.3"), Path, Error));
-		TestTrue(FString::Printf(TEXT("leu (%s)"), *Error), QuadraSave::LoadFromFile(*Fresh, Path, Error));
+		FText Error;
+		TestTrue(FString::Printf(TEXT("gravou (%s)"), *Error.ToString()), QuadraSave::SaveToFile(*Played, TEXT("1.2.3"), Path, Error));
+		TestTrue(FString::Printf(TEXT("leu (%s)"), *Error.ToString()), QuadraSave::LoadFromFile(*Fresh, Path, Error));
 		TestEqual(TEXT("hash do que o save guarda"), QuadraSave::HashState(*Fresh), QuadraSave::HashState(*Played));
 		IFileManager::Get().Delete(*Path);
 	});

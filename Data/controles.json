@@ -11,6 +11,8 @@
 		"girar_com_mouse": ["MiddleMouseButton"],
 		"confirmar": ["LeftMouseButton"],
 		"cancelar": ["RightMouseButton"],
+		"inclinar_cima": ["PageUp"],
+		"inclinar_baixo": ["PageDown"],
 		"menu": ["Escape"],
 		"ferramenta_selecionar": ["One"],
 		"ferramenta_estrada": ["Two"],

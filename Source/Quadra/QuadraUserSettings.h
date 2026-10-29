@@ -7,6 +7,7 @@
 enum class EQuadraVolume : uint8
 {
 	Master,
+	Music,
 	Effects,
 	Ambience,
 	Interface,
@@ -22,13 +23,22 @@ constexpr int32 QuadraVolumeCount = static_cast<int32>(EQuadraVolume::Count);
  */
 struct FQuadraUserSettings
 {
-	float Volume[QuadraVolumeCount] = { 0.8f, 0.9f, 0.45f, 0.7f };
+	float Volume[QuadraVolumeCount] = { 0.8f, 0.6f, 0.9f, 0.45f, 0.7f };
 	/** Multiplicadores da câmera (1 = como no camera.json). */
 	float PanSpeed = 1.f;
 	float RotateSpeed = 1.f;
 	float ZoomSpeed = 1.f;
 	/** Ação (id do controles.json) para as teclas novas; ação fora daqui usa as do JSON. */
 	TMap<FString, TArray<FKey>> KeyOverrides;
+	/** Cultura escolhida ("pt-BR", "ja"...); vazio = a do Windows, se o jogo tiver, senão inglês. */
+	FString Language;
+
+	/** Os idiomas do jogo, na ordem da lista das configurações. */
+	static const TArray<FString>& Languages();
+	/** Nome do idioma escrito nele mesmo ("Deutsch", "日本語"): não se traduz. */
+	static FText LanguageNativeName(const FString& Culture);
+	/** A cultura que vale agora para esta escolha (resolve o "do Windows"). */
+	static FString ResolveLanguage(const FString& Chosen);
 
 	/** Lê o padrão do JSON de dados; com erro, Out fica como estava. */
 	static bool LoadDefaults(const FString& DataDirectory, FQuadraUserSettings& Out, TArray<FString>& OutErrors);
@@ -41,6 +51,6 @@ struct FQuadraUserSettings
 	FQuadraInputConfig ApplyInput(const FQuadraInputConfig& Base) const;
 
 	static const TCHAR* VolumeId(EQuadraVolume Group);
-	static const TCHAR* VolumeName(EQuadraVolume Group);
+	static FText VolumeName(EQuadraVolume Group);
 	float Effective(EQuadraVolume Group) const { return Volume[static_cast<int32>(EQuadraVolume::Master)] * Volume[static_cast<int32>(Group)]; }
 };

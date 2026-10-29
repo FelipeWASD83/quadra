@@ -1,0 +1,45 @@
+{
+	"categorias": [
+		{
+			"id": "estradas",
+			"nome": "Estradas",
+			"icone": "estradas",
+			"itens": [
+				{ "id": "rua", "ferramenta": "estrada", "tipo": "rua", "icone": "rua" },
+				{ "id": "avenida", "ferramenta": "estrada", "tipo": "avenida", "icone": "avenida" },
+				{ "id": "curva", "nome": "Curva", "ferramenta": "estrada", "alterna": "curva", "icone": "curva" }
+			]
+		},
+		{
+			"id": "zoneamento",
+			"nome": "Zoneamento",
+			"icone": "zoneamento",
+			"itens": [
+				{ "id": "residencial", "ferramenta": "zona", "tipo": "residencial", "icone": "residencial" },
+				{ "id": "comercial", "ferramenta": "zona", "tipo": "comercial", "icone": "comercial" },
+				{ "id": "industrial", "ferramenta": "zona", "tipo": "industrial", "icone": "industrial" },
+				{ "id": "apagar", "nome": "Apagar zona", "ferramenta": "zona", "tipo": "apagar", "icone": "apagar_zona" }
+			]
+		},
+		{
+			"id": "utilidades",
+			"nome": "Utilidades",
+			"icone": "utilidades",
+			"itens": [
+				{ "id": "usina", "ferramenta": "servico", "tipo": "usina", "icone": "usina" },
+				{ "id": "estacao_agua", "ferramenta": "servico", "tipo": "estacao_agua", "icone": "estacao_agua" }
+			]
+		},
+		{
+			"id": "servicos",
+			"nome": "Serviços",
+			"icone": "servicos",
+			"itens": [
+				{ "id": "delegacia", "ferramenta": "servico", "tipo": "delegacia", "icone": "delegacia" },
+				{ "id": "bombeiros", "ferramenta": "servico", "tipo": "bombeiros", "icone": "bombeiros" },
+				{ "id": "posto_saude", "ferramenta": "servico", "tipo": "posto_saude", "icone": "posto_saude" },
+				{ "id": "coleta_lixo", "ferramenta": "servico", "tipo": "coleta_lixo", "icone": "coleta_lixo" }
+			]
+		}
+	]
+}

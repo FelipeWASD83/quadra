@@ -1,11 +1,16 @@
 # Quadra
 
-City builder original feito na Unreal Engine 5.8, em C++. Os sete marcos do
-plano estão prontos: a base (M0), as estradas (M1), o zoneamento (M2), a
-população e economia (M3), energia, água e serviços (M4), o trânsito (M5), a
-progressão com mapas (M6) e o fechamento (M7: save da cidade inteira, menus,
-configurações e sons). O plano inteiro fica em
+City builder original feito na Unreal Engine 5.8, em C++. Prontos: a base, as
+estradas, o zoneamento, a população e economia, energia, água e serviços, o
+trânsito, a progressão com mapas, o save da cidade inteira com menus e
+configurações, e a localização em dez idiomas com a interface por menus (M6).
+Vêm aí: terreno, fronteiras e recursos, política, transporte externo, visual
+e áudio gerados por código. O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+Idiomas: português do Brasil, inglês, espanhol, francês, alemão, italiano,
+japonês, coreano, chinês simplificado e russo. As traduções foram feitas por
+IA e não foram revisadas por falantes nativos.
 
 ## Preparar e abrir
 
@@ -21,9 +26,11 @@ configurações, sair). Para o editor, abra `Quadra.uproject` e aperte Play.
 | Tecla | O que faz |
 |---|---|
 | W A S D ou setas, mouse na borda da tela | anda com a câmera |
-| Q / E, ou botão do meio arrastando | gira |
+| Q / E, ou botão do meio arrastando na horizontal | gira |
+| Page Up / Page Down, ou botão do meio arrastando na vertical | inclina |
 | roda do mouse | zoom |
-| 1 2 3 4 5 | ferramenta: selecionar, estrada, zona, demolir, serviços |
+| barra de baixo | Selecionar, Demolir e as categorias (Estradas, Zoneamento, Utilidades, Serviços), cada uma com o submenu dos tipos |
+| 1 2 3 4 5 | atalho das ferramentas: selecionar, estrada, zona, demolir, serviços |
 | botão esquerdo | estrada: clique e arraste, ou clique no começo e no fim (continua dali); demolir: clique ou segure e arraste |
 | botão esquerdo (zona) | clique e arraste pinta um retângulo de células; um clique pinta uma célula |
 | botão esquerdo (serviços) | constrói o prédio público na célula ao lado da rua (a prévia diz se dá) |

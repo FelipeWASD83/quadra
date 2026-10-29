@@ -101,7 +101,7 @@ namespace
 				if (Args[0] == QuadraMapId(static_cast<EQuadraMap>(Map)))
 				{
 					City->SetMapMode(static_cast<EQuadraMap>(Map));
-					Report(true, FString::Printf(TEXT("quadra.Overlay: mapa %s"), QuadraMapName(static_cast<EQuadraMap>(Map))));
+					Report(true, FString::Printf(TEXT("quadra.Overlay: mapa %s"), *QuadraMapName(static_cast<EQuadraMap>(Map)).ToString()));
 					return;
 				}
 			}
@@ -125,9 +125,9 @@ namespace
 		{
 			return;
 		}
-		FString Message;
+		FText Message;
 		const bool bOk = City->SaveGame(Args.Num() > 0 ? Args[0] : FString(TEXT("rapido")), Message);
-		Report(bOk, FString::Printf(TEXT("quadra.Salvar: %s"), *Message));
+		Report(bOk, FString::Printf(TEXT("quadra.Salvar: %s"), *Message.ToString()));
 	}
 
 	void Load(const TArray<FString>& Args, UWorld* World)
@@ -137,9 +137,9 @@ namespace
 		{
 			return;
 		}
-		FString Message;
+		FText Message;
 		const bool bOk = City->LoadGame(Args.Num() > 0 ? Args[0] : FString(TEXT("rapido")), Message);
-		Report(bOk, FString::Printf(TEXT("quadra.Carregar: %s"), *Message));
+		Report(bOk, FString::Printf(TEXT("quadra.Carregar: %s"), *Message.ToString()));
 	}
 
 	void Reload(const TArray<FString>& Args, UWorld* World)
@@ -209,7 +209,7 @@ namespace
 		const FRoadPlan Plan = FRoadPlanner::Plan(City->GetSim().GetRoads(), City->GetSim().GetData(), Request);
 		Report(Plan.bOk, Plan.bOk
 			? FString::Printf(TEXT("quadra.Estrada: %.0f m, custo %lld, %d trecho(s); na fila"), Plan.Length, Plan.Cost, Plan.Waypoints.Num() - 1)
-			: FString::Printf(TEXT("quadra.Estrada: recusada, %s"), *Plan.Reason));
+			: FString::Printf(TEXT("quadra.Estrada: recusada, %s"), *Plan.Reason.ToString()));
 		if (Plan.bOk)
 		{
 			City->Enqueue(MakeUnique<FCmdBuildRoad>(Request));
@@ -400,7 +400,7 @@ namespace
 		}
 		const FVector2D At(N[0], N[1]);
 		const FCommandResult Check = City->GetSim().Preview(FCmdPlacePublicBuilding(At, Type));
-		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Servico: custa %lld; na fila"), Check.Cost) : FString::Printf(TEXT("quadra.Servico: recusado, %s"), *Check.Reason));
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Servico: custa %lld; na fila"), Check.Cost) : FString::Printf(TEXT("quadra.Servico: recusado, %s"), *Check.Reason.ToString()));
 		if (Check.bOk)
 		{
 			City->Enqueue(MakeUnique<FCmdPlacePublicBuilding>(At, Type));
@@ -467,7 +467,7 @@ namespace
 				Report(false, FString::Printf(TEXT("uso: quadra.Graficos [opção] [+|-]; opções: %s"), *FString::Join(Names, TEXT(", "))));
 				return;
 			}
-			const FString Blocked = City->GetGraphics().GetBlockedReason(static_cast<EQuadraGraphicsOption>(Option));
+			const FString Blocked = City->GetGraphics().GetBlockedReason(static_cast<EQuadraGraphicsOption>(Option)).ToString();
 			if (!Blocked.IsEmpty())
 			{
 				Report(false, FString::Printf(TEXT("quadra.Graficos: %s não muda: %s"), Ids[Option], *Blocked));
@@ -554,7 +554,7 @@ namespace
 		for (int32 i = 0; i < Milestones.Num(); ++i)
 		{
 			Report(true, FString::Printf(TEXT("quadra.Populacao: %s %s com %lld habitantes, libera %s"), i <= Sim.GetProgression().GetReached() ? TEXT("[x]") : TEXT("[ ]"),
-				*Milestones[i].Name, Milestones[i].Population, *FProgression::DescribeUnlocks(Sim.GetData(), i)));
+				*Milestones[i].Name, Milestones[i].Population, *FProgression::DescribeUnlocks(Sim.GetData(), i).ToString()));
 		}
 		Report(true, FString::Printf(TEXT("quadra.Populacao: agora %lld, a maior já alcançada %lld"), Sim.GetPopulation(), Sim.GetProgression().GetBestPopulation()));
 	}

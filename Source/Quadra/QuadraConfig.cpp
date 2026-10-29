@@ -3,6 +3,8 @@
 #include "Misc/Paths.h"
 #include "Dom/JsonObject.h"
 
+#define LOCTEXT_NAMESPACE "Quadra.Config"
+
 const TCHAR* QuadraMapId(EQuadraMap Map)
 {
 	static const TCHAR* Ids[QuadraMapCount] = { TEXT("nenhum"), TEXT("valor"), TEXT("poluicao"), TEXT("policia"), TEXT("bombeiro"),
@@ -10,11 +12,21 @@ const TCHAR* QuadraMapId(EQuadraMap Map)
 	return Ids[static_cast<int32>(Map)];
 }
 
-const TCHAR* QuadraMapName(EQuadraMap Map)
+FText QuadraMapName(EQuadraMap Map)
 {
-	static const TCHAR* Names[QuadraMapCount] = { TEXT("Nenhum"), TEXT("Valor do terreno"), TEXT("Poluição"), TEXT("Polícia"), TEXT("Bombeiros"),
-		TEXT("Saúde"), TEXT("Coleta de lixo"), TEXT("Energia"), TEXT("Água"), TEXT("Trânsito") };
-	return Names[static_cast<int32>(Map)];
+	switch (Map)
+	{
+	case EQuadraMap::LandValue: return LOCTEXT("MapaValor", "Valor do terreno");
+	case EQuadraMap::Pollution: return LOCTEXT("MapaPoluicao", "Poluição");
+	case EQuadraMap::Police: return LOCTEXT("MapaPolicia", "Polícia");
+	case EQuadraMap::Fire: return LOCTEXT("MapaBombeiros", "Bombeiros");
+	case EQuadraMap::Health: return LOCTEXT("MapaSaude", "Saúde");
+	case EQuadraMap::Garbage: return LOCTEXT("MapaLixo", "Coleta de lixo");
+	case EQuadraMap::Power: return LOCTEXT("MapaEnergia", "Energia");
+	case EQuadraMap::Water: return LOCTEXT("MapaAgua", "Água");
+	case EQuadraMap::Traffic: return LOCTEXT("MapaTransito", "Trânsito");
+	default: return LOCTEXT("MapaNenhum", "Nenhum");
+	}
 }
 
 const TCHAR* QuadraWindowModeId(EQuadraWindowMode Mode)
@@ -179,23 +191,57 @@ const TCHAR* QuadraActionId(EQuadraAction Action)
 		TEXT("ferramenta_selecionar"), TEXT("ferramenta_estrada"), TEXT("ferramenta_zona"), TEXT("ferramenta_demolir"), TEXT("ferramenta_servico"),
 		TEXT("proximo_tipo"), TEXT("alternar_curva"),
 		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay"), TEXT("orcamento"), TEXT("graficos"), TEXT("mapa"),
-		TEXT("menu")
+		TEXT("inclinar_cima"), TEXT("inclinar_baixo"), TEXT("menu")
 	};
 	return Ids[static_cast<int32>(Action)];
 }
 
-const TCHAR* QuadraActionName(EQuadraAction Action)
+FText QuadraActionName(EQuadraAction Action)
 {
-	static const TCHAR* Names[QuadraActionCount] = {
-		TEXT("Mover para a frente"), TEXT("Mover para trás"), TEXT("Mover para a esquerda"), TEXT("Mover para a direita"),
-		TEXT("Girar para a esquerda"), TEXT("Girar para a direita"), TEXT("Aproximar"), TEXT("Afastar"),
-		TEXT("Girar com o mouse (segurar)"), TEXT("Confirmar"), TEXT("Cancelar"),
-		TEXT("Ferramenta Selecionar"), TEXT("Ferramenta Estrada"), TEXT("Ferramenta Zona"), TEXT("Ferramenta Demolir"), TEXT("Ferramenta Serviços"),
-		TEXT("Próximo tipo"), TEXT("Curva ligada ou desligada"),
-		TEXT("Pausar"), TEXT("Acelerar"), TEXT("Desacelerar"), TEXT("Informações técnicas"), TEXT("Orçamento"), TEXT("Gráficos"), TEXT("Próximo mapa"),
-		TEXT("Menu e voltar")
-	};
-	return Names[static_cast<int32>(Action)];
+	switch (Action)
+	{
+	case EQuadraAction::MoveForward: return LOCTEXT("AcaoFrente", "Mover para a frente");
+	case EQuadraAction::MoveBack: return LOCTEXT("AcaoTras", "Mover para trás");
+	case EQuadraAction::MoveLeft: return LOCTEXT("AcaoEsquerda", "Mover para a esquerda");
+	case EQuadraAction::MoveRight: return LOCTEXT("AcaoDireita", "Mover para a direita");
+	case EQuadraAction::RotateLeft: return LOCTEXT("AcaoGirarEsquerda", "Girar para a esquerda");
+	case EQuadraAction::RotateRight: return LOCTEXT("AcaoGirarDireita", "Girar para a direita");
+	case EQuadraAction::ZoomIn: return LOCTEXT("AcaoAproximar", "Aproximar");
+	case EQuadraAction::ZoomOut: return LOCTEXT("AcaoAfastar", "Afastar");
+	case EQuadraAction::MouseRotate: return LOCTEXT("AcaoGirarMouse", "Girar e inclinar com o mouse (segurar)");
+	case EQuadraAction::Confirm: return LOCTEXT("AcaoConfirmar", "Confirmar");
+	case EQuadraAction::Cancel: return LOCTEXT("AcaoCancelar", "Cancelar");
+	case EQuadraAction::ToolSelect: return LOCTEXT("AcaoSelecionar", "Ferramenta Selecionar");
+	case EQuadraAction::ToolRoad: return LOCTEXT("AcaoEstrada", "Ferramenta Estrada");
+	case EQuadraAction::ToolZone: return LOCTEXT("AcaoZona", "Ferramenta Zona");
+	case EQuadraAction::ToolDemolish: return LOCTEXT("AcaoDemolir", "Ferramenta Demolir");
+	case EQuadraAction::ToolService: return LOCTEXT("AcaoServicos", "Ferramenta Serviços");
+	case EQuadraAction::NextType: return LOCTEXT("AcaoProximoTipo", "Próximo tipo");
+	case EQuadraAction::ToggleCurve: return LOCTEXT("AcaoCurva", "Curva ligada ou desligada");
+	case EQuadraAction::TogglePause: return LOCTEXT("AcaoPausar", "Pausar");
+	case EQuadraAction::SpeedUp: return LOCTEXT("AcaoAcelerar", "Acelerar");
+	case EQuadraAction::SpeedDown: return LOCTEXT("AcaoDesacelerar", "Desacelerar");
+	case EQuadraAction::ToggleOverlay: return LOCTEXT("AcaoInfo", "Informações técnicas");
+	case EQuadraAction::ToggleBudget: return LOCTEXT("AcaoOrcamento", "Orçamento");
+	case EQuadraAction::ToggleGraphics: return LOCTEXT("AcaoGraficos", "Gráficos");
+	case EQuadraAction::NextMap: return LOCTEXT("AcaoMapa", "Próximo mapa");
+	case EQuadraAction::TiltUp: return LOCTEXT("AcaoInclinarCima", "Inclinar para cima");
+	case EQuadraAction::TiltDown: return LOCTEXT("AcaoInclinarBaixo", "Inclinar para baixo");
+	case EQuadraAction::Menu: return LOCTEXT("AcaoMenu", "Menu e voltar");
+	default: return FText::GetEmpty();
+	}
+}
+
+int32 QuadraFindTool(const FString& Id)
+{
+	for (int32 i = 0; i < QuadraToolCount; ++i)
+	{
+		if (Id == QuadraToolId(static_cast<EQuadraTool>(i)))
+		{
+			return i;
+		}
+	}
+	return INDEX_NONE;
 }
 
 const TCHAR* QuadraToolId(EQuadraTool Tool)
@@ -208,7 +254,7 @@ namespace
 {
 	void ReadCamera(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraCameraConfig& C)
 	{
-		R.OnlyFields(Root, TEXT(""), { TEXT("pan"), TEXT("rotacao"), TEXT("zoom"), TEXT("lente"), TEXT("inicio") });
+		R.OnlyFields(Root, TEXT(""), { TEXT("pan"), TEXT("rotacao"), TEXT("zoom"), TEXT("inclinacao"), TEXT("lente"), TEXT("inicio") });
 
 		TSharedPtr<FJsonObject> Pan;
 		if (R.Object(Root, TEXT(""), TEXT("pan"), Pan))
@@ -227,18 +273,37 @@ namespace
 			R.Number(Rotate, TEXT("rotacao"), TEXT("graus_por_px_mouse"), 0.01, 5.0, C.RotateDegPerPixel);
 		}
 
+		TSharedPtr<FJsonObject> Tilt;
+		if (R.Object(Root, TEXT(""), TEXT("inclinacao"), Tilt))
+		{
+			const FString P = TEXT("inclinacao");
+			R.OnlyFields(Tilt, P, { TEXT("min_graus"), TEXT("max_graus"), TEXT("inicial_graus"), TEXT("graus_por_s_teclado"), TEXT("graus_por_px_mouse"), TEXT("folga_chao_m") });
+			R.Number(Tilt, P, TEXT("min_graus"), 1.0, 89.0, C.PitchMinDeg);
+			R.Number(Tilt, P, TEXT("max_graus"), 1.0, 89.9, C.PitchMaxDeg);
+			R.Number(Tilt, P, TEXT("inicial_graus"), 1.0, 89.9, C.StartPitchDeg);
+			R.Number(Tilt, P, TEXT("graus_por_s_teclado"), 1.0, 360.0, C.PitchDegPerSecond);
+			R.Number(Tilt, P, TEXT("graus_por_px_mouse"), 0.01, 5.0, C.PitchDegPerPixel);
+			R.Number(Tilt, P, TEXT("folga_chao_m"), 0.0, 100.0, C.GroundClearanceM);
+			if (C.PitchMinDeg >= C.PitchMaxDeg)
+			{
+				R.Error(P, TEXT("min_graus precisa ser menor que max_graus"));
+			}
+			else if (C.StartPitchDeg < C.PitchMinDeg || C.StartPitchDeg > C.PitchMaxDeg)
+			{
+				R.Error(FDataReader::Join(P, TEXT("inicial_graus")), TEXT("precisa ficar entre a mínima e a máxima"));
+			}
+		}
+
 		TSharedPtr<FJsonObject> Zoom;
 		if (R.Object(Root, TEXT(""), TEXT("zoom"), Zoom))
 		{
 			R.OnlyFields(Zoom, TEXT("zoom"), { TEXT("distancia_min_m"), TEXT("distancia_max_m"), TEXT("distancia_inicial_m"),
-				TEXT("passo_roda"), TEXT("suavizacao"), TEXT("inclinacao_perto_graus"), TEXT("inclinacao_longe_graus") });
+				TEXT("passo_roda"), TEXT("suavizacao") });
 			R.Number(Zoom, TEXT("zoom"), TEXT("distancia_min_m"), 5.0, 1000.0, C.MinDistanceM);
 			R.Number(Zoom, TEXT("zoom"), TEXT("distancia_max_m"), 50.0, 20000.0, C.MaxDistanceM);
 			R.Number(Zoom, TEXT("zoom"), TEXT("distancia_inicial_m"), 5.0, 20000.0, C.StartDistanceM);
 			R.Number(Zoom, TEXT("zoom"), TEXT("passo_roda"), 0.01, 0.9, C.ZoomStep);
 			R.Number(Zoom, TEXT("zoom"), TEXT("suavizacao"), 0.5, 100.0, C.ZoomSmoothing);
-			R.Number(Zoom, TEXT("zoom"), TEXT("inclinacao_perto_graus"), 5.0, 89.0, C.PitchNearDeg);
-			R.Number(Zoom, TEXT("zoom"), TEXT("inclinacao_longe_graus"), 5.0, 89.0, C.PitchFarDeg);
 			if (C.MinDistanceM >= C.MaxDistanceM)
 			{
 				R.Error(TEXT("zoom"), TEXT("distancia_min_m precisa ser menor que distancia_max_m"));
@@ -543,6 +608,98 @@ namespace
 		}
 	}
 
+	void ReadMenus(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraMenuConfig& C)
+	{
+		R.OnlyFields(Root, TEXT(""), { TEXT("categorias") });
+		TArray<TSharedPtr<FJsonValue>> Categories;
+		if (!R.Array(Root, TEXT(""), TEXT("categorias"), 1, 32, Categories))
+		{
+			return;
+		}
+		TSet<FString> CategoryIds;
+		for (int32 i = 0; i < Categories.Num(); ++i)
+		{
+			const FString Path = FDataReader::Index(TEXT("categorias"), i);
+			const TSharedPtr<FJsonObject> Object = Categories[i]->AsObject();
+			if (!Object.IsValid())
+			{
+				R.Error(Path, TEXT("precisa ser um objeto"));
+				continue;
+			}
+			R.OnlyFields(Object, Path, { TEXT("id"), TEXT("nome"), TEXT("icone"), TEXT("itens") });
+			FQuadraMenuCategory Category;
+			R.String(Object, Path, TEXT("id"), Category.Id);
+			R.String(Object, Path, TEXT("nome"), Category.Name);
+			R.String(Object, Path, TEXT("icone"), Category.Icon);
+			if (CategoryIds.Contains(Category.Id))
+			{
+				R.Error(FDataReader::Join(Path, TEXT("id")), FString::Printf(TEXT("categoria \"%s\" repetida"), *Category.Id));
+			}
+			CategoryIds.Add(Category.Id);
+			TArray<TSharedPtr<FJsonValue>> Items;
+			if (R.Array(Object, Path, TEXT("itens"), 1, 32, Items))
+			{
+				TSet<FString> ItemIds;
+				for (int32 k = 0; k < Items.Num(); ++k)
+				{
+					const FString ItemPath = FDataReader::Index(FDataReader::Join(Path, TEXT("itens")), k);
+					const TSharedPtr<FJsonObject> ItemObject = Items[k]->AsObject();
+					if (!ItemObject.IsValid())
+					{
+						R.Error(ItemPath, TEXT("precisa ser um objeto"));
+						continue;
+					}
+					R.OnlyFields(ItemObject, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("icone"), TEXT("ferramenta"), TEXT("tipo"), TEXT("alterna") });
+					FQuadraMenuItem Item;
+					R.String(ItemObject, ItemPath, TEXT("id"), Item.Id);
+					R.String(ItemObject, ItemPath, TEXT("icone"), Item.Icon);
+					if (ItemObject->HasField(TEXT("nome")))
+					{
+						R.String(ItemObject, ItemPath, TEXT("nome"), Item.Name);
+					}
+					FString Tool;
+					if (R.String(ItemObject, ItemPath, TEXT("ferramenta"), Tool))
+					{
+						const int32 Found = QuadraFindTool(Tool);
+						if (Found == INDEX_NONE || Found == static_cast<int32>(EQuadraTool::Select) || Found == static_cast<int32>(EQuadraTool::Demolish))
+						{
+							R.Error(FDataReader::Join(ItemPath, TEXT("ferramenta")), FString::Printf(TEXT("\"%s\" não é ferramenta de construção (estrada, zona, servico)"), *Tool));
+						}
+						else
+						{
+							Item.Tool = static_cast<EQuadraTool>(Found);
+						}
+					}
+					const bool bType = ItemObject->HasField(TEXT("tipo"));
+					const bool bToggle = ItemObject->HasField(TEXT("alterna"));
+					if (bType == bToggle)
+					{
+						R.Error(ItemPath, TEXT("precisa de \"tipo\" ou de \"alterna\", um dos dois"));
+					}
+					else if (bType)
+					{
+						R.String(ItemObject, ItemPath, TEXT("tipo"), Item.Type);
+					}
+					else if (R.String(ItemObject, ItemPath, TEXT("alterna"), Item.Toggle) && (Item.Toggle != TEXT("curva") || Item.Tool != EQuadraTool::Road))
+					{
+						R.Error(FDataReader::Join(ItemPath, TEXT("alterna")), TEXT("só existe \"curva\", na ferramenta estrada"));
+					}
+					if (bToggle && Item.Name.IsEmpty())
+					{
+						R.Error(ItemPath, TEXT("item que alterna precisa de \"nome\""));
+					}
+					if (ItemIds.Contains(Item.Id))
+					{
+						R.Error(FDataReader::Join(ItemPath, TEXT("id")), FString::Printf(TEXT("item \"%s\" repetido"), *Item.Id));
+					}
+					ItemIds.Add(Item.Id);
+					Category.Items.Add(MoveTemp(Item));
+				}
+			}
+			C.Categories.Add(MoveTemp(Category));
+		}
+	}
+
 	template <typename TConfig, typename TReadFn>
 	void ReadFile(const FString& Directory, const TCHAR* FileName, TConfig& Out, TArray<FString>& Errors, TReadFn Read)
 	{
@@ -563,6 +720,7 @@ bool FQuadraPresentationConfig::LoadFromDirectory(const FString& Directory, FQua
 	ReadFile(Directory, TEXT("controles.json"), Loaded.Input, OutErrors, &ReadInput);
 	ReadFile(Directory, TEXT("visual.json"), Loaded.Visual, OutErrors, &ReadVisual);
 	ReadFile(Directory, TEXT("graficos.json"), Loaded.Graphics, OutErrors, &ReadGraphics);
+	ReadFile(Directory, TEXT("menus.json"), Loaded.Menus, OutErrors, &ReadMenus);
 	if (OutErrors.Num() > ErrorsBefore)
 	{
 		return false;
@@ -570,3 +728,5 @@ bool FQuadraPresentationConfig::LoadFromDirectory(const FString& Directory, FQua
 	Out = MoveTemp(Loaded);
 	return true;
 }
+
+#undef LOCTEXT_NAMESPACE

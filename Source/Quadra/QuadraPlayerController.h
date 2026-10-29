@@ -35,7 +35,11 @@ public:
 	EQuadraTool GetActiveTool() const { return ActiveTool; }
 	void SetActiveTool(EQuadraTool Tool);
 	const FQuadraTool& GetTool(EQuadraTool Tool) const { return *Tools[static_cast<int32>(Tool)]; }
-	FString GetToolStatus() const;
+	FText GetToolStatus() const;
+	/** Item do submenu de construção: escolhe ferramenta e tipo, ou liga e desliga a curva. */
+	void ChooseMenuItem(const FQuadraMenuItem& Item);
+	/** O item é o que está valendo agora (ferramenta e tipo, ou curva ligada). */
+	bool IsMenuItemActive(const FQuadraMenuItem& Item) const;
 	const FQuadraCursor& GetCursor() const { return Cursor; }
 
 	/** Testes automáticos desligam a rolagem pela borda (o mouse invisível fica num canto). */

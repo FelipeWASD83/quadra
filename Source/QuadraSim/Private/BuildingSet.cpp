@@ -4,6 +4,8 @@
 #include "Math/RandomStream.h"
 #include "Serialization/Archive.h"
 
+#define LOCTEXT_NAMESPACE "Quadra.Servicos"
+
 namespace
 {
 	template <typename T>
@@ -85,12 +87,12 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 	return Placed;
 }
 
-TArray<int32> FBuildingSet::FindFootprint(const FZoneGrid& Zones, int32 Cell, int32 Width, int32 Depth, FString& OutReason)
+TArray<int32> FBuildingSet::FindFootprint(const FZoneGrid& Zones, int32 Cell, int32 Width, int32 Depth, FText& OutReason)
 {
 	TArray<int32> Footprint;
 	if (!Zones.IsAlive(Cell))
 	{
-		OutReason = TEXT("aponte para as células ao lado de uma estrada");
+		OutReason = LOCTEXT("AponteCelulas", "aponte para as células ao lado de uma estrada");
 		return Footprint;
 	}
 	const FZoneCell& Pointed = Zones.GetCell(Cell);
@@ -101,12 +103,12 @@ TArray<int32> FBuildingSet::FindFootprint(const FZoneGrid& Zones, int32 Cell, in
 			const int32 Found = Zones.FindCell(Pointed.Edge, Pointed.Side, Pointed.Column + Column, Row);
 			if (Found == INDEX_NONE)
 			{
-				OutReason = TEXT("não cabe aqui");
+				OutReason = LOCTEXT("NaoCabe", "não cabe aqui");
 				return TArray<int32>();
 			}
 			if (Zones.GetCell(Found).Building != INDEX_NONE)
 			{
-				OutReason = TEXT("já tem prédio aqui");
+				OutReason = LOCTEXT("JaTemPredio", "já tem prédio aqui");
 				return TArray<int32>();
 			}
 			Footprint.Add(Found);
@@ -158,7 +160,7 @@ bool FBuildingSet::TryPlace(FZoneGrid& Zones, const FCityData& Data, int32 Front
 {
 	const FBuildingType& Type = Data.Buildings.Types[TypeIndex];
 	const int32 Zone = Zones.GetCell(FrontCell).Zone;
-	FString Reason;
+	FText Reason;
 	const TArray<int32> Footprint = FindFootprint(Zones, FrontCell, Type.WidthCells, Type.DepthCells, Reason);
 	if (Footprint.Num() == 0 || Footprint.ContainsByPredicate([&Zones, Zone](int32 Cell) { return Zones.GetCell(Cell).Zone != Zone; }))
 	{
@@ -408,3 +410,5 @@ void FBuildingSet::SerializeSave(FArchive& Ar)
 		Changes.Reset();
 	}
 }
+
+#undef LOCTEXT_NAMESPACE

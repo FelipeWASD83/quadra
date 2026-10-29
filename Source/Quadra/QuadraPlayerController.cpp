@@ -252,9 +252,19 @@ void AQuadraPlayerController::UpdateCamera(float DeltaTime)
 	Turn += IsDown(EQuadraAction::RotateRight) ? 1.0 : 0.0;
 	CamPawn->Rotate(Turn * Config.RotateDegPerSecond * DeltaTime);
 
+	double Tilt = 0.0;
+	Tilt += IsDown(EQuadraAction::TiltUp) ? 1.0 : 0.0;
+	Tilt -= IsDown(EQuadraAction::TiltDown) ? 1.0 : 0.0;
+	if (Tilt != 0.0)
+	{
+		CamPawn->Tilt(Tilt * Config.PitchDegPerSecond * DeltaTime);
+	}
+
+	// Botão do meio: na horizontal gira, na vertical inclina (arrastar para cima olha mais de cima).
 	if (bHasMouse && bHasLastMouse && IsDown(EQuadraAction::MouseRotate))
 	{
 		CamPawn->Rotate((MouseX - LastMouse.X) * Config.RotateDegPerPixel);
+		CamPawn->Tilt((LastMouse.Y - MouseY) * Config.PitchDegPerPixel);
 	}
 	bHasLastMouse = bHasMouse;
 	LastMouse = FVector2D(MouseX, MouseY);
@@ -335,12 +345,43 @@ void AQuadraPlayerController::SetActiveTool(EQuadraTool Tool)
 	}
 	Tools[static_cast<int32>(ActiveTool)]->OnCancel();
 	ActiveTool = Tool;
-	UE_LOG(LogCity, Log, TEXT("Ferramenta: %s"), *Tools[static_cast<int32>(Tool)]->GetName());
+	UE_LOG(LogCity, Log, TEXT("Ferramenta: %s"), *Tools[static_cast<int32>(Tool)]->GetName().ToString());
 }
 
-FString AQuadraPlayerController::GetToolStatus() const
+FText AQuadraPlayerController::GetToolStatus() const
 {
-	return Tools.Num() == QuadraToolCount ? Tools[static_cast<int32>(ActiveTool)]->GetStatus(Cursor) : FString();
+	return Tools.Num() == QuadraToolCount ? Tools[static_cast<int32>(ActiveTool)]->GetStatus(Cursor) : FText::GetEmpty();
+}
+
+void AQuadraPlayerController::ChooseMenuItem(const FQuadraMenuItem& Item)
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || Tools.Num() != QuadraToolCount || IsBlockedByMenu())
+	{
+		return;
+	}
+	FQuadraTool& Tool = *Tools[static_cast<int32>(Item.Tool)];
+	if (!Item.Toggle.IsEmpty())
+	{
+		// A curva só faz sentido com a estrada na mão: ligar a curva também pega a estrada.
+		const bool bWasActive = ActiveTool == Item.Tool;
+		SetActiveTool(Item.Tool);
+		Tool.SetCurve(bWasActive ? !Tool.IsCurve() : true);
+		return;
+	}
+	Tool.SelectType(Item.Type, CitySubsystem->GetSim());
+	SetActiveTool(Item.Tool);
+}
+
+bool AQuadraPlayerController::IsMenuItemActive(const FQuadraMenuItem& Item) const
+{
+	const UQuadraCitySubsystem* CitySubsystem = City();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || Tools.Num() != QuadraToolCount || ActiveTool != Item.Tool)
+	{
+		return false;
+	}
+	const FQuadraTool& Tool = *Tools[static_cast<int32>(Item.Tool)];
+	return Item.Toggle.IsEmpty() ? Tool.GetTypeId(CitySubsystem->GetSim()) == Item.Type : Tool.IsCurve();
 }
 
 UQuadraCitySubsystem* AQuadraPlayerController::City() const

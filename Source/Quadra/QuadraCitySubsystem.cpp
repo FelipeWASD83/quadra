@@ -3,6 +3,11 @@
 #include "QuadraSimLog.h"
 #include "QuadraTestRunner.h"
 #include "QuadraAudio.h"
+#include "QuadraFormat.h"
+#include "Internationalization/Culture.h"
+#include "Internationalization/Internationalization.h"
+
+#define LOCTEXT_NAMESPACE "Quadra.Partida"
 #include "GeneralProjectSettings.h"
 #include "HAL/FileManager.h"
 #include "Misc/App.h"
@@ -80,16 +85,45 @@ void UQuadraCitySubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		// O jogo abre no menu principal; os roteiros de teste vão direto para a cidade.
 		OpenMenu(EQuadraMenu::Main);
 	}
+	ApplyLanguage();
+}
+
+void UQuadraCitySubsystem::ApplyLanguage()
+{
+	// Roteiro e teste automático rodam no idioma base, a não ser que o roteiro troque (cena idiomas).
+	const FString Culture = UsesPlayerSettings() ? FQuadraUserSettings::ResolveLanguage(UserSettings.Language) : FString(TEXT("pt-BR"));
+	SetLanguageForTest(Culture);
+}
+
+void UQuadraCitySubsystem::SetLanguageForTest(const FString& Culture)
+{
+	if (Culture == AppliedCulture && FInternationalization::Get().GetCurrentCulture()->GetName() == Culture)
+	{
+		return;
+	}
+	if (!FInternationalization::Get().SetCurrentCulture(Culture))
+	{
+		UE_LOG(LogCity, Warning, TEXT("Idioma %s não existe nesta instalação"), *Culture);
+		return;
+	}
+	AppliedCulture = Culture;
+	UE_LOG(LogCity, Log, TEXT("Idioma: %s"), *Culture);
+	OnLanguageChanged.Broadcast();
 }
 
 void UQuadraCitySubsystem::SetUserSettings(const FQuadraUserSettings& Settings)
 {
+	const bool bLanguageChanged = Settings.Language != UserSettings.Language;
 	UserSettings = Settings;
 	if (UsesPlayerSettings())
 	{
 		UserSettings.Save();
 	}
 	OnSettingsChanged.Broadcast();
+	if (bLanguageChanged)
+	{
+		ApplyLanguage();
+	}
 }
 
 void UQuadraCitySubsystem::ResetUserSettings()
@@ -137,7 +171,7 @@ void UQuadraCitySubsystem::StartNewFromMenu()
 	CloseMenu();
 }
 
-bool UQuadraCitySubsystem::LoadFromMenu(const FString& Slot, FString& OutMessage)
+bool UQuadraCitySubsystem::LoadFromMenu(const FString& Slot, FText& OutMessage)
 {
 	if (!LoadGame(Slot, OutMessage))
 	{
@@ -148,11 +182,11 @@ bool UQuadraCitySubsystem::LoadFromMenu(const FString& Slot, FString& OutMessage
 	return true;
 }
 
-bool UQuadraCitySubsystem::SaveFromMenu(const FString& Slot, FString& OutMessage)
+bool UQuadraCitySubsystem::SaveFromMenu(const FString& Slot, FText& OutMessage)
 {
 	if (!Sim.IsValid())
 	{
-		OutMessage = TEXT("não há partida rodando");
+		OutMessage = LOCTEXT("SemPartida", "não há partida rodando");
 		return false;
 	}
 	FCityClock& Clock = Sim->GetClock();
@@ -220,13 +254,13 @@ TArray<FQuadraSaveInfo> UQuadraCitySubsystem::ListSaves() const
 		Info.Modified = IFileManager::Get().GetTimeStamp(*Path);
 		TArray<uint8> Bytes;
 		QuadraSave::FSummary Summary;
-		FString Error;
+		FText Error;
 		Info.bReadable = FFileHelper::LoadFileToArray(Bytes, *Path) && QuadraSave::ReadSummary(Bytes, Summary, Error);
 		if (Info.bReadable && Sim.IsValid())
 		{
 			Info.GameVersion = Summary.Header.GameVersion;
 			Info.Money = Summary.Money;
-			Info.CityDate = (Sim->GetData().General.StartDate + FTimespan::FromDays(static_cast<double>(Summary.DayIndex))).ToString(TEXT("%d/%m/%Y"));
+			Info.CityDate = QuadraFormat::ShortDate(Sim->GetData().General.StartDate + FTimespan::FromDays(static_cast<double>(Summary.DayIndex)));
 		}
 		Out.Add(Info);
 	}
@@ -235,19 +269,19 @@ TArray<FQuadraSaveInfo> UQuadraCitySubsystem::ListSaves() const
 	return Out;
 }
 
-bool UQuadraCitySubsystem::DeleteSave(const FString& Slot, FString& OutMessage)
+bool UQuadraCitySubsystem::DeleteSave(const FString& Slot, FText& OutMessage)
 {
 	if (!IsValidSlot(Slot))
 	{
-		OutMessage = TEXT("nome de save inválido");
+		OutMessage = FText::Format(LOCTEXT("NomeInvalidoCurto", "nome de save inválido \"{0}\""), FText::AsCultureInvariant(Slot));
 		return false;
 	}
 	if (!IFileManager::Get().Delete(*SlotPath(Slot)))
 	{
-		OutMessage = FString::Printf(TEXT("não consegui apagar %s"), *Slot);
+		OutMessage = FText::Format(LOCTEXT("NaoApagou", "não consegui apagar {0}"), FText::AsCultureInvariant(Slot));
 		return false;
 	}
-	OutMessage = FString::Printf(TEXT("%s apagado"), *Slot);
+	OutMessage = FText::Format(LOCTEXT("Apagado", "{0} apagado"), FText::AsCultureInvariant(Slot));
 	return true;
 }
 
@@ -365,48 +399,48 @@ void UQuadraCitySubsystem::ChangeSpeed(int32 Delta)
 	SetSpeedIndex(FMath::Clamp(Clock.GetSpeedIndex() + Delta, 0, Clock.GetSpeedCount() - 1));
 }
 
-bool UQuadraCitySubsystem::SaveGame(const FString& Slot, FString& OutMessage)
+bool UQuadraCitySubsystem::SaveGame(const FString& Slot, FText& OutMessage)
 {
 	if (!Sim.IsValid())
 	{
-		OutMessage = TEXT("não há partida rodando");
+		OutMessage = LOCTEXT("SemPartida", "não há partida rodando");
 		return false;
 	}
 	if (!IsValidSlot(Slot))
 	{
-		OutMessage = FString::Printf(TEXT("nome de save inválido \"%s\" (use letras, números, - e _)"), *Slot);
+		OutMessage = FText::Format(LOCTEXT("NomeInvalido", "nome de save inválido \"{0}\" (use letras, números, - e _)"), FText::AsCultureInvariant(Slot));
 		return false;
 	}
 	IFileManager::Get().MakeDirectory(*SaveDirectory(), true);
-	FString Error;
+	FText Error;
 	if (!QuadraSave::SaveToFile(*Sim, GameVersion(), SlotPath(Slot), Error))
 	{
 		OutMessage = Error;
 		return false;
 	}
-	OutMessage = FString::Printf(TEXT("salvo em %s"), *SlotPath(Slot));
+	OutMessage = FText::Format(LOCTEXT("SalvoEm", "salvo em {0}"), FText::AsCultureInvariant(SlotPath(Slot)));
 	return true;
 }
 
-bool UQuadraCitySubsystem::LoadGame(const FString& Slot, FString& OutMessage)
+bool UQuadraCitySubsystem::LoadGame(const FString& Slot, FText& OutMessage)
 {
 	if (!Sim.IsValid())
 	{
-		OutMessage = TEXT("não há partida rodando");
+		OutMessage = LOCTEXT("SemPartida", "não há partida rodando");
 		return false;
 	}
 	if (!IsValidSlot(Slot))
 	{
-		OutMessage = FString::Printf(TEXT("nome de save inválido \"%s\""), *Slot);
+		OutMessage = FText::Format(LOCTEXT("NomeInvalidoCurto", "nome de save inválido \"{0}\""), FText::AsCultureInvariant(Slot));
 		return false;
 	}
-	FString Error;
+	FText Error;
 	if (!QuadraSave::LoadFromFile(*Sim, SlotPath(Slot), Error))
 	{
 		OutMessage = Error;
 		return false;
 	}
-	OutMessage = FString::Printf(TEXT("carregado de %s"), *SlotPath(Slot));
+	OutMessage = FText::Format(LOCTEXT("CarregadoDe", "carregado de {0}"), FText::AsCultureInvariant(SlotPath(Slot)));
 	return true;
 }
 
@@ -489,6 +523,24 @@ FString UQuadraCitySubsystem::DumpState(bool bToFile, FString& OutPath) const
 
 void UQuadraCitySubsystem::CrossCheck(const FCityData& Data, const FQuadraPresentationConfig& InPresentation, TArray<FString>& OutErrors)
 {
+	for (const FQuadraMenuCategory& Category : InPresentation.Menus.Categories)
+	{
+		for (const FQuadraMenuItem& Item : Category.Items)
+		{
+			if (Item.Type.IsEmpty())
+			{
+				continue;
+			}
+			const bool bFound = Item.Tool == EQuadraTool::Road ? Data.Roads.FindType(Item.Type) != INDEX_NONE
+				: Item.Tool == EQuadraTool::Zone ? (Item.Type == TEXT("apagar") || Data.Zones.FindType(Item.Type) != INDEX_NONE)
+				: Data.Services.FindType(Item.Type) != INDEX_NONE;
+			if (!bFound)
+			{
+				OutErrors.Add(FString::Printf(TEXT("menus.json: %s.%s: o tipo \"%s\" não existe nos dados da ferramenta %s"),
+					*Category.Id, *Item.Id, *Item.Type, QuadraToolId(Item.Tool)));
+			}
+		}
+	}
 	for (const FRoadType& Type : Data.Roads.Types)
 	{
 		if (!InPresentation.Visual.RoadColors.Contains(Type.Id))
@@ -547,3 +599,5 @@ FString UQuadraCitySubsystem::GameVersion()
 {
 	return GetDefault<UGeneralProjectSettings>()->ProjectVersion;
 }
+
+#undef LOCTEXT_NAMESPACE

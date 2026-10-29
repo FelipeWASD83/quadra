@@ -21,10 +21,12 @@ void AQuadraCameraPawn::ApplyConfig(const FQuadraCameraConfig& InConfig, double 
 	Camera->SetFieldOfView(Config.FovDeg);
 	if (bResetView)
 	{
+		PitchDeg = Config.StartPitchDeg;
 		SetView(FVector2D::ZeroVector, Config.StartYawDeg, Config.StartDistanceM);
 	}
 	else
 	{
+		PitchDeg = FMath::Clamp(PitchDeg, Config.PitchMinDeg, Config.PitchMaxDeg);
 		SetView(PivotM, YawDeg, TargetDistanceM);
 	}
 }
@@ -59,6 +61,17 @@ void AQuadraCameraPawn::Rotate(double Degrees)
 	YawDeg = FRotator::NormalizeAxis(YawDeg + Degrees);
 }
 
+void AQuadraCameraPawn::Tilt(double Degrees)
+{
+	SetPitch(PitchDeg + Degrees);
+}
+
+void AQuadraCameraPawn::SetPitch(double InPitchDeg)
+{
+	PitchDeg = FMath::Clamp(InPitchDeg, Config.PitchMinDeg, Config.PitchMaxDeg);
+	UpdateTransform();
+}
+
 void AQuadraCameraPawn::Zoom(int32 Steps)
 {
 	const double Factor = FMath::Pow(1.0 - Config.ZoomStep, static_cast<double>(Steps));
@@ -74,17 +87,40 @@ void AQuadraCameraPawn::SetView(const FVector2D& InPivotM, double InYawDeg, doub
 	UpdateTransform();
 }
 
-double AQuadraCameraPawn::GetPitchDeg() const
+double AQuadraCameraPawn::GroundHeightM(const FVector2D& PointM) const
 {
-	const double Span = FMath::Loge(Config.MaxDistanceM) - FMath::Loge(Config.MinDistanceM);
-	const double T = Span > 0.0 ? FMath::Clamp((FMath::Loge(DistanceM) - FMath::Loge(Config.MinDistanceM)) / Span, 0.0, 1.0) : 0.0;
-	return FMath::Lerp(Config.PitchNearDeg, Config.PitchFarDeg, T);
+	return 0.0;
+}
+
+double AQuadraCameraPawn::GetClearanceM() const
+{
+	const FVector Location = Camera->GetComponentLocation() / QuadraUnitsPerMeter;
+	return Location.Z - GroundHeightM(FVector2D(Location.X, Location.Y));
 }
 
 void AQuadraCameraPawn::UpdateTransform()
 {
-	const FRotator View(-GetPitchDeg(), YawDeg, 0.0);
-	const FVector Pivot(PivotM.X * QuadraUnitsPerMeter, PivotM.Y * QuadraUnitsPerMeter, 0.0);
-	SetActorLocation(Pivot);
-	Camera->SetWorldLocationAndRotation(Pivot - View.Vector() * DistanceM * QuadraUnitsPerMeter, View);
+	const FRotator View(-PitchDeg, YawDeg, 0.0);
+	const double PivotZ = GroundHeightM(PivotM);
+	const FVector PivotWorldM(PivotM.X, PivotM.Y, PivotZ);
+	const FVector Back = -View.Vector();
+	// Anda do pivô para trás e para antes da primeira amostra em que a linha entra no terreno (um morro
+	// entre o pivô e a câmera). A folga só vale na ponta: perto do pivô a linha está rente ao chão.
+	constexpr int32 Samples = 24;
+	EffectiveDistanceM = DistanceM;
+	for (int32 i = 1; i <= Samples; ++i)
+	{
+		const double Along = DistanceM * i / Samples;
+		const FVector Point = PivotWorldM + Back * Along;
+		if (Point.Z < GroundHeightM(FVector2D(Point.X, Point.Y)))
+		{
+			EffectiveDistanceM = FMath::Max(DistanceM * (i - 1) / Samples, 0.0);
+			break;
+		}
+	}
+	FVector CameraM = PivotWorldM + Back * EffectiveDistanceM;
+	// Encostado no pivô e ainda baixo (inclinação mínima perto do chão): sobe até a folga.
+	CameraM.Z = FMath::Max(CameraM.Z, GroundHeightM(FVector2D(CameraM.X, CameraM.Y)) + Config.GroundClearanceM);
+	SetActorLocation(PivotWorldM * QuadraUnitsPerMeter);
+	Camera->SetWorldLocationAndRotation(CameraM * QuadraUnitsPerMeter, View);
 }

@@ -7,6 +7,8 @@
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 
+#define LOCTEXT_NAMESPACE "Quadra.Save"
+
 namespace QuadraSave
 {
 	namespace
@@ -117,29 +119,29 @@ namespace QuadraSave
 			WriteShortString(Ar, GameVersion);
 		}
 
-		bool ReadHeaderFrom(FArchive& Ar, FHeader& Out, FString& OutError)
+		bool ReadHeaderFrom(FArchive& Ar, FHeader& Out, FText& OutError)
 		{
 			uint32 ReadMagic = 0;
 			Ar << ReadMagic;
 			if (Ar.IsError() || ReadMagic != Magic)
 			{
-				OutError = TEXT("não é um save do Quadra (assinatura errada)");
+				OutError = LOCTEXT("AssinaturaErrada", "não é um save do Quadra (assinatura errada)");
 				return false;
 			}
 			Ar << Out.FormatVersion;
 			if (Ar.IsError() || Out.FormatVersion < 1)
 			{
-				OutError = TEXT("cabeçalho corrompido");
+				OutError = LOCTEXT("CabecalhoCorrompido", "cabeçalho corrompido");
 				return false;
 			}
 			if (Out.FormatVersion > FormatVersion)
 			{
-				OutError = FString::Printf(TEXT("save de formato %d, mais novo que o deste jogo (%d)"), Out.FormatVersion, FormatVersion);
+				OutError = FText::Format(LOCTEXT("FormatoNovo", "save de formato {0}, mais novo que o deste jogo ({1})"), Out.FormatVersion, FormatVersion);
 				return false;
 			}
 			if (!ReadShortString(Ar, Out.GameVersion))
 			{
-				OutError = TEXT("cabeçalho corrompido (versão do jogo)");
+				OutError = LOCTEXT("CabecalhoVersao", "cabeçalho corrompido (versão do jogo)");
 				return false;
 			}
 			return true;
@@ -154,13 +156,13 @@ namespace QuadraSave
 			int32 CitySections = 0;
 		};
 
-		bool ReadSection(uint32 SectionTag, int32 Version, FArchive& Ar, FLoadedCity& City, FSeen& Seen, bool& bKnown, FString& OutError)
+		bool ReadSection(uint32 SectionTag, int32 Version, FArchive& Ar, FLoadedCity& City, FSeen& Seen, bool& bKnown, FText& OutError)
 		{
 			auto Expect = [&](int32 Max, const TCHAR* Name)
 			{
 				if (Version < 1 || Version > Max)
 				{
-					OutError = FString::Printf(TEXT("%s em versão %d desconhecida"), Name, Version);
+					OutError = FText::Format(LOCTEXT("VersaoSecao", "seção {0} em versão {1} desconhecida"), FText::AsCultureInvariant(Name), Version);
 					return false;
 				}
 				return true;
@@ -229,14 +231,14 @@ namespace QuadraSave
 			}
 			if (Ar.IsError())
 			{
-				OutError = TEXT("seção cortada no meio");
+				OutError = LOCTEXT("SecaoCortada", "seção cortada no meio");
 				return false;
 			}
 			return true;
 		}
 
 		/** O save aponta para tipos pelo índice dos JSON de agora: confere que todos existem. */
-		bool CheckAgainstData(const FLoadedCity& City, const FCityData& Data, FString& OutError)
+		bool CheckAgainstData(const FLoadedCity& City, const FCityData& Data, FText& OutError)
 		{
 			bool bOk = true;
 			City.Roads.ForEachEdge([&](FRoadEdgeId, const FRoadEdge& Edge)
@@ -253,18 +255,18 @@ namespace QuadraSave
 			});
 			if (!bOk)
 			{
-				OutError = TEXT("o save usa tipos de estrada, zona ou prédio que os dados de agora não têm");
+				OutError = LOCTEXT("TiposSumiram", "o save usa tipos de estrada, zona ou prédio que os dados de agora não têm");
 				return false;
 			}
 			const int32 GridSize = FMath::Max(1, FMath::CeilToInt32(Data.General.MapSizeM() / Data.LandValue.GridM));
 			if (City.LandValue.GetSize() != GridSize)
 			{
-				OutError = TEXT("o save é de um mapa de outro tamanho");
+				OutError = LOCTEXT("OutroMapa", "o save é de um mapa de outro tamanho");
 				return false;
 			}
 			if (City.bEconomy && City.Economy.GetTaxes().Num() != Data.Zones.Types.Num())
 			{
-				OutError = TEXT("o save tem outro número de zonas");
+				OutError = LOCTEXT("OutrasZonas", "o save tem outro número de zonas");
 				return false;
 			}
 			return true;
@@ -287,13 +289,13 @@ namespace QuadraSave
 		WriteBasics(Sim, Ar, 1);
 	}
 
-	bool ReadHeader(const TArray<uint8>& Bytes, FHeader& OutHeader, FString& OutError)
+	bool ReadHeader(const TArray<uint8>& Bytes, FHeader& OutHeader, FText& OutError)
 	{
 		FMemoryReader Ar(Bytes);
 		return ReadHeaderFrom(Ar, OutHeader, OutError);
 	}
 
-	bool ReadSummary(const TArray<uint8>& Bytes, FSummary& Out, FString& OutError)
+	bool ReadSummary(const TArray<uint8>& Bytes, FSummary& Out, FText& OutError)
 	{
 		FMemoryReader Ar(Bytes);
 		if (!ReadHeaderFrom(Ar, Out.Header, OutError))
@@ -309,7 +311,7 @@ namespace QuadraSave
 			const int64 Start = Ar.Tell();
 			if (Ar.IsError() || Size < 0 || Start + Size > Ar.TotalSize())
 			{
-				OutError = TEXT("arquivo cortado");
+				OutError = LOCTEXT("ArquivoCortado", "arquivo cortado");
 				return false;
 			}
 			if (SectionTag == TagClock)
@@ -326,7 +328,7 @@ namespace QuadraSave
 		return !Ar.IsError();
 	}
 
-	bool Read(FCitySimulation& Sim, const TArray<uint8>& Bytes, FString& OutError)
+	bool Read(FCitySimulation& Sim, const TArray<uint8>& Bytes, FText& OutError)
 	{
 		FMemoryReader Ar(Bytes);
 		FHeader Header;
@@ -348,7 +350,7 @@ namespace QuadraSave
 			const int64 Start = Ar.Tell();
 			if (Ar.IsError() || Size < 0 || Start + Size > Ar.TotalSize())
 			{
-				OutError = TEXT("seção com tamanho inválido (arquivo cortado?)");
+				OutError = LOCTEXT("TamanhoInvalido", "seção com tamanho inválido (arquivo cortado?)");
 				return false;
 			}
 
@@ -360,7 +362,7 @@ namespace QuadraSave
 			}
 			if (bKnown && Section.Tell() != Size)
 			{
-				OutError = TEXT("seção com sobra de dados");
+				OutError = LOCTEXT("SobraDados", "seção com sobra de dados");
 				return false;
 			}
 			Ar.Seek(Start + Size);
@@ -368,12 +370,12 @@ namespace QuadraSave
 
 		if (!Seen.bClock || !Seen.bEconomy || !Seen.bRandom)
 		{
-			OutError = TEXT("faltam seções obrigatórias (relógio, economia ou sorteio)");
+			OutError = LOCTEXT("FaltamSecoes", "faltam seções obrigatórias (relógio, economia ou sorteio)");
 			return false;
 		}
 		if (Seen.CitySections != 0 && Seen.CitySections != 3)
 		{
-			OutError = TEXT("estradas, zonas e prédios precisam vir juntos");
+			OutError = LOCTEXT("Juntos", "estradas, zonas e prédios precisam vir juntos");
 			return false;
 		}
 		if (!CheckAgainstData(*City, Sim.GetData(), OutError))
@@ -388,7 +390,7 @@ namespace QuadraSave
 		return true;
 	}
 
-	bool SaveToFile(const FCitySimulation& Sim, const FString& GameVersion, const FString& Path, FString& OutError)
+	bool SaveToFile(const FCitySimulation& Sim, const FString& GameVersion, const FString& Path, FText& OutError)
 	{
 		TArray<uint8> Bytes;
 		Write(Sim, GameVersion, Bytes);
@@ -396,24 +398,24 @@ namespace QuadraSave
 		const FString Temporary = Path + TEXT(".tmp");
 		if (!FFileHelper::SaveArrayToFile(Bytes, *Temporary))
 		{
-			OutError = FString::Printf(TEXT("não consegui gravar %s"), *Temporary);
+			OutError = FText::Format(LOCTEXT("NaoGravou", "não consegui gravar {0}"), FText::AsCultureInvariant(Temporary));
 			return false;
 		}
 		if (!IFileManager::Get().Move(*Path, *Temporary, true, true))
 		{
-			OutError = FString::Printf(TEXT("não consegui trocar %s"), *Path);
+			OutError = FText::Format(LOCTEXT("NaoTrocou", "não consegui trocar {0}"), FText::AsCultureInvariant(Path));
 			return false;
 		}
 		UE_LOG(LogCitySave, Log, TEXT("Salvo em %s (%d bytes)"), *Path, Bytes.Num());
 		return true;
 	}
 
-	bool LoadFromFile(FCitySimulation& Sim, const FString& Path, FString& OutError)
+	bool LoadFromFile(FCitySimulation& Sim, const FString& Path, FText& OutError)
 	{
 		TArray<uint8> Bytes;
 		if (!FFileHelper::LoadFileToArray(Bytes, *Path))
 		{
-			OutError = FString::Printf(TEXT("save não encontrado: %s"), *Path);
+			OutError = FText::Format(LOCTEXT("NaoEncontrado", "save não encontrado: {0}"), FText::AsCultureInvariant(Path));
 			return false;
 		}
 		return Read(Sim, Bytes, OutError);
@@ -427,3 +429,5 @@ namespace QuadraSave
 		return FCrc::MemCrc32(Bytes.GetData(), Bytes.Num());
 	}
 }
+
+#undef LOCTEXT_NAMESPACE

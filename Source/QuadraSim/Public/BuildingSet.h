@@ -69,7 +69,7 @@ public:
 	 * Células de um retângulo Width x Depth com a frente na célula da coluna e da
 	 * faixa de Cell. Vazio, com o motivo, se não couber.
 	 */
-	static TArray<int32> FindFootprint(const FZoneGrid& Zones, int32 Cell, int32 Width, int32 Depth, FString& OutReason);
+	static TArray<int32> FindFootprint(const FZoneGrid& Zones, int32 Cell, int32 Width, int32 Depth, FText& OutReason);
 	/** Põe um prédio público no lugar: as células perdem a zona. */
 	int32 AddPublic(FZoneGrid& Zones, const FCityData& Data, int32 PublicType, const TArray<int32>& Footprint);
 

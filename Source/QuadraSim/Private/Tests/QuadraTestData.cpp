@@ -4,6 +4,7 @@
 
 #include "CitySimulation.h"
 #include "ServiceCommands.h"
+#include "Internationalization/Internationalization.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
@@ -26,6 +27,8 @@ namespace QuadraTest
 
 	FCityData LoadFixture(FAutomationTestBase& Test)
 	{
+		// Os testes leem trechos dos motivos em pt-BR: rodam sempre no idioma base, seja qual for o do Windows.
+		FInternationalization::Get().SetCurrentCulture(TEXT("pt-BR"));
 		FCityData Data;
 		TArray<FString> Errors;
 		if (!FCityData::LoadFromDirectory(FixtureDirectory(), Data, Errors))

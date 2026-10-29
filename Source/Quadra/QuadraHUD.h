@@ -29,4 +29,5 @@ private:
 	TSharedPtr<SWidget> Container;
 	TSharedPtr<SWidget> Menus;
 	FDelegateHandle ReloadHandle;
+	FDelegateHandle LanguageHandle;
 };

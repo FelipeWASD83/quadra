@@ -1,4 +1,4 @@
-# Deixa o Quadra pronto para abrir: compila o C++ e gera os materiais e o mapa.
+﻿# Deixa o Quadra pronto para abrir: compila o C++, gera materiais, mapa, sons e icones e compila os idiomas.
 # Rodar depois de clonar e depois de mexer no C++.
 # Uso: powershell -ExecutionPolicy Bypass -File .\preparar.ps1
 param(
@@ -37,6 +37,20 @@ $codigo = $LASTEXITCODE
 $saida | Select-String -CaseSensitive -Pattern "QUADRA:|LogPython: Error|Traceback|Error: |Success - |Failure - " | ForEach-Object { $_.Line -replace "^\[[^\]]*\]\[[^\]]*\]", "" }
 if ($codigo -ne 0 -or ($saida | Select-String -CaseSensitive -Pattern "LogPython: Error|Failure - ")) {
 	Write-Host "A geracao de materiais e mapa falhou (codigo $codigo); veja as linhas acima." -ForegroundColor Red
+	exit 1
+}
+
+Write-Host "Desenhando os icones..."
+python (Join-Path $projeto "Ferramentas\desenhar_icones_jogo.py")
+if ($LASTEXITCODE -ne 0) {
+	Write-Host "Os icones nao sairam (precisa do Pillow: python -m pip install pillow)." -ForegroundColor Red
+	exit 1
+}
+
+Write-Host "Compilando os idiomas..."
+& (Join-Path $projeto "Ferramentas\localizar.ps1") -Engine $Engine
+if ($LASTEXITCODE -ne 0) {
+	Write-Host "A localizacao falhou; veja as linhas acima." -ForegroundColor Red
 	exit 1
 }
 

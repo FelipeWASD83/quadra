@@ -1,6 +1,9 @@
 #include "Progression.h"
 #include "QuadraSimLog.h"
 #include "Serialization/Archive.h"
+#include "QuadraText.h"
+
+#define LOCTEXT_NAMESPACE "Quadra.Marcos"
 
 void FProgression::Reset()
 {
@@ -17,7 +20,7 @@ TArray<int32> FProgression::Update(int64 Residents, const FCityData& Data)
 	{
 		++Reached;
 		New.Add(Reached);
-		UE_LOG(LogCity, Log, TEXT("Marco alcançado: %s (%lld habitantes); liberou %s"), *Milestones[Reached].Name, Milestones[Reached].Population, *DescribeUnlocks(Data, Reached));
+		UE_LOG(LogCity, Log, TEXT("Marco alcançado: %s (%lld habitantes); liberou %s"), *Milestones[Reached].Name, Milestones[Reached].Population, *DescribeUnlocks(Data, Reached).ToString());
 	}
 	return New;
 }
@@ -32,38 +35,43 @@ bool FProgression::IsPublicUnlocked(const FCityData& Data, int32 Type) const
 	return Data.Progression.PublicMilestone.IsValidIndex(Type) && Data.Progression.PublicMilestone[Type] <= Reached;
 }
 
-FString FProgression::DescribeUnlocks(const FCityData& Data, int32 Milestone)
+FText FProgression::DescribeUnlocks(const FCityData& Data, int32 Milestone)
 {
 	if (!Data.Progression.Milestones.IsValidIndex(Milestone))
 	{
-		return FString();
+		return FText::GetEmpty();
 	}
 	const FMilestone& M = Data.Progression.Milestones[Milestone];
-	TArray<FString> Names;
+	TArray<FText> Names;
 	for (const int32 Type : M.RoadTypes)
 	{
-		Names.Add(Data.Roads.Types[Type].Name);
+		Names.Add(QuadraText::Name(TEXT("estradas"), Data.Roads.Types[Type].Id, Data.Roads.Types[Type].Name));
 	}
 	for (const int32 Type : M.PublicTypes)
 	{
-		Names.Add(Data.Services.Types[Type].Name);
+		Names.Add(QuadraText::Name(TEXT("servicos"), Data.Services.Types[Type].Id, Data.Services.Types[Type].Name));
 	}
-	if (Names.Num() <= 1)
-	{
-		return Names.Num() == 1 ? Names[0] : FString(TEXT("nada novo"));
-	}
-	const FString Last = Names.Pop();
-	return FString::Printf(TEXT("%s e %s"), *FString::Join(Names, TEXT(", ")), *Last);
+	return Names.Num() == 0 ? LOCTEXT("NadaNovo", "nada novo") : QuadraText::JoinAnd(Names);
 }
 
-FString FProgression::LockedReason(const FCityData& Data, int32 Milestone)
+FText FProgression::MilestoneName(const FCityData& Data, int32 Milestone)
 {
 	if (!Data.Progression.Milestones.IsValidIndex(Milestone))
 	{
-		return TEXT("ainda bloqueado");
+		return FText::GetEmpty();
 	}
 	const FMilestone& M = Data.Progression.Milestones[Milestone];
-	return FString::Printf(TEXT("liberado no marco %s (%lld habitantes)"), *M.Name, M.Population);
+	return QuadraText::Name(TEXT("progressao"), M.Id, M.Name);
+}
+
+FText FProgression::LockedReason(const FCityData& Data, int32 Milestone)
+{
+	if (!Data.Progression.Milestones.IsValidIndex(Milestone))
+	{
+		return LOCTEXT("Bloqueado", "ainda bloqueado");
+	}
+	return FText::Format(LOCTEXT("LiberaNoMarco", "liberado no marco {0} ({1} habitantes)"),
+		MilestoneName(Data, Milestone), QuadraText::Number(Data.Progression.Milestones[Milestone].Population));
 }
 
 void FProgression::WriteState(FArchive& Ar) const
@@ -72,3 +80,5 @@ void FProgression::WriteState(FArchive& Ar) const
 	int64 Best = BestPopulation;
 	Ar << R << Best;
 }
+
+#undef LOCTEXT_NAMESPACE

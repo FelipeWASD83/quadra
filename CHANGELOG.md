@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.9.0 (29/10/2026)
+
+**Novo**
+- O jogo fala dez idiomas: português do Brasil, inglês, espanhol, francês, alemão, italiano, japonês, coreano, chinês simplificado e russo. A troca é na hora, em Configurações, aba Idioma; o padrão é o idioma do Windows. As traduções foram feitas por IA e não foram revisadas por quem fala a língua.
+- Barra de construção embaixo da tela: Selecionar e Demolir, depois Estradas, Zoneamento, Utilidades e Serviços. Cada categoria abre os tipos com ícone, nome e custo; o que ainda está bloqueado aparece apagado com o marco que libera. As teclas de antes continuam valendo.
+- Curva como botão no submenu de Estradas.
+- Orçamento numa janela com abas: Resumo (receita, manutenções, trânsito e saldo), Impostos (imposto de cada zona) e Políticas (chega numa próxima versão).
+- Câmera com inclinação própria, de quase deitada a quase de cima: botão do meio arrastando na vertical, ou Page Up e Page Down. A câmera não entra no chão.
+- Configurações com as abas Vídeo, Áudio (com o volume da música, que chega depois), Idioma, Câmera e Controles.
+
+**Mudou**
+- O zoom não muda mais a inclinação da câmera.
+- Números, dinheiro e datas seguem o idioma escolhido.
+
+**Corrigido**
+- Nenhum texto fica cortado em botão ou janela, em nenhum dos dez idiomas, no monitor largo e no monitor em pé.
+
 ## 1.8.0 (29/10/2026)
 
 **Novo**

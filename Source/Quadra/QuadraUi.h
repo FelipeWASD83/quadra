@@ -2,9 +2,11 @@
 
 #include "CoreMinimal.h"
 #include "Brushes/SlateColorBrush.h"
+#include "Brushes/SlateImageBrush.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Styling/SlateTypes.h"
 #include "Widgets/SWidget.h"
+#include "UObject/StrongObjectPtr.h"
 
 class UQuadraCitySubsystem;
 
@@ -48,16 +50,24 @@ public:
 
 	TSharedRef<SWidget> Panel(const TSharedRef<SWidget>& Content, const FMargin& Padding = FMargin(S4, S3)) const;
 	TSharedRef<SWidget> TextBlock(const TAttribute<FText>& InText, int32 Size, bool bBold, const TAttribute<FSlateColor>& Color, float WrapAt = 0.f) const;
-	TSharedRef<SWidget> Title(const FString& InText) const;
+	TSharedRef<SWidget> Title(const FText& InText) const;
 	/** Rótulo de prancheta: mono, pequeno, cinza, em maiúsculas. */
-	TSharedRef<SWidget> Caption(const FString& InText) const;
+	TSharedRef<SWidget> Caption(const FText& InText) const;
 	TSharedRef<SWidget> Button(const TAttribute<FText>& InLabel, TFunction<void()> OnClick, TFunction<bool()> IsActive = nullptr,
 		EQuadraButton Kind = EQuadraButton::Normal, const TAttribute<bool>& Enabled = true, float MinWidth = 0.f) const;
 	/** Linha fina de 1 px, a divisória da prancheta. */
 	TSharedRef<SWidget> Rule() const;
 	/** "‹ valor ›" para opções que andam de passo em passo; Blocked não vazio trava e diz por quê. */
-	TSharedRef<SWidget> StepperRow(const FString& InLabel, TFunction<FString()> Value, TFunction<void(int32)> Change,
-		TFunction<FString()> Blocked, float LabelWidth, float ValueWidth) const;
+	TSharedRef<SWidget> StepperRow(const TAttribute<FText>& InLabel, TFunction<FText()> Value, TFunction<void(int32)> Change,
+		TFunction<FText()> Blocked, float LabelWidth, float ValueWidth) const;
+	/**
+	 * Botão de ícone com rótulo embaixo (barra de categorias e submenu). Detail é
+	 * a segunda linha em mono (custo ou requisito); Locked apaga o botão inteiro.
+	 */
+	TSharedRef<SWidget> IconButton(const FString& Icon, const TAttribute<FText>& Label, const TAttribute<FText>& Detail, TFunction<void()> OnClick,
+		TFunction<bool()> IsActive, TFunction<bool()> IsLocked, float Width) const;
+	/** Ícone desenhado pelo Ferramentas/desenhar_icones_jogo.py; nulo se o arquivo não existe. */
+	const FSlateBrush* Icon(const FString& Id) const;
 	/** As linhas do painel de gráficos (F10 e aba Gráficos das configurações). */
 	TSharedRef<SWidget> GraphicsRows(float LabelWidth, float ValueWidth) const;
 
@@ -88,6 +98,9 @@ private:
 	FSlateRoundedBoxBrush BarBrush = FSlateRoundedBoxBrush(FLinearColor::White, 2.f);
 	FSlateColorBrush SolidBrush = FSlateColorBrush(FLinearColor::White);
 	FSlateNoResource NoBrush;
+	mutable TMap<FString, TSharedPtr<FSlateImageBrush>> Icons;
+	/** As texturas dos ícones ficam vivas enquanto este objeto existir (o coletor de lixo não as vê de outro jeito). */
+	mutable TArray<TStrongObjectPtr<class UTexture2D>> IconTextures;
 	FButtonStyle BareButton;
 	FEditableTextBoxStyle FieldStyle;
 	FScrollBarStyle ScrollBar;

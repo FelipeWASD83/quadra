@@ -8,10 +8,11 @@ struct QUADRASIM_API FCommandResult
 {
 	bool bOk = true;
 	int64 Cost = 0;
-	FString Reason;
+	/** O que o jogador lê quando não dá (status da ferramenta, menu). */
+	FText Reason;
 
 	static FCommandResult Ok(int64 InCost = 0);
-	static FCommandResult Fail(const FString& InReason);
+	static FCommandResult Fail(const FText& InReason);
 };
 
 /**

@@ -128,10 +128,17 @@ const TCHAR* ServiceKindId(EServiceKind Kind)
 	return ServiceIds[FMath::Clamp(static_cast<int32>(Kind), 0, ServiceKindCount - 1)];
 }
 
-const TCHAR* ServiceKindName(EServiceKind Kind)
+FText ServiceKindName(EServiceKind Kind)
 {
-	static const TCHAR* Names[ServiceKindCount] = { TEXT("Energia"), TEXT("Água"), TEXT("Polícia"), TEXT("Bombeiros"), TEXT("Saúde"), TEXT("Lixo") };
-	return Names[FMath::Clamp(static_cast<int32>(Kind), 0, ServiceKindCount - 1)];
+	switch (Kind)
+	{
+	case EServiceKind::Power: return NSLOCTEXT("Quadra.Servicos", "TipoEnergia", "energia");
+	case EServiceKind::Water: return NSLOCTEXT("Quadra.Servicos", "TipoAgua", "água");
+	case EServiceKind::Police: return NSLOCTEXT("Quadra.Servicos", "TipoPolicia", "polícia");
+	case EServiceKind::Fire: return NSLOCTEXT("Quadra.Servicos", "TipoBombeiros", "bombeiros");
+	case EServiceKind::Health: return NSLOCTEXT("Quadra.Servicos", "TipoSaude", "saúde");
+	default: return NSLOCTEXT("Quadra.Servicos", "TipoLixo", "lixo");
+	}
 }
 
 int32 FindServiceKind(const FString& Id)

@@ -26,8 +26,8 @@ namespace QuadraSave
 	/** Save do formato 1, como o jogo gravava até o M6 (para o teste de migração). */
 	QUADRASIM_API void WriteFormat1(const FCitySimulation& Sim, const FString& GameVersion, TArray<uint8>& Out);
 	/** Só altera Sim se o save inteiro for válido. */
-	QUADRASIM_API bool Read(FCitySimulation& Sim, const TArray<uint8>& Bytes, FString& OutError);
-	QUADRASIM_API bool ReadHeader(const TArray<uint8>& Bytes, FHeader& OutHeader, FString& OutError);
+	QUADRASIM_API bool Read(FCitySimulation& Sim, const TArray<uint8>& Bytes, FText& OutError);
+	QUADRASIM_API bool ReadHeader(const TArray<uint8>& Bytes, FHeader& OutHeader, FText& OutError);
 
 	/** O que a lista de saves mostra, lido sem carregar a cidade. */
 	struct FSummary
@@ -36,10 +36,10 @@ namespace QuadraSave
 		int64 DayIndex = 0;
 		int64 Money = 0;
 	};
-	QUADRASIM_API bool ReadSummary(const TArray<uint8>& Bytes, FSummary& Out, FString& OutError);
+	QUADRASIM_API bool ReadSummary(const TArray<uint8>& Bytes, FSummary& Out, FText& OutError);
 
-	QUADRASIM_API bool SaveToFile(const FCitySimulation& Sim, const FString& GameVersion, const FString& Path, FString& OutError);
-	QUADRASIM_API bool LoadFromFile(FCitySimulation& Sim, const FString& Path, FString& OutError);
+	QUADRASIM_API bool SaveToFile(const FCitySimulation& Sim, const FString& GameVersion, const FString& Path, FText& OutError);
+	QUADRASIM_API bool LoadFromFile(FCitySimulation& Sim, const FString& Path, FText& OutError);
 
 	/** Hash do estado salvável (sem o cabeçalho), usado pelos testes de determinismo. */
 	QUADRASIM_API uint32 HashState(const FCitySimulation& Sim);

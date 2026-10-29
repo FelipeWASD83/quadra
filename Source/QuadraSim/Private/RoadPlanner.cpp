@@ -2,6 +2,8 @@
 #include "RoadGeometry.h"
 #include "QuadraSimLog.h"
 
+#define LOCTEXT_NAMESPACE "Quadra.Estradas"
+
 namespace
 {
 	/** Dois cruzamentos a menos que isso são o mesmo ponto (metros). */
@@ -18,7 +20,7 @@ namespace
 		FVector2D TangentEdge = FVector2D(1.0, 0.0);
 	};
 
-	FRoadPlan Fail(FRoadPlan& Plan, const FString& Reason)
+	FRoadPlan Fail(FRoadPlan& Plan, const FText& Reason)
 	{
 		Plan.bOk = false;
 		Plan.Reason = Reason;
@@ -126,7 +128,7 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 	const FRoadRules& Rules = Data.Roads.Rules;
 	if (!Data.Roads.Types.IsValidIndex(Request.Type))
 	{
-		return Fail(Result, TEXT("tipo de estrada desconhecido"));
+		return Fail(Result, LOCTEXT("TipoDesconhecido", "tipo de estrada desconhecido"));
 	}
 	const FRoadType& Type = Data.Roads.Types[Request.Type];
 	Result.Type = Request.Type;
@@ -156,11 +158,11 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 
 	if (Result.Start.Kind == ERoadAnchorKind::Node && Result.End.Kind == ERoadAnchorKind::Node && Result.Start.Node == Result.End.Node)
 	{
-		return Fail(Result, TEXT("começa e termina no mesmo cruzamento"));
+		return Fail(Result, LOCTEXT("MesmoCruzamento", "começa e termina no mesmo cruzamento"));
 	}
 	if (FVector2D::Distance(Result.Start.Point, Result.End.Point) < SamePointM)
 	{
-		return Fail(Result, TEXT("arraste para desenhar a estrada"));
+		return Fail(Result, LOCTEXT("Arraste", "arraste para desenhar a estrada"));
 	}
 
 	if (Request.bCurved)
@@ -176,18 +178,18 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 
 	if (Result.Length < Rules.MinLengthM)
 	{
-		return Fail(Result, FString::Printf(TEXT("curta demais (mínimo %.0f m)"), Rules.MinLengthM));
+		return Fail(Result, FText::Format(LOCTEXT("Curta", "curta demais (mínimo {0} m)"), FText::AsNumber(FMath::RoundToInt32(Rules.MinLengthM))));
 	}
 	if (Result.Length > Rules.MaxLengthM)
 	{
-		return Fail(Result, FString::Printf(TEXT("longa demais (máximo %.0f m)"), Rules.MaxLengthM));
+		return Fail(Result, FText::Format(LOCTEXT("Longa", "longa demais (máximo {0} m)"), FText::AsNumber(FMath::RoundToInt32(Rules.MaxLengthM))));
 	}
 	const double Half = Data.General.MapSizeM() * 0.5;
 	for (const FVector2D& P : Result.Points)
 	{
 		if (FMath::Abs(P.X) > Half || FMath::Abs(P.Y) > Half)
 		{
-			return Fail(Result, TEXT("sai do mapa"));
+			return Fail(Result, LOCTEXT("SaiDoMapa", "sai do mapa"));
 		}
 	}
 
@@ -218,7 +220,7 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 				const RoadGeometry::ESegmentRelation Relation = RoadGeometry::IntersectSegments(Result.Points[a - 1], Result.Points[a], E.Points[b - 1], E.Points[b], SegmentHit);
 				if (Relation == RoadGeometry::ESegmentRelation::Overlap)
 				{
-					return Fail(Result, TEXT("passa por cima de uma estrada"));
+					return Fail(Result, LOCTEXT("PorCima", "passa por cima de uma estrada"));
 				}
 				if (Relation == RoadGeometry::ESegmentRelation::Cross)
 				{
@@ -254,7 +256,7 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 			const double Clearance = (Type.WidthM + Data.Roads.Types[E.Type].WidthM) * 0.5;
 			if (RoadGeometry::PolylineDistance(Result.Points, E.Points) < Clearance)
 			{
-				return Fail(Result, TEXT("encosta em outra estrada"));
+				return Fail(Result, LOCTEXT("Encosta", "encosta em outra estrada"));
 			}
 		}
 	}
@@ -294,23 +296,23 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 			const FVector2D Through = Hits[i].TangentNew;
 			if (!AnglesOkAtNode(Graph, Waypoint.Node, Through, Rules.MinAngleDeg) || !AnglesOkAtNode(Graph, Waypoint.Node, -Through, Rules.MinAngleDeg))
 			{
-				return Fail(Result, TEXT("ângulo muito fechado no cruzamento"));
+				return Fail(Result, LOCTEXT("AnguloCruzamento", "ângulo muito fechado no cruzamento"));
 			}
 		}
 		else
 		{
 			if (GroupEnd - i > 1)
 			{
-				return Fail(Result, TEXT("cruza duas estradas no mesmo ponto"));
+				return Fail(Result, LOCTEXT("DuasNoMesmoPonto", "cruza duas estradas no mesmo ponto"));
 			}
 			const FHit& H = Hits[i];
 			if (H.AlongEdge < Rules.MinLengthM || H.EdgeLength - H.AlongEdge < Rules.MinLengthM)
 			{
-				return Fail(Result, TEXT("cruza perto demais de outro cruzamento"));
+				return Fail(Result, LOCTEXT("PertoDeCruzamento", "cruza perto demais de outro cruzamento"));
 			}
 			if (RoadGeometry::LineAngleDeg(H.TangentNew, H.TangentEdge) < Rules.MinAngleDeg)
 			{
-				return Fail(Result, TEXT("ângulo muito fechado com outra estrada"));
+				return Fail(Result, LOCTEXT("AnguloOutra", "ângulo muito fechado com outra estrada"));
 			}
 			Waypoint.SplitEdge = H.Edge;
 			Waypoint.SplitAlong = H.AlongEdge;
@@ -323,11 +325,11 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 	// Encaixes nas pontas.
 	if (Result.Start.Kind == ERoadAnchorKind::Node && !AnglesOkAtNode(Graph, Result.Start.Node, StartDirection, Rules.MinAngleDeg))
 	{
-		return Fail(Result, TEXT("ângulo muito fechado no começo"));
+		return Fail(Result, LOCTEXT("AnguloComeco", "ângulo muito fechado no começo"));
 	}
 	if (Result.End.Kind == ERoadAnchorKind::Node && !AnglesOkAtNode(Graph, Result.End.Node, EndDirection, Rules.MinAngleDeg))
 	{
-		return Fail(Result, TEXT("ângulo muito fechado no fim"));
+		return Fail(Result, LOCTEXT("AnguloFim", "ângulo muito fechado no fim"));
 	}
 	for (const FRoadAnchor* Anchor : { &Result.Start, &Result.End })
 	{
@@ -338,7 +340,7 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 			const FVector2D Direction = Anchor == &Result.Start ? StartDirection : EndDirection;
 			if (RoadGeometry::LineAngleDeg(Direction, EdgeTangent) < Rules.MinAngleDeg)
 			{
-				return Fail(Result, Anchor == &Result.Start ? TEXT("ângulo muito fechado no começo") : TEXT("ângulo muito fechado no fim"));
+				return Fail(Result, Anchor == &Result.Start ? LOCTEXT("AnguloComeco", "ângulo muito fechado no começo") : LOCTEXT("AnguloFim", "ângulo muito fechado no fim"));
 			}
 		}
 	}
@@ -355,7 +357,7 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 			UsedNodes.Add(W.Node, &bRepeated);
 			if (bRepeated)
 			{
-				return Fail(Result, TEXT("passa duas vezes pelo mesmo cruzamento"));
+				return Fail(Result, LOCTEXT("DuasVezes", "passa duas vezes pelo mesmo cruzamento"));
 			}
 		}
 		if (i == 0)
@@ -365,11 +367,11 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 		const FRoadWaypoint& Previous = Result.Waypoints[i - 1];
 		if (W.AlongNew - Previous.AlongNew < Rules.MinLengthM)
 		{
-			return Fail(Result, TEXT("cruzamentos perto demais um do outro"));
+			return Fail(Result, LOCTEXT("CruzamentosPerto", "cruzamentos perto demais um do outro"));
 		}
 		if (Previous.Node.IsSet() && W.Node.IsSet() && Graph.FindStraightBetween(Previous.Node, W.Node).IsSet())
 		{
-			return Fail(Result, TEXT("essa estrada já existe"));
+			return Fail(Result, LOCTEXT("JaExiste", "essa estrada já existe"));
 		}
 	}
 
@@ -433,3 +435,5 @@ void FRoadPlanner::Apply(FRoadGraph& Graph, const FRoadPlan& ToApply)
 		}
 	}
 }
+
+#undef LOCTEXT_NAMESPACE

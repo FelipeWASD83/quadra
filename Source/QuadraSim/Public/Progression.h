@@ -23,9 +23,10 @@ public:
 	bool IsRoadUnlocked(const FCityData& Data, int32 Type) const;
 	bool IsPublicUnlocked(const FCityData& Data, int32 Type) const;
 	/** "Rua, Usina e Estação de água" (os nomes do que o marco libera). */
-	static FString DescribeUnlocks(const FCityData& Data, int32 Milestone);
+	static FText DescribeUnlocks(const FCityData& Data, int32 Milestone);
 	/** Motivo de recusa de um tipo ainda bloqueado: "liberada no marco Bairro (800 habitantes)". */
-	static FString LockedReason(const FCityData& Data, int32 Milestone);
+	static FText LockedReason(const FCityData& Data, int32 Milestone);
+	static FText MilestoneName(const FCityData& Data, int32 Milestone);
 
 	void WriteState(FArchive& Ar) const;
 	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. */

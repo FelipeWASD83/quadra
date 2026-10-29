@@ -1,4 +1,6 @@
 #include "QuadraUserSettings.h"
+#include "Internationalization/Culture.h"
+#include "Internationalization/Internationalization.h"
 #include "DataReader.h"
 #include "Dom/JsonObject.h"
 #include "Misc/FileHelper.h"
@@ -7,6 +9,8 @@
 #include "Serialization/JsonWriter.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogQuadraSettings, Log, All);
+
+#define LOCTEXT_NAMESPACE "Quadra.Configuracoes"
 
 namespace
 {
@@ -19,7 +23,7 @@ namespace
 		TSharedPtr<FJsonObject> Volume;
 		if ((bRequired || Root->HasField(TEXT("volume"))) && R.Object(Root, TEXT(""), TEXT("volume"), Volume))
 		{
-			R.OnlyFields(Volume, TEXT("volume"), { TEXT("geral"), TEXT("efeitos"), TEXT("ambiente"), TEXT("interface") });
+			R.OnlyFields(Volume, TEXT("volume"), { TEXT("geral"), TEXT("musica"), TEXT("efeitos"), TEXT("ambiente"), TEXT("interface") });
 			for (int32 i = 0; i < QuadraVolumeCount; ++i)
 			{
 				const TCHAR* Id = FQuadraUserSettings::VolumeId(static_cast<EQuadraVolume>(i));
@@ -55,14 +59,60 @@ namespace
 
 const TCHAR* FQuadraUserSettings::VolumeId(EQuadraVolume Group)
 {
-	static const TCHAR* Ids[QuadraVolumeCount] = { TEXT("geral"), TEXT("efeitos"), TEXT("ambiente"), TEXT("interface") };
+	static const TCHAR* Ids[QuadraVolumeCount] = { TEXT("geral"), TEXT("musica"), TEXT("efeitos"), TEXT("ambiente"), TEXT("interface") };
 	return Ids[static_cast<int32>(Group)];
 }
 
-const TCHAR* FQuadraUserSettings::VolumeName(EQuadraVolume Group)
+FText FQuadraUserSettings::VolumeName(EQuadraVolume Group)
 {
-	static const TCHAR* Names[QuadraVolumeCount] = { TEXT("Volume geral"), TEXT("Efeitos da cidade"), TEXT("Ambiente"), TEXT("Interface") };
-	return Names[static_cast<int32>(Group)];
+	switch (Group)
+	{
+	case EQuadraVolume::Master: return LOCTEXT("VolumeGeral", "Volume geral");
+	case EQuadraVolume::Music: return LOCTEXT("VolumeMusica", "Música");
+	case EQuadraVolume::Effects: return LOCTEXT("VolumeEfeitos", "Efeitos da cidade");
+	case EQuadraVolume::Ambience: return LOCTEXT("VolumeAmbiente", "Ambiente");
+	default: return LOCTEXT("VolumeInterface", "Interface");
+	}
+}
+
+const TArray<FString>& FQuadraUserSettings::Languages()
+{
+	static const TArray<FString> List = { TEXT("pt-BR"), TEXT("en"), TEXT("es"), TEXT("fr"), TEXT("de"), TEXT("it"), TEXT("ja"), TEXT("ko"), TEXT("zh-Hans"), TEXT("ru") };
+	return List;
+}
+
+FText FQuadraUserSettings::LanguageNativeName(const FString& Culture)
+{
+	static const TMap<FString, FString> Names = {
+		{ TEXT("pt-BR"), TEXT("Português (Brasil)") }, { TEXT("en"), TEXT("English") }, { TEXT("es"), TEXT("Español") },
+		{ TEXT("fr"), TEXT("Français") }, { TEXT("de"), TEXT("Deutsch") }, { TEXT("it"), TEXT("Italiano") },
+		{ TEXT("ja"), TEXT("日本語") }, { TEXT("ko"), TEXT("한국어") }, { TEXT("zh-Hans"), TEXT("简体中文") }, { TEXT("ru"), TEXT("Русский") },
+	};
+	const FString* Found = Names.Find(Culture);
+	return FText::AsCultureInvariant(Found ? *Found : Culture);
+}
+
+FString FQuadraUserSettings::ResolveLanguage(const FString& Chosen)
+{
+	if (!Chosen.IsEmpty())
+	{
+		return Chosen;
+	}
+	// "Do Windows": a cultura do sistema, ou a primeira do jogo com o mesmo idioma (pt-PT vira pt-BR, zh-CN vira zh-Hans).
+	const FString System = FInternationalization::Get().GetDefaultCulture()->GetName();
+	if (Languages().Contains(System))
+	{
+		return System;
+	}
+	const FString Prefix = System.Left(2);
+	for (const FString& Culture : Languages())
+	{
+		if (Culture.Left(2) == Prefix)
+		{
+			return Culture;
+		}
+	}
+	return TEXT("en");
 }
 
 FString FQuadraUserSettings::SavePath()
@@ -104,9 +154,21 @@ void FQuadraUserSettings::LoadSaved()
 		UE_LOG(LogQuadraSettings, Warning, TEXT("Configurações salvas ilegíveis, usando o padrão: %s"), *FString::Join(Errors, TEXT(" | ")));
 		return;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("volume"), TEXT("camera"), TEXT("teclas") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("volume"), TEXT("camera"), TEXT("teclas"), TEXT("idioma") });
 	FQuadraUserSettings Loaded = *this;
 	ReadCommon(R, Root, Loaded, false);
+	if (Root->HasField(TEXT("idioma")))
+	{
+		FString Culture;
+		if (R.String(Root, TEXT(""), TEXT("idioma"), Culture) && (Culture.IsEmpty() || Languages().Contains(Culture)))
+		{
+			Loaded.Language = Culture;
+		}
+		else
+		{
+			R.Error(TEXT("idioma"), FString::Printf(TEXT("\"%s\" não é um dos idiomas do jogo"), *Culture));
+		}
+	}
 	TSharedPtr<FJsonObject> Keys;
 	if (Root->HasField(TEXT("teclas")) && R.Object(Root, TEXT(""), TEXT("teclas"), Keys))
 	{
@@ -171,6 +233,7 @@ void FQuadraUserSettings::Save() const
 		Keys->SetArrayField(Pair.Key, Names);
 	}
 	Root->SetObjectField(TEXT("teclas"), Keys);
+	Root->SetStringField(TEXT("idioma"), Language);
 	FString Text;
 	FJsonSerializer::Serialize(Root, TJsonWriterFactory<>::Create(&Text));
 	if (!FFileHelper::SaveStringToFile(Text, *SavePath(), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
@@ -185,6 +248,8 @@ FQuadraCameraConfig FQuadraUserSettings::ApplyCamera(const FQuadraCameraConfig& 
 	Out.PanSpeedPerDistance *= PanSpeed;
 	Out.RotateDegPerSecond *= RotateSpeed;
 	Out.RotateDegPerPixel *= RotateSpeed;
+	Out.PitchDegPerSecond *= RotateSpeed;
+	Out.PitchDegPerPixel *= RotateSpeed;
 	Out.ZoomStep = FMath::Clamp(Out.ZoomStep * ZoomSpeed, 0.01, 0.9);
 	return Out;
 }
@@ -201,3 +266,5 @@ FQuadraInputConfig FQuadraUserSettings::ApplyInput(const FQuadraInputConfig& Bas
 	}
 	return Out;
 }
+
+#undef LOCTEXT_NAMESPACE

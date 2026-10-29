@@ -36,6 +36,9 @@ enum class EQuadraAction : uint8
 	ToggleGraphics,
 	/** Próximo mapa no chão (valor, poluição, cobertura, trânsito...). */
 	NextMap,
+	/** Inclinação da câmera pelo teclado (o mouse inclina arrastando com o botão do meio). */
+	TiltUp,
+	TiltDown,
 	/** Esc: cancela o que a ferramenta tem pela metade; sem nada, abre a pausa; no menu, volta. */
 	Menu,
 	Count
@@ -71,7 +74,7 @@ enum class EQuadraMap : uint8
 constexpr int32 QuadraMapCount = static_cast<int32>(EQuadraMap::Count);
 /** Id no console (quadra.Overlay valor) e nome na tela. */
 const TCHAR* QuadraMapId(EQuadraMap Map);
-const TCHAR* QuadraMapName(EQuadraMap Map);
+FText QuadraMapName(EQuadraMap Map);
 
 /** Três cores para pintar de 0 a 1 (baixo, meio, alto). */
 struct FQuadraRamp
@@ -98,9 +101,11 @@ constexpr int32 QuadraToolCount = static_cast<int32>(EQuadraTool::Count);
 /** Nome da ação no controles.json. */
 const TCHAR* QuadraActionId(EQuadraAction Action);
 /** Nome da ação para o jogador (aba Teclas). */
-const TCHAR* QuadraActionName(EQuadraAction Action);
+FText QuadraActionName(EQuadraAction Action);
 /** Nome da ferramenta nos JSON ("estrada", "zona"...). */
 const TCHAR* QuadraToolId(EQuadraTool Tool);
+/** Ferramenta pelo id ("estrada"); INDEX_NONE se não existe. */
+int32 QuadraFindTool(const FString& Id);
 
 /** Data/camera.json */
 struct FQuadraCameraConfig
@@ -115,8 +120,14 @@ struct FQuadraCameraConfig
 	double StartDistanceM = 450.0;
 	double ZoomStep = 0.15;
 	double ZoomSmoothing = 12.0;
-	double PitchNearDeg = 28.0;
-	double PitchFarDeg = 72.0;
+	/** Inclinação acima do horizonte: um eixo próprio, o zoom não mexe nela. */
+	double PitchMinDeg = 12.0;
+	double PitchMaxDeg = 88.0;
+	double StartPitchDeg = 50.0;
+	double PitchDegPerSecond = 45.0;
+	double PitchDegPerPixel = 0.25;
+	/** A câmera nunca fica mais perto do chão que isto (metros). */
+	double GroundClearanceM = 4.0;
 	double FovDeg = 60.0;
 	double StartYawDeg = 45.0;
 };
@@ -297,12 +308,41 @@ struct FQuadraGraphicsConfig
 };
 
 /** Os JSON da apresentação (câmera, teclas, cores, gráficos). A simulação não lê nenhum deles. */
+/** Um item de submenu: escolhe uma ferramenta e um tipo dela, ou liga e desliga uma opção dela (curva). */
+struct FQuadraMenuItem
+{
+	FString Id;
+	/** Vazio: o nome vem do tipo nos JSON da simulação (nome da estrada, da zona, do prédio). */
+	FString Name;
+	FString Icon;
+	EQuadraTool Tool = EQuadraTool::Select;
+	/** Id do tipo no JSON da ferramenta; "apagar" na zona. */
+	FString Type;
+	/** "curva": em vez de tipo, liga e desliga a curva da estrada. */
+	FString Toggle;
+};
+
+/** Data/menus.json: a barra de categorias de construção embaixo da tela. */
+struct FQuadraMenuCategory
+{
+	FString Id;
+	FString Name;
+	FString Icon;
+	TArray<FQuadraMenuItem> Items;
+};
+
+struct FQuadraMenuConfig
+{
+	TArray<FQuadraMenuCategory> Categories;
+};
+
 struct FQuadraPresentationConfig
 {
 	FQuadraCameraConfig Camera;
 	FQuadraInputConfig Input;
 	FQuadraVisualConfig Visual;
 	FQuadraGraphicsConfig Graphics;
+	FQuadraMenuConfig Menus;
 
 	/** Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FQuadraPresentationConfig& Out, TArray<FString>& OutErrors);

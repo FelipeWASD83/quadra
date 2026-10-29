@@ -3,6 +3,9 @@
 #include "QuadraSimLog.h"
 #include "Dom/JsonObject.h"
 #include "Serialization/MemoryWriter.h"
+#include "QuadraText.h"
+
+#define LOCTEXT_NAMESPACE "Quadra.Simulacao"
 
 namespace
 {
@@ -130,12 +133,12 @@ FCommandResult FCitySimulation::Preview(const FCityCommand& Command) const
 {
 	if (Economy.IsBankrupt() && !Command.AllowedWhenBankrupt())
 	{
-		return FCommandResult::Fail(TEXT("a cidade faliu; carregue um save para continuar"));
+		return FCommandResult::Fail(LOCTEXT("Faliu", "a cidade faliu; carregue um save para continuar"));
 	}
 	FCommandResult Result = Command.Validate(*this);
 	if (Result.bOk && Result.Cost > 0 && Result.Cost > Money)
 	{
-		return FCommandResult::Fail(FString::Printf(TEXT("dinheiro insuficiente (custa %lld, caixa %lld)"), Result.Cost, Money));
+		return FCommandResult::Fail(FText::Format(LOCTEXT("SemDinheiro", "dinheiro insuficiente (custa {0}, caixa {1})"), QuadraText::Number(Result.Cost), QuadraText::Number(Money)));
 	}
 	return Result;
 }
@@ -156,7 +159,7 @@ void FCitySimulation::ApplyPendingCommands()
 		if (!Result.bOk)
 		{
 			++RejectedCount;
-			LogCommand(false, FString::Printf(TEXT("%s: recusado, %s"), *Command->Describe(), *Result.Reason));
+			LogCommand(false, FString::Printf(TEXT("%s: recusado, %s"), *Command->Describe(), *Result.Reason.ToString()));
 			continue;
 		}
 		Money -= Result.Cost;
@@ -379,3 +382,5 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	Economy.Refresh(Buildings, Roads, Data);
 	LandValue.RefreshGrid(Buildings, Data);
 }
+
+#undef LOCTEXT_NAMESPACE

@@ -1,36 +1,44 @@
 #include "QuadraFormat.h"
 
+#define LOCTEXT_NAMESPACE "Quadra.Formato"
+
 namespace QuadraFormat
 {
-	FString Integer(int64 Value)
+	FText Integer(int64 Value)
 	{
-		const bool bNegative = Value < 0;
-		FString Digits = FString::Printf(TEXT("%llu"), bNegative ? 0ull - static_cast<uint64>(Value) : static_cast<uint64>(Value));
-		FString Out;
-		for (int32 i = 0; i < Digits.Len(); ++i)
-		{
-			if (i > 0 && (Digits.Len() - i) % 3 == 0)
-			{
-				Out.AppendChar(TEXT('.'));
-			}
-			Out.AppendChar(Digits[i]);
-		}
-		return bNegative ? TEXT("-") + Out : Out;
+		return FText::AsNumber(Value);
 	}
 
-	FString Money(int64 Value, const FString& Currency)
+	FText Money(int64 Value, const FString& Currency)
 	{
+		const FText Symbol = FText::AsCultureInvariant(Currency);
 		return Value < 0
-			? FString::Printf(TEXT("-%s %s"), *Currency, *Integer(-Value))
-			: FString::Printf(TEXT("%s %s"), *Currency, *Integer(Value));
+			? FText::Format(LOCTEXT("DinheiroNegativo", "-{0} {1}"), Symbol, FText::AsNumber(-Value))
+			: FText::Format(LOCTEXT("Dinheiro", "{0} {1}"), Symbol, FText::AsNumber(Value));
 	}
 
-	FString Date(const FDateTime& Date)
+	FText Date(const FDateTime& Date)
 	{
-		static const TCHAR* Months[12] = {
-			TEXT("jan"), TEXT("fev"), TEXT("mar"), TEXT("abr"), TEXT("mai"), TEXT("jun"),
-			TEXT("jul"), TEXT("ago"), TEXT("set"), TEXT("out"), TEXT("nov"), TEXT("dez")
-		};
-		return FString::Printf(TEXT("%d %s %d"), Date.GetDay(), Months[Date.GetMonth() - 1], Date.GetYear());
+		// A data do jogo não tem fuso: o fuso invariante impede a conversão para a hora local.
+		return FText::AsDate(Date, EDateTimeStyle::Medium, FText::GetInvariantTimeZone());
+	}
+
+	FText ShortDate(const FDateTime& Date)
+	{
+		return FText::AsDate(Date, EDateTimeStyle::Short, FText::GetInvariantTimeZone());
+	}
+
+	FText FileTime(const FDateTime& Utc)
+	{
+		return FText::AsDateTime(Utc, EDateTimeStyle::Short, EDateTimeStyle::Short);
+	}
+
+	FText Percent(double Fraction)
+	{
+		FNumberFormattingOptions Options;
+		Options.MaximumFractionalDigits = 0;
+		return FText::AsPercent(Fraction, &Options);
 	}
 }
+
+#undef LOCTEXT_NAMESPACE

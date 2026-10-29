@@ -1,6 +1,9 @@
 #include "EconomyCommands.h"
 #include "CitySimulation.h"
 #include "QuadraSimLog.h"
+#include "QuadraText.h"
+
+#define LOCTEXT_NAMESPACE "Quadra.Economia"
 
 namespace
 {
@@ -18,11 +21,11 @@ FCommandResult FCmdSetTax::Validate(const FCitySimulation& Sim) const
 	const FCityData& Data = Sim.GetData();
 	if (!Data.Zones.Types.IsValidIndex(Zone))
 	{
-		return FCommandResult::Fail(TEXT("zona desconhecida"));
+		return FCommandResult::Fail(LOCTEXT("ZonaDesconhecida", "zona desconhecida"));
 	}
 	if (Percent < Data.Economy.MinTax || Percent > Data.Economy.MaxTax)
 	{
-		return FCommandResult::Fail(FString::Printf(TEXT("o imposto vai de %d%% a %d%%"), Data.Economy.MinTax, Data.Economy.MaxTax));
+		return FCommandResult::Fail(FText::Format(LOCTEXT("FaixaImposto", "o imposto vai de {0}% a {1}%"), Data.Economy.MinTax, Data.Economy.MaxTax));
 	}
 	return FCommandResult::Ok();
 }
@@ -42,12 +45,12 @@ FCommandResult FCmdAddResidents::Validate(const FCitySimulation& Sim) const
 {
 	if (Count <= 0)
 	{
-		return FCommandResult::Fail(TEXT("quantidade precisa ser maior que zero"));
+		return FCommandResult::Fail(LOCTEXT("QuantidadeZero", "quantidade precisa ser maior que zero"));
 	}
 	const FCityStats& Stats = Sim.GetEconomy().GetStats();
 	if (Stats.Residents >= Stats.HousingCapacity)
 	{
-		return FCommandResult::Fail(TEXT("não há casa com vaga (zoneie residencial e espere crescer)"));
+		return FCommandResult::Fail(LOCTEXT("SemCasa", "não há casa com vaga (zoneie residencial e espere crescer)"));
 	}
 	return FCommandResult::Ok();
 }
@@ -67,7 +70,7 @@ FCommandResult FCmdAdvanceDays::Validate(const FCitySimulation& Sim) const
 {
 	if (Days <= 0 || Days > MaxDaysAtOnce)
 	{
-		return FCommandResult::Fail(FString::Printf(TEXT("de 1 a %d dias"), MaxDaysAtOnce));
+		return FCommandResult::Fail(FText::Format(LOCTEXT("Dias", "de 1 a {0} dias"), MaxDaysAtOnce));
 	}
 	return FCommandResult::Ok();
 }
@@ -91,7 +94,7 @@ FCommandResult FCmdReachPopulation::Validate(const FCitySimulation& Sim) const
 {
 	if (Population <= Sim.GetProgression().GetBestPopulation())
 	{
-		return FCommandResult::Fail(FString::Printf(TEXT("a cidade já chegou a %lld habitantes"), Sim.GetProgression().GetBestPopulation()));
+		return FCommandResult::Fail(FText::Format(LOCTEXT("JaChegou", "a cidade já chegou a {0} habitantes"), QuadraText::Number(Sim.GetProgression().GetBestPopulation())));
 	}
 	return FCommandResult::Ok();
 }
@@ -101,3 +104,5 @@ void FCmdReachPopulation::Apply(FCitySimulation& Sim) const
 	const TArray<int32> Reached = Sim.ReachPopulation(Population);
 	UE_LOG(LogCity, Log, TEXT("quadra.Populacao: %d marco(s) novo(s)"), Reached.Num());
 }
+
+#undef LOCTEXT_NAMESPACE

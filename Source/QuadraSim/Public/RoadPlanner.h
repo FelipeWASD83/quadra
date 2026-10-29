@@ -50,7 +50,7 @@ struct FRoadWaypoint
 struct FRoadPlan
 {
 	bool bOk = false;
-	FString Reason;
+	FText Reason;
 	int32 Type = 0;
 	bool bCurved = false;
 	FVector2D Control = FVector2D::ZeroVector;

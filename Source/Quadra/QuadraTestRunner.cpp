@@ -11,6 +11,9 @@
 #include "QuadraHUD.h"
 #include "SQuadraHud.h"
 #include "SQuadraMenus.h"
+#include "QuadraUserSettings.h"
+#include "Widgets/Text/STextBlock.h"
+#include "Internationalization/Culture.h"
 #include "RoadCommands.h"
 #include "ServiceCommands.h"
 #include "EngineUtils.h"
@@ -106,9 +109,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickMenus();
 	}
+	else if (Scene == TEXT("idiomas"))
+	{
+		TickLanguages();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -148,9 +155,9 @@ void AQuadraTestRunner::TickHud()
 	{
 		Photo(TEXT("overlay-4x"));
 		Check(Sim.GetClock().GetDayIndex() > 0, FString::Printf(TEXT("o tempo andou em 4x (dia %lld, passo %lld)"), Sim.GetClock().GetDayIndex(), Sim.GetClock().GetStepIndex()));
-		FString Message;
+		FText Message;
 		const bool bSaved = CitySubsystem->SaveGame(TEXT("_roteiro-hud"), Message);
-		Check(bSaved, FString::Printf(TEXT("salvar (%s)"), *Message));
+		Check(bSaved, FString::Printf(TEXT("salvar (%s)"), *Message.ToString()));
 		SavedMoney = Sim.GetMoney();
 		MoneyBeforeCommand = Sim.GetMoney();
 		IConsoleManager::Get().ProcessUserConsoleInput(TEXT("quadra.Dinheiro 12345"), *GLog, GetWorld());
@@ -159,9 +166,9 @@ void AQuadraTestRunner::TickHud()
 	if (At(3, 5.3))
 	{
 		Check(Sim.GetMoney() == MoneyBeforeCommand + 12345, FString::Printf(TEXT("quadra.Dinheiro pela fila (%lld -> %lld)"), MoneyBeforeCommand, Sim.GetMoney()));
-		FString Message;
+		FText Message;
 		const bool bLoaded = CitySubsystem->LoadGame(TEXT("_roteiro-hud"), Message);
-		Check(bLoaded && Sim.GetMoney() == SavedMoney, FString::Printf(TEXT("carregar volta o dinheiro (%s, %lld)"), *Message, Sim.GetMoney()));
+		Check(bLoaded && Sim.GetMoney() == SavedMoney, FString::Printf(TEXT("carregar volta o dinheiro (%s, %lld)"), *Message.ToString(), Sim.GetMoney()));
 		// O save do roteiro não fica na lista do jogador.
 		CitySubsystem->DeleteSave(TEXT("_roteiro-hud"), Message);
 		FString Path;
@@ -177,11 +184,11 @@ void AQuadraTestRunner::TickHud()
 		const FString Before = Graphics.Describe();
 		Check(!Before.IsEmpty(), FString::Printf(TEXT("gráficos aplicados: %s"), *Before));
 		// Geração de quadros só muda onde a placa aceita; onde não aceita, o painel diz por quê e nada muda.
-		const FString FrameGenBlocked = Graphics.GetBlockedReason(EQuadraGraphicsOption::FrameGen);
+		const FString FrameGenBlocked = Graphics.GetBlockedReason(EQuadraGraphicsOption::FrameGen).ToString();
 		const EQuadraFrameGen FrameGenBefore = Graphics.GetSettings().FrameGen;
 		Graphics.Step(EQuadraGraphicsOption::FrameGen, 1);
 		Check(FrameGenBlocked.IsEmpty() || Graphics.GetSettings().FrameGen == FrameGenBefore,
-			FString::Printf(TEXT("geração de quadros: %s"), FrameGenBlocked.IsEmpty() ? *Graphics.GetValue(EQuadraGraphicsOption::FrameGen) : *FrameGenBlocked));
+			FString::Printf(TEXT("geração de quadros: %s"), FrameGenBlocked.IsEmpty() ? *Graphics.GetValue(EQuadraGraphicsOption::FrameGen).ToString() : *FrameGenBlocked));
 		Graphics.Step(EQuadraGraphicsOption::FrameGen, -1);
 		++Phase;
 	}
@@ -259,8 +266,8 @@ void AQuadraTestRunner::TickMenus()
 	// A foto pega o quadro seguinte: cada troca de tela fica numa fase própria, depois da foto anterior.
 	if (At(2, 2.2))
 	{
-		FString Message;
-		Check(C->SaveGame(SlotA, Message) && C->SaveGame(SlotB, Message), FString::Printf(TEXT("dois saves para a lista (%s)"), *Message));
+		FText Message;
+		Check(C->SaveGame(SlotA, Message) && C->SaveGame(SlotB, Message), FString::Printf(TEXT("dois saves para a lista (%s)"), *Message.ToString()));
 		RunningSpeedBefore = SimClock.GetSpeedIndex();
 		PC->SetActiveTool(EQuadraTool::Road);
 		C->OpenMenu(EQuadraMenu::Main);
@@ -274,7 +281,7 @@ void AQuadraTestRunner::TickMenus()
 	}
 	if (At(4, 3.0)) { C->OpenMenu(EQuadraMenu::Pause); ++Phase; }
 	if (At(5, 3.4)) { Photo(TEXT("menu-pausa")); ++Phase; }
-	if (At(6, 3.8)) { C->OpenMenu(EQuadraMenu::Settings); Menus->SetTab(EQuadraSettingsTab::Graphics); ++Phase; }
+	if (At(6, 3.8)) { C->OpenMenu(EQuadraMenu::Settings); Menus->SetTab(EQuadraSettingsTab::Video); ++Phase; }
 	if (At(7, 4.2)) { Photo(TEXT("config-graficos")); ++Phase; }
 	if (At(8, 4.6)) { Menus->SetTab(EQuadraSettingsTab::Audio); ++Phase; }
 	if (At(9, 5.0)) { Photo(TEXT("config-audio")); ++Phase; }
@@ -291,7 +298,7 @@ void AQuadraTestRunner::TickMenus()
 	if (At(11, 5.8)) { Photo(TEXT("config-camera")); ++Phase; }
 	if (At(12, 6.2))
 	{
-		Menus->SetTab(EQuadraSettingsTab::Keys);
+		Menus->SetTab(EQuadraSettingsTab::Controls);
 		Menus->SimulateRebind(EQuadraAction::NextMap, EKeys::N);
 		const TArray<FKey>& Keys = C->GetInputConfig().Keys[static_cast<int32>(EQuadraAction::NextMap)];
 		Check(Keys.Num() == 1 && Keys[0] == EKeys::N, TEXT("trocar a tecla do mapa para N"));
@@ -323,23 +330,160 @@ void AQuadraTestRunner::TickMenus()
 	}
 	if (At(18, 8.6))
 	{
-		FString Message;
-		Check(C->SaveFromMenu(SlotA, Message), FString::Printf(TEXT("salvar pelo menu (%s)"), *Message));
+		FText Message;
+		Check(C->SaveFromMenu(SlotA, Message), FString::Printf(TEXT("salvar pelo menu (%s)"), *Message.ToString()));
 		Check(SimClock.IsPaused(), TEXT("salvar pelo menu não solta a pausa"));
-		Check(C->LoadFromMenu(SlotA, Message), FString::Printf(TEXT("carregar pelo menu (%s)"), *Message));
+		Check(C->LoadFromMenu(SlotA, Message), FString::Printf(TEXT("carregar pelo menu (%s)"), *Message.ToString()));
 		++Phase;
 	}
 	if (At(19, 9.0))
 	{
 		Check(!C->IsMenuOpen(), TEXT("carregar fecha o menu"));
 		Check(SimClock.GetSpeedIndex() == RunningSpeedBefore, FString::Printf(TEXT("a partida volta na velocidade de antes do menu (%d, esperado %d)"), SimClock.GetSpeedIndex(), RunningSpeedBefore));
-		FString Message;
+		FText Message;
 		const bool bDeleted = C->DeleteSave(SlotA, Message) && C->DeleteSave(SlotB, Message);
 		Check(bDeleted && !C->ListSaves().ContainsByPredicate([](const FQuadraSaveInfo& Info) { return Info.Slot.StartsWith(TEXT("_roteiro")); }),
-			FString::Printf(TEXT("saves do roteiro apagados (%s)"), *Message));
+			FString::Printf(TEXT("saves do roteiro apagados (%s)"), *Message.ToString()));
 		++Phase;
 	}
 	if (At(20, 9.4)) { Quit(); ++Phase; }
+}
+
+void AQuadraTestRunner::FindOverflow(const TSharedPtr<SWidget>& Root, TArray<FString>& Out) const
+{
+	if (!Root.IsValid() || !Root->GetVisibility().IsVisible())
+	{
+		return;
+	}
+	if (Root->GetType() == FName(TEXT("STextBlock")))
+	{
+		const STextBlock& Text = static_cast<const STextBlock&>(*Root);
+		const FVector2D Allotted = Root->GetTickSpaceGeometry().GetLocalSize();
+		const FVector2D Desired = Root->GetDesiredSize();
+		// Folga de 1,5 unidade para arredondamento; texto vazio ou fora de layout (tamanho zero) não conta.
+		if (Allotted.X > 1.0 && Desired.X > Allotted.X + 1.5)
+		{
+			Out.Add(FString::Printf(TEXT("\"%s\" (%.0f > %.0f)"), *Text.GetText().ToString().Left(40), Desired.X, Allotted.X));
+		}
+	}
+	if (FChildren* Kids = Root->GetChildren())
+	{
+		for (int32 i = 0; i < Kids->Num(); ++i)
+		{
+			FindOverflow(Kids->GetChildAt(i), Out);
+		}
+	}
+}
+
+void AQuadraTestRunner::TickLanguages()
+{
+	AQuadraPlayerController* PC = Controller();
+	UQuadraCitySubsystem* C = City();
+	const AQuadraHUD* Hud = PC ? Cast<AQuadraHUD>(PC->GetHUD()) : nullptr;
+	if (!PC || !C || !C->IsReady() || !Hud)
+	{
+		return;
+	}
+	const TArray<FString>& Cultures = FQuadraUserSettings::Languages();
+	// Uma etapa por vez, com meio segundo entre elas: trocar o idioma refaz o HUD e a foto pega o quadro seguinte.
+	if (Clock < LanguageStepAt)
+	{
+		return;
+	}
+	LanguageStepAt = Clock + 0.5;
+	if (LanguageIndex == 0 && LanguageStep == 0)
+	{
+		// Cidade com o que aparece nos textos longos: zona pintada, prédio, orçamento com números.
+		Console(TEXT("quadra.Dinheiro 1000000"));
+		Console(TEXT("quadra.Estrada -200 0 200 0"));
+		Console(TEXT("quadra.Zona residencial -200 0 200 40"));
+		Console(TEXT("quadra.CrescerPredios 20"));
+		if (AQuadraCameraPawn* Pawn = Camera())
+		{
+			Pawn->SetView(FVector2D(0.0, 0.0), 40.0, 420.0);
+		}
+	}
+	if (LanguageIndex >= Cultures.Num())
+	{
+		Check(OverflowTotal == 0, FString::Printf(TEXT("nenhum texto cortado nos %d idiomas (%d achado(s))"), Cultures.Num(), OverflowTotal));
+		C->SetLanguageForTest(TEXT("pt-BR"));
+		Quit();
+		LanguageIndex = 1000;
+		return;
+	}
+	const FString Culture = Cultures[LanguageIndex];
+	auto Overflow = [this, Hud, &Culture](const TCHAR* Where)
+	{
+		TArray<FString> Found;
+		FindOverflow(Hud->GetHudWidget(), Found);
+		FindOverflow(Hud->GetMenusWidget(), Found);
+		OverflowTotal += Found.Num();
+		Check(Found.Num() == 0, FString::Printf(TEXT("%s, %s: nenhum texto cortado%s%s"), *Culture, Where, Found.Num() ? TEXT(": ") : TEXT(""), *FString::Join(Found, TEXT(" | "))));
+	};
+	switch (LanguageStep)
+	{
+	case 0:
+		C->SetLanguageForTest(Culture);
+		C->CloseMenu();
+		C->SetBudgetVisible(true);
+		break;
+	case 1:
+		// O HUD foi refeito com o idioma novo: abre o submenu de zoneamento e a aba de impostos.
+		if (Hud->GetHudWidget().IsValid())
+		{
+			Hud->GetHudWidget()->SetOpenCategory(1);
+			Hud->GetHudWidget()->SetBudgetTab(EQuadraBudgetTab::Taxes);
+		}
+		break;
+	case 2:
+		Check(FInternationalization::Get().GetCurrentCulture()->GetName() == Culture, FString::Printf(TEXT("idioma ativo é %s"), *Culture));
+		{
+			// Prova de que o .locres do idioma carregou: um texto do HUD sai traduzido.
+			static const TMap<FString, FString> Funds = {
+				{ TEXT("pt-BR"), TEXT("Caixa") }, { TEXT("en"), TEXT("Funds") }, { TEXT("es"), TEXT("Caja") }, { TEXT("fr"), TEXT("Trésorerie") },
+				{ TEXT("de"), TEXT("Kasse") }, { TEXT("it"), TEXT("Cassa") }, { TEXT("ja"), TEXT("資金") }, { TEXT("ko"), TEXT("자금") },
+				{ TEXT("zh-Hans"), TEXT("资金") }, { TEXT("ru"), TEXT("Казна") } };
+			const FString Shown = NSLOCTEXT("Quadra.Hud", "Caixa", "Caixa").ToString();
+			const FString* Expected = Funds.Find(Culture);
+			Check(Expected && Shown == *Expected, FString::Printf(TEXT("%s: \"Caixa\" sai traduzido (%s)"), *Culture, *Shown));
+		}
+		Photo(FString::Printf(TEXT("idioma-%s-hud"), *Culture));
+		break;
+	case 3:
+		Overflow(TEXT("HUD"));
+		C->SetBudgetVisible(false);
+		C->OpenMenu(EQuadraMenu::Pause);
+		C->OpenMenu(EQuadraMenu::Settings);
+		C->SetSettingsTab(static_cast<int32>(EQuadraSettingsTab::Controls));
+		break;
+	case 4:
+		Photo(FString::Printf(TEXT("idioma-%s-controles"), *Culture));
+		break;
+	case 5:
+		Overflow(TEXT("controles"));
+		C->SetSettingsTab(static_cast<int32>(EQuadraSettingsTab::Video));
+		break;
+	case 6:
+		Photo(FString::Printf(TEXT("idioma-%s-video"), *Culture));
+		break;
+	case 7:
+		Overflow(TEXT("vídeo"));
+		C->SetSettingsTab(static_cast<int32>(EQuadraSettingsTab::Language));
+		break;
+	case 8:
+		Overflow(TEXT("idioma"));
+		C->BackFromMenu();
+		break;
+	case 9:
+		Photo(FString::Printf(TEXT("idioma-%s-pausa"), *Culture));
+		break;
+	default:
+		Overflow(TEXT("pausa"));
+		LanguageStep = -1;
+		++LanguageIndex;
+		break;
+	}
+	++LanguageStep;
 }
 
 void AQuadraTestRunner::TickCamera()
@@ -380,9 +524,25 @@ void AQuadraTestRunner::TickCamera()
 	{
 		Photo(TEXT("borda"));
 		Check(FMath::IsNearlyEqual(Pawn->GetPivotM().X, Half), TEXT("pivô preso na borda do mapa"));
+		// Inclinação própria: a mais deitada, bem perto do chão, ainda fica acima da folga.
+		Pawn->SetView(FVector2D::ZeroVector, 45.0, 1.0);
+		Pawn->SetPitch(0.0);
 		++Phase;
 	}
-	if (At(6, 5.0)) { Quit(); ++Phase; }
+	if (At(6, 5.4))
+	{
+		Photo(TEXT("inclinada"));
+		const FQuadraCameraConfig& Config = City()->GetPresentation().Camera;
+		Check(FMath::IsNearlyEqual(Pawn->GetPitchDeg(), Config.PitchMinDeg), FString::Printf(TEXT("inclinação presa na mínima (%.1f°)"), Pawn->GetPitchDeg()));
+		Check(Pawn->GetClearanceM() >= Config.GroundClearanceM - 0.01, FString::Printf(TEXT("câmera acima do chão mais a folga (%.2f m, folga %.1f)"), Pawn->GetClearanceM(), Config.GroundClearanceM));
+		Pawn->SetPitch(90.0);
+		Check(FMath::IsNearlyEqual(Pawn->GetPitchDeg(), Config.PitchMaxDeg), FString::Printf(TEXT("inclinação presa na máxima (%.1f°)"), Pawn->GetPitchDeg()));
+		const double Before = Pawn->GetPitchDeg();
+		Pawn->SetView(FVector2D::ZeroVector, 45.0, 2000.0);
+		Check(FMath::IsNearlyEqual(Pawn->GetPitchDeg(), Before), TEXT("zoom não mexe na inclinação"));
+		++Phase;
+	}
+	if (At(7, 6.0)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::Console(const TCHAR* Command) const
@@ -471,14 +631,14 @@ void AQuadraTestRunner::TickRoads()
 	if (At(12, 6.4))
 	{
 		Photo(TEXT("previa-ok"));
-		Check(PC->GetToolStatus().Contains(TEXT(" m, ")), FString::Printf(TEXT("status com comprimento e custo: %s"), *PC->GetToolStatus()));
+		Check(PC->GetToolStatus().ToString().Contains(TEXT(" m, ")), FString::Printf(TEXT("status com comprimento e custo: %s"), *PC->GetToolStatus().ToString()));
 		++Phase;
 	}
 	if (At(13, 6.5)) { PC->SetTestCursor(FVector2D(-196.0, -192.0)); ++Phase; }
 	if (At(14, 7.1))
 	{
 		Photo(TEXT("previa-recusada"));
-		Check(PC->GetToolStatus().Contains(TEXT("não dá")), FString::Printf(TEXT("status recusado: %s"), *PC->GetToolStatus()));
+		Check(PC->GetToolStatus().ToString().Contains(TEXT("não dá")), FString::Printf(TEXT("status recusado: %s"), *PC->GetToolStatus().ToString()));
 		++Phase;
 	}
 	if (At(15, 7.2))
@@ -505,7 +665,7 @@ void AQuadraTestRunner::TickRoads()
 	if (At(18, 8.4))
 	{
 		Photo(TEXT("demolir-destaque"));
-		Check(PC->GetToolStatus().Contains(TEXT("volta")), FString::Printf(TEXT("status de demolir: %s"), *PC->GetToolStatus()));
+		Check(PC->GetToolStatus().ToString().Contains(TEXT("volta")), FString::Printf(TEXT("status de demolir: %s"), *PC->GetToolStatus().ToString()));
 		++Phase;
 	}
 	if (At(19, 9.0)) { Quit(); ++Phase; }
@@ -583,7 +743,7 @@ void AQuadraTestRunner::TickZones()
 	if (At(13, 6.7))
 	{
 		Photo(TEXT("zona-previa"));
-		Check(PC->GetToolStatus().Contains(TEXT("célula(s)")), FString::Printf(TEXT("status da pintura: %s"), *PC->GetToolStatus()));
+		Check(PC->GetToolStatus().ToString().Contains(TEXT("célula(s)")), FString::Printf(TEXT("status da pintura: %s"), *PC->GetToolStatus().ToString()));
 		ZonedBefore = Sim.GetZones().CountZoned(0);
 		++Phase;
 	}
@@ -772,8 +932,8 @@ void AQuadraTestRunner::TickServices()
 	if (At(11, 5.6))
 	{
 		Photo(TEXT("servico-previa"));
-		Check(PC->GetToolStatus().Contains(TEXT("raio")) && PC->GetToolStatus().Contains(TEXT("clique para construir")),
-			FString::Printf(TEXT("prévia da delegacia: %s"), *PC->GetToolStatus()));
+		Check(PC->GetToolStatus().ToString().Contains(TEXT("raio")) && PC->GetToolStatus().ToString().Contains(TEXT("clique para construir")),
+			FString::Printf(TEXT("prévia da delegacia: %s"), *PC->GetToolStatus().ToString()));
 		++Phase;
 	}
 	if (At(12, 5.7))
@@ -952,9 +1112,9 @@ void AQuadraTestRunner::TickProgression()
 		Avenue.To = FVector2D(320, -240);
 		Avenue.Type = Data.Roads.FindType(TEXT("avenida"));
 		const FCommandResult Road = Sim.Preview(FCmdBuildRoad(Avenue));
-		Check(!Road.bOk && Road.Reason.Contains(TEXT("marco")), FString::Printf(TEXT("avenida bloqueada no começo: %s"), *Road.Reason));
+		Check(!Road.bOk && Road.Reason.ToString().Contains(TEXT("marco")), FString::Printf(TEXT("avenida bloqueada no começo: %s"), *Road.Reason.ToString()));
 		const FCommandResult Police = Sim.Preview(FCmdPlacePublicBuilding(FVector2D(-40, -154), Data.Services.FindType(TEXT("delegacia"))));
-		Check(!Police.bOk && Police.Reason.Contains(TEXT("marco")), FString::Printf(TEXT("delegacia bloqueada no começo: %s"), *Police.Reason));
+		Check(!Police.bOk && Police.Reason.ToString().Contains(TEXT("marco")), FString::Printf(TEXT("delegacia bloqueada no começo: %s"), *Police.Reason.ToString()));
 		Check(PlacePublicNear(TEXT("usina"), FVector2D(-40, -160)) && PlacePublicNear(TEXT("estacao_agua"), FVector2D(40, -160)), TEXT("usina e estação na primeira rua"));
 		++Phase;
 	}
@@ -1100,7 +1260,7 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 				for (int32 Tries = 0; Tries < 60; ++Tries)
 				{
 					const FVector2D At = Target + FVector2D((Tries % 10 - 5) * 8.0, (Tries / 10 % 2 == 0 ? 1.0 : -1.0) * (6.0 + (Tries / 20) * 6.0));
-					FString Reason;
+					FText Reason;
 					const TArray<int32> Cells = FCmdPlacePublicBuilding::FootprintAt(Sim, At, Type, Reason);
 					if (Cells.Num() > 0 && !Cells.ContainsByPredicate([&Used](int32 Cell) { return Used.Contains(Cell); }))
 					{

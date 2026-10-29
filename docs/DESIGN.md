@@ -694,10 +694,11 @@ padrão do Slate. Nada a baixar. O fallback tem um peso só e desenha o kanji
 com a forma chinesa da unificação Han: aceitável para um texto não revisado,
 anotado no `ASSETS.md`.
 
-**Estouro.** Botão e painel crescem com o texto até um máximo; o teste do
-roteiro `idiomas` mede a largura de cada texto contra o espaço dele em todos
-os idiomas e falha se passar (alemão e russo são os longos), e confere glifo
-de cada caractere contra o `cmap` das fontes.
+**Estouro.** Botão de ícone e janela de orçamento têm largura mínima, não
+fixa: crescem com o texto (até 1,6x no botão, depois quebra linha). O roteiro
+`idiomas` varre a árvore de widgets e falha se algum `STextBlock` pedir mais
+largura do que recebeu; o glifo de cada caractere é conferido contra o
+`cmap` das fontes pelo `conferir_traducoes.py`.
 
 **Catálogos em JSON, não DataAsset.** O pedido do M6 fala em DataAsset para
 categorias e itens de menu, e o do M11 em "vaga no DataAsset" para cada tipo
@@ -712,10 +713,27 @@ editado à mão no editor (o que o princípio 1 proíbe). Se ele quiser DataAsse
 mesmo assim, o caminho é o `criar_conteudo.py` gerar os DataAssets a partir
 desses JSON, mantendo o JSON como fonte.
 
-**Ícones.** SVG escrito por `Ferramentas/desenhar_icones_jogo.py`,
-rasterizado em PNG pelo Edge sem janela, importado como textura. Traço único
-de 2 px num quadro de 48, cor da tinta da prancheta; o item ativo troca para o
-azul de ação por tint no Slate, não por segundo desenho.
+**Ícones.** Desenhados com Pillow pelo `Ferramentas/desenhar_icones_jogo.py`
+(formas simples em 4x reduzidas para 96 px, traço branco sobre transparente)
+em `Content/Quadra/Icones/*.png`, lidos do disco em tempo de jogo como
+textura (`FImageUtils::ImportFileAsTexture2D`), sem asset importado. O Slate
+tinge: tinta da prancheta no normal, azul de ação no ativo, cinza no
+bloqueado. Ler o PNG como recurso do Slate pelo caminho não funcionou (saía a
+textura branca padrão), por isso a textura.
+
+**Fronteira do texto traduzido.** Tudo que o jogador lê é `FText` com chave.
+Ficam em pt-BR, de propósito: o painel F3 (números de quem desenvolve), o
+console `quadra.*`, o log e o detalhe da lista de erros de dados (cita arquivo
+e campo do JSON; só aparece com JSON quebrado). O `conferir_traducoes.py`
+recusa `FText::FromString` no código de interface.
+
+**Idioma padrão.** Vazio nas configurações = o do Windows, se for um dos dez
+(ou o primeiro com o mesmo idioma: pt-PT vira pt-BR), senão inglês. Os
+roteiros de teste e os testes de automação rodam sempre em pt-BR, porque leem
+trechos dos motivos. Trocar de idioma refaz HUD e menus (a aba aberta das
+configurações fica no subsistema e sobrevive). Na automação do editor a
+localização do jogo não carrega: quem prova a tradução na tela é o roteiro
+`idiomas`.
 
 **Câmera.** A inclinação deixa de ser função do zoom e vira um eixo próprio
 (15° a 88° do horizonte), com o zoom só mexendo na distância. Colisão por

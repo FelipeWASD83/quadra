@@ -38,6 +38,9 @@ private:
 	void TickTraffic();
 	void TickProgression();
 	void TickMenus();
+	void TickLanguages();
+	/** Textos da tela mais largos que o espaço deles (cortados), em toda a árvore de widgets visível. */
+	void FindOverflow(const TSharedPtr<SWidget>& Root, TArray<FString>& Out) const;
 	/** Põe um prédio público no primeiro lugar livre perto do alvo (procura com a mesma conta do comando). */
 	bool PlacePublicNear(const TCHAR* Id, const FVector2D& Target) const;
 	void Console(const TCHAR* Command) const;
@@ -76,4 +79,8 @@ private:
 	int32 VehiclesBefore = 0;
 	int32 MapRebuildsBefore = 0;
 	int32 RunningSpeedBefore = 0;
+	int32 LanguageIndex = 0;
+	int32 LanguageStep = 0;
+	double LanguageStepAt = 0.0;
+	int32 OverflowTotal = 0;
 };

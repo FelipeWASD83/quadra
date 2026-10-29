@@ -12,6 +12,7 @@ void AQuadraHUD::BeginPlay()
 	if (UQuadraCitySubsystem* City = GetWorld()->GetSubsystem<UQuadraCitySubsystem>())
 	{
 		ReloadHandle = City->OnDataReloaded.AddUObject(this, &AQuadraHUD::Rebuild);
+		LanguageHandle = City->OnLanguageChanged.AddUObject(this, &AQuadraHUD::Rebuild);
 	}
 	Rebuild();
 }
@@ -21,6 +22,7 @@ void AQuadraHUD::EndPlay(const EEndPlayReason::Type Reason)
 	if (UQuadraCitySubsystem* City = GetWorld()->GetSubsystem<UQuadraCitySubsystem>())
 	{
 		City->OnDataReloaded.Remove(ReloadHandle);
+		City->OnLanguageChanged.Remove(LanguageHandle);
 	}
 	RemoveWidget();
 	Super::EndPlay(Reason);

@@ -1,4 +1,5 @@
 #include "QuadraGraphics.h"
+#include "QuadraText.h"
 #include "DataReader.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Engine.h"
@@ -20,10 +21,32 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogQuadraGraphics, Log, All);
 
+#define LOCTEXT_NAMESPACE "Quadra.Graficos"
+
 namespace
 {
-	const TCHAR* LevelNames[] = { TEXT("Baixa"), TEXT("Média"), TEXT("Alta"), TEXT("Épica"), TEXT("Cinemática") };
-	constexpr int32 QualityLevelCount = UE_ARRAY_COUNT(LevelNames);
+	constexpr int32 QualityLevelCount = 5;
+
+	FText LevelName(int32 Level)
+	{
+		switch (FMath::Clamp(Level, 0, QualityLevelCount - 1))
+		{
+		case 0: return LOCTEXT("Baixa", "Baixa");
+		case 1: return LOCTEXT("Media", "Média");
+		case 2: return LOCTEXT("Alta", "Alta");
+		case 3: return LOCTEXT("Epica", "Épica");
+		default: return LOCTEXT("Cinematica", "Cinemática");
+		}
+	}
+
+	FText OnOff(bool bOn, bool bFeminine)
+	{
+		if (bFeminine)
+		{
+			return bOn ? LOCTEXT("Ligada", "Ligada") : LOCTEXT("Desligada", "Desligada");
+		}
+		return bOn ? LOCTEXT("Ligado", "Ligado") : LOCTEXT("Desligado", "Desligado");
+	}
 	/** A janela, quando não é tela cheia, ocupa esta fração da tela. */
 	constexpr float WindowedShare = 0.75f;
 
@@ -71,31 +94,31 @@ namespace
 		}
 	}
 
-	FString ReasonOf(UDLSSSupport Support)
+	FText ReasonOf(UDLSSSupport Support)
 	{
 		switch (Support)
 		{
-		case UDLSSSupport::Supported: return FString();
-		case UDLSSSupport::NotSupportedIncompatibleHardware: return TEXT("precisa de placa NVIDIA RTX");
-		case UDLSSSupport::NotSupportedDriverOutOfDate: return TEXT("driver de vídeo desatualizado");
-		case UDLSSSupport::NotSupportedOperatingSystemOutOfDate: return TEXT("Windows desatualizado");
-		case UDLSSSupport::NotSupportedIncompatibleAPICaptureToolActive: return TEXT("desligado por ferramenta de captura (RenderDoc)");
-		default: return TEXT("não funciona nesta máquina");
+		case UDLSSSupport::Supported: return FText::GetEmpty();
+		case UDLSSSupport::NotSupportedIncompatibleHardware: return LOCTEXT("PrecisaRTX", "precisa de placa NVIDIA RTX");
+		case UDLSSSupport::NotSupportedDriverOutOfDate: return LOCTEXT("DriverVelho", "driver de vídeo desatualizado");
+		case UDLSSSupport::NotSupportedOperatingSystemOutOfDate: return LOCTEXT("WindowsVelho", "Windows desatualizado");
+		case UDLSSSupport::NotSupportedIncompatibleAPICaptureToolActive: return LOCTEXT("Captura", "desligado por ferramenta de captura (RenderDoc)");
+		default: return LOCTEXT("NaoFunciona", "não funciona nesta máquina");
 		}
 	}
 
-	FString ReasonOf(EStreamlineFeatureSupport Support, const TCHAR* Hardware)
+	FText ReasonOf(EStreamlineFeatureSupport Support, const FText& Hardware)
 	{
 		switch (Support)
 		{
-		case EStreamlineFeatureSupport::Supported: return FString();
+		case EStreamlineFeatureSupport::Supported: return FText::GetEmpty();
 		case EStreamlineFeatureSupport::NotSupportedIncompatibleHardware: return Hardware;
-		case EStreamlineFeatureSupport::NotSupportedDriverOutOfDate: return TEXT("driver de vídeo desatualizado");
-		case EStreamlineFeatureSupport::NotSupportedOperatingSystemOutOfDate: return TEXT("Windows desatualizado");
-		case EStreamlineFeatureSupport::NotSupportedHardewareSchedulingDisabled: return TEXT("ligue o agendamento de GPU acelerado por hardware nas configurações de vídeo do Windows");
-		case EStreamlineFeatureSupport::NotSupportedByRHI: return TEXT("precisa de DirectX 12");
-		case EStreamlineFeatureSupport::NotSupportedIncompatibleAPICaptureToolActive: return TEXT("desligado por ferramenta de captura (RenderDoc)");
-		default: return TEXT("não funciona nesta máquina");
+		case EStreamlineFeatureSupport::NotSupportedDriverOutOfDate: return LOCTEXT("DriverVelho", "driver de vídeo desatualizado");
+		case EStreamlineFeatureSupport::NotSupportedOperatingSystemOutOfDate: return LOCTEXT("WindowsVelho", "Windows desatualizado");
+		case EStreamlineFeatureSupport::NotSupportedHardewareSchedulingDisabled: return LOCTEXT("Agendamento", "ligue o agendamento de GPU acelerado por hardware nas configurações de vídeo do Windows");
+		case EStreamlineFeatureSupport::NotSupportedByRHI: return LOCTEXT("PrecisaDX12", "precisa de DirectX 12");
+		case EStreamlineFeatureSupport::NotSupportedIncompatibleAPICaptureToolActive: return LOCTEXT("Captura", "desligado por ferramenta de captura (RenderDoc)");
+		default: return LOCTEXT("NaoFunciona", "não funciona nesta máquina");
 		}
 	}
 #endif
@@ -143,7 +166,7 @@ void FQuadraGraphics::QuerySupport()
 	}
 	Resolutions.Sort([](const FIntPoint& A, const FIntPoint& B) { return A.X != B.X ? A.X < B.X : A.Y < B.Y; });
 
-	const FString NoPlugins = TEXT("plugins da NVIDIA não instalados (veja o README)");
+	const FText NoPlugins = LOCTEXT("SemPlugins", "plugins da NVIDIA não instalados (veja o README)");
 	bDLSSSupported = false;
 	bReflexSupported = false;
 	FMemory::Memzero(FrameGenSupported);
@@ -158,10 +181,10 @@ void FQuadraGraphics::QuerySupport()
 
 	const EStreamlineFeatureSupport Reflex = UStreamlineLibraryReflex::QueryReflexSupport();
 	bReflexSupported = Reflex == EStreamlineFeatureSupport::Supported;
-	ReflexReason = ReasonOf(Reflex, TEXT("precisa de placa NVIDIA"));
+	ReflexReason = ReasonOf(Reflex, LOCTEXT("PrecisaNVIDIA", "precisa de placa NVIDIA"));
 
 	const EStreamlineFeatureSupport FrameGen = UStreamlineLibraryDLSSG::QueryDLSSGSupport();
-	FrameGenReason = ReasonOf(FrameGen, TEXT("precisa de RTX série 40 ou 50"));
+	FrameGenReason = ReasonOf(FrameGen, LOCTEXT("PrecisaRTX40", "precisa de RTX série 40 ou 50"));
 	if (FrameGen == EStreamlineFeatureSupport::Supported)
 	{
 		for (int32 Mode = 1; Mode < static_cast<int32>(EQuadraFrameGen::Count); ++Mode)
@@ -170,7 +193,7 @@ void FQuadraGraphics::QuerySupport()
 		}
 	}
 	UE_LOG(LogQuadraGraphics, Log, TEXT("NVIDIA: DLSS %s, geração de quadros %s, Reflex %s"),
-		bDLSSSupported ? TEXT("sim") : *DLSSReason, FrameGenReason.IsEmpty() ? TEXT("sim") : *FrameGenReason, bReflexSupported ? TEXT("sim") : *ReflexReason);
+		bDLSSSupported ? TEXT("sim") : *DLSSReason.ToString(), FrameGenReason.IsEmpty() ? TEXT("sim") : *FrameGenReason.ToString(), bReflexSupported ? TEXT("sim") : *ReflexReason.ToString());
 #else
 	UE_LOG(LogQuadraGraphics, Log, TEXT("Compilado sem os plugins da NVIDIA: só TSR"));
 #endif
@@ -324,84 +347,111 @@ void FQuadraGraphics::Apply()
 	UE_LOG(LogQuadraGraphics, Log, TEXT("Gráficos: %s"), *Describe());
 }
 
-FString FQuadraGraphics::GetLabel(EQuadraGraphicsOption Option) const
+FText FQuadraGraphics::GetLabel(EQuadraGraphicsOption Option) const
 {
-	static const TCHAR* Labels[QuadraGraphicsOptionCount] = {
-		TEXT("Tela"), TEXT("Resolução da tela"), TEXT("Qualidade geral"), TEXT("Sombras"), TEXT("Pós-processamento"), TEXT("Texturas"), TEXT("Efeitos"),
-		TEXT("Desfoque de movimento"), TEXT("Suavização"), TEXT("Escala de renderização"), TEXT("Geração de quadros"), TEXT("NVIDIA Reflex"), TEXT("VSync"), TEXT("Limite de fps")
-	};
-	return Labels[static_cast<int32>(Option)];
+	switch (Option)
+	{
+	case EQuadraGraphicsOption::Window: return LOCTEXT("RotuloTela", "Tela");
+	case EQuadraGraphicsOption::ScreenResolution: return LOCTEXT("RotuloResolucao", "Resolução da tela");
+	case EQuadraGraphicsOption::Quality: return LOCTEXT("RotuloQualidade", "Qualidade geral");
+	case EQuadraGraphicsOption::Shadows: return LOCTEXT("RotuloSombras", "Sombras");
+	case EQuadraGraphicsOption::PostProcess: return LOCTEXT("RotuloPos", "Pós-processamento");
+	case EQuadraGraphicsOption::Textures: return LOCTEXT("RotuloTexturas", "Texturas");
+	case EQuadraGraphicsOption::Effects: return LOCTEXT("RotuloEfeitos", "Efeitos");
+	case EQuadraGraphicsOption::MotionBlur: return LOCTEXT("RotuloDesfoque", "Desfoque de movimento");
+	case EQuadraGraphicsOption::AntiAliasing: return LOCTEXT("RotuloUpscaler", "Suavização e upscaler");
+	case EQuadraGraphicsOption::Scale: return LOCTEXT("RotuloEscala", "Escala de renderização");
+	case EQuadraGraphicsOption::FrameGen: return LOCTEXT("RotuloGeracao", "Geração de quadros");
+	case EQuadraGraphicsOption::Reflex: return LOCTEXT("RotuloReflex", "NVIDIA Reflex");
+	case EQuadraGraphicsOption::VSync: return LOCTEXT("RotuloVSync", "VSync");
+	case EQuadraGraphicsOption::FrameLimit: return LOCTEXT("RotuloLimite", "Limite de fps");
+	default: return FText::GetEmpty();
+	}
 }
 
-FString FQuadraGraphics::GetValue(EQuadraGraphicsOption Option) const
+FText FQuadraGraphics::GetValue(EQuadraGraphicsOption Option) const
 {
-	auto Level = [](int32 Value) { return FString(LevelNames[FMath::Clamp(Value, 0, QualityLevelCount - 1)]); };
 	switch (Option)
 	{
 	case EQuadraGraphicsOption::Window:
-	{
-		static const TCHAR* Names[] = { TEXT("Tela cheia sem borda"), TEXT("Tela cheia"), TEXT("Janela") };
-		return Names[static_cast<int32>(Settings.Window)];
-	}
+		switch (Settings.Window)
+		{
+		case EQuadraWindowMode::Fullscreen: return LOCTEXT("TelaCheia", "Tela cheia");
+		case EQuadraWindowMode::Windowed: return LOCTEXT("Janela", "Janela");
+		default: return LOCTEXT("SemBorda", "Tela cheia sem borda");
+		}
 	case EQuadraGraphicsOption::ScreenResolution:
 	{
 		const UGameUserSettings* User = GEngine ? GEngine->GetGameUserSettings() : nullptr;
 		const FIntPoint Desktop = User ? User->GetDesktopResolution() : FIntPoint::ZeroValue;
 		const FIntPoint Target = TargetResolution(Desktop);
+		const FText Size = FText::AsCultureInvariant(FString::Printf(TEXT("%d x %d"), Target.X, Target.Y));
 		const bool bAuto = Settings.ScreenResolution == FIntPoint::ZeroValue || Settings.Window == EQuadraWindowMode::Borderless;
-		return FString::Printf(TEXT("%s%d x %d"), bAuto ? TEXT("Automática, ") : TEXT(""), Target.X, Target.Y);
+		return bAuto ? FText::Format(LOCTEXT("ResolucaoAuto", "Automática, {0}"), Size) : Size;
 	}
-	case EQuadraGraphicsOption::Quality: return Level(Settings.Quality);
-	case EQuadraGraphicsOption::Shadows: return Level(Settings.Shadows);
-	case EQuadraGraphicsOption::PostProcess: return Level(Settings.PostProcess);
-	case EQuadraGraphicsOption::Textures: return Level(Settings.Textures);
-	case EQuadraGraphicsOption::Effects: return Level(Settings.Effects);
-	case EQuadraGraphicsOption::MotionBlur: return Settings.bMotionBlur ? TEXT("Ligado") : TEXT("Desligado");
+	case EQuadraGraphicsOption::Quality: return LevelName(Settings.Quality);
+	case EQuadraGraphicsOption::Shadows: return LevelName(Settings.Shadows);
+	case EQuadraGraphicsOption::PostProcess: return LevelName(Settings.PostProcess);
+	case EQuadraGraphicsOption::Textures: return LevelName(Settings.Textures);
+	case EQuadraGraphicsOption::Effects: return LevelName(Settings.Effects);
+	case EQuadraGraphicsOption::MotionBlur: return OnOff(Settings.bMotionBlur, false);
 	case EQuadraGraphicsOption::AntiAliasing:
-	{
-		static const TCHAR* Names[] = { TEXT("Desligada"), TEXT("TSR"), TEXT("NVIDIA DLSS") };
-		const bool bNative = EffectivePercent() >= 100.0;
-		return Settings.AntiAliasing == EQuadraAntiAliasing::DLSS && bNative ? FString(TEXT("NVIDIA DLAA")) : FString(Names[static_cast<int32>(Settings.AntiAliasing)]);
-	}
+		switch (Settings.AntiAliasing)
+		{
+		case EQuadraAntiAliasing::Off: return OnOff(false, true);
+		case EQuadraAntiAliasing::TSR: return LOCTEXT("TSR", "TSR");
+		default: return EffectivePercent() >= 100.0 ? LOCTEXT("DLAA", "NVIDIA DLAA") : LOCTEXT("DLSS", "NVIDIA DLSS");
+		}
 	case EQuadraGraphicsOption::Scale:
-		return Config.Scales.IsValidIndex(Settings.Scale)
-			? FString::Printf(TEXT("%s (%.0f%%)"), *Config.Scales[Settings.Scale].Name, EffectivePercent())
-			: FString(TEXT("-"));
+	{
+		if (!Config.Scales.IsValidIndex(Settings.Scale))
+		{
+			return FText::AsCultureInvariant(TEXT("-"));
+		}
+		const FQuadraScaleOption& Scale = Config.Scales[Settings.Scale];
+		return FText::Format(LOCTEXT("EscalaValor", "{0} ({1}%)"), QuadraText::Name(TEXT("graficos"), Scale.Id, Scale.Name), FMath::RoundToInt32(EffectivePercent()));
+	}
 	case EQuadraGraphicsOption::FrameGen:
-	{
-		static const TCHAR* Names[] = { TEXT("Desligada"), TEXT("Dinâmica"), TEXT("2x"), TEXT("3x"), TEXT("4x"), TEXT("5x"), TEXT("6x") };
-		return Names[static_cast<int32>(Settings.FrameGen)];
-	}
+		switch (Settings.FrameGen)
+		{
+		case EQuadraFrameGen::Off: return OnOff(false, true);
+		case EQuadraFrameGen::Dynamic: return LOCTEXT("Dinamica", "Dinâmica");
+		default: return FText::AsCultureInvariant(FString::Printf(TEXT("%dx"), static_cast<int32>(Settings.FrameGen)));
+		}
 	case EQuadraGraphicsOption::Reflex:
-	{
-		static const TCHAR* Names[] = { TEXT("Desligado"), TEXT("Ligado"), TEXT("Ligado + turbo") };
-		return Names[static_cast<int32>(Settings.Reflex)];
-	}
-	case EQuadraGraphicsOption::VSync: return Settings.bVSync ? TEXT("Ligado") : TEXT("Desligado");
-	case EQuadraGraphicsOption::FrameLimit: return Settings.FrameLimit > 0 ? FString::Printf(TEXT("%d"), Settings.FrameLimit) : FString(TEXT("Sem limite"));
-	default: return FString();
+		switch (Settings.Reflex)
+		{
+		case EQuadraReflex::Off: return OnOff(false, false);
+		case EQuadraReflex::On: return OnOff(true, false);
+		default: return LOCTEXT("ReflexTurbo", "Ligado + turbo");
+		}
+	case EQuadraGraphicsOption::VSync: return OnOff(Settings.bVSync, false);
+	case EQuadraGraphicsOption::FrameLimit:
+		return Settings.FrameLimit > 0 ? FText::AsNumber(Settings.FrameLimit) : LOCTEXT("SemLimite", "Sem limite");
+	default:
+		return FText::GetEmpty();
 	}
 }
 
-FString FQuadraGraphics::GetBlockedReason(EQuadraGraphicsOption Option) const
+FText FQuadraGraphics::GetBlockedReason(EQuadraGraphicsOption Option) const
 {
 	switch (Option)
 	{
 	case EQuadraGraphicsOption::ScreenResolution:
 		if (!ControlsWindow())
 		{
-			return TEXT("a janela do teste escondido é fixa");
+			return LOCTEXT("JanelaFixa", "a janela do teste escondido é fixa");
 		}
-		return Settings.Window == EQuadraWindowMode::Borderless ? FString(TEXT("sem borda usa a do monitor; escolha Tela cheia ou Janela")) : FString();
+		return Settings.Window == EQuadraWindowMode::Borderless ? LOCTEXT("SemBordaUsaMonitor", "sem borda usa a do monitor; escolha Tela cheia ou Janela") : FText::GetEmpty();
 	case EQuadraGraphicsOption::Scale:
-		return Settings.AntiAliasing == EQuadraAntiAliasing::Off ? FString(TEXT("precisa de TSR ou DLSS")) : FString();
+		return Settings.AntiAliasing == EQuadraAntiAliasing::Off ? LOCTEXT("PrecisaTSR", "precisa de TSR ou DLSS") : FText::GetEmpty();
 	case EQuadraGraphicsOption::FrameGen:
 		return FrameGenReason;
 	case EQuadraGraphicsOption::Reflex:
 		// Com geração de quadros o Reflex não desliga (o Sanitize volta para ligado); aqui só a máquina bloqueia.
-		return bReflexSupported ? FString() : ReflexReason;
+		return bReflexSupported ? FText::GetEmpty() : ReflexReason;
 	default:
-		return FString();
+		return FText::GetEmpty();
 	}
 }
 
@@ -505,8 +555,8 @@ void FQuadraGraphics::Save() const
 FString FQuadraGraphics::Describe() const
 {
 	FString Text = FString::Printf(TEXT("%s, escala %s, geração %s, Reflex %s | qualidade %d (sombras %d), vsync %s, limite %d | r.ScreenPercentage %s, r.AntiAliasingMethod %s"),
-		*GetValue(EQuadraGraphicsOption::AntiAliasing), *GetValue(EQuadraGraphicsOption::Scale), *GetValue(EQuadraGraphicsOption::FrameGen),
-		*GetValue(EQuadraGraphicsOption::Reflex), Settings.Quality, Settings.Shadows, Settings.bVSync ? TEXT("sim") : TEXT("não"), Settings.FrameLimit,
+		*GetValue(EQuadraGraphicsOption::AntiAliasing).ToString(), *GetValue(EQuadraGraphicsOption::Scale).ToString(), *GetValue(EQuadraGraphicsOption::FrameGen).ToString(),
+		*GetValue(EQuadraGraphicsOption::Reflex).ToString(), Settings.Quality, Settings.Shadows, Settings.bVSync ? TEXT("sim") : TEXT("não"), Settings.FrameLimit,
 		*CVarText(TEXT("r.ScreenPercentage")), *CVarText(TEXT("r.AntiAliasingMethod")));
 #if QUADRA_COM_NVIDIA
 	Text += FString::Printf(TEXT(", r.NGX.DLSS.Enable %s, r.Streamline.DLSSG.Enable %s"), *CVarText(TEXT("r.NGX.DLSS.Enable")), *CVarText(TEXT("r.Streamline.DLSSG.Enable")));
@@ -520,3 +570,5 @@ FString FQuadraGraphics::Describe() const
 #endif
 	return Text;
 }
+
+#undef LOCTEXT_NAMESPACE

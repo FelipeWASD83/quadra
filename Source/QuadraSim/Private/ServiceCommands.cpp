@@ -1,19 +1,22 @@
 #include "ServiceCommands.h"
 #include "CitySimulation.h"
 #include "QuadraSimLog.h"
+#include "QuadraText.h"
 
-TArray<int32> FCmdPlacePublicBuilding::FootprintAt(const FCitySimulation& Sim, const FVector2D& InPoint, int32 InType, FString& OutReason)
+#define LOCTEXT_NAMESPACE "Quadra.Servicos"
+
+TArray<int32> FCmdPlacePublicBuilding::FootprintAt(const FCitySimulation& Sim, const FVector2D& InPoint, int32 InType, FText& OutReason)
 {
 	if (!Sim.GetData().Services.Types.IsValidIndex(InType))
 	{
-		OutReason = TEXT("prédio desconhecido");
+		OutReason = LOCTEXT("PredioDesconhecido", "prédio desconhecido");
 		return TArray<int32>();
 	}
 	const FPublicBuildingType& T = Sim.GetData().Services.Types[InType];
 	const int32 Cell = Sim.GetZones().FindCellContaining(InPoint);
 	if (Cell == INDEX_NONE)
 	{
-		OutReason = TEXT("aponte para as células ao lado de uma estrada");
+		OutReason = LOCTEXT("AponteCelulas", "aponte para as células ao lado de uma estrada");
 		return TArray<int32>();
 	}
 	return FBuildingSet::FindFootprint(Sim.GetZones(), Cell, T.WidthCells, T.DepthCells, OutReason);
@@ -28,10 +31,11 @@ FCommandResult FCmdPlacePublicBuilding::Validate(const FCitySimulation& Sim) con
 {
 	if (Sim.GetData().Services.Types.IsValidIndex(Type) && !Sim.GetProgression().IsPublicUnlocked(Sim.GetData(), Type))
 	{
-		return FCommandResult::Fail(FString::Printf(TEXT("%s: %s"), *Sim.GetData().Services.Types[Type].Name,
-			*FProgression::LockedReason(Sim.GetData(), Sim.GetData().Progression.PublicMilestone[Type])));
+		const FPublicBuildingType& T = Sim.GetData().Services.Types[Type];
+		return FCommandResult::Fail(FText::Format(LOCTEXT("PredioBloqueado", "{0}: {1}"), QuadraText::Name(TEXT("servicos"), T.Id, T.Name),
+			FProgression::LockedReason(Sim.GetData(), Sim.GetData().Progression.PublicMilestone[Type])));
 	}
-	FString Reason;
+	FText Reason;
 	if (FootprintAt(Sim, Point, Type, Reason).Num() == 0)
 	{
 		return FCommandResult::Fail(Reason);
@@ -41,7 +45,7 @@ FCommandResult FCmdPlacePublicBuilding::Validate(const FCitySimulation& Sim) con
 
 void FCmdPlacePublicBuilding::Apply(FCitySimulation& Sim) const
 {
-	FString Reason;
+	FText Reason;
 	const TArray<int32> Footprint = FootprintAt(Sim, Point, Type, Reason);
 	const int32 Index = Sim.GetBuildingsMutable().AddPublic(Sim.GetZonesMutable(), Sim.GetData(), Type, Footprint);
 	const FBuilding& Building = Sim.GetBuildings().Get(Index);
@@ -67,7 +71,7 @@ FCommandResult FCmdDemolishPublicBuilding::Validate(const FCitySimulation& Sim) 
 {
 	if (!Sim.GetBuildings().IsAlive(Building) || !Sim.GetBuildings().Get(Building).IsPublic())
 	{
-		return FCommandResult::Fail(TEXT("o prédio público não existe mais"));
+		return FCommandResult::Fail(LOCTEXT("PublicoSumiu", "o prédio público não existe mais"));
 	}
 	return FCommandResult::Ok(-RefundOf(Sim, Building));
 }
@@ -78,3 +82,5 @@ void FCmdDemolishPublicBuilding::Apply(FCitySimulation& Sim) const
 	Sim.GetBuildingsMutable().Remove(Building, Sim.GetZonesMutable());
 	UE_LOG(LogServices, Log, TEXT("%s demolido"), *Name);
 }
+
+#undef LOCTEXT_NAMESPACE

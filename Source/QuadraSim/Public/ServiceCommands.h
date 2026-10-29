@@ -18,7 +18,7 @@ public:
 	virtual void Apply(FCitySimulation& Sim) const override;
 
 	/** As células que o prédio ocuparia; vazio, com o motivo, se não couber (a prévia da ferramenta usa). */
-	static TArray<int32> FootprintAt(const FCitySimulation& Sim, const FVector2D& Point, int32 Type, FString& OutReason);
+	static TArray<int32> FootprintAt(const FCitySimulation& Sim, const FVector2D& Point, int32 Type, FText& OutReason);
 
 private:
 	FVector2D Point;

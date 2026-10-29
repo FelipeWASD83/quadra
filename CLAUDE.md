@@ -5,12 +5,16 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 1.7.0: **M0 a M6 feitos** (base, estradas com curvas, zoneamento,
-população e economia, energia, água e serviços, trânsito, progressão com
-marcos, valor do terreno, poluição, níveis e mapas) e o painel de gráficos com
-DLSS e geração de quadros. Ele testou até o M5; o M6 espera o teste dele, e o
-M7 só começa depois que ele confirmar. Marcos e
-tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
+Versão 1.9.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+serviços, trânsito, progressão e mapas; save completo, menus, configurações e
+sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
+interface, terreno, fronteiras e recursos, política, transporte externo,
+visual e áudio gerados por código, fechamento) e depois mandou seguir sem
+parar entre marcos ("depois disso já faz todo o resto, vou ficar fora do
+PC"): cada marco fecha com commit, backup e roteiro de teste manual anotado
+no `ROADMAP.md`, e os testes manuais ficam para quando ele voltar. **M6 feito.**
+Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
+`docs/DESIGN.md`; o que é gerado por código em `docs/ASSETS.md`.
 
 ## Regras do projeto (pedidas por ele)
 
@@ -78,6 +82,16 @@ tarefas em `docs/ROADMAP.md`; arquitetura e porquês em `docs/DESIGN.md`.
   gravam nada. Save de roteiro começa com `_roteiro` e é apagado no fim da cena.
 - **A foto do roteiro pega o quadro seguinte:** troca de tela ou de menu numa
   fase, foto na fase de depois (senão a foto mostra a tela seguinte).
+- **Texto da tela é `FText` com chave, sempre** (desde o M6): `LOCTEXT` no
+  `.cpp` com `#define LOCTEXT_NAMESPACE "Quadra.<Area>"`, e na simulação
+  também (o `FText` é do `Core`). Nome escrito num JSON passa por
+  `QuadraText::Name`. Depois de mexer em texto: `Ferramentas\localizar.ps1`,
+  traduzir as chaves novas nos `.po` de `Localizacao/` (o conferidor lista o
+  que falta) e rodar de novo. Fica em pt-BR só o que é de quem desenvolve
+  (F3, console, log). `FText::FromString` na interface é recusado pelo
+  `conferir_traducoes.py`.
+- **Botão e painel com texto têm largura mínima, não fixa:** alemão e russo
+  estouram largura fixa. O roteiro `-QuadraTeste=idiomas` acusa texto cortado.
 - **Ponta de estrada encaixa na grade de 8 m.** Teste e roteiro que põem
   prédio público ou pintam perto de uma rua usam coordenadas múltiplas de 8
   para a rua (y = 96, não 100) e ficam a 6 m dela para cair na célula de
@@ -140,7 +154,11 @@ dados de verdade, de `Data/`).
 salvar), `FQuadraUi` (o sistema visual "prancheta" que os dois dividem),
 `FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
 (sons), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas`), testes em `Tests/`.
+Localização: `Config/Localization/Game.ini`, `Ferramentas/localizar.ps1`,
+`Ferramentas/textos_dos_dados.py`, `Ferramentas/conferir_traducoes.py`, `.po`
+em `Localizacao/` (no git) e `.locres` em `Content/Localization/Game`
+(gerados). Ícones: `Ferramentas/desenhar_icones_jogo.py` (Pillow).
 Sons: `Ferramentas/gerar_sons.py` (sintetizados, sem arquivo de fora).
 
 Versão em `Config/DefaultGame.ini` (`ProjectVersion`) e no `CHANGELOG.md`.

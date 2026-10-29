@@ -5,14 +5,25 @@
 
 class AQuadraPlayerController;
 class FQuadraUi;
+class SHorizontalBox;
 class UQuadraCitySubsystem;
+struct FQuadraMenuItem;
+
+/** Abas da janela de orçamento. Políticas chega no M9; a aba já existe. */
+enum class EQuadraBudgetTab : uint8
+{
+	Summary,
+	Taxes,
+	Policies,
+	Count
+};
 
 /**
  * HUD em Slate puro (UMG precisaria de Widget Blueprint). Painéis de papel
  * presos nos cantos: caixa e população em cima à esquerda, data e velocidade
- * em cima à direita, ferramentas embaixo no centro, régua de escala embaixo à
- * esquerda. No ultrawide os cantos ficam nos cantos e o meio da tela fica livre
- * para a cidade.
+ * em cima à direita, a barra de construção embaixo no centro (categorias do
+ * menus.json, cada uma com o submenu dos tipos), régua de escala embaixo à
+ * esquerda. Todo texto é FText; trocar de idioma refaz o HUD.
  */
 class SQuadraHud : public SCompoundWidget
 {
@@ -26,24 +37,36 @@ public:
 	void Construct(const FArguments& InArgs);
 	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
 
-	/** Régua de escala: comprimento em metros e largura na tela (unidades do Slate). Para o roteiro de teste. */
+	/** Régua de escala em metros (para o roteiro de teste). */
 	double GetRulerMeters() const { return RulerMeters; }
+	/** Categoria aberta na barra de construção; INDEX_NONE se nenhuma (roteiro de teste). */
+	int32 GetOpenCategory() const { return OpenCategory; }
+	void SetOpenCategory(int32 Category) { OpenCategory = Category; }
+	void SetBudgetTab(EQuadraBudgetTab Tab) { BudgetTab = Tab; }
 
 private:
 	TSharedRef<SWidget> MakeSpeedButtons();
-	TSharedRef<SWidget> MakeToolButtons();
-	/** Barras R, C e I: sobem com demanda positiva, descem com negativa. */
+	TSharedRef<SWidget> MakeBuildBar();
+	TSharedRef<SWidget> MakeSubmenu(int32 Category);
 	TSharedRef<SWidget> MakeDemandBars();
-	TSharedRef<SWidget> MakeBudgetPanel();
+	TSharedRef<SWidget> MakeBudgetWindow();
+	TSharedRef<SWidget> MakeBudgetSummary();
+	TSharedRef<SWidget> MakeBudgetTaxes();
+	TSharedRef<SWidget> MakeBudgetPolicies();
 	TSharedRef<SWidget> MakeMapLegend();
 	TSharedRef<SWidget> MakeRuler();
-	/** Data, velocidades, gráficos e menu. Em tela larga fica no canto direito; estreita, embaixo do caixa. */
 	TSharedRef<SWidget> MakeDatePanel(bool bReady);
 	void ChangeTax(int32 Zone, int32 Delta);
 	void UpdateRuler();
+	/** Abre o submenu da ferramenta que acabou de ser escolhida pelo teclado. */
+	void FollowActiveTool();
+
+	FText ItemName(int32 Category, const FQuadraMenuItem& Item) const;
+	FText ItemDetail(const FQuadraMenuItem& Item) const;
+	bool IsItemLocked(const FQuadraMenuItem& Item) const;
+	int32 CategoryOfActiveTool() const;
 
 	FText MoneyText() const;
-	FText BudgetSummaryText() const;
 	FText BankruptText() const;
 	FText PopulationText() const;
 	FText MilestoneText() const;
@@ -65,7 +88,11 @@ private:
 	/** Marco que o HUD já mostrou; quando a simulação passa dele, aparece o aviso. */
 	mutable int32 SeenMilestone = INDEX_NONE;
 	mutable double ToastUntil = 0.0;
-	mutable FString ToastMessage;
+	mutable FText ToastMessage;
+
+	int32 OpenCategory = INDEX_NONE;
+	uint8 LastActiveTool = 0;
+	EQuadraBudgetTab BudgetTab = EQuadraBudgetTab::Summary;
 
 	float DpiScale = 1.f;
 	/** Monitor em pé: os dois painéis de cima não cabem lado a lado. */

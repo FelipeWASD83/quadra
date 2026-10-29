@@ -1,6 +1,8 @@
 #include "CityCommands.h"
 #include "CitySimulation.h"
 
+#define LOCTEXT_NAMESPACE "Quadra.Comandos"
+
 FCommandResult FCommandResult::Ok(int64 InCost)
 {
 	FCommandResult Result;
@@ -8,7 +10,7 @@ FCommandResult FCommandResult::Ok(int64 InCost)
 	return Result;
 }
 
-FCommandResult FCommandResult::Fail(const FString& InReason)
+FCommandResult FCommandResult::Fail(const FText& InReason)
 {
 	FCommandResult Result;
 	Result.bOk = false;
@@ -25,7 +27,7 @@ FCommandResult FCmdAdjustMoney::Validate(const FCitySimulation& Sim) const
 {
 	if (Amount == 0)
 	{
-		return FCommandResult::Fail(TEXT("valor zero"));
+		return FCommandResult::Fail(LOCTEXT("ValorZero", "valor zero"));
 	}
 	return FCommandResult::Ok();
 }
@@ -34,3 +36,5 @@ void FCmdAdjustMoney::Apply(FCitySimulation& Sim) const
 {
 	Sim.AddMoney(Amount);
 }
+
+#undef LOCTEXT_NAMESPACE

@@ -310,7 +310,7 @@ void FQuadraEconomySpec::Define()
 			StepUntilMonthCloses();
 		}
 		TestTrue(TEXT("faliu"), Sim->GetEconomy().IsBankrupt());
-		FString Error;
+		FText Error;
 		TestTrue(TEXT("carregou"), QuadraSave::Read(*Sim, Bytes, Error));
 		TestFalse(TEXT("não está mais falida"), Sim->GetEconomy().IsBankrupt());
 		TestTrue(TEXT("caixa positivo de novo"), Sim->GetMoney() > 0);

@@ -1,6 +1,7 @@
 {
 	"volume": {
 		"geral": 0.8,
+		"musica": 0.6,
 		"efeitos": 0.9,
 		"ambiente": 0.45,
 		"interface": 0.7

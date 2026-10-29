@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "QuadraConfig.h"
 
+class FCitySimulation;
 class UQuadraCitySubsystem;
 
 /** Onde o mouse aponta no chão, já em célula da grade. */
@@ -39,9 +40,18 @@ public:
 	virtual ~FQuadraTool() = default;
 
 	virtual EQuadraTool GetKind() const = 0;
-	virtual FString GetName() const = 0;
+	virtual FText GetName() const = 0;
 	/** Linha de estado embaixo da barra de ferramentas. */
-	virtual FString GetStatus(const FQuadraCursor& Cursor) const = 0;
+	virtual FText GetStatus(const FQuadraCursor& Cursor) const = 0;
+	/**
+	 * Tipo escolhido no submenu, pelo id dos JSON ("rua", "residencial",
+	 * "apagar", "usina"). Falso se a ferramenta não tem esse tipo.
+	 */
+	virtual bool SelectType(const FString& Id, const FCitySimulation& Sim) { return false; }
+	/** Id do tipo escolhido agora (o submenu marca o item ativo com ele). */
+	virtual FString GetTypeId(const FCitySimulation& Sim) const { return FString(); }
+	virtual bool IsCurve() const { return false; }
+	virtual void SetCurve(bool bCurve) {}
 	/** O quadrado de célula só faz sentido em ferramenta que trabalha por célula. */
 	virtual bool UsesCellCursor() const { return true; }
 	virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) {}

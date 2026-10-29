@@ -1,0 +1,249 @@
+"""Ícones da barra de construção do Quadra, desenhados por código (Pillow).
+
+Cada ícone é traço branco sobre fundo transparente; o jogo tinge com a cor da
+tinta da prancheta ou com o azul de ação. Desenha em 4x e reduz, para a borda
+sair lisa. Saída: Content/Quadra/Icones/<id>.png (96 x 96), gerado pelo
+preparar.ps1 e fora do git.
+    python Ferramentas\\desenhar_icones_jogo.py
+"""
+import math
+import os
+
+from PIL import Image, ImageDraw
+
+LADO = 96
+ESCALA = 4
+G = LADO * ESCALA          # tela de desenho
+T = 6 * ESCALA             # traço (6 px no ícone final de 96, 2 px quando mostrado a 32)
+BRANCO = (255, 255, 255, 255)
+
+
+def tela():
+    img = Image.new("RGBA", (G, G), (0, 0, 0, 0))
+    return img, ImageDraw.Draw(img)
+
+
+def p(x, y):
+    """Coordenadas em 0..96 viram pixels da tela grande."""
+    return (x * ESCALA, y * ESCALA)
+
+
+def linha(d, pontos, largura=T):
+    d.line([p(*q) for q in pontos], fill=BRANCO, width=largura, joint="curve")
+    for q in (pontos[0], pontos[-1]):
+        x, y = p(*q)
+        r = largura / 2
+        d.ellipse((x - r, y - r, x + r, y + r), fill=BRANCO)
+
+
+def caixa(d, x0, y0, x1, y1, largura=T):
+    d.rectangle((*p(x0, y0), *p(x1, y1)), outline=BRANCO, width=largura)
+
+
+def cheio(d, pontos):
+    d.polygon([p(*q) for q in pontos], fill=BRANCO)
+
+
+def circulo(d, cx, cy, r, largura=T, preenchido=False):
+    box = (*p(cx - r, cy - r), *p(cx + r, cy + r))
+    if preenchido:
+        d.ellipse(box, fill=BRANCO)
+    else:
+        d.ellipse(box, outline=BRANCO, width=largura)
+
+
+def arco(d, cx, cy, r, inicio, fim, largura=T):
+    d.arc((*p(cx - r, cy - r), *p(cx + r, cy + r)), inicio, fim, fill=BRANCO, width=largura)
+
+
+def tracejado(d, a, b, partes=4):
+    for i in range(partes):
+        t0 = i / partes + 0.05
+        t1 = (i + 0.5) / partes
+        linha(d, [(a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0), (a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1)], T * 2 // 3)
+
+
+# ---------------------------------------------------------------- ícones
+
+def selecionar(d):
+    cheio(d, [(30, 16), (30, 74), (44, 61), (54, 82), (63, 78), (53, 57), (72, 57)])
+
+
+def demolir(d):
+    # lixeira com tampa e alça
+    linha(d, [(22, 28), (74, 28)])
+    linha(d, [(40, 28), (42, 18), (54, 18), (56, 28)])
+    linha(d, [(28, 30), (32, 80), (64, 80), (68, 30)])
+    linha(d, [(42, 40), (42, 70)])
+    linha(d, [(54, 40), (54, 70)])
+
+
+def estradas(d):
+    linha(d, [(18, 84), (38, 12)])
+    linha(d, [(78, 84), (58, 12)])
+    tracejado(d, (48, 84), (48, 12), 4)
+
+
+def rua(d):
+    linha(d, [(30, 84), (30, 12)])
+    linha(d, [(66, 84), (66, 12)])
+    tracejado(d, (48, 84), (48, 12), 4)
+
+
+def avenida(d):
+    linha(d, [(14, 84), (14, 12)])
+    linha(d, [(82, 84), (82, 12)])
+    linha(d, [(45, 84), (45, 12)], T // 2)
+    linha(d, [(51, 84), (51, 12)], T // 2)
+    tracejado(d, (30, 84), (30, 12), 4)
+    tracejado(d, (66, 84), (66, 12), 4)
+
+
+def curva(d):
+    arco(d, 84, 84, 62, 180, 270)
+    arco(d, 84, 84, 30, 180, 270)
+    for ang in (200, 225, 250):
+        a = math.radians(ang)
+        x0, y0 = 84 + 44 * math.cos(a), 84 + 44 * math.sin(a)
+        x1, y1 = 84 + 48 * math.cos(a), 84 + 48 * math.sin(a)
+        linha(d, [(x0, y0), (x1, y1)], T * 2 // 3)
+
+
+def zoneamento(d):
+    for x, y in ((16, 16), (52, 16), (16, 52), (52, 52)):
+        caixa(d, x, y, x + 28, y + 28)
+    cheio(d, [(55, 55), (77, 55), (77, 77), (55, 77)])
+
+
+def residencial(d):
+    linha(d, [(14, 46), (48, 16), (82, 46)])
+    linha(d, [(24, 40), (24, 82), (72, 82), (72, 40)])
+    caixa(d, 40, 56, 56, 82)
+
+
+def comercial(d):
+    linha(d, [(16, 34), (80, 34)])
+    for i in range(4):
+        x = 16 + i * 16
+        arco(d, x + 8, 34, 8, 0, 180)
+    linha(d, [(22, 44), (22, 82), (74, 82), (74, 44)])
+    caixa(d, 32, 54, 50, 82)
+    caixa(d, 58, 54, 68, 66)
+    linha(d, [(16, 34), (24, 14), (72, 14), (80, 34)])
+
+
+def industrial(d):
+    linha(d, [(12, 82), (12, 44), (32, 30), (32, 44), (52, 30), (52, 44), (72, 30), (72, 82), (12, 82)])
+    linha(d, [(72, 82), (84, 82), (84, 18), (74, 18), (74, 30)])
+    for x in (22, 42, 62):
+        caixa(d, x - 4, 58, x + 4, 68, T // 2)
+
+
+def apagar_zona(d):
+    caixa(d, 14, 14, 58, 58)
+    linha(d, [(52, 80), (80, 52)])
+    linha(d, [(58, 86), (86, 58)])
+    linha(d, [(52, 80), (58, 86)])
+    linha(d, [(80, 52), (86, 58)])
+    linha(d, [(66, 66), (72, 72)])
+
+
+def raio(d, ox=0, oy=0, s=1.0):
+    pts = [(54, 10), (24, 54), (46, 54), (38, 88), (72, 40), (50, 40), (58, 10)]
+    cheio(d, [(ox + x * s, oy + y * s) for x, y in pts])
+
+
+def gota(d, cx, cy, r, preenchida=True):
+    topo = (cx, cy - r * 1.9)
+    pts = [topo]
+    for i in range(0, 181, 10):
+        a = math.radians(i)
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    pts.append(topo)
+    if preenchida:
+        cheio(d, pts[1:] + [(cx - r, cy)])
+        cheio(d, [topo, (cx + r * 0.96, cy - r * 0.3), (cx - r * 0.96, cy - r * 0.3)])
+        circulo(d, cx, cy, r, preenchido=True)
+    else:
+        linha(d, pts)
+
+
+def utilidades(d):
+    raio(d, -12, 4, 0.75)
+    gota(d, 68, 62, 15)
+
+
+def usina(d):
+    raio(d)
+
+
+def estacao_agua(d):
+    gota(d, 48, 60, 26)
+
+
+def servicos(d):
+    # prédio com bandeira: serviço público
+    linha(d, [(18, 82), (78, 82)])
+    caixa(d, 26, 44, 70, 82)
+    linha(d, [(20, 44), (48, 26), (76, 44)])
+    linha(d, [(48, 26), (48, 8)])
+    cheio(d, [(48, 8), (66, 13), (48, 18)])
+    for x in (36, 48, 60):
+        linha(d, [(x, 54), (x, 74)], T * 2 // 3)
+
+
+def delegacia(d):
+    # distintivo
+    pts = []
+    for i in range(10):
+        a = math.radians(-90 + i * 36)
+        r = 36 if i % 2 == 0 else 16
+        pts.append((48 + r * math.cos(a), 52 + r * math.sin(a)))
+    linha(d, pts + [pts[0]])
+
+
+def bombeiros(d):
+    pts = [(48, 10), (60, 34), (66, 26), (76, 50), (74, 70), (62, 84), (34, 84), (22, 70), (20, 50), (30, 32), (36, 42)]
+    linha(d, pts + [pts[0]])
+    linha(d, [(48, 84), (40, 70), (44, 56), (52, 62), (56, 74), (48, 84)], T * 2 // 3)
+
+
+def posto_saude(d):
+    cheio(d, [(38, 14), (58, 14), (58, 38), (82, 38), (82, 58), (58, 58), (58, 82), (38, 82), (38, 58), (14, 58), (14, 38), (38, 38)])
+
+
+def coleta_lixo(d):
+    # caminhão de lixo de lado
+    linha(d, [(10, 70), (10, 34), (56, 34), (56, 70)])
+    linha(d, [(56, 46), (74, 46), (86, 58), (86, 70), (10, 70)])
+    circulo(d, 26, 74, 8)
+    circulo(d, 70, 74, 8)
+    for x in (22, 34, 46):
+        linha(d, [(x, 42), (x, 62)], T // 2)
+
+
+ICONES = {
+    "selecionar": selecionar, "demolir": demolir,
+    "estradas": estradas, "rua": rua, "avenida": avenida, "curva": curva,
+    "zoneamento": zoneamento, "residencial": residencial, "comercial": comercial, "industrial": industrial, "apagar_zona": apagar_zona,
+    "utilidades": utilidades, "usina": usina, "estacao_agua": estacao_agua,
+    "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo,
+}
+
+
+def pasta_padrao():
+    return os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Content", "Quadra", "Icones"))
+
+
+def gerar(pasta=None):
+    pasta = pasta or pasta_padrao()
+    os.makedirs(pasta, exist_ok=True)
+    for nome, desenho in ICONES.items():
+        img, d = tela()
+        desenho(d)
+        img.resize((LADO, LADO), Image.LANCZOS).save(os.path.join(pasta, nome + ".png"))
+    return pasta
+
+
+if __name__ == "__main__":
+    print(f"{len(ICONES)} ícones em {gerar()}")

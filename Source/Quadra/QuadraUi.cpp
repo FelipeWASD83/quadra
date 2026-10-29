@@ -7,6 +7,10 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
+#include "HAL/FileManager.h"
+#include "Engine/Texture2D.h"
+#include "ImageUtils.h"
+#include "Misc/Paths.h"
 
 TSharedRef<FQuadraUi> FQuadraUi::Create(UQuadraCitySubsystem* City)
 {
@@ -119,14 +123,101 @@ TSharedRef<SWidget> FQuadraUi::TextBlock(const TAttribute<FText>& InText, int32 
 	return SNew(STextBlock).Text(InText).Font(Font(bBold, Size)).ColorAndOpacity(Color).WrapTextAt(WrapAt);
 }
 
-TSharedRef<SWidget> FQuadraUi::Title(const FString& InText) const
+TSharedRef<SWidget> FQuadraUi::Title(const FText& InText) const
 {
-	return TextBlock(FText::FromString(InText), TitleSize, true, FSlateColor(Text));
+	return TextBlock(InText, TitleSize, true, FSlateColor(Text));
 }
 
-TSharedRef<SWidget> FQuadraUi::Caption(const FString& InText) const
+TSharedRef<SWidget> FQuadraUi::Caption(const FText& InText) const
 {
-	return SNew(STextBlock).Text(FText::FromString(InText.ToUpper())).Font(Mono(LabelSize)).ColorAndOpacity(FSlateColor(Label));
+	return SNew(STextBlock).Text(InText.ToUpper()).Font(Mono(LabelSize)).ColorAndOpacity(FSlateColor(Label));
+}
+
+const FSlateBrush* FQuadraUi::Icon(const FString& Id) const
+{
+	if (const TSharedPtr<FSlateImageBrush>* Found = Icons.Find(Id))
+	{
+		return Found->Get();
+	}
+	const FString Path = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Quadra/Icones"), Id + TEXT(".png")));
+	TSharedPtr<FSlateImageBrush> Brush;
+	// O PNG vira textura em tempo de jogo: o ícone não precisa de asset importado no Content.
+	if (UTexture2D* Texture = IFileManager::Get().FileExists(*Path) ? FImageUtils::ImportFileAsTexture2D(Path) : nullptr)
+	{
+		IconTextures.Emplace(Texture);
+		Brush = MakeShared<FSlateImageBrush>(Texture, FVector2D(32.0, 32.0));
+	}
+	Icons.Add(Id, Brush);
+	return Brush.Get();
+}
+
+TSharedRef<SWidget> FQuadraUi::IconButton(const FString& InIcon, const TAttribute<FText>& InLabel, const TAttribute<FText>& Detail, TFunction<void()> OnClick,
+	TFunction<bool()> IsActive, TFunction<bool()> IsLocked, float Width) const
+{
+	TSharedRef<const FQuadraUi> Self = AsShared();
+	auto Locked = [IsLocked]() { return IsLocked && IsLocked(); };
+	auto Active = [IsActive]() { return IsActive && IsActive(); };
+	TSharedPtr<SButton> Button;
+	TSharedRef<SWidget> Result = SAssignNew(Button, SButton)
+		.ButtonStyle(&BareButton)
+		.IsFocusable(false)
+		.OnClicked_Lambda([Self, OnClick, Locked]()
+		{
+			if (Locked())
+			{
+				Self->City.IsValid() ? Self->City->PlaySound(EQuadraSound::Refused) : void();
+				return FReply::Handled();
+			}
+			Self->Click();
+			OnClick();
+			return FReply::Handled();
+		});
+	TWeakPtr<SButton> Weak = Button;
+	const FSlateBrush* IconBrush = Icon(InIcon);
+	auto InkColor = [Self, Active, Locked]() { return FSlateColor(Locked() ? Self->Label : Active() ? Self->Action : Self->Text); };
+	Button->SetContent(
+		SNew(SBorder)
+		.Padding(FMargin(S2, S2, S2, S1 + 2.f))
+		.BorderImage_Lambda([Self, Weak, Active, Locked]() -> const FSlateBrush*
+		{
+			const TSharedPtr<SButton> B = Weak.Pin();
+			if (Active())
+			{
+				return &Self->ActiveBrush;
+			}
+			if (Locked())
+			{
+				return &Self->DisabledBrush;
+			}
+			return B.IsValid() && (B->IsHovered() || B->IsPressed()) ? &Self->HoverBrush : &Self->NormalBrush;
+		})
+		[
+			// Cresce com o rótulo (alemão e russo têm palavras longas) até 1,6x; dali em diante quebra linha.
+			SNew(SBox).MinDesiredWidth(Width - S2 * 2.f).MaxDesiredWidth((Width - S2 * 2.f) * 1.6f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+				[
+					SNew(SBox).WidthOverride(32.f).HeightOverride(32.f)
+					.Visibility(IconBrush ? EVisibility::Visible : EVisibility::Collapsed)
+					[
+						SNew(SImage).Image(IconBrush).ColorAndOpacity_Lambda(InkColor)
+					]
+				]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, S1, 0.f, 0.f)
+				[
+					SNew(STextBlock).Text(InLabel).Font(Font(false, SmallSize)).Justification(ETextJustify::Center)
+					.AutoWrapText(true).ColorAndOpacity_Lambda(InkColor)
+				]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+				[
+					SNew(STextBlock).Text(Detail).Font(Mono(LabelSize)).Justification(ETextJustify::Center)
+					.AutoWrapText(true).ColorAndOpacity(FSlateColor(Label))
+					.Visibility_Lambda([Detail]() { return Detail.Get().IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible; })
+				]
+			]
+		]);
+	return Result;
 }
 
 TSharedRef<SWidget> FQuadraUi::Rule() const
@@ -204,8 +295,8 @@ TSharedRef<SWidget> FQuadraUi::Button(const TAttribute<FText>& InLabel, TFunctio
 	return Result;
 }
 
-TSharedRef<SWidget> FQuadraUi::StepperRow(const FString& InLabel, TFunction<FString()> Value, TFunction<void(int32)> Change,
-	TFunction<FString()> Blocked, float LabelWidth, float ValueWidth) const
+TSharedRef<SWidget> FQuadraUi::StepperRow(const TAttribute<FText>& InLabel, TFunction<FText()> Value, TFunction<void(int32)> Change,
+	TFunction<FText()> Blocked, float LabelWidth, float ValueWidth) const
 {
 	TSharedRef<const FQuadraUi> Self = AsShared();
 	auto IsFree = [Blocked]() { return !Blocked || Blocked().IsEmpty(); };
@@ -217,28 +308,28 @@ TSharedRef<SWidget> FQuadraUi::StepperRow(const FString& InLabel, TFunction<FStr
 			[
 				SNew(SBox).WidthOverride(LabelWidth)
 				[
-					TextBlock(FText::FromString(InLabel), SmallSize, false, FSlateColor(Dim))
+					TextBlock(InLabel, SmallSize, false, FSlateColor(Dim), LabelWidth - S2)
 				]
 			]
-			+ SHorizontalBox::Slot().AutoWidth()[Button(FText::FromString(TEXT("‹")), [Change]() { Change(-1); }, nullptr, EQuadraButton::Normal, TAttribute<bool>::CreateLambda(IsFree), 32.f)]
+			+ SHorizontalBox::Slot().AutoWidth()[Button(FText::AsCultureInvariant(TEXT("‹")), [Change]() { Change(-1); }, nullptr, EQuadraButton::Normal, TAttribute<bool>::CreateLambda(IsFree), 32.f)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 			[
 				SNew(SBox).WidthOverride(ValueWidth).HAlign(HAlign_Center)
 				[
 					SNew(STextBlock)
-					.Text_Lambda([Value]() { return FText::FromString(Value()); })
+					.Text_Lambda([Value]() { return Value(); })
 					.Font(Font(true, SmallSize))
 					.ColorAndOpacity_Lambda([Self, IsFree]() { return FSlateColor(IsFree() ? Self->Text : Self->Label); })
 				]
 			]
-			+ SHorizontalBox::Slot().AutoWidth()[Button(FText::FromString(TEXT("›")), [Change]() { Change(1); }, nullptr, EQuadraButton::Normal, TAttribute<bool>::CreateLambda(IsFree), 32.f)]
+			+ SHorizontalBox::Slot().AutoWidth()[Button(FText::AsCultureInvariant(TEXT("›")), [Change]() { Change(1); }, nullptr, EQuadraButton::Normal, TAttribute<bool>::CreateLambda(IsFree), 32.f)]
 		]
 		// Por que a opção está travada nesta máquina (sem RTX 40, sem plugin, sem TSR...).
 		+ SVerticalBox::Slot().AutoHeight().Padding(LabelWidth, S1 * 0.5f, 0.f, 0.f)
 		[
 			SNew(STextBlock)
 			.Visibility_Lambda([IsFree]() { return IsFree() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
-			.Text_Lambda([Blocked]() { return Blocked ? FText::FromString(Blocked()) : FText::GetEmpty(); })
+			.Text_Lambda([Blocked]() { return Blocked ? Blocked() : FText::GetEmpty(); })
 			.Font(Mono(LabelSize))
 			.ColorAndOpacity(FSlateColor(Label))
 			.WrapTextAt(ValueWidth + 64.f)
@@ -259,9 +350,9 @@ TSharedRef<SWidget> FQuadraUi::GraphicsRows(float LabelWidth, float ValueWidth) 
 		Rows->AddSlot().AutoHeight().Padding(0.f, i > 0 ? S1 : 0.f, 0.f, 0.f)
 		[
 			StepperRow(City->GetGraphics().GetLabel(Option),
-				[WeakCity, Option]() { return WeakCity.IsValid() ? WeakCity->GetGraphics().GetValue(Option) : FString(); },
+				[WeakCity, Option]() { return WeakCity.IsValid() ? WeakCity->GetGraphics().GetValue(Option) : FText::GetEmpty(); },
 				[WeakCity, Option](int32 Delta) { if (WeakCity.IsValid() && WeakCity->IsReady()) { WeakCity->GetGraphics().Step(Option, Delta); } },
-				[WeakCity, Option]() { return WeakCity.IsValid() ? WeakCity->GetGraphics().GetBlockedReason(Option) : FString(); },
+				[WeakCity, Option]() { return WeakCity.IsValid() ? WeakCity->GetGraphics().GetBlockedReason(Option) : FText::GetEmpty(); },
 				LabelWidth, ValueWidth)
 		];
 	}

@@ -13,9 +13,15 @@
 		"distancia_max_m": 3500,
 		"distancia_inicial_m": 450,
 		"passo_roda": 0.15,
-		"suavizacao": 12,
-		"inclinacao_perto_graus": 28,
-		"inclinacao_longe_graus": 72
+		"suavizacao": 12
+	},
+	"inclinacao": {
+		"min_graus": 12,
+		"max_graus": 88,
+		"inicial_graus": 50,
+		"graus_por_s_teclado": 45,
+		"graus_por_px_mouse": 0.25,
+		"folga_chao_m": 4
 	},
 	"lente": {
 		"fov_graus": 60

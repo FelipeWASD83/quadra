@@ -43,13 +43,13 @@ BEGIN_DEFINE_SPEC(FQuadraRoadsSpec, "Quadra.Sim.Roads", QUADRA_TEST_FLAGS)
 
 	void ExpectOk(const FRoadPlan& Result, const TCHAR* What)
 	{
-		TestTrue(FString::Printf(TEXT("%s (motivo: %s)"), What, *Result.Reason), Result.bOk);
+		TestTrue(FString::Printf(TEXT("%s (motivo: %s)"), What, *Result.Reason.ToString()), Result.bOk);
 	}
 
 	void ExpectRefused(const FRoadPlan& Result, const FString& Fragment)
 	{
 		TestFalse(TEXT("estrada recusada"), Result.bOk);
-		TestTrue(FString::Printf(TEXT("motivo fala de \"%s\" (veio: %s)"), *Fragment, *Result.Reason), Result.Reason.Contains(Fragment));
+		TestTrue(FString::Printf(TEXT("motivo fala de \"%s\" (veio: %s)"), *Fragment, *Result.Reason.ToString()), Result.Reason.ToString().Contains(Fragment));
 	}
 
 	void ExpectClean()
