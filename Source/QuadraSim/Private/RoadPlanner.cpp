@@ -2,6 +2,7 @@
 #include "RoadGeometry.h"
 #include "RoadProfile.h"
 #include "Terrain.h"
+#include "LandPlots.h"
 #include "QuadraSimLog.h"
 
 #define LOCTEXT_NAMESPACE "Quadra.Estradas"
@@ -124,7 +125,7 @@ FRoadAnchor FRoadPlanner::Snap(const FRoadGraph& Graph, const FCityData& Data, c
 	return Anchor;
 }
 
-FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, const FRoadRequest& Request, const FTerrain* Terrain)
+FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, const FRoadRequest& Request, const FTerrain* Terrain, const FLandPlots* Plots)
 {
 	FRoadPlan Result;
 	const FRoadRules& Rules = Data.Roads.Rules;
@@ -374,6 +375,19 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 		if (Previous.Node.IsSet() && W.Node.IsSet() && Graph.FindStraightBetween(Previous.Node, W.Node).IsSet())
 		{
 			return Fail(Result, LOCTEXT("JaExiste", "essa estrada já existe"));
+		}
+	}
+
+	if (Plots && !Plots->AllOwned())
+	{
+		// Terrenos (M8): a estrada inteira dentro do que é do jogador.
+		const double Length = RoadGeometry::PolylineLength(Result.Points);
+		for (double S = 0.0; S <= Length + 0.01; S += 4.0)
+		{
+			if (!Plots->IsOwnedAt(RoadGeometry::PointAt(Result.Points, FMath::Min(S, Length)).Point))
+			{
+				return Fail(Result, LOCTEXT("ForaDosTerrenos", "fora dos seus terrenos (compre o terreno antes)"));
+			}
 		}
 	}
 

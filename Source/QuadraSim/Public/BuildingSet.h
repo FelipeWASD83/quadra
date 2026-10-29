@@ -6,6 +6,7 @@
 
 struct FCityData;
 struct FRandomStream;
+class FTrade;
 
 /** Um prédio: ocupa um retângulo de células de uma faixa só, com a frente na estrada. */
 struct FBuilding
@@ -36,6 +37,8 @@ struct FBuilding
 	int32 DaysUnserved = 0;
 	bool bAbandoned = false;
 	int32 DaysAbandoned = 0;
+	/** Extrativa (M8): dias seguidos sem recurso embaixo dela. */
+	int32 DaysDepleted = 0;
 
 	/** Valor do terreno do último dia (valor_terreno.json). */
 	double LandValue = 0.0;
@@ -77,6 +80,10 @@ public:
 	void SetServiceState(int32 Building, bool bPower, bool bWater, uint8 Coverage, double UsedCapacity);
 	/** Conta um dia sem energia ou água (ou zera); devolve true se o prédio acabou de ser abandonado. */
 	bool CountUnservedDay(int32 Building, bool bUnserved, int32 DaysToAbandon);
+	/** Extrativa: conta um dia sem recurso (ou zera); devolve true se ela acabou de ser abandonada. */
+	bool CountDepletedDay(int32 Building, bool bDepleted, int32 DaysToAbandon);
+	/** A simulação aponta o comércio dela: a indústria que nasce onde há recurso vira extrativa. */
+	void SetTrade(const FTrade* InTrade) { Trade = InTrade; }
 	/** Conta um dia de abandono; devolve true quando é hora de sumir. */
 	bool CountAbandonedDay(int32 Building, int32 DaysToVanish);
 
@@ -123,8 +130,8 @@ public:
 	const FAreaChangeLog& GetChanges() const { return Changes; }
 	TArray<FString> Validate(const FZoneGrid& Zones) const;
 	void WriteState(FArchive& Ar) const;
-	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. */
-	void SerializeSave(FArchive& Ar);
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 2 (M8) com os dias sem recurso. */
+	void SerializeSave(FArchive& Ar, int32 Version = 2);
 
 private:
 	bool TryPlace(FZoneGrid& Zones, const FCityData& Data, int32 FrontCell, int32 TypeIndex);
@@ -136,4 +143,5 @@ private:
 	int32 AliveCount = 0;
 	TMap<int32, int32> ZoneCounts;
 	FAreaChangeLog Changes;
+	const FTrade* Trade = nullptr;
 };

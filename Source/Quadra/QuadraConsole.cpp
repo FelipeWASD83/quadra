@@ -7,6 +7,7 @@
 #include "EconomyCommands.h"
 #include "ServiceCommands.h"
 #include "TrafficCommands.h"
+#include "LandCommands.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
@@ -530,6 +531,36 @@ namespace
 		}
 	}
 
+	void Plots(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		const FLandPlots& Plots = City->GetSim().GetPlots();
+		if (Args.Num() == 1 && Args[0] == TEXT("todos"))
+		{
+			City->Enqueue(MakeUnique<FCmdGrantPlots>(INDEX_NONE));
+			Report(true, TEXT("quadra.Terreno: todos na fila"));
+			return;
+		}
+		int32 X = 0, Y = 0;
+		if (Args.Num() == 2 && LexTryParseString(X, *Args[0]) && LexTryParseString(Y, *Args[1]) && X >= 1 && Y >= 1 && X <= Plots.GetSide() && Y <= Plots.GetSide())
+		{
+			City->Enqueue(MakeUnique<FCmdGrantPlots>(Plots.IndexOf(X - 1, Y - 1)));
+			Report(true, FString::Printf(TEXT("quadra.Terreno: %d-%d na fila"), X, Y));
+			return;
+		}
+		if (Args.Num() > 0)
+		{
+			Report(false, FString::Printf(TEXT("uso: quadra.Terreno [x y | todos] (x e y de 1 a %d; dá o terreno de graça)"), Plots.GetSide()));
+			return;
+		}
+		Report(true, FString::Printf(TEXT("quadra.Terreno: %d de %d terrenos seus, o marco deixa %d, o próximo custa %lld"), Plots.NumOwned(), Plots.Num(),
+			City->GetSim().GetPlotsAllowed(), Plots.NextPrice(City->GetSim().GetData().Plots)));
+	}
+
 	void Population(const TArray<FString>& Args, UWorld* World)
 	{
 		UQuadraCitySubsystem* City = CityOf(World);
@@ -569,7 +600,7 @@ namespace
 		TEXT("quadra.Estado [arquivo]: imprime o estado da simulação; com 'arquivo' grava JSON em Saved/QuadraDebug."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&State));
 	FAutoConsoleCommandWithWorldAndArgs CmdOverlay(TEXT("quadra.Overlay"),
-		TEXT("quadra.Overlay [0|1|mapa]: 0 ou 1 liga o painel de números (F3); com um mapa (valor, poluicao, policia, bombeiro, saude, lixo, energia, agua, trafego, nenhum) pinta o chão."),
+		TEXT("quadra.Overlay [0|1|mapa]: 0 ou 1 liga o painel de números (F3); com um mapa (valor, poluicao, policia, bombeiro, saude, lixo, energia, agua, terrenos, fertilidade, madeira, minerio, petroleo, agua_subterranea, trafego, nenhum) pinta o chão."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Overlay));
 	FAutoConsoleCommandWithWorldAndArgs CmdSave(TEXT("quadra.Salvar"),
 		TEXT("quadra.Salvar [nome]: salva a partida em Saved/SaveGames/<nome>.quadra (padrão: rapido)."),
@@ -619,6 +650,9 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdRoute(TEXT("quadra.Rota"),
 		TEXT("quadra.Rota x1 y1 x2 y2: calcula a rota pelo A* com o trânsito de agora, imprime e desenha por 10 s."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Route));
+	FAutoConsoleCommandWithWorldAndArgs CmdPlots(TEXT("quadra.Terreno"),
+		TEXT("quadra.Terreno [x y | todos]: sem nada mostra os terrenos; com x y (de 1 ao lado) ou todos, dá de graça, sem marco nem vizinhança."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Plots));
 	FAutoConsoleCommandWithWorldAndArgs CmdPopulation(TEXT("quadra.Populacao"),
 		TEXT("quadra.Populacao [n]: mostra os marcos; com n, conta como se a cidade já tivesse chegado a n habitantes (libera os marcos até ali)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Population));

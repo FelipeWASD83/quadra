@@ -53,6 +53,8 @@ enum class EQuadraTool : uint8
 	Demolish,
 	/** Usinas, estação de água e prédios de serviço. */
 	Service,
+	/** Comprar terreno (M8). */
+	Land,
 	Count
 };
 
@@ -68,6 +70,8 @@ enum class EQuadraMap : uint8
 	Garbage,
 	Power,
 	Water,
+	/** Terrenos seus, compráveis e os outros (M8). */
+	Plots,
 	/** Aptidão do solo (M7), na ordem do EResource. */
 	Fertility,
 	Wood,
@@ -226,6 +230,10 @@ struct FQuadraVisualConfig
 	FLinearColor CoverageColor;
 	/** Uma cor por recurso, na ordem do EResource: a força da cor é quanto o solo tem. */
 	FLinearColor ResourceColors[5];
+	/** Mapa dos terrenos: seu, dá para comprar agora, os outros. */
+	FLinearColor PlotOwned;
+	FLinearColor PlotBuyable;
+	FLinearColor PlotOther;
 	FQuadraRamp UtilityRamp;
 	FQuadraRamp TrafficRamp;
 

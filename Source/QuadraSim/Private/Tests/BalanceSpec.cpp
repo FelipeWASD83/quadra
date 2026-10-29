@@ -57,6 +57,15 @@ void FQuadraBalanceSpec::Define()
 				Run(MakeUnique<FCmdBuildRoad>(Request));
 			}
 		}
+		// A rodovia de fora (M8): o bairro liga nela, ou a indústria fica sem insumo e sem para onde vender.
+		TestTrue(TEXT("a partida nasce com a rodovia de fora"), City.GetTrade().HasConnection());
+		{
+			const FVector2D Inner = City.GetTrade().GetConnectionInner();
+			FRoadRequest Request;
+			Request.From = FVector2D(FMath::Clamp(Inner.X, -120.0, 120.0), FMath::Clamp(Inner.Y, -120.0, 120.0));
+			Request.To = Inner;
+			Run(MakeUnique<FCmdBuildRoad>(Request));
+		}
 		const int64 AfterRoads = City.GetMoney();
 		QuadraTest::PlaceUtilities(City, FVector2D(-100.0, -126.0), FVector2D(-20.0, -126.0));
 		const int64 AfterUtilities = City.GetMoney();
@@ -82,6 +91,10 @@ void FQuadraBalanceSpec::Define()
 				AddInfo(FString::Printf(TEXT("dia %3d: caixa %8lld, mês passado %+6lld, moradores %5lld, vagas %5lld, desemprego %3.0f%%, prédios %4d, marco %d"),
 					Day, City.GetMoney(), City.GetEconomy().GetLastMonth().Balance(), Stats.Residents, Stats.Jobs, Stats.UnemploymentRate() * 100.0,
 					City.GetBuildings().Num(), City.GetProgression().GetReached()));
+				const FTradeFigures& Trade = City.GetEconomy().GetTrade();
+				AddInfo(FString::Printf(TEXT("         comércio: ligado %d, insumo atendido %3.0f%%, importado %5.0f/dia, exportado %5.0f/dia, extrativas %d, exportação %+lld/mês"),
+					Trade.bConnected, Trade.Satisfaction * 100.0, FTradeFigures::Sum(Trade.Imported), FTradeFigures::Sum(Trade.Exported), Trade.Extractors,
+					City.GetEconomy().GetLastMonth().ExportIncome));
 			}
 		}
 		const FCityStats& Stats = City.GetEconomy().GetStats();

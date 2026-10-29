@@ -1,4 +1,5 @@
 #include "BuildingSet.h"
+#include "Trade.h"
 #include "CityData.h"
 #include "QuadraSimLog.h"
 #include "Math/RandomStream.h"
@@ -49,18 +50,23 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 			Fronts.Add(Index);
 		}
 	});
-	TArray<int32> Types;
+	// Tipos de nível 1 por recurso: [0] a indústria comum (e as outras zonas), [1 + k] a extrativa do recurso k.
+	TArray<int32> Types[ResourceCount + 1];
+	int32 TypeCount = 0;
 	for (int32 i = 0; i < Data.Buildings.Types.Num(); ++i)
 	{
-		if (Data.Buildings.Types[i].Zone == Zone && Data.Buildings.Types[i].Level == 1)
+		const FBuildingType& Type = Data.Buildings.Types[i];
+		if (Type.Zone == Zone && Type.Level == 1)
 		{
-			Types.Add(i);
+			Types[Type.Resource + 1].Add(i);
+			++TypeCount;
 		}
 	}
-	if (Fronts.Num() == 0 || Types.Num() == 0)
+	if (Fronts.Num() == 0 || TypeCount == 0)
 	{
 		return 0;
 	}
+	const bool bIndustry = Data.Zones.Types[Zone].Role == EZoneRole::Industry;
 
 	Shuffle(Fronts, Random);
 	int32 Placed = 0;
@@ -74,8 +80,11 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 		{
 			continue;
 		}
-		Shuffle(Types, Random);
-		for (const int32 Type : Types)
+		// Indústria onde o chão tem recurso vira a extrativa dele; sem recurso, a comum.
+		const int32 Resource = bIndustry && Trade ? Trade->BestResourceAt(Zones.GetCell(Front).Center, Data) : INDEX_NONE;
+		TArray<int32>& Candidates = Types[Resource + 1].Num() > 0 ? Types[Resource + 1] : Types[0];
+		Shuffle(Candidates, Random);
+		for (const int32 Type : Candidates)
 		{
 			if (TryPlace(Zones, Data, Front, Type))
 			{
@@ -216,6 +225,24 @@ bool FBuildingSet::CountUnservedDay(int32 Index, bool bUnserved, int32 DaysToAba
 	FBuilding& Building = Buildings[Index];
 	Building.DaysUnserved = bUnserved ? Building.DaysUnserved + 1 : 0;
 	if (Building.DaysUnserved < DaysToAbandon)
+	{
+		return false;
+	}
+	Building.bAbandoned = true;
+	Building.Occupants = 0;
+	Changes.Mark(BoundsOf(Building));
+	return true;
+}
+
+bool FBuildingSet::CountDepletedDay(int32 Index, bool bDepleted, int32 DaysToAbandon)
+{
+	if (!IsAlive(Index) || Buildings[Index].bAbandoned || Buildings[Index].IsPublic())
+	{
+		return false;
+	}
+	FBuilding& Building = Buildings[Index];
+	Building.DaysDepleted = bDepleted ? Building.DaysDepleted + 1 : 0;
+	if (Building.DaysDepleted < DaysToAbandon)
 	{
 		return false;
 	}
@@ -394,17 +421,29 @@ void FBuildingSet::WriteState(FArchive& Ar) const
 	});
 }
 
+namespace
+{
+	/** Versão da seção que está sendo lida ou gravada (o FBuilding não sabe dela sozinho). */
+	int32 GBuildingVersion = 2;
+}
+
 static FArchive& operator<<(FArchive& Ar, FBuilding& B)
 {
 	Ar << B.Type << B.Zone << B.Cells << B.CellCenters << B.Center << B.Forward << B.Right << B.WidthM << B.DepthM << B.HeightM << B.Occupants << B.bAlive;
 	Ar << B.PublicType << B.bPower << B.bWater << B.Coverage << B.UsedCapacity << B.DaysUnserved << B.bAbandoned << B.DaysAbandoned;
 	Ar << B.LandValue << B.DaysToLevelUp << B.DaysToLevelDown;
+	if (GBuildingVersion >= 2)
+	{
+		Ar << B.DaysDepleted;
+	}
 	return Ar;
 }
 
-void FBuildingSet::SerializeSave(FArchive& Ar)
+void FBuildingSet::SerializeSave(FArchive& Ar, int32 Version)
 {
+	GBuildingVersion = Version;
 	Ar << Buildings << FreeSlots << AliveCount << ZoneCounts;
+	GBuildingVersion = 2;
 	if (Ar.IsLoading())
 	{
 		Changes.Reset();

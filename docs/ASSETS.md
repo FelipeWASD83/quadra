@@ -16,7 +16,7 @@ fica fora do git. Como e por quê: `DESIGN.md` seção 17.
 | Relevo, rios e lagos | `FTerrain` (C++, `Data/terreno.json`) | um mapa por semente; malha por pedaço montada em tempo de jogo |
 | Mapa `Cidade` (mundo vazio) | `Ferramentas/criar_conteudo.py` | tudo nele é montado em C++ |
 | Sons `S_Clique`, `S_Construir`, `S_Demolir`, `S_Recusado`, `S_Marco`, `S_Ambiente` | `Ferramentas/gerar_sons.py` (importados pelo `criar_conteudo.py`) | WAV mono 48 kHz sintetizado em Python puro |
-| Ícones da barra de construção (19) | `Ferramentas/desenhar_icones_jogo.py` (Pillow) | traço único, 96 px, tingidos pelo Slate |
+| Ícones da barra de construção (21) | `Ferramentas/desenhar_icones_jogo.py` (Pillow) | traço único, 96 px, tingidos pelo Slate |
 | Tabela de textos dos JSON | `Ferramentas/textos_dos_dados.py` | `Content/Localization/QuadraDados.csv` |
 | Ícone do atalho (não existe) | | o Quadra roda pelo `jogar.bat`, sem atalho |
 

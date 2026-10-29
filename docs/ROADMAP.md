@@ -609,32 +609,66 @@ inicial roda no mapa de verdade (semente 42) e continua no azul.
 
 ## M8: Fronteiras, recursos e comércio
 
-Nada existe, menos os marcos de população (antigo M6), que viram o desbloqueio
-de terreno.
+**Feito em 29/10/2026 (versão 3.0.0), com a verificação visual pendente** pelo
+mesmo motivo do M7 (ele no PC, nada de teste pesado). Compilação sem warning,
+166 testes de automação e as traduções passaram. **Falta** rodar a cena
+`-QuadraTeste=terreno` (agora com a foto do mapa de terrenos) e o fps, com o
+PC livre. Desenho do porquê: `DESIGN.md` seção 18.
 
-- [ ] Mapa dividido em grade de terrenos (proposta: 5 x 5 de 1,6 km no mapa
-      de 8 km). O jogador começa com o do meio e compra os vizinhos; custo
-      crescente por terreno comprado e desbloqueio por marco de população
-      (`progressao.json`). Construir fora do que é seu é recusado com o
-      motivo.
-- [ ] Cada terreno tem lugar para pelo menos um vilarejo pequeno e um perfil
-      próprio de relevo e recurso (a geração do M7 recebe o perfil de cada
-      terreno), para comprar terreno ser o jeito de ter recurso novo.
-- [ ] Recursos das camadas do M7: petróleo e minério se esgotam; madeira
-      renova devagar; terra fértil e água não se esgotam, mas a fertilidade
-      cai com poluição. Decisão final e números no `DESIGN.md` neste marco.
-- [ ] Indústria extrativa (fazenda, madeireira, mina, poço de petróleo) só
-      nasce onde a camada do recurso tem valor e consome o recurso; produção
-      local cobre a demanda das indústrias e corta a importação; o que sobra
-      é exportado com receita.
-- [ ] Conexão externa: no mínimo uma rodovia saindo do mapa; importação e
-      exportação passam por ela, e a capacidade dela limita o comércio
-      (excesso fica parado, aparece no orçamento).
-- [ ] Overlays: terrenos comprados e compráveis, recursos.
+- [x] Mapa em 5 x 5 terrenos de 1,6 km (`Data/terrenos.json`). Começa com o do
+      meio; compra os vizinhos pela ferramenta Terrenos (barra de baixo), com
+      preço que cresce a cada compra (15 mil, vezes 1,4) e o limite de
+      terrenos por marco (`terrenos` no `progressao.json`, com quatro marcos
+      novos até 60 mil habitantes). Estrada fora do que é seu é recusada com o
+      motivo; a faixa de zona para na divisa e cresce sozinha quando o terreno
+      é comprado.
+- [x] Perfil por terreno pela semente (misto, planície fértil, serra, mata,
+      bacia de petróleo): multiplica relevo e recursos na geração do M7. Cada
+      terreno tem um vilarejo plano e seco no meio.
+- [x] Recursos: minério e petróleo acabam, madeira volta devagar, fertilidade
+      não acaba mas cai com a poluição; água subterrânea fica de base (ninguém
+      usa ainda). Números no `comercio.json`.
+- [x] Indústria extrativa (fazenda, madeireira, mina, poço de petróleo): a
+      indústria que nasce onde a camada passa de 0,35 vira a extrativa daquele
+      recurso e tira do estoque; esgotada há 30 dias, é abandonada.
+- [x] Produção local cobre o insumo da indústria comum; o que falta é
+      importado (rende 30% menos), o que sobra é exportado (30% do valor vira
+      receita), tudo pela rodovia de fora até a capacidade dela (3 mil por
+      dia); o excesso fica parado e aparece no orçamento.
+- [x] Rodovia de fora criada na partida nova, do terreno do meio até a borda
+      (não se constrói nem se demole, sem lote dos lados).
+- [x] Mapas: Terrenos (seus, compráveis agora, os outros; abre sozinho com a
+      ferramenta) e os cinco de recurso do M7.
 
-**Testes:** compra respeita custo e marco; recurso esgotável acaba no prazo
-da fórmula; produção local derruba a importação; exportação limitada pela
-capacidade da conexão; save guarda terrenos, estoques e comércio.
+**Testes (todos passando):** compra respeita vizinhança, marco e preço que
+cresce; estrada e zona só dentro do que é seu, e a zona cresce para o terreno
+comprado; minério acaba exatamente em estoque / produção dias e a mina é
+abandonada; madeira cortada volta parada; produção local derruba a
+importação; exportação para na capacidade e sem rodovia nada sai; o mês leva a
+receita de exportação; save guarda terrenos, estoques e comércio e segue igual
+depois; no mapa de verdade a rodovia vai do terreno do meio à borda, não tem
+lote, e todo vilarejo é construível. A sonda de balanço liga o bairro na
+rodovia (insumo 100% atendido por importação) e continua no azul.
+
+**Roteiro de teste manual (para quando ele voltar):**
+
+1. Cidade nova. A rodovia de fora sai do terreno do meio até a borda do mapa.
+2. Barra de baixo → Terrenos → Comprar terreno: o mapa dos terrenos aparece
+   (verde o seu, amarelo os vizinhos, cinza o resto). Apontar um vizinho: a
+   linha embaixo diz "Terreno 3-2 (Serra)..." e o motivo de não dar (o marco
+   ainda não deixa). `quadra.Populacao 300` e tentar de novo: dá, pelo preço
+   mostrado; o próximo custa mais.
+3. Desenhar uma rua saindo do terreno do meio para um terreno que não é seu:
+   recusada, "fora dos seus terrenos".
+4. Ligar a cidade na rodovia e pintar indústria. B → Resumo: aparecem as
+   linhas Exportação e Perdido por falta de insumo, e a linha da rodovia (o
+   que entra, sai e fica parado). Desligar a ligação: o orçamento avisa que a
+   indústria não está ligada.
+5. M até Minério (ou Petróleo, Madeira, Fertilidade): pintar indústria em cima
+   da mancha forte. Nascem minas (ou poços, madeireiras, fazendas). A
+   exportação sobe e a importação cai.
+6. `quadra.Estado`: as partes "terrenos" e "comercio" mostram os números.
+7. Salvar, carregar: os terrenos comprados e os estoques continuam.
 
 ---
 

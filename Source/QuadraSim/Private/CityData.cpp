@@ -16,6 +16,8 @@ namespace
 	const TCHAR* ProgressionFile = TEXT("progressao.json");
 	const TCHAR* LandValueFile = TEXT("valor_terreno.json");
 	const TCHAR* TerrainFile = TEXT("terreno.json");
+	const TCHAR* PlotsFile = TEXT("terrenos.json");
+	const TCHAR* TradeFile = TEXT("comercio.json");
 	const TCHAR* ServiceIds[ServiceKindCount] = { TEXT("energia"), TEXT("agua"), TEXT("policia"), TEXT("bombeiro"), TEXT("saude"), TEXT("lixo") };
 
 	/** Lê a lista "predios" de um dos dois arquivos de prédio público. */
@@ -303,7 +305,7 @@ bool FCityData::ParseRoads(const FString& Text, const FGeneralConfig& General, F
 				continue;
 			}
 			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("largura_m"), TEXT("faixas_por_sentido"), TEXT("rampa_max"),
-				TEXT("velocidade_kmh"), TEXT("custo_por_m"), TEXT("manutencao_por_m_mes") });
+				TEXT("velocidade_kmh"), TEXT("custo_por_m"), TEXT("manutencao_por_m_mes"), TEXT("do_jogador"), TEXT("zoneavel") });
 			FRoadType Type;
 			R.String(Item, ItemPath, TEXT("id"), Type.Id);
 			R.String(Item, ItemPath, TEXT("nome"), Type.Name);
@@ -313,6 +315,14 @@ bool FCityData::ParseRoads(const FString& Text, const FGeneralConfig& General, F
 			R.Number(Item, ItemPath, TEXT("custo_por_m"), 0.0, 100000.0, Type.CostPerM);
 			R.Number(Item, ItemPath, TEXT("manutencao_por_m_mes"), 0.0, 10000.0, Type.UpkeepPerMMonth);
 			R.Number(Item, ItemPath, TEXT("rampa_max"), 0.01, 1.0, Type.MaxGrade);
+			if (Item->HasField(TEXT("do_jogador")))
+			{
+				R.Bool(Item, ItemPath, TEXT("do_jogador"), Type.bPlayerBuildable);
+			}
+			if (Item->HasField(TEXT("zoneavel")))
+			{
+				R.Bool(Item, ItemPath, TEXT("zoneavel"), Type.bZoneable);
+			}
 			if (!Type.Id.IsEmpty() && Config.FindType(Type.Id) != INDEX_NONE)
 			{
 				R.Error(FDataReader::Join(ItemPath, TEXT("id")), FString::Printf(TEXT("id repetido \"%s\""), *Type.Id));
@@ -439,7 +449,7 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 				continue;
 			}
 			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("zona"), TEXT("nivel"), TEXT("largura_celulas"),
-				TEXT("profundidade_celulas"), TEXT("altura_m"), TEXT("domicilios"), TEXT("vagas"), TEXT("manutencao_mes") });
+				TEXT("profundidade_celulas"), TEXT("altura_m"), TEXT("domicilios"), TEXT("vagas"), TEXT("manutencao_mes"), TEXT("recurso"), TEXT("producao_dia") });
 			FBuildingType Type;
 			FString ZoneId;
 			R.String(Item, ItemPath, TEXT("id"), Type.Id);
@@ -451,6 +461,23 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 			R.Integer32(Item, ItemPath, TEXT("domicilios"), 0, 100000, Type.Households);
 			R.Integer32(Item, ItemPath, TEXT("vagas"), 0, 100000, Type.Jobs);
 			R.Number(Item, ItemPath, TEXT("manutencao_mes"), 0.0, 1000000.0, Type.UpkeepPerMonth);
+			if (Item->HasField(TEXT("recurso")))
+			{
+				FString ResourceName;
+				R.String(Item, ItemPath, TEXT("recurso"), ResourceName);
+				for (int32 k = 0; k < ResourceCount; ++k)
+				{
+					if (ResourceName == ResourceId(static_cast<EResource>(k)))
+					{
+						Type.Resource = k;
+					}
+				}
+				if (Type.Resource == INDEX_NONE)
+				{
+					R.Error(FDataReader::Join(ItemPath, TEXT("recurso")), FString::Printf(TEXT("\"%s\" não é recurso"), *ResourceName));
+				}
+				R.Number(Item, ItemPath, TEXT("producao_dia"), 0.0, 1000000.0, Type.ProductionPerDay);
+			}
 			if (R.String(Item, ItemPath, TEXT("zona"), ZoneId))
 			{
 				Type.Zone = Zones.FindType(ZoneId);
@@ -476,7 +503,7 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 		// de baixo com a mesma zona e o mesmo tamanho.
 		for (const FBuildingType& Type : Config.Types)
 		{
-			if (Type.Level > 1 && Config.FindLevelType(Type.Zone, Type.WidthCells, Type.DepthCells, Type.Level - 1) == INDEX_NONE)
+			if (Type.Level > 1 && Config.FindLevelType(Type.Zone, Type.WidthCells, Type.DepthCells, Type.Level - 1, Type.Resource) == INDEX_NONE)
 			{
 				R.Error(TEXT("tipos"), FString::Printf(TEXT("\"%s\" é nível %d, mas não há nível %d da mesma zona com %d x %d células"),
 					*Type.Id, Type.Level, Type.Level - 1, Type.WidthCells, Type.DepthCells));
@@ -710,11 +737,17 @@ bool FCityData::ParseProgression(const FString& Text, const FRoadsConfig& Roads,
 				R.Error(ItemPath, TEXT("esperado objeto"));
 				continue;
 			}
-			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("populacao"), TEXT("libera") });
+			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("populacao"), TEXT("libera"), TEXT("terrenos") });
 			FMilestone Milestone;
 			R.String(Item, ItemPath, TEXT("id"), Milestone.Id);
 			R.String(Item, ItemPath, TEXT("nome"), Milestone.Name);
 			R.Integer(Item, ItemPath, TEXT("populacao"), 0, 1000000000, Milestone.Population);
+			// Sem "terrenos", vale o do marco anterior.
+			Milestone.Plots = C.Milestones.Num() > 0 ? C.Milestones.Last().Plots : 1;
+			if (Item->HasField(TEXT("terrenos")))
+			{
+				R.Integer32(Item, ItemPath, TEXT("terrenos"), 1, 225, Milestone.Plots);
+			}
 			if (i == 0 && Milestone.Population != 0)
 			{
 				R.Error(FDataReader::Join(ItemPath, TEXT("populacao")), TEXT("o primeiro marco é o começo da partida: populacao 0"));
@@ -754,7 +787,7 @@ bool FCityData::ParseProgression(const FString& Text, const FRoadsConfig& Roads,
 	}
 	for (int32 Type = 0; Type < Roads.Types.Num(); ++Type)
 	{
-		if (C.RoadMilestone[Type] == INDEX_NONE)
+		if (C.RoadMilestone[Type] == INDEX_NONE && Roads.Types[Type].bPlayerBuildable)
 		{
 			R.Error(TEXT("marcos"), FString::Printf(TEXT("nenhum marco libera a estrada \"%s\""), *Roads.Types[Type].Id));
 		}
@@ -951,6 +984,22 @@ bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArr
 	if (ReadFile(TerrainFile, TerrainText))
 	{
 		FTerrainConfig::Parse(TerrainText, Loaded.Terrain, OutErrors);
+	}
+
+	FString PlotsText;
+	if (ReadFile(PlotsFile, PlotsText))
+	{
+		FPlotsConfig::Parse(PlotsText, Loaded.Plots, OutErrors);
+	}
+
+	FString TradeText;
+	if (ReadFile(TradeFile, TradeText) && FTradeConfig::Parse(TradeText, Loaded.Trade, OutErrors) && Loaded.Trade.bCreateConnection)
+	{
+		const int32 Type = Loaded.Roads.FindType(Loaded.Trade.ConnectionType);
+		if (Type == INDEX_NONE)
+		{
+			OutErrors.Add(FString::Printf(TEXT("comercio.json: rodovia.tipo \"%s\" não está no estradas.json"), *Loaded.Trade.ConnectionType));
+		}
 	}
 
 	// Os marcos citam estradas e prédios públicos pelo id: só com os dois lidos sem erro.

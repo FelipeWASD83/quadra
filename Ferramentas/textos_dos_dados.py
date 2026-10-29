@@ -27,6 +27,7 @@ LISTAS = [
     ("utilidades.json", "predios", "servicos"),
     ("progressao.json", "marcos", "progressao"),
     ("graficos.json", "escalas", "graficos"),
+    ("terrenos.json", "perfis", "terrenos"),
 ]
 
 

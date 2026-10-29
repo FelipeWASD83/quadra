@@ -354,6 +354,18 @@ void AQuadraPlayerController::SetActiveTool(EQuadraTool Tool)
 		return;
 	}
 	Tools[static_cast<int32>(ActiveTool)]->OnCancel();
+	// Comprar terreno mostra o mapa dos terrenos; sair dela volta o chão normal.
+	if (UQuadraCitySubsystem* CitySubsystem = City())
+	{
+		if (Tool == EQuadraTool::Land)
+		{
+			CitySubsystem->SetMapMode(EQuadraMap::Plots);
+		}
+		else if (ActiveTool == EQuadraTool::Land && CitySubsystem->GetMapMode() == EQuadraMap::Plots)
+		{
+			CitySubsystem->SetMapMode(EQuadraMap::None);
+		}
+	}
 	ActiveTool = Tool;
 	UE_LOG(LogCity, Log, TEXT("Ferramenta: %s"), *Tools[static_cast<int32>(Tool)]->GetName().ToString());
 }

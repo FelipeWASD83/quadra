@@ -193,9 +193,81 @@ void FTerrain::Allocate(const FGeneralConfig& General)
 	Moisture.Init(0, Cells);
 }
 
-void FTerrain::Generate(const FTerrainConfig& Config, const FGeneralConfig& General, int32 InSeed)
+FVector2D FTerrainRegions::PlotCenter(int32 X, int32 Y) const
+{
+	const double Half = Side * PlotSizeM * 0.5;
+	return FVector2D((X + 0.5) * PlotSizeM - Half, (Y + 0.5) * PlotSizeM - Half);
+}
+
+double FTerrainRegions::Blend(const FVector2D& PointM, TFunctionRef<double(int32 Plot)> Value) const
+{
+	if (!IsSet())
+	{
+		return 1.0;
+	}
+	const double Half = Side * PlotSizeM * 0.5;
+	const double Gx = FMath::Clamp((PointM.X + Half) / PlotSizeM - 0.5, 0.0, Side - 1.0);
+	const double Gy = FMath::Clamp((PointM.Y + Half) / PlotSizeM - 0.5, 0.0, Side - 1.0);
+	const int32 X0 = FMath::Min(FMath::FloorToInt32(Gx), Side - 1), Y0 = FMath::Min(FMath::FloorToInt32(Gy), Side - 1);
+	const int32 X1 = FMath::Min(X0 + 1, Side - 1), Y1 = FMath::Min(Y0 + 1, Side - 1);
+	// Suavizada (smoothstep) para a costura entre dois terrenos não virar um vinco no relevo.
+	auto Smooth = [](double T) { return T * T * (3.0 - 2.0 * T); };
+	const double U = Smooth(Gx - X0), V = Smooth(Gy - Y0);
+	const double A = FMath::Lerp(Value(Y0 * Side + X0), Value(Y0 * Side + X1), U);
+	const double B = FMath::Lerp(Value(Y1 * Side + X0), Value(Y1 * Side + X1), U);
+	return FMath::Lerp(A, B, V);
+}
+
+double FTerrainRegions::ReliefAt(const FVector2D& PointM) const
+{
+	return Blend(PointM, [this](int32 Plot) { return static_cast<double>(Relief[Plot]); });
+}
+
+double FTerrainRegions::ResourceScaleAt(int32 Resource, const FVector2D& PointM) const
+{
+	if (ResourceScale.Num() != Side * Side * ResourceCount)
+	{
+		return 1.0;
+	}
+	return Blend(PointM, [this, Resource](int32 Plot) { return static_cast<double>(ResourceScale[Plot * ResourceCount + Resource]); });
+}
+
+bool FTerrainRegions::InVillage(const FVector2D& PointM, FVector2D* OutCenter) const
+{
+	if (!IsSet() || VillageRadiusM <= 0.0)
+	{
+		return false;
+	}
+	const double Half = Side * PlotSizeM * 0.5;
+	const int32 X = FMath::Clamp(FMath::FloorToInt32((PointM.X + Half) / PlotSizeM), 0, Side - 1);
+	const int32 Y = FMath::Clamp(FMath::FloorToInt32((PointM.Y + Half) / PlotSizeM), 0, Side - 1);
+	if (X == Side / 2 && Y == Side / 2)
+	{
+		return false;
+	}
+	const FVector2D Center = PlotCenter(X, Y);
+	if (OutCenter)
+	{
+		*OutCenter = Center;
+	}
+	return FVector2D::Distance(PointM, Center) < VillageRadiusM;
+}
+
+FArchive& operator<<(FArchive& Ar, FTerrainRegions& R)
+{
+	Ar << R.Side << R.PlotSizeM << R.VillageRadiusM << R.VillageRelief << R.Relief << R.ResourceScale;
+	return Ar;
+}
+
+bool FTerrain::InDryZone(const FVector2D& PointM, double CenterRadiusM) const
+{
+	return PointM.Size() < CenterRadiusM || Regions.InVillage(PointM);
+}
+
+void FTerrain::Generate(const FTerrainConfig& Config, const FGeneralConfig& General, int32 InSeed, const FTerrainRegions& InRegions)
 {
 	Seed = InSeed;
+	Regions = InRegions;
 	Allocate(General);
 	bFlat = Config.MaxHeightM <= 0.0;
 	if (!bFlat)
@@ -211,6 +283,7 @@ void FTerrain::Generate(const FTerrainConfig& Config, const FGeneralConfig& Gene
 void FTerrain::BuildFromFunctions(const FGeneralConfig& General, TFunctionRef<double(const FVector2D&)> Height, TFunctionRef<double(const FVector2D&)> WaterLevel)
 {
 	Seed = 0;
+	Regions = FTerrainRegions();
 	Allocate(General);
 	bFlat = false;
 	for (int32 Y = 0; Y < PointsPerSide; ++Y)
@@ -266,14 +339,49 @@ void FTerrain::ShapeHeights(const FTerrainConfig& C, int32 InSeed)
 	// relevo amortecido e um domo leve, para a água escorrer para fora da cidade inicial.
 	Ring.Sort();
 	const double Level = Ring.Num() > 0 ? Ring[FMath::Clamp(FMath::FloorToInt32(C.PlateauRingPercentile * Ring.Num()), 0, Ring.Num() - 1)] : 0.3;
+	// Perfil de cada terreno: o relevo dele cresce ou encolhe em volta do nível do planalto.
+	if (Regions.IsSet())
+	{
+		for (int32 Y = 0; Y < PointsPerSide; ++Y)
+		{
+			for (int32 X = 0; X < PointsPerSide; ++X)
+			{
+				float& Raw = Heights[PointIndex(X, Y)];
+				Raw = static_cast<float>(Level + (Raw - Level) * Regions.ReliefAt(PointPosition(X, Y)));
+			}
+		}
+	}
+	// Vilarejo no meio de cada terreno: chão quase plano na altura que o relevo tem ali.
+	TArray<float> VillageLevel;
+	if (Regions.IsSet())
+	{
+		VillageLevel.Init(0.f, Regions.Side * Regions.Side);
+		for (int32 Plot = 0; Plot < VillageLevel.Num(); ++Plot)
+		{
+			const FVector2D Center = Regions.PlotCenter(Plot % Regions.Side, Plot / Regions.Side);
+			const int32 Px = FMath::Clamp(FMath::RoundToInt32((Center.X + HalfSizeM) / CellSizeM), 0, PointsPerSide - 1);
+			const int32 Py = FMath::Clamp(FMath::RoundToInt32((Center.Y + HalfSizeM) / CellSizeM), 0, PointsPerSide - 1);
+			VillageLevel[Plot] = Heights[PointIndex(Px, Py)];
+		}
+	}
 	for (int32 Y = 0; Y < PointsPerSide; ++Y)
 	{
 		for (int32 X = 0; X < PointsPerSide; ++X)
 		{
-			const double D = PointPosition(X, Y).Size();
+			const FVector2D P = PointPosition(X, Y);
+			const double D = P.Size();
 			const double Outside = SmoothStep(C.PlateauRadiusM, C.PlateauRadiusM * 1.8, D);
 			const double Keep = C.PlateauRelief + (1.0 - C.PlateauRelief) * Outside;
-			const double H = Level + (Heights[PointIndex(X, Y)] - Level) * Keep;
+			double H = Level + (Heights[PointIndex(X, Y)] - Level) * Keep;
+			FVector2D Village;
+			if (Regions.IsSet() && Regions.InVillage(P, &Village))
+			{
+				const int32 Plot = FMath::Clamp(FMath::FloorToInt32((Village.Y + Regions.Side * Regions.PlotSizeM * 0.5) / Regions.PlotSizeM), 0, Regions.Side - 1) * Regions.Side
+					+ FMath::Clamp(FMath::FloorToInt32((Village.X + Regions.Side * Regions.PlotSizeM * 0.5) / Regions.PlotSizeM), 0, Regions.Side - 1);
+				const double Near = 1.0 - SmoothStep(Regions.VillageRadiusM * 0.5, Regions.VillageRadiusM, FVector2D::Distance(P, Village));
+				const double VillageKeep = FMath::Lerp(1.0, Regions.VillageRelief, Near);
+				H = VillageLevel[Plot] + (H - VillageLevel[Plot]) * VillageKeep;
+			}
 			const double Dome = C.PlateauDomeM * (1.0 - SmoothStep(0.0, C.PlateauRadiusM * 1.4, D));
 			Heights[PointIndex(X, Y)] = static_cast<float>(H * C.MaxHeightM + Dome);
 		}
@@ -500,7 +608,7 @@ void FTerrain::FloodAndRivers(const FTerrainConfig& C)
 		bool bNearCenter = false;
 		for (const int32 P : Members)
 		{
-			if (PointPosition(P % N, P / N).Size() < C.RiverMinDistanceM)
+			if (InDryZone(PointPosition(P % N, P / N), C.RiverMinDistanceM))
 			{
 				bNearCenter = true;
 				break;
@@ -542,7 +650,7 @@ void FTerrain::FloodAndRivers(const FTerrainConfig& C)
 		}
 		const int32 X = I % N, Y = I / N;
 		// Dentro do raio seco, e por cima de baixada seca (o leito ficaria no ar), não tem rio.
-		if (PointPosition(X, Y).Size() < C.RiverMinDistanceM || Filled[I] - Heights[I] > C.RiverDepthM)
+		if (InDryZone(PointPosition(X, Y), C.RiverMinDistanceM) || Filled[I] - Heights[I] > C.RiverDepthM)
 		{
 			continue;
 		}
@@ -706,16 +814,17 @@ void FTerrain::ComputeResources(const FTerrainConfig& C)
 			const double Hn = bFlat ? 0.3 : (HeightAt(P) - Lo) / Range;
 			const double Slope = bFlat ? 0.0 : SlopeDegAt(P);
 			const bool bWet = IsWaterAt(P);
+			auto Scale = [this, &P](EResource R) { return Regions.ResourceScaleAt(static_cast<int32>(R), P); };
 			auto Unit = [](double V) { return static_cast<float>(FMath::Clamp(V, 0.0, 1.0)); };
 			const double Nw = (Wood.Fbm(P.X / 900.0, P.Y / 900.0, 3, 0.5) + 1.0) * 0.5;
 			const double No = (Ore.Fbm(P.X / 700.0, P.Y / 700.0, 3, 0.55) + 1.0) * 0.5;
 			const double Nl = (Oil.Fbm(P.X / 1200.0, P.Y / 1200.0, 2, 0.5) + 1.0) * 0.5;
 			const double Ng = (Ground.Fbm(P.X / 1000.0, P.Y / 1000.0, 2, 0.5) + 1.0) * 0.5;
-			Resources[static_cast<int32>(EResource::Fertility)][I] = bWet ? 0.f : Unit(M * (1.0 - Slope / 15.0) * (1.0 - Hn * 0.7) * 1.4);
-			Resources[static_cast<int32>(EResource::Wood)][I] = bWet ? 0.f : Unit(Nw * (0.4 + 0.6 * M) * (1.0 - FMath::Abs(Hn - 0.45) * 1.6) * 1.6);
-			Resources[static_cast<int32>(EResource::Ore)][I] = bWet ? 0.f : Unit(FMath::Square(No) * (0.3 + Hn) * (0.5 + Slope / 20.0) * 2.0);
-			Resources[static_cast<int32>(EResource::Oil)][I] = bWet ? 0.f : Unit((Nl - 0.55) * 4.0 * (1.0 - Slope / 10.0) * (1.0 - Hn * 0.5));
-			Resources[static_cast<int32>(EResource::Groundwater)][I] = bWet ? 1.f : Unit(M * 0.75 + Ng * 0.35 - 0.1);
+			Resources[static_cast<int32>(EResource::Fertility)][I] = bWet ? 0.f : Unit(M * (1.0 - Slope / 15.0) * (1.0 - Hn * 0.7) * 1.4 * Scale(EResource::Fertility));
+			Resources[static_cast<int32>(EResource::Wood)][I] = bWet ? 0.f : Unit(Nw * (0.4 + 0.6 * M) * (1.0 - FMath::Abs(Hn - 0.45) * 1.6) * 1.6 * Scale(EResource::Wood));
+			Resources[static_cast<int32>(EResource::Ore)][I] = bWet ? 0.f : Unit(FMath::Square(No) * (0.3 + Hn) * (0.5 + Slope / 20.0) * 2.0 * Scale(EResource::Ore));
+			Resources[static_cast<int32>(EResource::Oil)][I] = bWet ? 0.f : Unit((Nl - 0.55) * 4.0 * (1.0 - Slope / 10.0) * (1.0 - Hn * 0.5) * Scale(EResource::Oil));
+			Resources[static_cast<int32>(EResource::Groundwater)][I] = bWet ? 1.f : Unit((M * 0.75 + Ng * 0.35 - 0.1) * Scale(EResource::Groundwater));
 		}
 	}
 }
@@ -901,9 +1010,17 @@ int32 FTerrain::CountWaterCells(EWaterKind Kind) const
 	return Count;
 }
 
-void FTerrain::SerializeSave(FArchive& Ar)
+void FTerrain::SerializeSave(FArchive& Ar, int32 InVersion)
 {
 	Ar << PointsPerSide << CellSizeM << HalfSizeM << Seed << bFlat;
+	if (InVersion >= 2)
+	{
+		Ar << Regions;
+	}
+	else if (Ar.IsLoading())
+	{
+		Regions = FTerrainRegions();
+	}
 	SerializeCompressed(Ar, Heights);
 	SerializeCompressed(Ar, WaterLevels);
 	SerializeCompressed(Ar, WaterKinds);

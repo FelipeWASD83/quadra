@@ -531,7 +531,9 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetSummary()
 	Line(LOCTEXT("ManutencaoEstradas", "Manutenção das estradas"), Money([](const FMonthReport& R) { return -R.RoadUpkeep; }), false);
 	Line(LOCTEXT("ManutencaoPredios", "Manutenção dos prédios"), Money([](const FMonthReport& R) { return -R.BuildingUpkeep; }), false);
 	Line(LOCTEXT("ManutencaoServicos", "Manutenção dos serviços"), Money([](const FMonthReport& R) { return -R.ServiceUpkeep; }), false);
+	Line(LOCTEXT("Exportacao", "Exportação"), Money([](const FMonthReport& R) { return R.ExportIncome; }), false);
 	Line(LOCTEXT("PerdidoTransito", "Perdido no trânsito"), Money([](const FMonthReport& R) { return -R.TrafficLoss; }), false);
+	Line(LOCTEXT("PerdidoInsumo", "Perdido por falta de insumo"), Money([](const FMonthReport& R) { return -R.IndustryLoss; }), false);
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1)[U.Rule()];
 	Line(LOCTEXT("SaldoMes", "Saldo do mês"), Money([](const FMonthReport& R) { return R.Balance(); }), true);
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
@@ -546,6 +548,14 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetSummary()
 			const FCitySimulation& Sim = City->GetSim();
 			const FEconomy& Economy = Sim.GetEconomy();
 			FText Text = FText::Format(LOCTEXT("ATempo", "{0} chegam ao trabalho a tempo."), QuadraFormat::Percent(Economy.GetCommuteEfficiency()));
+			if (Sim.GetData().Trade.bEnabled)
+			{
+				const FMonthReport& P = Economy.GetProjection();
+				Text = Economy.GetTrade().bConnected
+					? FText::Format(LOCTEXT("Rodovia", "{0}\nRodovia no mês: entram {1}, saem {2}, ficam parados {3}."), Text,
+						QuadraFormat::Integer(P.ImportedUnits), QuadraFormat::Integer(P.ExportedUnits), QuadraFormat::Integer(P.StuckUnits))
+					: FText::Format(LOCTEXT("SemRodovia", "{0}\nA indústria não está ligada na rodovia de fora: sem insumo de fora e sem venda."), Text);
+			}
 			const FMonthReport& Last = Economy.GetLastMonth();
 			if (Last.Month > 0)
 			{
@@ -995,6 +1005,7 @@ FText SQuadraHud::MapLegendText() const
 	case EQuadraMap::Garbage: Help = LOCTEXT("AjudaCobertura", "Azul: aonde o serviço chega."); break;
 	case EQuadraMap::Power:
 	case EQuadraMap::Water: Help = LOCTEXT("AjudaRede", "Verde: prédios atendidos. Vermelho: sem."); break;
+	case EQuadraMap::Plots: Help = LOCTEXT("AjudaTerrenos", "Verde: seus. Amarelo: dá para comprar agora. Cinza: ainda não."); break;
 	case EQuadraMap::Fertility:
 	case EQuadraMap::Wood:
 	case EQuadraMap::Ore:

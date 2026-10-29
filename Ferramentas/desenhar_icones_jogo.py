@@ -222,12 +222,30 @@ def coleta_lixo(d):
         linha(d, [(x, 42), (x, 62)], T // 2)
 
 
+def terrenos(d):
+    # mapa dobrado em três painéis
+    linha(d, [(12, 22), (36, 12), (60, 22), (84, 12), (84, 74), (60, 84), (36, 74), (12, 84), (12, 22)])
+    linha(d, [(36, 12), (36, 74)], T * 2 // 3)
+    linha(d, [(60, 22), (60, 84)], T * 2 // 3)
+
+
+def comprar_terreno(d):
+    # lote cercado com estaca e bandeira
+    tracejado(d, (14, 80), (82, 80))
+    tracejado(d, (14, 40), (14, 80))
+    tracejado(d, (82, 40), (82, 80))
+    tracejado(d, (14, 40), (82, 40))
+    linha(d, [(48, 66), (48, 12)])
+    cheio(d, [(48, 12), (72, 19), (48, 26)])
+
+
 ICONES = {
     "selecionar": selecionar, "demolir": demolir,
     "estradas": estradas, "rua": rua, "avenida": avenida, "curva": curva,
     "zoneamento": zoneamento, "residencial": residencial, "comercial": comercial, "industrial": industrial, "apagar_zona": apagar_zona,
     "utilidades": utilidades, "usina": usina, "estacao_agua": estacao_agua,
     "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo,
+    "terrenos": terrenos, "comprar_terreno": comprar_terreno,
 }
 
 

@@ -880,3 +880,74 @@ ou o gerador, nunca o código do jogo.
 
 **Lista viva.** `docs/ASSETS.md`: o que é gerado, por qual script, e o que
 ficou abaixo da qualidade possível, por prioridade.
+
+---
+
+## 18. Terrenos, recursos e comércio (M8)
+
+**Terrenos.** O mapa de 8 km vira uma grade de 5 x 5 terrenos de 1,6 km
+(`Data/terrenos.json`). A partida começa com o do meio; o jogador compra os
+vizinhos (lado com lado) pela ferramenta Terrenos, com preço que multiplica a
+cada compra (15 mil, depois vezes 1,4), e o marco de população diz quantos ele
+pode ter (`terrenos` em cada marco do `progressao.json`: 1, 2, 3, 4, 6, 9, 15,
+25; vieram quatro marcos novos acima de 2.000 habitantes). Estrada, zona e
+prédio só nascem dentro do que é dele: o planejador recusa o traçado que sai
+("fora dos seus terrenos"), e a faixa de zona para na divisa. Comprar refaz as
+faixas, então a zona cresce para dentro do terreno novo sem o jogador repintar.
+Os dados de teste têm um terreno só (o mapa todo já é do jogador) e o comércio
+desligado, para os testes antigos não mudarem.
+
+**Perfil de cada terreno.** Cada terreno sorteia um perfil pela semente (misto,
+planície fértil, serra, mata, bacia de petróleo; o do meio é sempre misto). O
+perfil multiplica o relevo e cada recurso na geração do M7, interpolado entre
+os centros para a divisa não virar um degrau. No meio de cada terreno fica um
+vilarejo: o relevo é quase todo tirado num raio de 260 m (transição na metade
+de fora) e ali não nasce rio nem lago. Comprar terreno é, então, o jeito de ter
+recurso novo: a serra tem minério, a bacia tem petróleo.
+
+**Recursos.** As camadas do M7 viram estoque (`Data/comercio.json`):
+
+| Recurso | Esgota? | Regra |
+|---|---|---|
+| Minério | sim | 20 mil unidades por célula de 64 m com camada cheia; acaba e não volta |
+| Petróleo | sim | 30 mil por célula, idem |
+| Madeira | renova | 8 mil por célula; volta 0,4% do estoque cheio por dia |
+| Fertilidade | não | a fazenda rende pela camada de hoje, que a poluição derruba (zera com poluição 6) |
+| Água subterrânea | não | camada pronta; ninguém usa ainda (base para estação de água por poço) |
+
+A extrativa produz cheio enquanto houver estoque na célula dela e o estoque
+desce na mesma conta, então "acaba em estoque / produção dias" vale exato (o
+teste confere). Esgotada há 30 dias, é abandonada e some pelo caminho normal do
+abandono; onde acabou não nasce extrativa de novo.
+
+**Indústria extrativa.** Não é zona nova: indústria que cresce num lugar onde a
+camada de algum recurso passa de 0,35 vira a extrativa daquele recurso
+(fazenda, madeireira, mina, poço de petróleo, no `predios.json` com `recurso` e
+`producao_dia`). Escolhido no lugar de zona por recurso porque o jogador já
+entende a zona industrial e o mapa de aptidão mostra onde pintar; uma zona a
+mais seria mais um botão para a mesma decisão. Extrativa não sobe de nível.
+
+**Comércio, agregado por dia.** A indústria comum pede insumo (0,5 unidade por
+vaga por dia, numa mistura fixa dos recursos). O que as extrativas produzem
+cobre o pedido primeiro; o que falta é importado e o que sobra é exportado,
+pela rodovia de fora, até a capacidade dela (3 mil unidades por dia somando os
+dois sentidos); o resto fica parado e aparece no orçamento. Sem caminhão: o
+transporte de verdade é do M10, e aí a mesma conta passa a ter frete.
+- Receita: a cidade fica com 30% do valor exportado (preço por recurso).
+- Indústria comum rende cheio com insumo local, 30% menos na parte importada e
+  40% sem insumo nenhum (perda aparece no orçamento como "falta de insumo").
+- Importar e exportar exige a indústria ligada na rodovia pela rede de
+  estradas; sem ligação, nada entra nem sai (o orçamento avisa).
+
+**Rodovia de fora.** Criada na partida nova: do terreno do meio (520 m do
+centro) até a borda, na primeira direção que o relevo deixa (com ponte se
+precisar; sem caminho nenhum, sai sem conferir o relevo, e o log avisa). Tipo
+`rodovia` no `estradas.json`: não é do jogador (não constrói, não demole), não
+tem lote dos lados, não custa manutenção. Ela atravessa terrenos que o jogador
+ainda não tem; é dele só o ponto de ligação.
+
+**Save.** Seções novas `PLOT` (dono e perfil de cada terreno) e `TRAD`
+(estoques, ponta da rodovia, comércio do dia); relevo na versão 2 (regiões dos
+terrenos), prédios na 2 (dias sem recurso), economia na 3 (linhas do comércio
+no mês). Save de antes do M8 abre com todos os terrenos do jogador e o
+comércio do zero, sem rodovia.

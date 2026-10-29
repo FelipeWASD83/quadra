@@ -1,0 +1,14 @@
+{
+	"lado": 5,
+	"preco_base": 15000,
+	"aumento_por_compra": 1.4,
+	"vilarejo": { "raio_m": 260, "relevo_fracao": 0.06 },
+	"perfil_do_meio": "misto",
+	"perfis": [
+		{ "id": "misto", "nome": "Misto", "relevo": 1.0, "recursos": { "fertilidade": 1.0, "madeira": 1.0, "minerio": 1.0, "petroleo": 1.0, "agua_subterranea": 1.0 } },
+		{ "id": "planicie", "nome": "Planície fértil", "relevo": 0.55, "recursos": { "fertilidade": 1.6, "madeira": 0.8, "minerio": 0.4, "petroleo": 0.8, "agua_subterranea": 1.3 } },
+		{ "id": "serra", "nome": "Serra", "relevo": 1.5, "recursos": { "fertilidade": 0.5, "madeira": 1.1, "minerio": 1.9, "petroleo": 0.3, "agua_subterranea": 0.8 } },
+		{ "id": "mata", "nome": "Mata", "relevo": 0.9, "recursos": { "fertilidade": 0.9, "madeira": 1.9, "minerio": 0.6, "petroleo": 0.5, "agua_subterranea": 1.1 } },
+		{ "id": "bacia", "nome": "Bacia de petróleo", "relevo": 0.7, "recursos": { "fertilidade": 0.8, "madeira": 0.6, "minerio": 0.5, "petroleo": 2.4, "agua_subterranea": 0.9 } }
+	]
+}

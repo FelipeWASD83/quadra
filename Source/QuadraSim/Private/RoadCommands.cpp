@@ -12,19 +12,23 @@ FString FCmdBuildRoad::Describe() const
 
 FCommandResult FCmdBuildRoad::Validate(const FCitySimulation& Sim) const
 {
+	if (Sim.GetData().Roads.Types.IsValidIndex(Request.Type) && !Sim.GetData().Roads.Types[Request.Type].bPlayerBuildable)
+	{
+		return FCommandResult::Fail(LOCTEXT("NaoDoJogador", "esse tipo de via não é construído pela cidade"));
+	}
 	if (Sim.GetData().Roads.Types.IsValidIndex(Request.Type) && !Sim.GetProgression().IsRoadUnlocked(Sim.GetData(), Request.Type))
 	{
 		const FRoadType& Type = Sim.GetData().Roads.Types[Request.Type];
 		return FCommandResult::Fail(FText::Format(LOCTEXT("TipoBloqueado", "{0}: {1}"), QuadraText::Name(TEXT("estradas"), Type.Id, Type.Name),
 			FProgression::LockedReason(Sim.GetData(), Sim.GetData().Progression.RoadMilestone[Request.Type])));
 	}
-	const FRoadPlan Plan = FRoadPlanner::Plan(Sim.GetRoads(), Sim.GetData(), Request, &Sim.GetTerrain());
+	const FRoadPlan Plan = FRoadPlanner::Plan(Sim.GetRoads(), Sim.GetData(), Request, &Sim.GetTerrain(), &Sim.GetPlots());
 	return Plan.bOk ? FCommandResult::Ok(Plan.Cost) : FCommandResult::Fail(Plan.Reason);
 }
 
 void FCmdBuildRoad::Apply(FCitySimulation& Sim) const
 {
-	const FRoadPlan Plan = FRoadPlanner::Plan(Sim.GetRoads(), Sim.GetData(), Request, &Sim.GetTerrain());
+	const FRoadPlan Plan = FRoadPlanner::Plan(Sim.GetRoads(), Sim.GetData(), Request, &Sim.GetTerrain(), &Sim.GetPlots());
 	FRoadPlanner::Apply(Sim.GetRoadsMutable(), Plan);
 	UE_LOG(LogRoads, Log, TEXT("Estrada: %.0f m em %d trecho(s), %d cruzamento(s) no caminho"),
 		Plan.Length, Plan.Waypoints.Num() - 1, FMath::Max(0, Plan.Waypoints.Num() - 2));
@@ -56,6 +60,11 @@ FCommandResult FCmdDemolishRoad::Validate(const FCitySimulation& Sim) const
 	if (!Sim.GetRoads().IsAlive(Edge))
 	{
 		return FCommandResult::Fail(LOCTEXT("TrechoSumiu", "o trecho não existe mais"));
+	}
+	const int32 Type = Sim.GetRoads().GetEdge(Edge).Type;
+	if (Sim.GetData().Roads.Types.IsValidIndex(Type) && !Sim.GetData().Roads.Types[Type].bPlayerBuildable)
+	{
+		return FCommandResult::Fail(LOCTEXT("RodoviaFica", "a rodovia de fora não pode ser demolida"));
 	}
 	// Custo negativo: o reembolso entra no caixa.
 	return FCommandResult::Ok(-RefundOf(Sim, Edge));

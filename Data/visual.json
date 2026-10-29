@@ -35,7 +35,8 @@
 	"estradas": {
 		"tipos": {
 			"rua": "#4B5058",
-			"avenida": "#3F434A"
+			"avenida": "#3F434A",
+			"rodovia": "#55595F"
 		},
 		"linha": "#E6DFC8",
 		"largura_linha_m": 0.25,
@@ -98,6 +99,7 @@
 		"cobertura": "#3B8ED9",
 		"energia_agua": { "baixo": "#C0392B", "medio": "#E9C46A", "alto": "#2E9E5B" },
 		"trafego": { "baixo": "#3FAE5A", "medio": "#E9C230", "alto": "#D63A2F" },
+		"terrenos": { "seu": "#3FA45B", "compravel": "#E2B53C", "outro": "#6E6A62" },
 		"recursos": { "fertilidade": "#7DBA3C", "madeira": "#1F6B3A", "minerio": "#A0522D", "petroleo": "#26222E", "agua_subterranea": "#2F7FD0" }
 	},
 	"cursor": {
@@ -106,6 +108,7 @@
 		"zona": "#4FB36A",
 		"demolir": "#D9534F",
 		"servico": "#C98A3D",
+		"terreno": "#E2B53C",
 		"altura_m": 0.4
 	},
 	"hud": {

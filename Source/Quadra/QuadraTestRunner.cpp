@@ -16,6 +16,7 @@
 #include "Internationalization/Culture.h"
 #include "QuadraTerrainRenderer.h"
 #include "RoadCommands.h"
+#include "LandCommands.h"
 #include "RoadPlanner.h"
 #include "RoadProfile.h"
 #include "ServiceCommands.h"
@@ -619,6 +620,8 @@ void AQuadraTestRunner::TickTerrain()
 		Console(TEXT("quadra.Estrada -160 -240 -160 240"));
 		Console(TEXT("quadra.Estrada 0 -240 0 240"));
 		Console(TEXT("quadra.Estrada 160 -240 160 240"));
+		// O rio fica fora do terreno do meio (M8): todos os terrenos antes da ponte.
+		CitySubsystem->Enqueue(MakeUnique<FCmdGrantPlots>(INDEX_NONE));
 		bBridgeFound = FindBridgeSite(BridgeFrom, BridgeTo);
 		Check(bBridgeFound, TEXT("achou um rio para atravessar com ponte"));
 		if (bBridgeFound)
@@ -682,25 +685,33 @@ void AQuadraTestRunner::TickTerrain()
 	if (At(5, 3.8)) { Photo(TEXT("ponte")); ++Phase; }
 	if (At(6, 4.0)) { Pawn->SetView(FVector2D(0.0, 0.0), 30.0, 6000.0); Pawn->SetPitch(50.0); ++Phase; }
 	if (At(7, 5.0)) { Photo(TEXT("relevo-longe")); ++Phase; }
+	// Foto numa fase, troca de tela na seguinte: a foto pega o quadro de depois.
 	if (At(8, 5.2)) { CitySubsystem->SetMapMode(EQuadraMap::Fertility); ++Phase; }
-	if (At(9, 6.0)) { Photo(TEXT("aptidao-fertilidade")); CitySubsystem->SetMapMode(EQuadraMap::None); ++Phase; }
-	if (At(10, 6.2))
+	if (At(9, 6.0)) { Photo(TEXT("aptidao-fertilidade")); ++Phase; }
+	if (At(10, 6.2)) { CitySubsystem->SetMapMode(EQuadraMap::Plots); ++Phase; }
+	if (At(11, 7.0)) { Photo(TEXT("mapa-terrenos")); ++Phase; }
+	if (At(12, 7.2))
 	{
+		CitySubsystem->SetMapMode(EQuadraMap::None);
 		Pawn->SetView(HillM, 45.0, 60.0);
 		Pawn->SetPitch(0.0);
 		++Phase;
 	}
-	if (At(11, 7.2))
+	if (At(13, 8.2))
 	{
 		Photo(TEXT("morro"));
 		const FQuadraCameraConfig& Config = CitySubsystem->GetPresentation().Camera;
 		Check(Pawn->GetClearanceM() >= Config.GroundClearanceM - 0.01, FString::Printf(TEXT("câmera rasante acima do morro (%.2f m, folga %.1f)"), Pawn->GetClearanceM(), Config.GroundClearanceM));
+		++Phase;
+	}
+	if (At(14, 8.4))
+	{
 		Pawn->SetView(BridgeMid + (BridgeTo - BridgeFrom).GetSafeNormal() * 30.0, 10.0, 90.0);
 		Pawn->SetPitch(35.0);
 		++Phase;
 	}
-	if (At(12, 8.2)) { Photo(TEXT("margem")); ++Phase; }
-	if (At(13, 8.6)) { Quit(); ++Phase; }
+	if (At(15, 9.4)) { Photo(TEXT("margem")); ++Phase; }
+	if (At(16, 9.8)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::Console(const TCHAR* Command) const
@@ -1374,6 +1385,8 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 			// As avenidas são do último marco (M6): libera tudo antes.
 			CitySubsystem->GetSim().AddMoney(100000000);
 			CitySubsystem->GetSim().ReachPopulation(TNumericLimits<int32>::Max());
+			// A grade passa da divisa do terreno do meio (M8): todos os terrenos antes.
+			CitySubsystem->Enqueue(MakeUnique<FCmdGrantPlots>(INDEX_NONE));
 			for (int32 Axis = 0; Axis < 2; ++Axis)
 			{
 				for (int32 i = -10; i <= 10; ++i)

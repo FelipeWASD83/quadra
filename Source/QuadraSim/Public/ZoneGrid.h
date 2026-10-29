@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 
 class FTerrain;
+class FLandPlots;
 #include "AreaChangeLog.h"
 #include "RoadGraph.h"
 
@@ -98,7 +99,9 @@ public:
 	void ForceFullSync() { RoadVersionSeen = -1; }
 	/** O terreno da simulação: célula na água ou íngreme demais não nasce. */
 	void SetTerrain(const FTerrain* InTerrain) { Terrain = InTerrain; }
-	/** A célula cabe no relevo (seca e com inclinação até a máxima do zonas.json). */
+	/** Os terrenos da simulação (M8): célula fora do que é do jogador não nasce. */
+	void SetPlots(const FLandPlots* InPlots) { Plots = InPlots; }
+	/** A célula cabe no relevo (seca e com inclinação até a máxima do zonas.json) e num terreno do jogador. */
 	bool FitsTerrain(const FZoneCell& Cell, const FCityData& Data) const;
 
 	/** Os quatro cantos da célula, para desenhar e para conferir sobreposição. */
@@ -136,6 +139,7 @@ private:
 	TMap<FRoadEdgeId, TArray<int32>> ByEdge;
 	int64 RoadVersionSeen = -1;
 	const FTerrain* Terrain = nullptr;
+	const FLandPlots* Plots = nullptr;
 	/** Células por zona, mantidas a cada mudança (o painel do F3 lê todo quadro). */
 	TMap<int32, int32> ZoneCounts;
 	FAreaChangeLog Changes;

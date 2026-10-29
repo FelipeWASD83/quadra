@@ -38,10 +38,18 @@ struct FMonthReport
 	int64 ServiceUpkeep = 0;
 	/** Quanto de imposto o trânsito levou (viagem atrasada ou perdida); já está fora da receita. */
 	int64 TrafficLoss = 0;
+	/** Comércio (M8): a parte da cidade no que foi exportado. */
+	int64 ExportIncome = 0;
+	/** Quanto a indústria deixou de render por falta de insumo ou por insumo importado; já está fora da receita. */
+	int64 IndustryLoss = 0;
+	/** Unidades no mês: importadas, exportadas e paradas na rodovia. */
+	int64 ImportedUnits = 0;
+	int64 ExportedUnits = 0;
+	int64 StuckUnits = 0;
 
 	int64 Income() const
 	{
-		int64 Total = 0;
+		int64 Total = ExportIncome;
 		for (const int64 Value : TaxIncome)
 		{
 			Total += Value;
@@ -73,7 +81,7 @@ public:
 	 * Vaga cujo trabalhador não chega não rende; loja sem cliente rende menos ainda.
 	 */
 	static FMonthReport ComputeMonth(const FCityStats& Stats, const FRoadGraph& Roads, const FBuildingSet& Buildings, const FCityData& Data, const TArray<int32>& Taxes,
-		double CommuteEfficiency = 1.0, double ShoppingEfficiency = 1.0);
+		double CommuteEfficiency = 1.0, double ShoppingEfficiency = 1.0, const FTradeFigures* Trade = nullptr);
 
 	/**
 	 * O dia da cidade: gente se muda para os prédios com vaga, a demanda é
@@ -93,6 +101,9 @@ public:
 	void SetTax(int32 Zone, int32 Percent);
 	/** O tráfego avisa, uma vez por dia, quanto das viagens chega a tempo. */
 	void SetTrafficEfficiency(double Commute, double Shopping) { CommuteEfficiency = FMath::Clamp(Commute, 0.0, 1.0); ShoppingEfficiency = FMath::Clamp(Shopping, 0.0, 1.0); }
+	/** O comércio do dia (M8): entra no mês do jeito que o trânsito entra. */
+	void SetTrade(const FTradeFigures& Figures) { Trade = Figures; }
+	const FTradeFigures& GetTrade() const { return Trade; }
 	double GetCommuteEfficiency() const { return CommuteEfficiency; }
 	double GetShoppingEfficiency() const { return ShoppingEfficiency; }
 
@@ -106,8 +117,8 @@ public:
 	/** Depois de carregar um save: a contagem de meses no vermelho recomeça. */
 	void ResetAfterLoad(const FDateTime& Today);
 	void WriteState(FArchive& Ar) const;
-	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. */
-	void SerializeSave(FArchive& Ar);
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 3 (M8) com o comércio. */
+	void SerializeSave(FArchive& Ar, int32 Version = 3);
 
 private:
 	void CloseMonth(int64& Money, const FDateTime& Today, int32 BankruptMonths);
@@ -123,6 +134,7 @@ private:
 	bool bBankrupt = false;
 	double CommuteEfficiency = 1.0;
 	double ShoppingEfficiency = 1.0;
+	FTradeFigures Trade;
 	int32 CurrentMonth = 0;
 	int32 CurrentYear = 0;
 };

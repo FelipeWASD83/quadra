@@ -2,6 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "Terrain.h"
+#include "LandPlots.h"
+#include "Trade.h"
 
 struct FSpeedDef
 {
@@ -41,6 +43,10 @@ struct FRoadType
 	double UpkeepPerMMonth = 0.0;
 	/** Rampa máxima (subida por metro andado). */
 	double MaxGrade = 0.1;
+	/** Falso na rodovia de fora: o jogador não constrói nem demole (M8). */
+	bool bPlayerBuildable = true;
+	/** Falso na rodovia: não ganha faixa de zona dos lados. */
+	bool bZoneable = true;
 };
 
 /** Regras de colocação do estradas.json. */
@@ -141,6 +147,9 @@ struct FBuildingType
 	int32 Households = 0;
 	int32 Jobs = 0;
 	double UpkeepPerMonth = 0.0;
+	/** Extrativa (M8): o recurso que ela tira (EResource) e quanto por dia; INDEX_NONE na indústria comum. */
+	int32 Resource = INDEX_NONE;
+	double ProductionPerDay = 0.0;
 };
 
 /** Data/predios.json */
@@ -149,12 +158,17 @@ struct FBuildingsConfig
 	TArray<FBuildingType> Types;
 
 	/** O tipo de um nível na mesma zona e do mesmo tamanho (o prédio troca de tipo sem mudar de lugar). */
-	int32 FindLevelType(int32 Zone, int32 WidthCells, int32 DepthCells, int32 Level) const
+	int32 FindLevelType(int32 Zone, int32 WidthCells, int32 DepthCells, int32 Level, int32 Resource = INDEX_NONE) const
 	{
 		return Types.IndexOfByPredicate([=](const FBuildingType& Type)
 		{
-			return Type.Zone == Zone && Type.WidthCells == WidthCells && Type.DepthCells == DepthCells && Type.Level == Level;
+			return Type.Zone == Zone && Type.WidthCells == WidthCells && Type.DepthCells == DepthCells && Type.Level == Level && Type.Resource == Resource;
 		});
+	}
+	/** Há extrativa para o recurso? */
+	bool HasExtractor(int32 Resource) const
+	{
+		return Types.ContainsByPredicate([Resource](const FBuildingType& Type) { return Type.Resource == Resource; });
 	}
 };
 
@@ -248,6 +262,8 @@ struct FMilestone
 	/** Índices no estradas.json e na lista de prédios públicos. */
 	TArray<int32> RoadTypes;
 	TArray<int32> PublicTypes;
+	/** Quantos terrenos a cidade pode ter a partir deste marco (M8). */
+	int32 Plots = 1;
 };
 
 /** Data/progressao.json */
@@ -257,6 +273,8 @@ struct FProgressionConfig
 	/** Em que marco cada tipo de estrada e de prédio público é liberado. */
 	TArray<int32> RoadMilestone;
 	TArray<int32> PublicMilestone;
+
+	int32 PlotsAllowed(int32 Reached) const { return Milestones.IsValidIndex(Reached) ? Milestones[Reached].Plots : 1; }
 };
 
 /** Data/valor_terreno.json */
@@ -325,6 +343,8 @@ struct QUADRASIM_API FCityData
 	FProgressionConfig Progression;
 	FLandValueConfig LandValue;
 	FTerrainConfig Terrain;
+	FPlotsConfig Plots;
+	FTradeConfig Trade;
 
 	/** Carrega os JSON da simulação de uma pasta. Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors);

@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.0.0 (29/10/2026)
+
+**Novo**
+- O mapa agora é dividido em 25 terrenos. A cidade começa com o do meio e compra os vizinhos pela barra de baixo, em Terrenos. Cada compra fica mais cara, e o tamanho da cidade diz quantos terrenos ela pode ter.
+- Cada terreno tem um jeito: planície fértil, serra com minério, mata, bacia de petróleo ou misto, e um vilarejo plano no meio.
+- Indústria pintada em cima de recurso vira fazenda, madeireira, mina ou poço de petróleo. Minério e petróleo acabam; madeira volta devagar; a terra perde fertilidade com poluição.
+- Rodovia saindo da cidade até a borda do mapa. Por ela entra o que a indústria precisa e sai o que sobra, até a capacidade dela.
+- No orçamento: receita de exportação, o que se perdeu por falta de insumo, e quanto entrou, saiu e ficou parado na rodovia.
+- Mapa de terrenos no M: seus, os que dá para comprar agora e os outros.
+- Quatro marcos novos: cidade média, cidade grande, metrópole e capital.
+
+**Mudou**
+- Estrada e zona só dentro dos terrenos da cidade.
+- A indústria rende menos sem insumo; ligar a cidade na rodovia passa a importar.
+
 ## 2.0.0 (29/10/2026)
 
 **Novo**

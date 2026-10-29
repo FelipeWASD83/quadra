@@ -22,6 +22,10 @@
 		{ "id": "fabrica_pequena", "nome": "Fábrica pequena", "zona": "industrial", "nivel": 2, "largura_celulas": 2, "profundidade_celulas": 2, "altura_m": 11, "domicilios": 0, "vagas": 16, "manutencao_mes": 0 },
 		{ "id": "fabrica", "nome": "Fábrica", "zona": "industrial", "nivel": 2, "largura_celulas": 3, "profundidade_celulas": 4, "altura_m": 15, "domicilios": 0, "vagas": 40, "manutencao_mes": 0 },
 		{ "id": "industria", "nome": "Indústria", "zona": "industrial", "nivel": 3, "largura_celulas": 2, "profundidade_celulas": 2, "altura_m": 15, "domicilios": 0, "vagas": 24, "manutencao_mes": 0 },
-		{ "id": "complexo_industrial", "nome": "Complexo industrial", "zona": "industrial", "nivel": 3, "largura_celulas": 3, "profundidade_celulas": 4, "altura_m": 20, "domicilios": 0, "vagas": 70, "manutencao_mes": 0 }
+		{ "id": "complexo_industrial", "nome": "Complexo industrial", "zona": "industrial", "nivel": 3, "largura_celulas": 3, "profundidade_celulas": 4, "altura_m": 20, "domicilios": 0, "vagas": 70, "manutencao_mes": 0 },
+		{ "id": "fazenda", "nome": "Fazenda", "zona": "industrial", "nivel": 1, "largura_celulas": 3, "profundidade_celulas": 4, "altura_m": 5, "domicilios": 0, "vagas": 6, "manutencao_mes": 0, "recurso": "fertilidade", "producao_dia": 30 },
+		{ "id": "madeireira", "nome": "Madeireira", "zona": "industrial", "nivel": 1, "largura_celulas": 2, "profundidade_celulas": 3, "altura_m": 8, "domicilios": 0, "vagas": 10, "manutencao_mes": 0, "recurso": "madeira", "producao_dia": 35 },
+		{ "id": "mina", "nome": "Mina", "zona": "industrial", "nivel": 1, "largura_celulas": 2, "profundidade_celulas": 2, "altura_m": 12, "domicilios": 0, "vagas": 16, "manutencao_mes": 0, "recurso": "minerio", "producao_dia": 40 },
+		{ "id": "poco_petroleo", "nome": "Poço de petróleo", "zona": "industrial", "nivel": 1, "largura_celulas": 1, "profundidade_celulas": 2, "altura_m": 10, "domicilios": 0, "vagas": 4, "manutencao_mes": 0, "recurso": "petroleo", "producao_dia": 30 }
 	]
 }

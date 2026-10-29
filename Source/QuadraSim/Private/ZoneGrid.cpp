@@ -1,5 +1,6 @@
 #include "ZoneGrid.h"
 #include "Terrain.h"
+#include "LandPlots.h"
 #include "CityData.h"
 #include "RoadGeometry.h"
 #include "QuadraSimLog.h"
@@ -242,7 +243,9 @@ void FZoneGrid::BuildStrip(FRoadEdgeId EdgeId, const FRoadGraph& Roads, const FC
 	const double OffsetA = Offset(Edge.A);
 	const double OffsetB = Offset(Edge.B);
 	const double Available = Edge.Length - OffsetA - OffsetB;
-	const int32 Columns = FMath::FloorToInt32(Available / CellSizeM);
+	// Rodovia não tem lote dos lados.
+	const bool bZoneable = !Data.Roads.Types.IsValidIndex(Edge.Type) || Data.Roads.Types[Edge.Type].bZoneable;
+	const int32 Columns = bZoneable ? FMath::FloorToInt32(Available / CellSizeM) : 0;
 	if (Columns <= 0)
 	{
 		return;
@@ -302,6 +305,10 @@ void FZoneGrid::BuildStrip(FRoadEdgeId EdgeId, const FRoadGraph& Roads, const FC
 
 bool FZoneGrid::FitsTerrain(const FZoneCell& Cell, const FCityData& Data) const
 {
+	if (Plots && !Plots->AllOwned() && !Plots->IsOwnedAt(Cell.Center))
+	{
+		return false;
+	}
 	if (!Terrain || !Terrain->IsReady() || Terrain->IsFlat())
 	{
 		return true;

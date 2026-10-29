@@ -31,6 +31,14 @@
 			]
 		},
 		{
+			"id": "terrenos",
+			"nome": "Terrenos",
+			"icone": "terrenos",
+			"itens": [
+				{ "id": "comprar", "nome": "Comprar terreno", "ferramenta": "terreno", "tipo": "comprar", "icone": "comprar_terreno" }
+			]
+		},
+		{
 			"id": "servicos",
 			"nome": "Serviços",
 			"icone": "servicos",

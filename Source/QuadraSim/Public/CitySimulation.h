@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "CityData.h"
 #include "Terrain.h"
+#include "LandPlots.h"
+#include "Trade.h"
 #include "CityClock.h"
 #include "CityCommands.h"
 #include "RoadGraph.h"
@@ -36,7 +38,13 @@ struct FLoadedCity
 	FLandValueGrid LandValue;
 	/** Falso em save de antes do M7: o relevo sai da semente. */
 	bool bTerrain = false;
+	int32 TerrainVersion = 1;
 	FTerrain Terrain;
+	/** Falsos em save de antes do M8: todos os terrenos ficam do jogador e o comércio começa do zero. */
+	bool bPlots = false;
+	FLandPlots Plots;
+	bool bTrade = false;
+	FTrade Trade;
 	FProgression Progression;
 };
 
@@ -99,8 +107,14 @@ public:
 	FTrafficSystem& GetTrafficMutable() { return Traffic; }
 	const FLandValueGrid& GetLandValue() const { return LandValue; }
 	const FTerrain& GetTerrain() const { return Terrain; }
+	const FLandPlots& GetPlots() const { return Plots; }
+	const FTrade& GetTrade() const { return Trade; }
+	/** Quantos terrenos o marco atual deixa ter. */
+	int32 GetPlotsAllowed() const { return Data.Progression.PlotsAllowed(Progression.GetReached()); }
+	/** Compra (ou o console dá) um terreno: as faixas de zona crescem para dentro dele. Não confere nada: quem confere é o comando. */
+	void GrantPlot(int32 Plot);
 	/** Testes: troca o relevo de uma partida recém-começada (antes de qualquer estrada). */
-	void ReplaceTerrainForTests(FTerrain InTerrain) { Terrain = MoveTemp(InTerrain); Zones.SetTerrain(&Terrain); }
+	void ReplaceTerrainForTests(FTerrain InTerrain) { Terrain = MoveTemp(InTerrain); Zones.SetTerrain(&Terrain); Trade.Reset(Data, Terrain); Trade.SetSources(&Terrain, &LandValue); }
 	const FProgression& GetProgression() const { return Progression; }
 	/** quadra.Populacao: conta como se a cidade já tivesse chegado a Population habitantes. */
 	TArray<int32> ReachPopulation(int64 Population);
@@ -130,6 +144,10 @@ private:
 	/** Refaz as faixas de zona onde o grafo mudou e religa os prédios. */
 	void SyncZones();
 	void OnNewDay();
+	/** Aponta terreno, terrenos e comércio para quem lê deles (depois de partida nova e de carga). */
+	void LinkParts();
+	/** A rodovia de fora (M8): do terreno do meio até a borda do mapa, por onde o relevo deixar. */
+	void BuildConnection();
 
 	FCityData Data;
 	FCityClock Clock;
@@ -141,6 +159,8 @@ private:
 	FTrafficSystem Traffic;
 	FLandValueGrid LandValue;
 	FTerrain Terrain;
+	FLandPlots Plots;
+	FTrade Trade;
 	FProgression Progression;
 	int64 Money = 0;
 	FRandomStream Random;

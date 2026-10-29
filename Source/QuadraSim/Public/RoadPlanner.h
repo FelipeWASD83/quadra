@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 
 class FTerrain;
+class FLandPlots;
 #include "CityData.h"
 #include "RoadGraph.h"
 
@@ -78,7 +79,8 @@ public:
 	/** Encaixa um ponto: nó perto, depois trecho perto, depois a grade. */
 	static FRoadAnchor Snap(const FRoadGraph& Graph, const FCityData& Data, const FVector2D& Point);
 	/** Terrain nulo ou plano: estrada no plano, como antes do M7. */
-	static FRoadPlan Plan(const FRoadGraph& Graph, const FCityData& Data, const FRoadRequest& Request, const FTerrain* Terrain = nullptr);
+	/** Plots nulo ou com tudo seu: estrada em qualquer lugar do mapa. */
+	static FRoadPlan Plan(const FRoadGraph& Graph, const FCityData& Data, const FRoadRequest& Request, const FTerrain* Terrain = nullptr, const FLandPlots* Plots = nullptr);
 	/** Aplica um plano válido feito sobre o mesmo estado do grafo. */
 	static void Apply(FRoadGraph& Graph, const FRoadPlan& ToApply);
 	static int64 CostOf(const FRoadType& Type, double LengthM);

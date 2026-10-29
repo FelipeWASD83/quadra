@@ -23,9 +23,14 @@ namespace QuadraSave
 		constexpr uint32 TagLand = Tag('L', 'A', 'N', 'D');
 		constexpr uint32 TagProgress = Tag('P', 'R', 'O', 'G');
 		constexpr uint32 TagTerrain = Tag('T', 'E', 'R', 'R');
+		constexpr uint32 TagPlots = Tag('P', 'L', 'O', 'T');
+		constexpr uint32 TagTrade = Tag('T', 'R', 'A', 'D');
+		/** Relevo: 2 (M8) com as regiões dos terrenos. Prédios: 2 (M8) com os dias sem recurso. */
+		constexpr int32 TerrainVersion = 2;
+		constexpr int32 BuildingsVersion = 2;
 		constexpr int32 MaxVersionLength = 64;
-		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia. */
-		constexpr int32 EconomyVersion = 2;
+		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia; 3 (M8) com o comércio. */
+		constexpr int32 EconomyVersion = 3;
 
 		void WriteSection(FArchive& Ar, uint32 SectionTag, int32 Version, const TArray<uint8>& Payload)
 		{
@@ -63,7 +68,7 @@ namespace QuadraSave
 				W << Money;
 				if (MoneyVersion >= 2)
 				{
-					const_cast<FEconomy&>(Sim.GetEconomy()).SerializeSave(W);
+					const_cast<FEconomy&>(Sim.GetEconomy()).SerializeSave(W, MoneyVersion);
 				}
 			});
 			Section(Ar, TagRandom, 1, [&Sim](FArchive& W)
@@ -79,11 +84,13 @@ namespace QuadraSave
 			WriteBasics(Sim, Ar, EconomyVersion);
 			Section(Ar, TagRoads, 1, [&Sim](FArchive& W) { const_cast<FRoadGraph&>(Sim.GetRoads()).SerializeSave(W); });
 			Section(Ar, TagZones, 1, [&Sim](FArchive& W) { const_cast<FZoneGrid&>(Sim.GetZones()).SerializeSave(W); });
-			Section(Ar, TagBuildings, 1, [&Sim](FArchive& W) { const_cast<FBuildingSet&>(Sim.GetBuildings()).SerializeSave(W); });
+			Section(Ar, TagBuildings, BuildingsVersion, [&Sim](FArchive& W) { const_cast<FBuildingSet&>(Sim.GetBuildings()).SerializeSave(W, BuildingsVersion); });
 			Section(Ar, TagTraffic, 1, [&Sim](FArchive& W) { const_cast<FTrafficSystem&>(Sim.GetTraffic()).SerializeSave(W); });
 			Section(Ar, TagLand, 1, [&Sim](FArchive& W) { const_cast<FLandValueGrid&>(Sim.GetLandValue()).SerializeSave(W); });
 			Section(Ar, TagProgress, 1, [&Sim](FArchive& W) { const_cast<FProgression&>(Sim.GetProgression()).SerializeSave(W); });
-			Section(Ar, TagTerrain, 1, [&Sim](FArchive& W) { const_cast<FTerrain&>(Sim.GetTerrain()).SerializeSave(W); });
+			Section(Ar, TagTerrain, TerrainVersion, [&Sim](FArchive& W) { const_cast<FTerrain&>(Sim.GetTerrain()).SerializeSave(W, TerrainVersion); });
+			Section(Ar, TagPlots, 1, [&Sim](FArchive& W) { const_cast<FLandPlots&>(Sim.GetPlots()).SerializeSave(W); });
+			Section(Ar, TagTrade, 1, [&Sim](FArchive& W) { const_cast<FTrade&>(Sim.GetTrade()).SerializeSave(W); });
 		}
 
 		void WriteShortString(FArchive& Ar, const FString& Text)
@@ -183,7 +190,7 @@ namespace QuadraSave
 				// Versão 1 (até o M6) só tinha o dinheiro: impostos e contas começam do padrão.
 				if (Version >= 2)
 				{
-					City.Economy.SerializeSave(Ar);
+					City.Economy.SerializeSave(Ar, Version);
 					City.bEconomy = true;
 				}
 				Seen.bEconomy = true;
@@ -208,8 +215,8 @@ namespace QuadraSave
 			}
 			else if (SectionTag == TagBuildings)
 			{
-				if (!Expect(1, TEXT("prédios"))) { return false; }
-				City.Buildings.SerializeSave(Ar);
+				if (!Expect(BuildingsVersion, TEXT("prédios"))) { return false; }
+				City.Buildings.SerializeSave(Ar, Version);
 				++Seen.CitySections;
 			}
 			else if (SectionTag == TagTraffic)
@@ -229,9 +236,21 @@ namespace QuadraSave
 			}
 			else if (SectionTag == TagTerrain)
 			{
-				if (!Expect(1, TEXT("relevo"))) { return false; }
-				City.Terrain.SerializeSave(Ar);
+				if (!Expect(TerrainVersion, TEXT("relevo"))) { return false; }
+				City.Terrain.SerializeSave(Ar, Version);
 				City.bTerrain = !Ar.IsError();
+			}
+			else if (SectionTag == TagPlots)
+			{
+				if (!Expect(1, TEXT("terrenos"))) { return false; }
+				City.Plots.SerializeSave(Ar);
+				City.bPlots = !Ar.IsError();
+			}
+			else if (SectionTag == TagTrade)
+			{
+				if (!Expect(1, TEXT("comércio"))) { return false; }
+				City.Trade.SerializeSave(Ar);
+				City.bTrade = !Ar.IsError();
 			}
 			else
 			{

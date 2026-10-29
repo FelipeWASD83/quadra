@@ -1,0 +1,20 @@
+{
+	"ativo": false,
+	"rodovia": { "criar": false, "tipo": "rodovia", "fim_do_centro_m": 520, "capacidade_dia": 3000 },
+	"recursos": {
+		"fertilidade": { "preco": 1.0, "insumo": 0.25, "estoque_por_celula": 0, "renova_por_dia": 0 },
+		"madeira": { "preco": 1.2, "insumo": 0.25, "estoque_por_celula": 8000, "renova_por_dia": 0.004 },
+		"minerio": { "preco": 1.6, "insumo": 0.3, "estoque_por_celula": 20000, "renova_por_dia": 0 },
+		"petroleo": { "preco": 2.2, "insumo": 0.2, "estoque_por_celula": 30000, "renova_por_dia": 0 },
+		"agua_subterranea": { "preco": 0, "insumo": 0, "estoque_por_celula": 0, "renova_por_dia": 0 }
+	},
+	"industria": {
+		"recurso_minimo": 0.35,
+		"insumo_por_vaga_dia": 0.5,
+		"parte_da_cidade_na_exportacao": 0.3,
+		"perda_do_importado": 0.3,
+		"rende_sem_insumo": 0.4,
+		"poluicao_que_zera_fertilidade": 6,
+		"dias_esgotada_ate_abandonar": 30
+	}
+}

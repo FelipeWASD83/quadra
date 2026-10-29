@@ -1,5 +1,6 @@
 #include "CitySimulation.h"
 #include "CitySave.h"
+#include "RoadPlanner.h"
 #include "QuadraSimLog.h"
 #include "Dom/JsonObject.h"
 #include "Serialization/MemoryWriter.h"
@@ -21,12 +22,12 @@ void FCitySimulation::StartNewWithSeed(const FCityData& InData, int32 Seed)
 {
 	Data = InData;
 	Data.General.Seed = Seed;
-	Terrain.Generate(Data.Terrain, Data.General, Seed);
+	Plots.Reset(Data.Plots, Data.General, Seed);
+	Terrain.Generate(Data.Terrain, Data.General, Seed, Plots.MakeRegions(Data.Plots));
 	Clock.Configure(Data.General);
 	Clock.ResetProgress();
 	Roads.Reset(Data.Roads.Rules.IndexCellM, Data.Roads.Rules.CurveSampleM);
 	Zones.Reset(Data.General.CellSizeM);
-	Zones.SetTerrain(&Terrain);
 	Buildings.Reset();
 	Money = Data.General.StartMoney;
 	Random.Initialize(Data.General.Seed);
@@ -35,6 +36,12 @@ void FCitySimulation::StartNewWithSeed(const FCityData& InData, int32 Seed)
 	Traffic.Reset(Data.General.Seed);
 	LandValue.Reset(Data);
 	Progression.Reset();
+	Trade.Reset(Data, Terrain);
+	LinkParts();
+	if (Data.Trade.bCreateConnection)
+	{
+		BuildConnection();
+	}
 	Economy.Refresh(Buildings, Roads, Data);
 	Pending.Reset();
 	AppliedCount = 0;
@@ -78,6 +85,83 @@ int32 FCitySimulation::Advance(double RealSeconds)
 	return Steps;
 }
 
+void FCitySimulation::LinkParts()
+{
+	Zones.SetTerrain(&Terrain);
+	Zones.SetPlots(&Plots);
+	Trade.SetSources(&Terrain, &LandValue);
+	Buildings.SetTrade(&Trade);
+}
+
+void FCitySimulation::GrantPlot(int32 Plot)
+{
+	if (Plots.IsOwned(Plot))
+	{
+		return;
+	}
+	Plots.SetOwned(Plot, true);
+	// As faixas que pararam na divisa agora entram no terreno novo.
+	Zones.ForceFullSync();
+	SyncZones();
+	RefreshServices();
+	UE_LOG(LogCity, Log, TEXT("Terreno %d comprado: %d de %d"), Plot, Plots.NumOwned(), Plots.Num());
+}
+
+void FCitySimulation::BuildConnection()
+{
+	const int32 Type = Data.Roads.FindType(Data.Trade.ConnectionType);
+	if (Type == INDEX_NONE)
+	{
+		return;
+	}
+	const double Half = Data.General.MapSizeM() * 0.5 - Data.General.CellSizeM;
+	const double End = Data.Trade.ConnectionEndFromCenterM;
+	// Quatro direções e alguns desvios para os lados: a primeira que o relevo deixa (com ponte, se precisar).
+	const FVector2D Directions[4] = { FVector2D(1, 0), FVector2D(0, 1), FVector2D(-1, 0), FVector2D(0, -1) };
+	const double Offsets[] = { 0.0, 160.0, -160.0, 320.0, -320.0, 480.0, -480.0 };
+	for (const bool bWithTerrain : { true, false })
+	{
+		for (const double Offset : Offsets)
+		{
+			for (int32 d = 0; d < 4; ++d)
+			{
+				const FVector2D Dir = Directions[(d + Data.General.Seed) & 3];
+				const FVector2D Side(-Dir.Y, Dir.X);
+				const FVector2D Inner = Dir * End + Side * Offset;
+				const FVector2D Outer = Dir * Half + Side * Offset;
+				// Em pedaços que caibam no comprimento máximo de um trecho.
+				const int32 Pieces = FMath::Max(1, FMath::CeilToInt32(FVector2D::Distance(Inner, Outer) / (Data.Roads.Rules.MaxLengthM * 0.9)));
+				TArray<FRoadPlan> PlansToApply;
+				FRoadGraph Trial = Roads;
+				bool bOk = true;
+				for (int32 i = 0; i < Pieces && bOk; ++i)
+				{
+					FRoadRequest Request;
+					Request.Type = Type;
+					Request.From = FMath::Lerp(Inner, Outer, static_cast<double>(i) / Pieces);
+					Request.To = FMath::Lerp(Inner, Outer, static_cast<double>(i + 1) / Pieces);
+					const FRoadPlan Plan = FRoadPlanner::Plan(Trial, Data, Request, bWithTerrain ? &Terrain : nullptr);
+					bOk = Plan.bOk;
+					if (bOk)
+					{
+						FRoadPlanner::Apply(Trial, Plan);
+					}
+				}
+				if (bOk)
+				{
+					Roads = MoveTemp(Trial);
+					Trade.SetConnection(Outer, Inner);
+					SyncZones();
+					UE_LOG(LogCity, Log, TEXT("Rodovia de fora: de (%.0f, %.0f) até a borda em (%.0f, %.0f)%s"), Inner.X, Inner.Y, Outer.X, Outer.Y,
+						bWithTerrain ? TEXT("") : TEXT(", sem conferir o relevo (nenhum caminho passou)"));
+					return;
+				}
+			}
+		}
+	}
+	UE_LOG(LogCity, Warning, TEXT("Rodovia de fora: nenhum caminho deu certo"));
+}
+
 void FCitySimulation::Step()
 {
 	const bool bNewDay = Clock.CompleteStep();
@@ -98,6 +182,10 @@ void FCitySimulation::OnNewDay()
 	Services.DailyUpdate(Buildings, Zones, Data);
 	// Poluição, valor do terreno e níveis, com a cobertura de serviço do dia.
 	LandValue.DailyUpdate(Buildings, Data);
+	// Comércio do dia (M8): extrativas tiram do estoque, a indústria consome, a rodovia leva o resto.
+	const FCityStats& Stats = Economy.GetStats();
+	Trade.DailyUpdate(Buildings, Zones, Roads, Data, Stats.Jobs > 0 ? static_cast<double>(Stats.Employed) / Stats.Jobs : 0.0);
+	Economy.SetTrade(Trade.GetFigures());
 	const int32 BuildingsBefore = Buildings.Num();
 	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
 		[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); });
@@ -331,6 +419,27 @@ TSharedRef<FJsonObject> FCitySimulation::DumpState() const
 	LandState->SetObjectField(TEXT("predios_por_nivel"), LevelState);
 	State->SetObjectField(TEXT("terreno"), LandState);
 
+	TSharedRef<FJsonObject> PlotState = MakeShared<FJsonObject>();
+	PlotState->SetNumberField(TEXT("lado"), Plots.GetSide());
+	PlotState->SetNumberField(TEXT("comprados"), Plots.NumOwned());
+	PlotState->SetNumberField(TEXT("permitidos"), GetPlotsAllowed());
+	PlotState->SetNumberField(TEXT("preco_do_proximo"), static_cast<double>(Plots.NextPrice(Data.Plots)));
+	State->SetObjectField(TEXT("terrenos"), PlotState);
+
+	const FTradeFigures& F = Trade.GetFigures();
+	TSharedRef<FJsonObject> TradeState = MakeShared<FJsonObject>();
+	TradeState->SetBoolField(TEXT("rodovia"), Trade.HasConnection());
+	TradeState->SetBoolField(TEXT("ligada_na_industria"), F.bConnected);
+	TradeState->SetNumberField(TEXT("extrativas"), F.Extractors);
+	TradeState->SetNumberField(TEXT("esgotadas"), F.Depleted);
+	TradeState->SetNumberField(TEXT("produzido_dia"), FTradeFigures::Sum(F.Produced));
+	TradeState->SetNumberField(TEXT("insumo_dia"), FTradeFigures::Sum(F.Demand));
+	TradeState->SetNumberField(TEXT("importado_dia"), FTradeFigures::Sum(F.Imported));
+	TradeState->SetNumberField(TEXT("exportado_dia"), FTradeFigures::Sum(F.Exported));
+	TradeState->SetNumberField(TEXT("parado_dia"), FTradeFigures::Sum(F.Stuck));
+	TradeState->SetNumberField(TEXT("insumo_atendido"), F.Satisfaction);
+	State->SetObjectField(TEXT("comercio"), TradeState);
+
 	State->SetStringField(TEXT("hash"), FString::Printf(TEXT("%08x"), ComputeStateHash()));
 	return State;
 }
@@ -355,6 +464,8 @@ void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 	Out.Roads.Reset(Data.Roads.Rules.IndexCellM, Data.Roads.Rules.CurveSampleM);
 	Out.Zones.Reset(Data.General.CellSizeM);
 	Out.bTerrain = false;
+	Out.bPlots = false;
+	Out.bTrade = false;
 	Out.Buildings.Reset();
 	Out.Economy.Reset(Data, Clock.GetDate());
 	Out.Traffic.Reset(Data.General.Seed);
@@ -374,6 +485,19 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	Traffic = MoveTemp(City.Traffic);
 	LandValue = MoveTemp(City.LandValue);
 	Progression = MoveTemp(City.Progression);
+	if (City.bPlots)
+	{
+		Plots = MoveTemp(City.Plots);
+	}
+	else
+	{
+		// Save de antes do M8: a cidade já podia estar em qualquer lugar, então o mapa todo fica dela.
+		Plots.Reset(Data.Plots, Data.General, City.Seed);
+		for (int32 Plot = 0; Plot < Plots.Num(); ++Plot)
+		{
+			Plots.SetOwned(Plot, true);
+		}
+	}
 	if (City.bTerrain)
 	{
 		Terrain = MoveTemp(City.Terrain);
@@ -382,9 +506,17 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	else
 	{
 		// Save de antes do relevo: o mapa sai da semente do save.
-		Terrain.Generate(Data.Terrain, Data.General, City.Seed);
+		Terrain.Generate(Data.Terrain, Data.General, City.Seed, Plots.MakeRegions(Data.Plots));
 	}
-	Zones.SetTerrain(&Terrain);
+	if (City.bTrade)
+	{
+		Trade = MoveTemp(City.Trade);
+	}
+	else
+	{
+		Trade.Reset(Data, Terrain);
+	}
+	LinkParts();
 	if (City.bEconomy)
 	{
 		Economy = MoveTemp(City.Economy);

@@ -1,4 +1,5 @@
 #include "QuadraTools.h"
+#include "LandCommands.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraFormat.h"
 #include "QuadraSimLog.h"
@@ -876,6 +877,95 @@ namespace
 	};
 }
 
+namespace
+{
+	class FLandTool final : public FQuadraTool
+	{
+	public:
+		virtual EQuadraTool GetKind() const override { return EQuadraTool::Land; }
+		virtual FText GetName() const override { return LOCTEXT("Terrenos", "Terrenos"); }
+		virtual bool UsesCellCursor() const override { return false; }
+		virtual bool SelectType(const FString& Id, const FCitySimulation& Sim) override { return Id == TEXT("comprar"); }
+		virtual FString GetTypeId(const FCitySimulation& Sim) const override { return TEXT("comprar"); }
+
+		virtual FText GetStatus(const FQuadraCursor& Cursor) const override
+		{
+			if (Plot == INDEX_NONE)
+			{
+				return LOCTEXT("ApontaTerreno", "Terrenos: aponte para um terreno vizinho dos seus");
+			}
+			if (bOwned)
+			{
+				return FText::Format(LOCTEXT("TerrenoSeu", "{0}: já é seu"), Info);
+			}
+			return Check.bOk ? FText::Format(LOCTEXT("TerrenoComprar", "{0}: {1}, clique para comprar"), Info, Price)
+				: FText::Format(LOCTEXT("TerrenoNaoDa", "{0}: não dá, {1}"), Info, Check.Reason);
+		}
+
+		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			Shapes.Reset();
+			Plot = INDEX_NONE;
+			if (!City.IsReady() || !Cursor.bOnGround)
+			{
+				return;
+			}
+			const FCitySimulation& Sim = City.GetSim();
+			const FLandPlots& Plots = Sim.GetPlots();
+			Plot = Plots.PlotAt(Cursor.WorldM);
+			if (Plot == INDEX_NONE)
+			{
+				return;
+			}
+			bOwned = Plots.IsOwned(Plot);
+			Check = Sim.Preview(FCmdBuyPlot(Plot));
+			Price = MoneyText(City, Plots.NextPrice(Sim.GetData().Plots));
+			const FPlotsConfig& Config = Sim.GetData().Plots;
+			const int32 Profile = Plots.GetProfile(Plot);
+			const FText ProfileName = Config.Profiles.IsValidIndex(Profile)
+				? QuadraText::Name(TEXT("terrenos"), Config.Profiles[Profile].Id, Config.Profiles[Profile].Name) : FText::GetEmpty();
+			const FIntPoint Where = Plots.CoordOf(Plot);
+			Info = FText::Format(LOCTEXT("TerrenoInfo", "Terreno {0}-{1} ({2})"), Where.X + 1, Where.Y + 1, ProfileName);
+
+			// Contorno do terreno apontado, um pouco para dentro da divisa.
+			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+			const FBox2D Box = Plots.Bounds(Plot).ExpandBy(-4.0);
+			FQuadraPreviewShape Outline;
+			Outline.WidthM = 6.0;
+			Outline.Color = bOwned ? Visual.PreviewOk : (Check.bOk ? Visual.CursorColors[static_cast<int32>(EQuadraTool::Land)] : Visual.PreviewBad);
+			Outline.Points = { Box.Min, FVector2D(Box.Max.X, Box.Min.Y), Box.Max, FVector2D(Box.Min.X, Box.Max.Y), Box.Min };
+			Shapes.Add(MoveTemp(Outline));
+		}
+
+		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (Plot == INDEX_NONE || bOwned)
+			{
+				return;
+			}
+			if (!Check.bOk)
+			{
+				City.PlaySound(EQuadraSound::Refused);
+				return;
+			}
+			City.Enqueue(MakeUnique<FCmdBuyPlot>(Plot));
+		}
+
+		virtual void GetPreview(FQuadraToolPreview& Out) const override
+		{
+			Out.Shapes.Append(Shapes);
+		}
+
+	private:
+		int32 Plot = INDEX_NONE;
+		bool bOwned = false;
+		FCommandResult Check;
+		FText Info;
+		FText Price;
+		TArray<FQuadraPreviewShape> Shapes;
+	};
+}
+
 TUniquePtr<FQuadraTool> MakeQuadraTool(EQuadraTool Kind)
 {
 	switch (Kind)
@@ -888,6 +978,8 @@ TUniquePtr<FQuadraTool> MakeQuadraTool(EQuadraTool Kind)
 		return MakeUnique<FDemolishTool>();
 	case EQuadraTool::Service:
 		return MakeUnique<FServiceTool>();
+	case EQuadraTool::Land:
+		return MakeUnique<FLandTool>();
 	default:
 		return MakeUnique<FSelectTool>();
 	}

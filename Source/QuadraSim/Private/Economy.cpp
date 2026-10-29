@@ -102,8 +102,17 @@ void FEconomy::ComputeDemand(const FCityStats& S, const FCityData& Data, const T
 }
 
 FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads, const FBuildingSet& Buildings, const FCityData& Data, const TArray<int32>& InTaxes,
-	double CommuteEfficiency, double ShoppingEfficiency)
+	double CommuteEfficiency, double ShoppingEfficiency, const FTradeFigures* Trade)
 {
+	// O mês do comércio é o dia de hoje vezes 30, como o resto da projeção.
+	constexpr double DaysPerMonth = 30.0;
+	const FTradeConfig& T = Data.Trade;
+	const bool bTrade = T.bEnabled && Trade;
+	// Indústria comum: rende cheio com todo o insumo local; importado rende menos; sem insumo, o mínimo.
+	const double InputYield = bTrade
+		? T.NoInputYield + (1.0 - T.NoInputYield) * FMath::Clamp(Trade->Satisfaction - Trade->ImportShare * T.ImportPenalty, 0.0, 1.0)
+		: 1.0;
+	double IndustryLoss = 0.0;
 	const FEconomyConfig& E = Data.Economy;
 	FMonthReport Report;
 	Report.TaxIncome.Init(0, Data.Zones.Types.Num());
@@ -132,8 +141,10 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 		Income[Building.Zone] += OccupiedHouseholds * E.TaxableIncomePerHousehold * Tax;
 		const double JobIncome = Type.Jobs * FilledShare * E.TaxableIncomePerJob * Tax;
 		const double Reach = RoleOf(Data, Building.Zone) == EZoneRole::Commerce ? CommuteEfficiency * ShoppingEfficiency : CommuteEfficiency;
-		Income[Building.Zone] += JobIncome * Reach;
+		const double Input = RoleOf(Data, Building.Zone) == EZoneRole::Industry && Type.Resource == INDEX_NONE ? InputYield : 1.0;
+		Income[Building.Zone] += JobIncome * Reach * Input;
 		TrafficLoss += JobIncome * (1.0 - Reach);
+		IndustryLoss += JobIncome * Reach * (1.0 - Input);
 		BuildingUpkeep += Type.UpkeepPerMonth;
 	});
 	for (int32 Zone = 0; Zone < Income.Num(); ++Zone)
@@ -152,6 +163,14 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 	Report.BuildingUpkeep = FMath::RoundToInt64(BuildingUpkeep);
 	Report.ServiceUpkeep = FMath::RoundToInt64(ServiceUpkeep);
 	Report.TrafficLoss = FMath::RoundToInt64(TrafficLoss);
+	Report.IndustryLoss = FMath::RoundToInt64(IndustryLoss);
+	if (bTrade)
+	{
+		Report.ExportIncome = FMath::RoundToInt64(Trade->ExportIncomePerDay * DaysPerMonth);
+		Report.ImportedUnits = FMath::RoundToInt64(FTradeFigures::Sum(Trade->Imported) * DaysPerMonth);
+		Report.ExportedUnits = FMath::RoundToInt64(FTradeFigures::Sum(Trade->Exported) * DaysPerMonth);
+		Report.StuckUnits = FMath::RoundToInt64(FTradeFigures::Sum(Trade->Stuck) * DaysPerMonth);
+	}
 	return Report;
 }
 
@@ -159,7 +178,7 @@ void FEconomy::Refresh(const FBuildingSet& Buildings, const FRoadGraph& Roads, c
 {
 	Stats = ComputeStats(Buildings, Data);
 	ComputeDemand(Stats, Data, Taxes, Demand);
-	Projection = ComputeMonth(Stats, Roads, Buildings, Data, Taxes, CommuteEfficiency, ShoppingEfficiency);
+	Projection = ComputeMonth(Stats, Roads, Buildings, Data, Taxes, CommuteEfficiency, ShoppingEfficiency, &Trade);
 	Projection.Year = CurrentYear;
 	Projection.Month = CurrentMonth;
 }
@@ -283,14 +302,27 @@ void FEconomy::WriteState(FArchive& Ar) const
 	Ar << T << Red << bBroke << Month << Year << Carry;
 }
 
-static FArchive& operator<<(FArchive& Ar, FMonthReport& R)
+static void SerializeMonth(FArchive& Ar, FMonthReport& R, int32 Version)
 {
 	Ar << R.Year << R.Month << R.TaxIncome << R.RoadUpkeep << R.BuildingUpkeep << R.ServiceUpkeep << R.TrafficLoss;
-	return Ar;
+	if (Version >= 3)
+	{
+		Ar << R.ExportIncome << R.IndustryLoss << R.ImportedUnits << R.ExportedUnits << R.StuckUnits;
+	}
 }
 
-void FEconomy::SerializeSave(FArchive& Ar)
+void FEconomy::SerializeSave(FArchive& Ar, int32 Version)
 {
 	// Números da cidade e projeção do mês saem dos prédios: quem lê chama Refresh depois.
-	Ar << Taxes << Demand << GrowthCarry << LastMonth << MonthsInRed << bBankrupt << CommuteEfficiency << ShoppingEfficiency << CurrentMonth << CurrentYear;
+	Ar << Taxes << Demand << GrowthCarry;
+	SerializeMonth(Ar, LastMonth, Version);
+	Ar << MonthsInRed << bBankrupt << CommuteEfficiency << ShoppingEfficiency << CurrentMonth << CurrentYear;
+	if (Version >= 3)
+	{
+		Ar << Trade;
+	}
+	else if (Ar.IsLoading())
+	{
+		Trade = FTradeFigures();
+	}
 }

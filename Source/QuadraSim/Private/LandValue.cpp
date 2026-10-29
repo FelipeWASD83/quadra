@@ -210,7 +210,7 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 		}
 		const FBuildingType& Type = Data.Buildings.Types[Building.Type];
 		FChange Change{ Index, BuildingValue(Building, Data), 0, 0, INDEX_NONE };
-		const int32 Up = Data.Buildings.FindLevelType(Building.Zone, Type.WidthCells, Type.DepthCells, Type.Level + 1);
+		const int32 Up = Data.Buildings.FindLevelType(Building.Zone, Type.WidthCells, Type.DepthCells, Type.Level + 1, Type.Resource);
 		if (Up != INDEX_NONE && L.LevelMinimum.IsValidIndex(Type.Level) && Change.Value >= L.LevelMinimum[Type.Level] && Building.bPower && Building.bWater)
 		{
 			Change.DaysUp = Building.DaysToLevelUp + 1;
@@ -225,7 +225,7 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 		}
 		else if (Change.DaysDown >= L.DaysToLevelDown)
 		{
-			Change.NewType = Data.Buildings.FindLevelType(Building.Zone, Type.WidthCells, Type.DepthCells, Type.Level - 1);
+			Change.NewType = Data.Buildings.FindLevelType(Building.Zone, Type.WidthCells, Type.DepthCells, Type.Level - 1, Type.Resource);
 		}
 		Changes.Add(Change);
 	});

@@ -42,6 +42,18 @@
 			"custo_por_m": 20,
 			"manutencao_por_m_mes": 0.2,
 			"rampa_max": 0.07
+		},
+		{
+			"id": "rodovia",
+			"nome": "Rodovia",
+			"largura_m": 14,
+			"faixas_por_sentido": 2,
+			"velocidade_kmh": 90,
+			"custo_por_m": 0,
+			"manutencao_por_m_mes": 0,
+			"rampa_max": 0.07,
+			"do_jogador": false,
+			"zoneavel": false
 		}
 	],
 	"tipo_inicial": "rua"

@@ -1,0 +1,10 @@
+{
+	"lado": 1,
+	"preco_base": 1000,
+	"aumento_por_compra": 1.5,
+	"vilarejo": { "raio_m": 0, "relevo_fracao": 1.0 },
+	"perfil_do_meio": "unico",
+	"perfis": [
+		{ "id": "unico", "nome": "Único", "relevo": 1.0, "recursos": { "fertilidade": 1.0, "madeira": 1.0, "minerio": 1.0, "petroleo": 1.0, "agua_subterranea": 1.0 } }
+	]
+}

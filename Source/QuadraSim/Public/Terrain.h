@@ -70,6 +70,36 @@ struct FTerrainConfig
 };
 
 /**
+ * O mapa dividido em terrenos (M8): cada um com um perfil que multiplica o
+ * relevo e cada recurso, e um vilarejo plano no meio. Os valores mudam
+ * suavemente de um terreno para o outro (interpolação entre os centros).
+ */
+struct QUADRASIM_API FTerrainRegions
+{
+	int32 Side = 0;
+	double PlotSizeM = 0.0;
+	double VillageRadiusM = 0.0;
+	/** Quanto do relevo sobra no vilarejo (0 = plano). */
+	double VillageRelief = 1.0;
+	/** Por terreno, na ordem Y * Side + X. */
+	TArray<float> Relief;
+	/** Por terreno e recurso: [Plot * ResourceCount + Recurso]. */
+	TArray<float> ResourceScale;
+
+	bool IsSet() const { return Side > 0 && Relief.Num() == Side * Side; }
+	FVector2D PlotCenter(int32 X, int32 Y) const;
+	double ReliefAt(const FVector2D& PointM) const;
+	double ResourceScaleAt(int32 Resource, const FVector2D& PointM) const;
+	/** Dentro do vilarejo de algum terreno (o do meio do mapa não conta: lá é o planalto). */
+	bool InVillage(const FVector2D& PointM, FVector2D* OutCenter = nullptr) const;
+	friend FArchive& operator<<(FArchive& Ar, FTerrainRegions& R);
+
+private:
+	/** Valor interpolado entre os centros dos terrenos. */
+	double Blend(const FVector2D& PointM, TFunctionRef<double(int32 Plot)> Value) const;
+};
+
+/**
  * Relevo, água e aptidão do mapa. Mora na simulação porque estrada, zona,
  * prédio, rio e recurso dependem dele e o teste roda sem mundo. Grade de
  * alturas nos cantos das células (passo da grade de zonas, 8 m), água e
@@ -80,7 +110,8 @@ struct FTerrainConfig
 class QUADRASIM_API FTerrain
 {
 public:
-	void Generate(const FTerrainConfig& Config, const FGeneralConfig& General, int32 Seed);
+	void Generate(const FTerrainConfig& Config, const FGeneralConfig& General, int32 Seed, const FTerrainRegions& Regions = FTerrainRegions());
+	const FTerrainRegions& GetRegions() const { return Regions; }
 	/** Testes: relevo e água a partir de funções (metros, coordenadas do mundo, centro em 0). */
 	void BuildFromFunctions(const FGeneralConfig& General, TFunctionRef<double(const FVector2D&)> Height, TFunctionRef<double(const FVector2D&)> WaterLevel);
 
@@ -131,8 +162,8 @@ public:
 	uint32 Hash() const;
 	int32 CountWaterCells(EWaterKind Kind) const;
 
-	/** Grava ou lê a grade inteira (comprimida) e a semente das camadas. */
-	void SerializeSave(FArchive& Ar);
+	/** Grava ou lê a grade inteira (comprimida), a semente das camadas e, da versão 2 em diante, as regiões. */
+	void SerializeSave(FArchive& Ar, int32 Version = 2);
 	/** Depois de ler do save: recalcula umidade e recursos (dependem da semente e dos dados). */
 	void RebuildDerived(const FTerrainConfig& Config);
 
@@ -165,4 +196,7 @@ private:
 	double MinHeight = 0.0;
 	double MaxHeight = 0.0;
 	int64 Version = 0;
+	FTerrainRegions Regions;
+	/** Dentro do raio seco do centro ou de um vilarejo: sem rio nem lago. */
+	bool InDryZone(const FVector2D& PointM, double CenterRadiusM) const;
 };

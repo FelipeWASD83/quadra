@@ -44,7 +44,8 @@ void AQuadraMapRenderer::Tick(float DeltaSeconds)
 	const EQuadraMap Map = City->GetMapMode();
 	const bool bShow = Map != EQuadraMap::None && Map != EQuadraMap::Traffic;
 	const FLandValueGrid& Grid = City->GetSim().GetLandValue();
-	const int64 TerrainVersion = City->GetSim().GetTerrain().GetVersion();
+	// O mapa dos terrenos muda com a compra e com o marco (o que dá para comprar).
+	const int64 TerrainVersion = City->GetSim().GetTerrain().GetVersion() * 1000 + City->GetSim().GetPlots().GetVersion() * 16 + City->GetSim().GetPlotsAllowed();
 	if (bShow && (Map != SeenMap || Grid.GetVersion() != SeenVersion || TerrainVersion != SeenTerrainVersion || !Texture || Size != Grid.GetSize()))
 	{
 		Rebuild(*City, Map);
@@ -134,6 +135,21 @@ void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Ma
 			const float Share = Map == EQuadraMap::Power ? Grid.GetPowerShare(Cell) : Grid.GetWaterShare(Cell);
 			Color = Visual.UtilityRamp.Eval(FMath::Max(0.f, Share));
 			Color.A = Share < 0.f ? 0.f : 1.f;
+			break;
+		}
+		case EQuadraMap::Plots:
+		{
+			// Dono de cada pedaço de 64 m; a linha da divisa fica mais forte para os terrenos se lerem.
+			const FLandPlots& Plots = City.GetSim().GetPlots();
+			const double Half = Size * Grid.GetCellM() * 0.5;
+			const FVector2D Center(((Cell % Size) + 0.5) * Grid.GetCellM() - Half, ((Cell / Size) + 0.5) * Grid.GetCellM() - Half);
+			const int32 Plot = Plots.PlotAt(Center);
+			FText Unused;
+			Color = Plots.IsOwned(Plot) ? Visual.PlotOwned
+				: (Plots.CanBuy(Plot, City.GetSim().GetPlotsAllowed(), Unused) ? Visual.PlotBuyable : Visual.PlotOther);
+			const FBox2D Bounds = Plots.Bounds(FMath::Max(Plot, 0));
+			const double ToEdge = FMath::Min(FMath::Min(Center.X - Bounds.Min.X, Bounds.Max.X - Center.X), FMath::Min(Center.Y - Bounds.Min.Y, Bounds.Max.Y - Center.Y));
+			Color.A = ToEdge < Grid.GetCellM() ? 1.f : 0.55f;
 			break;
 		}
 		case EQuadraMap::Fertility:

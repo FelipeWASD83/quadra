@@ -8,7 +8,7 @@
 const TCHAR* QuadraMapId(EQuadraMap Map)
 {
 	static const TCHAR* Ids[QuadraMapCount] = { TEXT("nenhum"), TEXT("valor"), TEXT("poluicao"), TEXT("policia"), TEXT("bombeiro"),
-		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("fertilidade"), TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"),
+		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("terrenos"), TEXT("fertilidade"), TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"),
 		TEXT("agua_subterranea"), TEXT("trafego") };
 	return Ids[static_cast<int32>(Map)];
 }
@@ -25,6 +25,7 @@ FText QuadraMapName(EQuadraMap Map)
 	case EQuadraMap::Garbage: return LOCTEXT("MapaLixo", "Coleta de lixo");
 	case EQuadraMap::Power: return LOCTEXT("MapaEnergia", "Energia");
 	case EQuadraMap::Water: return LOCTEXT("MapaAgua", "Água");
+	case EQuadraMap::Plots: return LOCTEXT("MapaTerrenos", "Terrenos");
 	case EQuadraMap::Fertility: return LOCTEXT("MapaFertilidade", "Fertilidade");
 	case EQuadraMap::Wood: return LOCTEXT("MapaMadeira", "Madeira");
 	case EQuadraMap::Ore: return LOCTEXT("MapaMinerio", "Minério");
@@ -252,7 +253,7 @@ int32 QuadraFindTool(const FString& Id)
 
 const TCHAR* QuadraToolId(EQuadraTool Tool)
 {
-	static const TCHAR* Ids[QuadraToolCount] = { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico") };
+	static const TCHAR* Ids[QuadraToolCount] = { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("terreno") };
 	return Ids[static_cast<int32>(Tool)];
 }
 
@@ -547,9 +548,18 @@ namespace
 		if (R.Object(Root, TEXT(""), TEXT("mapas"), Maps))
 		{
 			const FString P = TEXT("mapas");
-			R.OnlyFields(Maps, P, { TEXT("forca"), TEXT("valor"), TEXT("poluicao"), TEXT("poluicao_maxima"), TEXT("cobertura"), TEXT("energia_agua"), TEXT("trafego"), TEXT("recursos") });
+			R.OnlyFields(Maps, P, { TEXT("forca"), TEXT("valor"), TEXT("poluicao"), TEXT("poluicao_maxima"), TEXT("cobertura"), TEXT("energia_agua"), TEXT("trafego"), TEXT("recursos"), TEXT("terrenos") });
 			R.Number(Maps, P, TEXT("forca"), 0.0, 1.0, C.MapStrength);
 			R.Number(Maps, P, TEXT("poluicao_maxima"), 0.01, 100000.0, C.PollutionScale);
+			TSharedPtr<FJsonObject> PlotColors;
+			if (R.Object(Maps, P, TEXT("terrenos"), PlotColors))
+			{
+				const FString TP = TEXT("mapas.terrenos");
+				R.OnlyFields(PlotColors, TP, { TEXT("seu"), TEXT("compravel"), TEXT("outro") });
+				R.Color(PlotColors, TP, TEXT("seu"), C.PlotOwned);
+				R.Color(PlotColors, TP, TEXT("compravel"), C.PlotBuyable);
+				R.Color(PlotColors, TP, TEXT("outro"), C.PlotOther);
+			}
 			TSharedPtr<FJsonObject> Resources;
 			if (R.Object(Maps, P, TEXT("recursos"), Resources))
 			{
@@ -583,7 +593,7 @@ namespace
 		TSharedPtr<FJsonObject> Cursor;
 		if (R.Object(Root, TEXT(""), TEXT("cursor"), Cursor))
 		{
-			R.OnlyFields(Cursor, TEXT("cursor"), { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("altura_m") });
+			R.OnlyFields(Cursor, TEXT("cursor"), { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("terreno"), TEXT("altura_m") });
 			for (int32 i = 0; i < QuadraToolCount; ++i)
 			{
 				R.Color(Cursor, TEXT("cursor"), QuadraToolId(static_cast<EQuadraTool>(i)), C.CursorColors[i]);
@@ -712,7 +722,7 @@ namespace
 						const int32 Found = QuadraFindTool(Tool);
 						if (Found == INDEX_NONE || Found == static_cast<int32>(EQuadraTool::Select) || Found == static_cast<int32>(EQuadraTool::Demolish))
 						{
-							R.Error(FDataReader::Join(ItemPath, TEXT("ferramenta")), FString::Printf(TEXT("\"%s\" não é ferramenta de construção (estrada, zona, servico)"), *Tool));
+							R.Error(FDataReader::Join(ItemPath, TEXT("ferramenta")), FString::Printf(TEXT("\"%s\" não é ferramenta de construção (estrada, zona, servico, terreno)"), *Tool));
 						}
 						else
 						{
