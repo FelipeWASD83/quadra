@@ -5,8 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-10-30 16:53\n"
-"PO-Revision-Date: 2026-10-30 16:53\n"
+"POT-Creation-Date: 2026-10-30 18:37\n"
+"PO-Revision-Date: 2026-10-30 18:37\n"
 "Language-Team: \n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1010,6 +1010,20 @@ msgctxt "Quadra.Formato,Dinheiro"
 msgid "{0} {1}"
 msgstr "{0} {1}"
 
+#. Key:	Velocidade
+#. SourceLocation:	Source/Quadra/QuadraFormat.cpp(48)
+#: Source/Quadra/QuadraFormat.cpp(48)
+msgctxt "Quadra.Formato,Velocidade"
+msgid "{0}x"
+msgstr "{0}x"
+
+#. Key:	VelocidadeReal
+#. SourceLocation:	Source/Quadra/QuadraFormat.cpp(53)
+#: Source/Quadra/QuadraFormat.cpp(53)
+msgctxt "Quadra.Formato,VelocidadeReal"
+msgid "{0} (real {1})"
+msgstr "{0} (effektiv {1})"
+
 #. Key:	PrecisaRTX
 #. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(112)
 #: Source/Quadra/QuadraGraphics.cpp(112)
@@ -1382,8 +1396,8 @@ msgid "Esta placa de vídeo não faz ray tracing."
 msgstr "Diese Grafikkarte unterstützt kein Raytracing."
 
 #. Key:	Caixa
-#. SourceLocation:	Source/Quadra/QuadraTestRunner.cpp(534)
-#: Source/Quadra/QuadraTestRunner.cpp(534)
+#. SourceLocation:	Source/Quadra/QuadraTestRunner.cpp(723)
+#: Source/Quadra/QuadraTestRunner.cpp(723)
 msgctxt "Quadra.Hud,Caixa"
 msgid "Caixa"
 msgstr "Kasse"
@@ -1787,803 +1801,789 @@ msgctxt "Quadra.Configuracoes,VolumeInterface"
 msgid "Interface"
 msgstr "Oberfläche"
 
-#. Key:	BotaoMapasSo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(106)
-#: Source/Quadra/SQuadraHud.cpp(106)
-msgctxt "Quadra.Hud,BotaoMapasSo"
-msgid "Mapas"
-msgstr "Karten"
-
-#. Key:	Pausa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1086)
-#: Source/Quadra/SQuadraHud.cpp(1086)
-msgctxt "Quadra.Hud,Pausa"
-msgid "pausa"
-msgstr "Pause"
-
-#. Key:	Velocidade
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1086)
-#: Source/Quadra/SQuadraHud.cpp(1086)
-msgctxt "Quadra.Hud,Velocidade"
-msgid "{0}x"
-msgstr "{0}x"
-
-#. Key:	LegendaMapa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1140)
-#: Source/Quadra/SQuadraHud.cpp(1140)
-msgctxt "Quadra.Hud,LegendaMapa"
-msgid "Legenda do mapa"
-msgstr "Kartenlegende"
-
-#. Key:	Demanda
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(116)
-#: Source/Quadra/SQuadraHud.cpp(116)
-msgctxt "Quadra.Hud,Demanda"
-msgid "Demanda"
-msgstr "Nachfrage"
-
-#. Key:	MapasNoChao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1194)
-#: Source/Quadra/SQuadraHud.cpp(1194)
-msgctxt "Quadra.Hud,MapasNoChao"
-msgid "Mapa no chão"
-msgstr "Karte am Boden"
-
-#. Key:	Faliu
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1212)
-#: Source/Quadra/SQuadraHud.cpp(1212)
-msgctxt "Quadra.Hud,Faliu"
-msgid "A cidade faliu: {0} meses seguidos no vermelho. O tempo parou; carregue um save pelo menu (Esc)."
-msgstr "Die Stadt ist bankrott: {0} Monate in Folge im Minus. Die Zeit steht still; lade einen Spielstand über das Menü (Esc)."
-
-#. Key:	Populacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1233)
-#: Source/Quadra/SQuadraHud.cpp(1233)
-msgctxt "Quadra.Hud,Populacao"
-msgid "População {0} · empregos {1} de {2}"
-msgstr "Einwohner {0} · Jobs {1} von {2}"
-
-#. Key:	TodosMarcos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1250)
-#: Source/Quadra/SQuadraHud.cpp(1250)
-msgctxt "Quadra.Hud,TodosMarcos"
-msgid "{0} · todos os marcos alcançados"
-msgstr "{0} · alle Meilensteine erreicht"
-
-#. Key:	ProximoMarco
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1252)
-#: Source/Quadra/SQuadraHud.cpp(1252)
-msgctxt "Quadra.Hud,ProximoMarco"
-msgid "{0} · próximo: {1} com {2} habitantes (libera {3})"
-msgstr "{0} · nächster: {1} ab {2} Einwohnern (schaltet {3} frei)"
-
-#. Key:	FelicidadeAprovacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1263)
-#: Source/Quadra/SQuadraHud.cpp(1263)
-msgctxt "Quadra.Hud,FelicidadeAprovacao"
-msgid "Felicidade {0} · Aprovação {1}"
-msgstr "Zufriedenheit {0} · Zustimmung {1}"
-
-#. Key:	SemConexaoGente
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1281)
-#: Source/Quadra/SQuadraHud.cpp(1281)
-msgctxt "Quadra.Hud,SemConexaoGente"
-msgid "Ninguém chega: ligue as casas na rodovia de fora ou construa uma conexão externa."
-msgstr "Niemand kommt: verbinde die Häuser mit der Fernstraße oder baue eine Außenverbindung."
-
-#. Key:	MigracaoLivre
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1285)
-#: Source/Quadra/SQuadraHud.cpp(1285)
-msgctxt "Quadra.Hud,MigracaoLivre"
-msgid "Hoje chegaram {0} e saíram {1}."
-msgstr "Heute kamen {0} und gingen {1}."
-
-#. Key:	Migracao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1287)
-#: Source/Quadra/SQuadraHud.cpp(1287)
-msgctxt "Quadra.Hud,Migracao"
-msgid "Hoje chegaram {0} e saíram {1}; as conexões levam até {2} por dia."
-msgstr "Heute kamen {0} und gingen {1}; die Verbindungen schaffen bis zu {2} pro Tag."
-
-#. Key:	AvisoGreveAmanha
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1303)
-#: Source/Quadra/SQuadraHud.cpp(1303)
-msgctxt "Quadra.Hud,AvisoGreveAmanha"
-msgid "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta amanhã."
-msgstr "Generalstreik: Handel und Industrie bringen weniger. Im heutigen Tempo Aufstand morgen."
-
-#. Key:	AvisoGreve
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1304)
-#: Source/Quadra/SQuadraHud.cpp(1304)
-msgctxt "Quadra.Hud,AvisoGreve"
-msgid "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta em uns {0} dias."
-msgstr "Generalstreik: Handel und Industrie bringen weniger. Im heutigen Tempo Aufstand in etwa {0} Tagen."
-
-#. Key:	AvisoGreveParada
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1305)
-#: Source/Quadra/SQuadraHud.cpp(1305)
-msgctxt "Quadra.Hud,AvisoGreveParada"
-msgid "Greve geral: comércio e indústria rendem menos. A agitação parou de subir."
-msgstr "Generalstreik: Handel und Industrie bringen weniger. Die Unruhe steigt nicht mehr."
-
-#. Key:	AvisoProtestoAmanha
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1309)
-#: Source/Quadra/SQuadraHud.cpp(1309)
-msgctxt "Quadra.Hud,AvisoProtestoAmanha"
-msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve amanhã."
-msgstr "Proteste: Der Handel bringt weniger. Im heutigen Tempo Streik morgen."
-
-#. Key:	AvisoProtesto
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1310)
-#: Source/Quadra/SQuadraHud.cpp(1310)
-msgctxt "Quadra.Hud,AvisoProtesto"
-msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve em uns {0} dias."
-msgstr "Proteste: Der Handel bringt weniger. Im heutigen Tempo Streik in etwa {0} Tagen."
-
-#. Key:	AvisoProtestoParado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1311)
-#: Source/Quadra/SQuadraHud.cpp(1311)
-msgctxt "Quadra.Hud,AvisoProtestoParado"
-msgid "Protestos: o comércio rende menos. A agitação parou de subir."
-msgstr "Proteste: Der Handel bringt weniger. Die Unruhe steigt nicht mehr."
-
-#. Key:	AvisoGolpe
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1315)
-#: Source/Quadra/SQuadraHud.cpp(1315)
-msgctxt "Quadra.Hud,AvisoGolpe"
-msgid "O exército está insatisfeito com o pagamento: risco de golpe."
-msgstr "Die Armee ist mit dem Sold unzufrieden: Putschgefahr."
-
-#. Key:	DoisAvisos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1316)
-#: Source/Quadra/SQuadraHud.cpp(1316)
-msgctxt "Quadra.Hud,DoisAvisos"
-msgid "{0}\n{1}"
-msgstr "{0}\n{1}"
-
-#. Key:	NovoMarco
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1337)
-#: Source/Quadra/SQuadraHud.cpp(1337)
-msgctxt "Quadra.Hud,NovoMarco"
-msgid "{0}! Liberou {1}."
-msgstr "{0}! {1} freigeschaltet."
-
-#. Key:	MarcoAlcancado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1340)
-#: Source/Quadra/SQuadraHud.cpp(1340)
-msgctxt "Quadra.Hud,MarcoAlcancado"
-msgid "Marco alcançado"
-msgstr "Meilenstein erreicht"
-
-#. Key:	AjudaValor
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1368)
-#: Source/Quadra/SQuadraHud.cpp(1368)
-msgctxt "Quadra.Hud,AjudaValor"
-msgid "Vermelho barato, verde caro. Sobe com serviço, cai com poluição."
-msgstr "Rot billig, grün teuer. Steigt mit Diensten, sinkt mit Verschmutzung."
-
-#. Key:	AjudaPoluicao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1369)
-#: Source/Quadra/SQuadraHud.cpp(1369)
-msgctxt "Quadra.Hud,AjudaPoluicao"
-msgid "A indústria polui; a poluição espalha e some aos poucos."
-msgstr "Industrie verschmutzt; die Verschmutzung breitet sich aus und verschwindet langsam."
-
-#. Key:	AjudaCobertura
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1373)
-#: Source/Quadra/SQuadraHud.cpp(1373)
-msgctxt "Quadra.Hud,AjudaCobertura"
-msgid "Azul: aonde o serviço chega."
-msgstr "Blau: wohin der Dienst reicht."
-
-#. Key:	AjudaRede
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1375)
-#: Source/Quadra/SQuadraHud.cpp(1375)
-msgctxt "Quadra.Hud,AjudaRede"
-msgid "Verde: prédios atendidos. Vermelho: sem."
-msgstr "Grün: versorgte Gebäude. Rot: unversorgt."
-
-#. Key:	AjudaFelicidade
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1376)
-#: Source/Quadra/SQuadraHud.cpp(1376)
-msgctxt "Quadra.Hud,AjudaFelicidade"
-msgid "Felicidade de quem mora: vermelho triste, verde feliz. Serviço, emprego e ar limpo sobem; imposto e poluição descem."
-msgstr "Zufriedenheit der Bewohner: rot unglücklich, grün glücklich. Dienste, Arbeit und saubere Luft heben sie; Steuern und Verschmutzung senken sie."
-
-#. Key:	AjudaAprovacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1377)
-#: Source/Quadra/SQuadraHud.cpp(1377)
-msgctxt "Quadra.Hud,AjudaAprovacao"
-msgid "Aprovação do governo por bairro: segue a da cidade, mais alta onde o povo é mais feliz."
-msgstr "Zustimmung zur Regierung nach Viertel: folgt der Stadt, höher, wo die Leute zufriedener sind."
-
-#. Key:	AjudaTerrenos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1378)
-#: Source/Quadra/SQuadraHud.cpp(1378)
-msgctxt "Quadra.Hud,AjudaTerrenos"
-msgid "Verde: seus. Amarelo: dá para comprar agora. Cinza: ainda não."
-msgstr "Grün: deins. Gelb: jetzt kaufbar. Grau: noch nicht."
-
-#. Key:	AjudaRecurso
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1383)
-#: Source/Quadra/SQuadraHud.cpp(1383)
-msgctxt "Quadra.Hud,AjudaRecurso"
-msgid "Cor forte: o solo tem muito. Sem cor: quase nada."
-msgstr "Kräftige Farbe: viel im Boden. Keine Farbe: fast nichts."
-
-#. Key:	AjudaTransito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1384)
-#: Source/Quadra/SQuadraHud.cpp(1384)
-msgctxt "Quadra.Hud,AjudaTransito"
-msgid "Ruas pela ocupação: verde livre, vermelho cheia."
-msgstr "Straßen nach Auslastung: grün frei, rot voll."
-
-#. Key:	MapaNome
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1387)
-#: Source/Quadra/SQuadraHud.cpp(1387)
-msgctxt "Quadra.Hud,MapaNome"
-msgid "{0}\n{1}"
-msgstr "{0}\n{1}"
-
-#. Key:	ErroDados
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1494)
-#: Source/Quadra/SQuadraHud.cpp(1494)
-msgctxt "Quadra.Hud,ErroDados"
-msgid "Os dados do jogo têm erro; corrija em Data/ e rode quadra.RecarregarDados no console.{0}"
-msgstr "Die Spieldaten sind fehlerhaft; korrigiere sie in Data/ und führe quadra.RecarregarDados in der Konsole aus.{0}"
-
-#. Key:	Graficos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(173)
-#: Source/Quadra/SQuadraHud.cpp(173)
-msgctxt "Quadra.Hud,Graficos"
-msgid "Gráficos"
-msgstr "Grafik"
-
-#. Key:	Fechar
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(176)
-#: Source/Quadra/SQuadraHud.cpp(176)
-msgctxt "Quadra.Hud,Fechar"
-msgid "Fechar"
-msgstr "Schließen"
-
-#. Key:	Data
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(258)
-#: Source/Quadra/SQuadraHud.cpp(258)
-msgctxt "Quadra.Hud,Data"
-msgid "Data"
-msgstr "Datum"
-
-#. Key:	BotaoInfo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(272)
-#: Source/Quadra/SQuadraHud.cpp(272)
-msgctxt "Quadra.Hud,BotaoInfo"
-msgid "Info"
-msgstr "Info"
-
-#. Key:	BotaoFoto
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(280)
-#: Source/Quadra/SQuadraHud.cpp(280)
-msgctxt "Quadra.Hud,BotaoFoto"
-msgid "Foto"
-msgstr "Foto"
-
-#. Key:	BotaoGraficosSo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(287)
-#: Source/Quadra/SQuadraHud.cpp(287)
-msgctxt "Quadra.Hud,BotaoGraficosSo"
-msgid "Gráficos"
-msgstr "Grafik"
-
-#. Key:	BotaoMenuSo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(294)
-#: Source/Quadra/SQuadraHud.cpp(294)
-msgctxt "Quadra.Hud,BotaoMenuSo"
-msgid "Menu"
-msgstr "Menü"
-
-#. Key:	LiberaCom
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(393)
-#: Source/Quadra/SQuadraHud.cpp(393)
-msgctxt "Quadra.Hud,LiberaCom"
-msgid "{0}, {1} hab."
-msgstr "{0}, {1} Einw."
-
-#. Key:	CustoPorMetro
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(407)
-#: Source/Quadra/SQuadraHud.cpp(407)
-msgctxt "Quadra.Hud,CustoPorMetro"
-msgid "{0}/m"
-msgstr "{0}/m"
-
-#. Key:	AbaImpostos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(533)
-#: Source/Quadra/SQuadraHud.cpp(533)
-msgctxt "Quadra.Hud,AbaImpostos"
-msgid "Impostos"
-msgstr "Steuern"
-
-#. Key:	AbaPoliticas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(533)
-#: Source/Quadra/SQuadraHud.cpp(533)
-msgctxt "Quadra.Hud,AbaPoliticas"
-msgid "Políticas"
-msgstr "Richtlinien"
-
-#. Key:	AbaResumo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(533)
-#: Source/Quadra/SQuadraHud.cpp(533)
-msgctxt "Quadra.Hud,AbaResumo"
-msgid "Resumo"
-msgstr "Übersicht"
-
-#. Key:	ProjecaoMes
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(552)
-#: Source/Quadra/SQuadraHud.cpp(552)
-msgctxt "Quadra.Hud,ProjecaoMes"
-msgid "Projeção do mês"
-msgstr "Monatsprognose"
-
-#. Key:	Orcamento
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(553)
-#: Source/Quadra/SQuadraHud.cpp(553)
-msgctxt "Quadra.Hud,Orcamento"
-msgid "Orçamento"
-msgstr "Haushalt"
-
-#. Key:	ReceitaImpostos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(599)
-#: Source/Quadra/SQuadraHud.cpp(599)
-msgctxt "Quadra.Hud,ReceitaImpostos"
-msgid "Receita de impostos"
-msgstr "Steuereinnahmen"
-
-#. Key:	ManutencaoEstradas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(600)
-#: Source/Quadra/SQuadraHud.cpp(600)
-msgctxt "Quadra.Hud,ManutencaoEstradas"
-msgid "Manutenção das estradas"
-msgstr "Straßenunterhalt"
-
-#. Key:	ManutencaoPredios
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(601)
-#: Source/Quadra/SQuadraHud.cpp(601)
-msgctxt "Quadra.Hud,ManutencaoPredios"
-msgid "Manutenção dos prédios"
-msgstr "Gebäudeunterhalt"
-
-#. Key:	ManutencaoServicos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(602)
-#: Source/Quadra/SQuadraHud.cpp(602)
-msgctxt "Quadra.Hud,ManutencaoServicos"
-msgid "Manutenção dos serviços"
-msgstr "Unterhalt der Dienste"
-
-#. Key:	Exportacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(603)
-#: Source/Quadra/SQuadraHud.cpp(603)
-msgctxt "Quadra.Hud,Exportacao"
-msgid "Exportação"
-msgstr "Export"
-
-#. Key:	PerdidoTransito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(604)
-#: Source/Quadra/SQuadraHud.cpp(604)
-msgctxt "Quadra.Hud,PerdidoTransito"
-msgid "Perdido no trânsito"
-msgstr "Durch Verkehr verloren"
-
-#. Key:	PerdidoInsumo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(605)
-#: Source/Quadra/SQuadraHud.cpp(605)
-msgctxt "Quadra.Hud,PerdidoInsumo"
-msgid "Perdido por falta de insumo"
-msgstr "Verlust durch fehlende Rohstoffe"
-
-#. Key:	SaldoMes
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(607)
-#: Source/Quadra/SQuadraHud.cpp(607)
-msgctxt "Quadra.Hud,SaldoMes"
-msgid "Saldo do mês"
-msgstr "Monatssaldo"
-
-#. Key:	ATempo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(619)
-#: Source/Quadra/SQuadraHud.cpp(619)
-msgctxt "Quadra.Hud,ATempo"
-msgid "{0} chegam ao trabalho a tempo."
-msgstr "{0} kommen pünktlich zur Arbeit."
-
-#. Key:	Rodovia
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(624)
-#: Source/Quadra/SQuadraHud.cpp(624)
-msgctxt "Quadra.Hud,Rodovia"
-msgid "{0}\nRodovia no mês: entram {1}, saem {2}, ficam parados {3}."
-msgstr "{0}\nFernstraße im Monat: {1} rein, {2} raus, {3} stehen fest."
-
-#. Key:	SemRodovia
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(626)
-#: Source/Quadra/SQuadraHud.cpp(626)
-msgctxt "Quadra.Hud,SemRodovia"
-msgid "{0}\nA indústria não está ligada na rodovia de fora: sem insumo de fora e sem venda."
-msgstr "{0}\nDie Industrie ist nicht an die Fernstraße angeschlossen: keine Rohstoffe von außen, kein Verkauf."
-
-#. Key:	MesPassado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(632)
-#: Source/Quadra/SQuadraHud.cpp(632)
-msgctxt "Quadra.Hud,MesPassado"
-msgid "{0}\nMês passado ({1}): {2}"
-msgstr "{0}\nLetzter Monat ({1}): {2}"
-
-#. Key:	NoVermelho
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(637)
-#: Source/Quadra/SQuadraHud.cpp(637)
-msgctxt "Quadra.Hud,NoVermelho"
-msgid "{0}\nNo vermelho há {1} mês(es); com {2} a cidade quebra."
-msgstr "{0}\nSeit {1} Monat(en) im Minus; bei {2} ist die Stadt bankrott."
-
-#. Key:	ImpostoPorZona
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(653)
-#: Source/Quadra/SQuadraHud.cpp(653)
-msgctxt "Quadra.Hud,ImpostoPorZona"
-msgid "Imposto por zona. Mais imposto rende mais e derruba a demanda."
-msgstr "Steuer pro Zone. Mehr Steuern bringen mehr ein und senken die Nachfrage."
-
-#. Key:	RendeNoMes
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(676)
-#: Source/Quadra/SQuadraHud.cpp(676)
-msgctxt "Quadra.Hud,RendeNoMes"
-msgid "rende {0} no mês"
-msgstr "bringt {0} im Monat"
-
-#. Key:	Porcento
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(687)
-#: Source/Quadra/SQuadraHud.cpp(687)
-msgctxt "Quadra.Hud,Porcento"
-msgid "{0}%"
-msgstr "{0}%"
-
-#. Key:	ImpostoExtra
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(698)
-#: Source/Quadra/SQuadraHud.cpp(698)
-msgctxt "Quadra.Hud,ImpostoExtra"
-msgid "Faixa de renda soma pontos ao imposto residencial pelo nível da casa. Tarifa e exportação valem para o que passa pela rodovia."
-msgstr "Die Einkommensstufe addiert Punkte zur Wohnsteuer nach Gebäudestufe. Zoll und Exportsteuer gelten für alles über die Fernstraße."
-
-#. Key:	FaixaBaixa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(702)
-#: Source/Quadra/SQuadraHud.cpp(702)
-msgctxt "Quadra.Hud,FaixaBaixa"
-msgid "Renda baixa (nível 1)"
-msgstr "Niedriges Einkommen (Stufe 1)"
-
-#. Key:	FaixaMedia
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(703)
-#: Source/Quadra/SQuadraHud.cpp(703)
-msgctxt "Quadra.Hud,FaixaMedia"
-msgid "Renda média (nível 2)"
-msgstr "Mittleres Einkommen (Stufe 2)"
-
-#. Key:	FaixaAlta
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(704)
-#: Source/Quadra/SQuadraHud.cpp(704)
-msgctxt "Quadra.Hud,FaixaAlta"
-msgid "Renda alta (nível 3)"
-msgstr "Hohes Einkommen (Stufe 3)"
-
-#. Key:	TarifaImportacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(705)
-#: Source/Quadra/SQuadraHud.cpp(705)
-msgctxt "Quadra.Hud,TarifaImportacao"
-msgid "Tarifa de importação"
-msgstr "Importzoll"
-
-#. Key:	ImpostoExportacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(706)
-#: Source/Quadra/SQuadraHud.cpp(706)
-msgctxt "Quadra.Hud,ImpostoExportacao"
-msgid "Imposto de exportação"
-msgstr "Exportsteuer"
-
-#. Key:	Pontos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(722)
-#: Source/Quadra/SQuadraHud.cpp(722)
-msgctxt "Quadra.Hud,Pontos"
-msgid "{0} pontos"
-msgstr "{0} Punkte"
-
-#. Key:	SituacaoPolitica
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(755)
-#: Source/Quadra/SQuadraHud.cpp(755)
-msgctxt "Quadra.Hud,SituacaoPolitica"
-msgid "Felicidade {0}. Aprovação {1}, indo para {2}. Agitação {3}. Exército com {4} do que a cidade pede; risco de golpe {5}."
-msgstr "Zufriedenheit {0}. Zustimmung {1}, auf dem Weg zu {2}. Unruhe {3}. Armee bei {4} des Bedarfs; Putschgefahr {5}."
-
-#. Key:	Governo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(772)
-#: Source/Quadra/SQuadraHud.cpp(772)
-msgctxt "Quadra.Hud,Governo"
-msgid "Governo"
-msgstr "Regierung"
-
-#. Key:	TrocaGoverno
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(776)
-#: Source/Quadra/SQuadraHud.cpp(776)
-msgctxt "Quadra.Hud,TrocaGoverno"
-msgid "Trocar custa {0} e derruba {1} da aprovação. A república aguenta mais antes da revolta; a ditadura reprime com o exército, mas o exército mal pago dá golpe."
-msgstr "Ein Wechsel kostet {0} und senkt die Zustimmung um {1}. Die Republik hält länger bis zum Aufstand; die Diktatur unterdrückt mit der Armee, aber eine schlecht bezahlte Armee putscht."
-
-#. Key:	Exercito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(784)
-#: Source/Quadra/SQuadraHud.cpp(784)
-msgctxt "Quadra.Hud,Exercito"
-msgid "Exército"
-msgstr "Armee"
-
-#. Key:	ExercitoValor
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(794)
-#: Source/Quadra/SQuadraHud.cpp(794)
-msgctxt "Quadra.Hud,ExercitoValor"
-msgid "nível {0}, {1}/mês"
-msgstr "Stufe {0}, {1}/Monat"
-
-#. Key:	Politicas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(808)
-#: Source/Quadra/SQuadraHud.cpp(808)
-msgctxt "Quadra.Hud,Politicas"
-msgid "Políticas"
-msgstr "Maßnahmen"
-
-#. Key:	PoliticaDetalhe
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(817)
-#: Source/Quadra/SQuadraHud.cpp(817)
-msgctxt "Quadra.Hud,PoliticaDetalhe"
-msgid "{0}/mês · {1}"
-msgstr "{0}/Monat · {1}"
-
-#. Key:	Desligada
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(831)
-#: Source/Quadra/SQuadraHud.cpp(831)
-msgctxt "Quadra.Hud,Desligada"
-msgid "Desligada"
-msgstr "Aus"
-
-#. Key:	Ligada
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(831)
-#: Source/Quadra/SQuadraHud.cpp(831)
-msgctxt "Quadra.Hud,Ligada"
-msgid "Ligada"
-msgstr "An"
-
 #. Key:	Km
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(953)
-#: Source/Quadra/SQuadraHud.cpp(953)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1040)
+#: Source/Quadra/SQuadraHud.cpp(1040)
 msgctxt "Quadra.Hud,Km"
 msgid "{0} km"
 msgstr "{0} km"
 
 #. Key:	M
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(953)
-#: Source/Quadra/SQuadraHud.cpp(953)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1040)
+#: Source/Quadra/SQuadraHud.cpp(1040)
 msgctxt "Quadra.Hud,M"
 msgid "{0} m"
 msgstr "{0} m"
 
 #. Key:	Escala
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(966)
-#: Source/Quadra/SQuadraHud.cpp(966)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1053)
+#: Source/Quadra/SQuadraHud.cpp(1053)
 msgctxt "Quadra.Hud,Escala"
 msgid "Escala"
 msgstr "Maßstab"
 
 #. Key:	BotaoOrcamentoSo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(98)
-#: Source/Quadra/SQuadraHud.cpp(98)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(106)
+#: Source/Quadra/SQuadraHud.cpp(106)
 msgctxt "Quadra.Hud,BotaoOrcamentoSo"
 msgid "Orçamento"
 msgstr "Haushalt"
 
+#. Key:	BotaoMapasSo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(114)
+#: Source/Quadra/SQuadraHud.cpp(114)
+msgctxt "Quadra.Hud,BotaoMapasSo"
+msgid "Mapas"
+msgstr "Karten"
+
+#. Key:	Pausa
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1171)
+#: Source/Quadra/SQuadraHud.cpp(1171)
+msgctxt "Quadra.Hud,Pausa"
+msgid "pausa"
+msgstr "Pause"
+
+#. Key:	LegendaMapa
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1230)
+#: Source/Quadra/SQuadraHud.cpp(1230)
+msgctxt "Quadra.Hud,LegendaMapa"
+msgid "Legenda do mapa"
+msgstr "Kartenlegende"
+
+#. Key:	Demanda
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(124)
+#: Source/Quadra/SQuadraHud.cpp(124)
+msgctxt "Quadra.Hud,Demanda"
+msgid "Demanda"
+msgstr "Nachfrage"
+
+#. Key:	MapasNoChao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1284)
+#: Source/Quadra/SQuadraHud.cpp(1284)
+msgctxt "Quadra.Hud,MapasNoChao"
+msgid "Mapa no chão"
+msgstr "Karte am Boden"
+
+#. Key:	Faliu
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1302)
+#: Source/Quadra/SQuadraHud.cpp(1302)
+msgctxt "Quadra.Hud,Faliu"
+msgid "A cidade faliu: {0} meses seguidos no vermelho. O tempo parou; carregue um save pelo menu (Esc)."
+msgstr "Die Stadt ist bankrott: {0} Monate in Folge im Minus. Die Zeit steht still; lade einen Spielstand über das Menü (Esc)."
+
+#. Key:	Populacao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1323)
+#: Source/Quadra/SQuadraHud.cpp(1323)
+msgctxt "Quadra.Hud,Populacao"
+msgid "População {0} · empregos {1} de {2}"
+msgstr "Einwohner {0} · Jobs {1} von {2}"
+
+#. Key:	TodosMarcos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1340)
+#: Source/Quadra/SQuadraHud.cpp(1340)
+msgctxt "Quadra.Hud,TodosMarcos"
+msgid "{0} · todos os marcos alcançados"
+msgstr "{0} · alle Meilensteine erreicht"
+
+#. Key:	ProximoMarco
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1342)
+#: Source/Quadra/SQuadraHud.cpp(1342)
+msgctxt "Quadra.Hud,ProximoMarco"
+msgid "{0} · próximo: {1} com {2} habitantes (libera {3})"
+msgstr "{0} · nächster: {1} ab {2} Einwohnern (schaltet {3} frei)"
+
+#. Key:	FelicidadeAprovacao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1353)
+#: Source/Quadra/SQuadraHud.cpp(1353)
+msgctxt "Quadra.Hud,FelicidadeAprovacao"
+msgid "Felicidade {0} · Aprovação {1}"
+msgstr "Zufriedenheit {0} · Zustimmung {1}"
+
+#. Key:	SemConexaoGente
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1371)
+#: Source/Quadra/SQuadraHud.cpp(1371)
+msgctxt "Quadra.Hud,SemConexaoGente"
+msgid "Ninguém chega: ligue as casas na rodovia de fora ou construa uma conexão externa."
+msgstr "Niemand kommt: verbinde die Häuser mit der Fernstraße oder baue eine Außenverbindung."
+
+#. Key:	MigracaoLivre
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1375)
+#: Source/Quadra/SQuadraHud.cpp(1375)
+msgctxt "Quadra.Hud,MigracaoLivre"
+msgid "Hoje chegaram {0} e saíram {1}."
+msgstr "Heute kamen {0} und gingen {1}."
+
+#. Key:	Migracao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1377)
+#: Source/Quadra/SQuadraHud.cpp(1377)
+msgctxt "Quadra.Hud,Migracao"
+msgid "Hoje chegaram {0} e saíram {1}; as conexões levam até {2} por dia."
+msgstr "Heute kamen {0} und gingen {1}; die Verbindungen schaffen bis zu {2} pro Tag."
+
+#. Key:	AvisoGreveAmanha
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1393)
+#: Source/Quadra/SQuadraHud.cpp(1393)
+msgctxt "Quadra.Hud,AvisoGreveAmanha"
+msgid "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta amanhã."
+msgstr "Generalstreik: Handel und Industrie bringen weniger. Im heutigen Tempo Aufstand morgen."
+
+#. Key:	AvisoGreve
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1394)
+#: Source/Quadra/SQuadraHud.cpp(1394)
+msgctxt "Quadra.Hud,AvisoGreve"
+msgid "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta em uns {0} dias."
+msgstr "Generalstreik: Handel und Industrie bringen weniger. Im heutigen Tempo Aufstand in etwa {0} Tagen."
+
+#. Key:	AvisoGreveParada
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1395)
+#: Source/Quadra/SQuadraHud.cpp(1395)
+msgctxt "Quadra.Hud,AvisoGreveParada"
+msgid "Greve geral: comércio e indústria rendem menos. A agitação parou de subir."
+msgstr "Generalstreik: Handel und Industrie bringen weniger. Die Unruhe steigt nicht mehr."
+
+#. Key:	AvisoProtestoAmanha
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1399)
+#: Source/Quadra/SQuadraHud.cpp(1399)
+msgctxt "Quadra.Hud,AvisoProtestoAmanha"
+msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve amanhã."
+msgstr "Proteste: Der Handel bringt weniger. Im heutigen Tempo Streik morgen."
+
+#. Key:	AvisoProtesto
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1400)
+#: Source/Quadra/SQuadraHud.cpp(1400)
+msgctxt "Quadra.Hud,AvisoProtesto"
+msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve em uns {0} dias."
+msgstr "Proteste: Der Handel bringt weniger. Im heutigen Tempo Streik in etwa {0} Tagen."
+
+#. Key:	AvisoProtestoParado
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1401)
+#: Source/Quadra/SQuadraHud.cpp(1401)
+msgctxt "Quadra.Hud,AvisoProtestoParado"
+msgid "Protestos: o comércio rende menos. A agitação parou de subir."
+msgstr "Proteste: Der Handel bringt weniger. Die Unruhe steigt nicht mehr."
+
+#. Key:	AvisoGolpe
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1405)
+#: Source/Quadra/SQuadraHud.cpp(1405)
+msgctxt "Quadra.Hud,AvisoGolpe"
+msgid "O exército está insatisfeito com o pagamento: risco de golpe."
+msgstr "Die Armee ist mit dem Sold unzufrieden: Putschgefahr."
+
+#. Key:	DoisAvisos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1406)
+#: Source/Quadra/SQuadraHud.cpp(1406)
+msgctxt "Quadra.Hud,DoisAvisos"
+msgid "{0}\n{1}"
+msgstr "{0}\n{1}"
+
+#. Key:	NovoMarco
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1427)
+#: Source/Quadra/SQuadraHud.cpp(1427)
+msgctxt "Quadra.Hud,NovoMarco"
+msgid "{0}! Liberou {1}."
+msgstr "{0}! {1} freigeschaltet."
+
+#. Key:	MarcoAlcancado
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1430)
+#: Source/Quadra/SQuadraHud.cpp(1430)
+msgctxt "Quadra.Hud,MarcoAlcancado"
+msgid "Marco alcançado"
+msgstr "Meilenstein erreicht"
+
+#. Key:	AjudaValor
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1458)
+#: Source/Quadra/SQuadraHud.cpp(1458)
+msgctxt "Quadra.Hud,AjudaValor"
+msgid "Vermelho barato, verde caro. Sobe com serviço, cai com poluição."
+msgstr "Rot billig, grün teuer. Steigt mit Diensten, sinkt mit Verschmutzung."
+
+#. Key:	AjudaPoluicao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1459)
+#: Source/Quadra/SQuadraHud.cpp(1459)
+msgctxt "Quadra.Hud,AjudaPoluicao"
+msgid "A indústria polui; a poluição espalha e some aos poucos."
+msgstr "Industrie verschmutzt; die Verschmutzung breitet sich aus und verschwindet langsam."
+
+#. Key:	AjudaCobertura
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1463)
+#: Source/Quadra/SQuadraHud.cpp(1463)
+msgctxt "Quadra.Hud,AjudaCobertura"
+msgid "Azul: aonde o serviço chega."
+msgstr "Blau: wohin der Dienst reicht."
+
+#. Key:	AjudaRede
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1465)
+#: Source/Quadra/SQuadraHud.cpp(1465)
+msgctxt "Quadra.Hud,AjudaRede"
+msgid "Verde: prédios atendidos. Vermelho: sem."
+msgstr "Grün: versorgte Gebäude. Rot: unversorgt."
+
+#. Key:	AjudaFelicidade
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1466)
+#: Source/Quadra/SQuadraHud.cpp(1466)
+msgctxt "Quadra.Hud,AjudaFelicidade"
+msgid "Felicidade de quem mora: vermelho triste, verde feliz. Serviço, emprego e ar limpo sobem; imposto e poluição descem."
+msgstr "Zufriedenheit der Bewohner: rot unglücklich, grün glücklich. Dienste, Arbeit und saubere Luft heben sie; Steuern und Verschmutzung senken sie."
+
+#. Key:	AjudaAprovacao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1467)
+#: Source/Quadra/SQuadraHud.cpp(1467)
+msgctxt "Quadra.Hud,AjudaAprovacao"
+msgid "Aprovação do governo por bairro: segue a da cidade, mais alta onde o povo é mais feliz."
+msgstr "Zustimmung zur Regierung nach Viertel: folgt der Stadt, höher, wo die Leute zufriedener sind."
+
+#. Key:	AjudaTerrenos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1468)
+#: Source/Quadra/SQuadraHud.cpp(1468)
+msgctxt "Quadra.Hud,AjudaTerrenos"
+msgid "Verde: seus. Amarelo: dá para comprar agora. Cinza: ainda não."
+msgstr "Grün: deins. Gelb: jetzt kaufbar. Grau: noch nicht."
+
+#. Key:	AjudaRecurso
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1473)
+#: Source/Quadra/SQuadraHud.cpp(1473)
+msgctxt "Quadra.Hud,AjudaRecurso"
+msgid "Cor forte: o solo tem muito. Sem cor: quase nada."
+msgstr "Kräftige Farbe: viel im Boden. Keine Farbe: fast nichts."
+
+#. Key:	AjudaTransito
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1474)
+#: Source/Quadra/SQuadraHud.cpp(1474)
+msgctxt "Quadra.Hud,AjudaTransito"
+msgid "Ruas pela ocupação: verde livre, vermelho cheia."
+msgstr "Straßen nach Auslastung: grün frei, rot voll."
+
+#. Key:	MapaNome
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1477)
+#: Source/Quadra/SQuadraHud.cpp(1477)
+msgctxt "Quadra.Hud,MapaNome"
+msgid "{0}\n{1}"
+msgstr "{0}\n{1}"
+
+#. Key:	ErroDados
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1584)
+#: Source/Quadra/SQuadraHud.cpp(1584)
+msgctxt "Quadra.Hud,ErroDados"
+msgid "Os dados do jogo têm erro; corrija em Data/ e rode quadra.RecarregarDados no console.{0}"
+msgstr "Die Spieldaten sind fehlerhaft; korrigiere sie in Data/ und führe quadra.RecarregarDados in der Konsole aus.{0}"
+
+#. Key:	Graficos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(181)
+#: Source/Quadra/SQuadraHud.cpp(181)
+msgctxt "Quadra.Hud,Graficos"
+msgid "Gráficos"
+msgstr "Grafik"
+
+#. Key:	Fechar
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(184)
+#: Source/Quadra/SQuadraHud.cpp(184)
+msgctxt "Quadra.Hud,Fechar"
+msgid "Fechar"
+msgstr "Schließen"
+
+#. Key:	Data
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(266)
+#: Source/Quadra/SQuadraHud.cpp(266)
+msgctxt "Quadra.Hud,Data"
+msgid "Data"
+msgstr "Datum"
+
+#. Key:	BotaoInfo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(280)
+#: Source/Quadra/SQuadraHud.cpp(280)
+msgctxt "Quadra.Hud,BotaoInfo"
+msgid "Info"
+msgstr "Info"
+
+#. Key:	BotaoFoto
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(288)
+#: Source/Quadra/SQuadraHud.cpp(288)
+msgctxt "Quadra.Hud,BotaoFoto"
+msgid "Foto"
+msgstr "Foto"
+
+#. Key:	BotaoGraficosSo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(295)
+#: Source/Quadra/SQuadraHud.cpp(295)
+msgctxt "Quadra.Hud,BotaoGraficosSo"
+msgid "Gráficos"
+msgstr "Grafik"
+
+#. Key:	BotaoMenuSo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(302)
+#: Source/Quadra/SQuadraHud.cpp(302)
+msgctxt "Quadra.Hud,BotaoMenuSo"
+msgid "Menu"
+msgstr "Menü"
+
+#. Key:	LiberaCom
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(401)
+#: Source/Quadra/SQuadraHud.cpp(401)
+msgctxt "Quadra.Hud,LiberaCom"
+msgid "{0}, {1} hab."
+msgstr "{0}, {1} Einw."
+
+#. Key:	CustoPorMetro
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(415)
+#: Source/Quadra/SQuadraHud.cpp(415)
+msgctxt "Quadra.Hud,CustoPorMetro"
+msgid "{0}/m"
+msgstr "{0}/m"
+
+#. Key:	AbaImpostos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(555)
+#: Source/Quadra/SQuadraHud.cpp(555)
+msgctxt "Quadra.Hud,AbaImpostos"
+msgid "Impostos"
+msgstr "Steuern"
+
+#. Key:	AbaPoliticas
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(555)
+#: Source/Quadra/SQuadraHud.cpp(555)
+msgctxt "Quadra.Hud,AbaPoliticas"
+msgid "Políticas"
+msgstr "Richtlinien"
+
+#. Key:	AbaResumo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(555)
+#: Source/Quadra/SQuadraHud.cpp(555)
+msgctxt "Quadra.Hud,AbaResumo"
+msgid "Resumo"
+msgstr "Übersicht"
+
+#. Key:	ProjecaoMes
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(574)
+#: Source/Quadra/SQuadraHud.cpp(574)
+msgctxt "Quadra.Hud,ProjecaoMes"
+msgid "Projeção do mês"
+msgstr "Monatsprognose"
+
+#. Key:	Orcamento
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(575)
+#: Source/Quadra/SQuadraHud.cpp(575)
+msgctxt "Quadra.Hud,Orcamento"
+msgid "Orçamento"
+msgstr "Haushalt"
+
+#. Key:	ReceitaImpostos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(621)
+#: Source/Quadra/SQuadraHud.cpp(621)
+msgctxt "Quadra.Hud,ReceitaImpostos"
+msgid "Receita de impostos"
+msgstr "Steuereinnahmen"
+
+#. Key:	ManutencaoEstradas
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(622)
+#: Source/Quadra/SQuadraHud.cpp(622)
+msgctxt "Quadra.Hud,ManutencaoEstradas"
+msgid "Manutenção das estradas"
+msgstr "Straßenunterhalt"
+
+#. Key:	ManutencaoPredios
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(623)
+#: Source/Quadra/SQuadraHud.cpp(623)
+msgctxt "Quadra.Hud,ManutencaoPredios"
+msgid "Manutenção dos prédios"
+msgstr "Gebäudeunterhalt"
+
+#. Key:	ManutencaoServicos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(624)
+#: Source/Quadra/SQuadraHud.cpp(624)
+msgctxt "Quadra.Hud,ManutencaoServicos"
+msgid "Manutenção dos serviços"
+msgstr "Unterhalt der Dienste"
+
+#. Key:	Exportacao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(625)
+#: Source/Quadra/SQuadraHud.cpp(625)
+msgctxt "Quadra.Hud,Exportacao"
+msgid "Exportação"
+msgstr "Export"
+
+#. Key:	PerdidoTransito
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(626)
+#: Source/Quadra/SQuadraHud.cpp(626)
+msgctxt "Quadra.Hud,PerdidoTransito"
+msgid "Perdido no trânsito"
+msgstr "Durch Verkehr verloren"
+
+#. Key:	PerdidoInsumo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(627)
+#: Source/Quadra/SQuadraHud.cpp(627)
+msgctxt "Quadra.Hud,PerdidoInsumo"
+msgid "Perdido por falta de insumo"
+msgstr "Verlust durch fehlende Rohstoffe"
+
+#. Key:	SaldoMes
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(629)
+#: Source/Quadra/SQuadraHud.cpp(629)
+msgctxt "Quadra.Hud,SaldoMes"
+msgid "Saldo do mês"
+msgstr "Monatssaldo"
+
+#. Key:	ATempo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(641)
+#: Source/Quadra/SQuadraHud.cpp(641)
+msgctxt "Quadra.Hud,ATempo"
+msgid "{0} chegam ao trabalho a tempo."
+msgstr "{0} kommen pünktlich zur Arbeit."
+
+#. Key:	Rodovia
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(646)
+#: Source/Quadra/SQuadraHud.cpp(646)
+msgctxt "Quadra.Hud,Rodovia"
+msgid "{0}\nRodovia no mês: entram {1}, saem {2}, ficam parados {3}."
+msgstr "{0}\nFernstraße im Monat: {1} rein, {2} raus, {3} stehen fest."
+
+#. Key:	SemRodovia
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(648)
+#: Source/Quadra/SQuadraHud.cpp(648)
+msgctxt "Quadra.Hud,SemRodovia"
+msgid "{0}\nA indústria não está ligada na rodovia de fora: sem insumo de fora e sem venda."
+msgstr "{0}\nDie Industrie ist nicht an die Fernstraße angeschlossen: keine Rohstoffe von außen, kein Verkauf."
+
+#. Key:	MesPassado
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(654)
+#: Source/Quadra/SQuadraHud.cpp(654)
+msgctxt "Quadra.Hud,MesPassado"
+msgid "{0}\nMês passado ({1}): {2}"
+msgstr "{0}\nLetzter Monat ({1}): {2}"
+
+#. Key:	NoVermelho
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(659)
+#: Source/Quadra/SQuadraHud.cpp(659)
+msgctxt "Quadra.Hud,NoVermelho"
+msgid "{0}\nNo vermelho há {1} mês(es); com {2} a cidade quebra."
+msgstr "{0}\nSeit {1} Monat(en) im Minus; bei {2} ist die Stadt bankrott."
+
+#. Key:	ImpostoPorZona
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(675)
+#: Source/Quadra/SQuadraHud.cpp(675)
+msgctxt "Quadra.Hud,ImpostoPorZona"
+msgid "Imposto por zona. Mais imposto rende mais e derruba a demanda."
+msgstr "Steuer pro Zone. Mehr Steuern bringen mehr ein und senken die Nachfrage."
+
+#. Key:	RendeNoMes
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(698)
+#: Source/Quadra/SQuadraHud.cpp(698)
+msgctxt "Quadra.Hud,RendeNoMes"
+msgid "rende {0} no mês"
+msgstr "bringt {0} im Monat"
+
+#. Key:	Porcento
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(709)
+#: Source/Quadra/SQuadraHud.cpp(709)
+msgctxt "Quadra.Hud,Porcento"
+msgid "{0}%"
+msgstr "{0}%"
+
+#. Key:	ImpostoExtra
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(720)
+#: Source/Quadra/SQuadraHud.cpp(720)
+msgctxt "Quadra.Hud,ImpostoExtra"
+msgid "Faixa de renda soma pontos ao imposto residencial pelo nível da casa. Tarifa e exportação valem para o que passa pela rodovia."
+msgstr "Die Einkommensstufe addiert Punkte zur Wohnsteuer nach Gebäudestufe. Zoll und Exportsteuer gelten für alles über die Fernstraße."
+
+#. Key:	FaixaBaixa
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(724)
+#: Source/Quadra/SQuadraHud.cpp(724)
+msgctxt "Quadra.Hud,FaixaBaixa"
+msgid "Renda baixa (nível 1)"
+msgstr "Niedriges Einkommen (Stufe 1)"
+
+#. Key:	FaixaMedia
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(725)
+#: Source/Quadra/SQuadraHud.cpp(725)
+msgctxt "Quadra.Hud,FaixaMedia"
+msgid "Renda média (nível 2)"
+msgstr "Mittleres Einkommen (Stufe 2)"
+
+#. Key:	FaixaAlta
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(726)
+#: Source/Quadra/SQuadraHud.cpp(726)
+msgctxt "Quadra.Hud,FaixaAlta"
+msgid "Renda alta (nível 3)"
+msgstr "Hohes Einkommen (Stufe 3)"
+
+#. Key:	TarifaImportacao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(727)
+#: Source/Quadra/SQuadraHud.cpp(727)
+msgctxt "Quadra.Hud,TarifaImportacao"
+msgid "Tarifa de importação"
+msgstr "Importzoll"
+
+#. Key:	ImpostoExportacao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(728)
+#: Source/Quadra/SQuadraHud.cpp(728)
+msgctxt "Quadra.Hud,ImpostoExportacao"
+msgid "Imposto de exportação"
+msgstr "Exportsteuer"
+
+#. Key:	Pontos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(744)
+#: Source/Quadra/SQuadraHud.cpp(744)
+msgctxt "Quadra.Hud,Pontos"
+msgid "{0} pontos"
+msgstr "{0} Punkte"
+
+#. Key:	SituacaoPolitica
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(777)
+#: Source/Quadra/SQuadraHud.cpp(777)
+msgctxt "Quadra.Hud,SituacaoPolitica"
+msgid "Felicidade {0}. Aprovação {1}, indo para {2}. Agitação {3}. Exército com {4} do que a cidade pede; risco de golpe {5}."
+msgstr "Zufriedenheit {0}. Zustimmung {1}, auf dem Weg zu {2}. Unruhe {3}. Armee bei {4} des Bedarfs; Putschgefahr {5}."
+
+#. Key:	Governo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(794)
+#: Source/Quadra/SQuadraHud.cpp(794)
+msgctxt "Quadra.Hud,Governo"
+msgid "Governo"
+msgstr "Regierung"
+
+#. Key:	TrocaGoverno
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(798)
+#: Source/Quadra/SQuadraHud.cpp(798)
+msgctxt "Quadra.Hud,TrocaGoverno"
+msgid "Trocar custa {0} e derruba {1} da aprovação. A república aguenta mais antes da revolta; a ditadura reprime com o exército, mas o exército mal pago dá golpe."
+msgstr "Ein Wechsel kostet {0} und senkt die Zustimmung um {1}. Die Republik hält länger bis zum Aufstand; die Diktatur unterdrückt mit der Armee, aber eine schlecht bezahlte Armee putscht."
+
+#. Key:	Exercito
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(806)
+#: Source/Quadra/SQuadraHud.cpp(806)
+msgctxt "Quadra.Hud,Exercito"
+msgid "Exército"
+msgstr "Armee"
+
+#. Key:	ExercitoValor
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(816)
+#: Source/Quadra/SQuadraHud.cpp(816)
+msgctxt "Quadra.Hud,ExercitoValor"
+msgid "nível {0}, {1}/mês"
+msgstr "Stufe {0}, {1}/Monat"
+
+#. Key:	Politicas
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(830)
+#: Source/Quadra/SQuadraHud.cpp(830)
+msgctxt "Quadra.Hud,Politicas"
+msgid "Políticas"
+msgstr "Maßnahmen"
+
+#. Key:	PoliticaDetalhe
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(839)
+#: Source/Quadra/SQuadraHud.cpp(839)
+msgctxt "Quadra.Hud,PoliticaDetalhe"
+msgid "{0}/mês · {1}"
+msgstr "{0}/Monat · {1}"
+
+#. Key:	Desligada
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(853)
+#: Source/Quadra/SQuadraHud.cpp(853)
+msgctxt "Quadra.Hud,Desligada"
+msgid "Desligada"
+msgstr "Aus"
+
+#. Key:	Ligada
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(853)
+#: Source/Quadra/SQuadraHud.cpp(853)
+msgctxt "Quadra.Hud,Ligada"
+msgid "Ligada"
+msgstr "An"
+
 #. Key:	CliqueDeNovo
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(201)
-#: Source/Quadra/SQuadraMenus.cpp(201)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(204)
+#: Source/Quadra/SQuadraMenus.cpp(204)
 msgctxt "Quadra.Menus,CliqueDeNovo"
 msgid "{0}? clique de novo"
 msgstr "{0}? nochmal klicken"
 
 #. Key:	Subtitulo
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(249)
-#: Source/Quadra/SQuadraMenus.cpp(249)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(252)
+#: Source/Quadra/SQuadraMenus.cpp(252)
 msgctxt "Quadra.Menus,Subtitulo"
 msgid "Construa a sua cidade, quadra por quadra."
 msgstr "Bau deine Stadt, Block für Block."
 
 #. Key:	Versao
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(253)
-#: Source/Quadra/SQuadraMenus.cpp(253)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(256)
+#: Source/Quadra/SQuadraMenus.cpp(256)
 msgctxt "Quadra.Menus,Versao"
 msgid "versão {0}"
 msgstr "Version {0}"
 
 #. Key:	Continuar
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(260)
-#: Source/Quadra/SQuadraMenus.cpp(260)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(263)
+#: Source/Quadra/SQuadraMenus.cpp(263)
 msgctxt "Quadra.Menus,Continuar"
 msgid "Continuar"
 msgstr "Weiter"
 
 #. Key:	CidadeNova
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(268)
-#: Source/Quadra/SQuadraMenus.cpp(268)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(271)
+#: Source/Quadra/SQuadraMenus.cpp(271)
 msgctxt "Quadra.Menus,CidadeNova"
 msgid "Cidade nova"
 msgstr "Neue Stadt"
 
 #. Key:	Carregar
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(271)
-#: Source/Quadra/SQuadraMenus.cpp(271)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(274)
+#: Source/Quadra/SQuadraMenus.cpp(274)
 msgctxt "Quadra.Menus,Carregar"
 msgid "Carregar"
 msgstr "Laden"
 
 #. Key:	Configuracoes
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(272)
-#: Source/Quadra/SQuadraMenus.cpp(272)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(275)
+#: Source/Quadra/SQuadraMenus.cpp(275)
 msgctxt "Quadra.Menus,Configuracoes"
 msgid "Configurações"
 msgstr "Einstellungen"
 
 #. Key:	Sair
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(273)
-#: Source/Quadra/SQuadraMenus.cpp(273)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(276)
+#: Source/Quadra/SQuadraMenus.cpp(276)
 msgctxt "Quadra.Menus,Sair"
 msgid "Sair"
 msgstr "Beenden"
 
 #. Key:	TempoParado
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(285)
-#: Source/Quadra/SQuadraMenus.cpp(285)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(288)
+#: Source/Quadra/SQuadraMenus.cpp(288)
 msgctxt "Quadra.Menus,TempoParado"
 msgid "O tempo está parado"
 msgstr "Die Zeit steht still"
 
 #. Key:	Pausa
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(286)
-#: Source/Quadra/SQuadraMenus.cpp(286)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(289)
+#: Source/Quadra/SQuadraMenus.cpp(289)
 msgctxt "Quadra.Menus,Pausa"
 msgid "Pausa"
 msgstr "Pause"
 
 #. Key:	Salvar
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(289)
-#: Source/Quadra/SQuadraMenus.cpp(289)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(292)
+#: Source/Quadra/SQuadraMenus.cpp(292)
 msgctxt "Quadra.Menus,Salvar"
 msgid "Salvar"
 msgstr "Speichern"
 
 #. Key:	MenuPrincipal
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(292)
-#: Source/Quadra/SQuadraMenus.cpp(292)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(295)
+#: Source/Quadra/SQuadraMenus.cpp(295)
 msgctxt "Quadra.Menus,MenuPrincipal"
 msgid "Sair para o menu"
 msgstr "Zum Menü"
 
 #. Key:	SairDoJogo
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(293)
-#: Source/Quadra/SQuadraMenus.cpp(293)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(296)
+#: Source/Quadra/SQuadraMenus.cpp(296)
 msgctxt "Quadra.Menus,SairDoJogo"
 msgid "Sair do jogo"
 msgstr "Spiel beenden"
 
 #. Key:	FimDeJogo
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(305)
-#: Source/Quadra/SQuadraMenus.cpp(305)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(308)
+#: Source/Quadra/SQuadraMenus.cpp(308)
 msgctxt "Quadra.Menus,FimDeJogo"
 msgid "Fim de jogo"
 msgstr "Spielende"
 
 #. Key:	GolpeTitulo
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(312)
-#: Source/Quadra/SQuadraMenus.cpp(312)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(315)
+#: Source/Quadra/SQuadraMenus.cpp(315)
 msgctxt "Quadra.Menus,GolpeTitulo"
 msgid "Golpe militar"
 msgstr "Militärputsch"
 
 #. Key:	RevoltaTitulo
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(312)
-#: Source/Quadra/SQuadraMenus.cpp(312)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(315)
+#: Source/Quadra/SQuadraMenus.cpp(315)
 msgctxt "Quadra.Menus,RevoltaTitulo"
 msgid "A cidade se revoltou"
 msgstr "Die Stadt hat sich erhoben"
 
 #. Key:	GolpeTexto
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(323)
-#: Source/Quadra/SQuadraMenus.cpp(323)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(326)
+#: Source/Quadra/SQuadraMenus.cpp(326)
 msgctxt "Quadra.Menus,GolpeTexto"
 msgid "O exército, sem pagamento, tomou o governo. A cidade não é mais sua."
 msgstr "Die unbezahlte Armee hat die Regierung übernommen. Die Stadt gehört nicht mehr dir."
 
 #. Key:	RevoltaTexto
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(324)
-#: Source/Quadra/SQuadraMenus.cpp(324)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(327)
+#: Source/Quadra/SQuadraMenus.cpp(327)
 msgctxt "Quadra.Menus,RevoltaTexto"
 msgid "Depois dos protestos e da greve, a população derrubou o governo. A cidade não é mais sua."
 msgstr "Nach Protesten und Streik hat die Bevölkerung die Regierung gestürzt. Die Stadt gehört nicht mehr dir."
 
 #. Key:	Restaurar
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(342)
-#: Source/Quadra/SQuadraMenus.cpp(342)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(345)
+#: Source/Quadra/SQuadraMenus.cpp(345)
 msgctxt "Quadra.Menus,Restaurar"
 msgid "Restaurar o padrão desta aba"
 msgstr "Standard dieses Tabs wiederherstellen"
 
 #. Key:	Voltar
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(348)
-#: Source/Quadra/SQuadraMenus.cpp(348)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(351)
+#: Source/Quadra/SQuadraMenus.cpp(351)
 msgctxt "Quadra.Menus,Voltar"
 msgid "Voltar  Esc"
 msgstr "Zurück  Esc"
 
 #. Key:	PadraoRestaurado
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(391)
-#: Source/Quadra/SQuadraMenus.cpp(391)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(394)
+#: Source/Quadra/SQuadraMenus.cpp(394)
 msgctxt "Quadra.Menus,PadraoRestaurado"
 msgid "{0}: padrão restaurado"
 msgstr "{0}: Standard wiederhergestellt"
 
 #. Key:	GravadoAoMudar
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(398)
-#: Source/Quadra/SQuadraMenus.cpp(398)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(401)
+#: Source/Quadra/SQuadraMenus.cpp(401)
 msgctxt "Quadra.Menus,GravadoAoMudar"
 msgid "Gravado ao mudar"
 msgstr "Wird beim Ändern gespeichert"
 
 #. Key:	AjudaVolume
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(438)
-#: Source/Quadra/SQuadraMenus.cpp(438)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(441)
+#: Source/Quadra/SQuadraMenus.cpp(441)
 msgctxt "Quadra.Menus,AjudaVolume"
 msgid "Cada grupo é multiplicado pelo volume geral. Interface: cliques e recusas. Efeitos: construir, demolir e marcos. A música chega numa próxima versão."
 msgstr "Jede Gruppe wird mit der Gesamtlautstärke multipliziert. Oberfläche: Klicks und Ablehnungen. Effekte: Bauen, Abreißen und Meilensteine. Musik kommt in einer späteren Version."
 
 #. Key:	DoWindows
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(461)
-#: Source/Quadra/SQuadraMenus.cpp(461)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(464)
+#: Source/Quadra/SQuadraMenus.cpp(464)
 msgctxt "Quadra.Menus,DoWindows"
 msgid "O do Windows ({0})"
 msgstr "Wie Windows ({0})"
 
 #. Key:	AjudaIdioma
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(472)
-#: Source/Quadra/SQuadraMenus.cpp(472)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(475)
+#: Source/Quadra/SQuadraMenus.cpp(475)
 msgctxt "Quadra.Menus,AjudaIdioma"
 msgid "A tradução para outros idiomas foi feita sem revisão de quem fala a língua; pode ter erro de tom."
 msgstr "Die Übersetzung in andere Sprachen wurde nicht von Muttersprachlern geprüft; der Ton kann danebenliegen."
 
 #. Key:	CameraMovimento
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(483)
-#: Source/Quadra/SQuadraMenus.cpp(483)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(486)
+#: Source/Quadra/SQuadraMenus.cpp(486)
 msgctxt "Quadra.Menus,CameraMovimento"
 msgid "Velocidade de movimento"
 msgstr "Bewegungsgeschwindigkeit"
 
 #. Key:	CameraGiro
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(484)
-#: Source/Quadra/SQuadraMenus.cpp(484)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(487)
+#: Source/Quadra/SQuadraMenus.cpp(487)
 msgctxt "Quadra.Menus,CameraGiro"
 msgid "Velocidade de giro e inclinação"
 msgstr "Dreh- und Neigegeschwindigkeit"
 
 #. Key:	CameraZoom
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(485)
-#: Source/Quadra/SQuadraMenus.cpp(485)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(488)
+#: Source/Quadra/SQuadraMenus.cpp(488)
 msgctxt "Quadra.Menus,CameraZoom"
 msgid "Passo do zoom"
 msgstr "Zoomschritt"
-
-#. Key:	Multiplicador
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(499)
-#: Source/Quadra/SQuadraMenus.cpp(499)
-msgctxt "Quadra.Menus,Multiplicador"
-msgid "{0}x"
-msgstr "{0}x"
 
 #. Key:	AbaVideo
 #. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(50)
@@ -2592,12 +2592,12 @@ msgctxt "Quadra.Menus,AbaVideo"
 msgid "Vídeo"
 msgstr "Video"
 
-#. Key:	AjudaCamera
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(507)
-#: Source/Quadra/SQuadraMenus.cpp(507)
-msgctxt "Quadra.Menus,AjudaCamera"
-msgid "1x é a velocidade padrão. Para inclinar a câmera, segure o botão do meio e arraste para cima ou para baixo, ou use Page Up e Page Down."
-msgstr "1x ist die Standardgeschwindigkeit. Zum Neigen der Kamera die mittlere Maustaste halten und nach oben oder unten ziehen, oder Bild auf und Bild ab benutzen."
+#. Key:	Multiplicador
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(502)
+#: Source/Quadra/SQuadraMenus.cpp(502)
+msgctxt "Quadra.Menus,Multiplicador"
+msgid "{0}x"
+msgstr "{0}x"
 
 #. Key:	AbaAudio
 #. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(51)
@@ -2605,6 +2605,13 @@ msgstr "1x ist die Standardgeschwindigkeit. Zum Neigen der Kamera die mittlere M
 msgctxt "Quadra.Menus,AbaAudio"
 msgid "Áudio"
 msgstr "Audio"
+
+#. Key:	AjudaCamera
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(510)
+#: Source/Quadra/SQuadraMenus.cpp(510)
+msgctxt "Quadra.Menus,AjudaCamera"
+msgid "1x é a velocidade padrão. Para inclinar a câmera, segure o botão do meio e arraste para cima ou para baixo, ou use Page Up e Page Down."
+msgstr "1x ist die Standardgeschwindigkeit. Zum Neigen der Kamera die mittlere Maustaste halten und nach oben oder unten ziehen, oder Bild auf und Bild ab benutzen."
 
 #. Key:	AbaIdioma
 #. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(52)
@@ -2620,13 +2627,6 @@ msgctxt "Quadra.Menus,AbaCamera"
 msgid "Câmera"
 msgstr "Kamera"
 
-#. Key:	ApertarTecla
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(537)
-#: Source/Quadra/SQuadraMenus.cpp(537)
-msgctxt "Quadra.Menus,ApertarTecla"
-msgid "aperte uma tecla (Esc cancela)"
-msgstr "Taste drücken (Esc bricht ab)"
-
 #. Key:	AbaControles
 #. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(54)
 #: Source/Quadra/SQuadraMenus.cpp(54)
@@ -2634,44 +2634,51 @@ msgctxt "Quadra.Menus,AbaControles"
 msgid "Controles"
 msgstr "Steuerung"
 
+#. Key:	ApertarTecla
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(540)
+#: Source/Quadra/SQuadraMenus.cpp(540)
+msgctxt "Quadra.Menus,ApertarTecla"
+msgid "aperte uma tecla (Esc cancela)"
+msgstr "Taste drücken (Esc bricht ab)"
+
 #. Key:	Trocar
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(545)
-#: Source/Quadra/SQuadraMenus.cpp(545)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(548)
+#: Source/Quadra/SQuadraMenus.cpp(548)
 msgctxt "Quadra.Menus,Trocar"
 msgid "Trocar"
 msgstr "Ändern"
 
 #. Key:	CarregarCidade
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(562)
-#: Source/Quadra/SQuadraMenus.cpp(562)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(565)
+#: Source/Quadra/SQuadraMenus.cpp(565)
 msgctxt "Quadra.Menus,CarregarCidade"
 msgid "Carregar cidade"
 msgstr "Stadt laden"
 
 #. Key:	LetrasNumeros
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(587)
-#: Source/Quadra/SQuadraMenus.cpp(587)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(590)
+#: Source/Quadra/SQuadraMenus.cpp(590)
 msgctxt "Quadra.Menus,LetrasNumeros"
 msgid "Letras, números, - e _"
 msgstr "Buchstaben, Ziffern, - und _"
 
 #. Key:	SalvarCidade
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(588)
-#: Source/Quadra/SQuadraMenus.cpp(588)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(591)
+#: Source/Quadra/SQuadraMenus.cpp(591)
 msgctxt "Quadra.Menus,SalvarCidade"
 msgid "Salvar cidade"
 msgstr "Stadt speichern"
 
 #. Key:	Substituir
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(604)
-#: Source/Quadra/SQuadraMenus.cpp(604)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(607)
+#: Source/Quadra/SQuadraMenus.cpp(607)
 msgctxt "Quadra.Menus,Substituir"
 msgid "Substituir"
 msgstr "Ersetzen"
 
 #. Key:	SavesExistentes
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(608)
-#: Source/Quadra/SQuadraMenus.cpp(608)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(611)
+#: Source/Quadra/SQuadraMenus.cpp(611)
 msgctxt "Quadra.Menus,SavesExistentes"
 msgid "Saves que já existem (clique para usar o nome)"
 msgstr "Vorhandene Spielstände (klicken, um den Namen zu übernehmen)"
@@ -2690,20 +2697,6 @@ msgctxt "Quadra.Menus,TeclaBaixo"
 msgid "Seta para baixo"
 msgstr "Pfeil unten"
 
-#. Key:	NenhumSave
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(638)
-#: Source/Quadra/SQuadraMenus.cpp(638)
-msgctxt "Quadra.Menus,NenhumSave"
-msgid "Nenhum save ainda. Salve pela pausa (Esc, depois Salvar)."
-msgstr "Noch keine Spielstände. Über die Pause speichern (Esc, dann Speichern)."
-
-#. Key:	NenhumAinda
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(639)
-#: Source/Quadra/SQuadraMenus.cpp(639)
-msgctxt "Quadra.Menus,NenhumAinda"
-msgid "Nenhum ainda."
-msgstr "Noch keine."
-
 #. Key:	TeclaEsquerda
 #. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(64)
 #: Source/Quadra/SQuadraMenus.cpp(64)
@@ -2711,19 +2704,26 @@ msgctxt "Quadra.Menus,TeclaEsquerda"
 msgid "Seta para a esquerda"
 msgstr "Pfeil links"
 
+#. Key:	NenhumSave
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(641)
+#: Source/Quadra/SQuadraMenus.cpp(641)
+msgctxt "Quadra.Menus,NenhumSave"
+msgid "Nenhum save ainda. Salve pela pausa (Esc, depois Salvar)."
+msgstr "Noch keine Spielstände. Über die Pause speichern (Esc, dann Speichern)."
+
+#. Key:	NenhumAinda
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(642)
+#: Source/Quadra/SQuadraMenus.cpp(642)
+msgctxt "Quadra.Menus,NenhumAinda"
+msgid "Nenhum ainda."
+msgstr "Noch keine."
+
 #. Key:	DetalheSave
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(646)
-#: Source/Quadra/SQuadraMenus.cpp(646)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(649)
+#: Source/Quadra/SQuadraMenus.cpp(649)
 msgctxt "Quadra.Menus,DetalheSave"
 msgid "{0} · {1} · v{2} · salvo {3}"
 msgstr "{0} · {1} · v{2} · gespeichert {3}"
-
-#. Key:	SaveQuebrado
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(648)
-#: Source/Quadra/SQuadraMenus.cpp(648)
-msgctxt "Quadra.Menus,SaveQuebrado"
-msgid "arquivo não abre (cortado ou de outro jogo)"
-msgstr "Datei lässt sich nicht öffnen (abgeschnitten oder aus einem anderen Spiel)"
 
 #. Key:	TeclaDireita
 #. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(65)
@@ -2731,6 +2731,13 @@ msgstr "Datei lässt sich nicht öffnen (abgeschnitten oder aus einem anderen Sp
 msgctxt "Quadra.Menus,TeclaDireita"
 msgid "Seta para a direita"
 msgstr "Pfeil rechts"
+
+#. Key:	SaveQuebrado
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(651)
+#: Source/Quadra/SQuadraMenus.cpp(651)
+msgctxt "Quadra.Menus,SaveQuebrado"
+msgid "arquivo não abre (cortado ou de outro jogo)"
+msgstr "Datei lässt sich nicht öffnen (abgeschnitten oder aus einem anderen Spiel)"
 
 #. Key:	TeclaRodinhaCima
 #. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(66)
@@ -2747,15 +2754,15 @@ msgid "Rodinha para baixo"
 msgstr "Mausrad runter"
 
 #. Key:	Apagar
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(671)
-#: Source/Quadra/SQuadraMenus.cpp(671)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(674)
+#: Source/Quadra/SQuadraMenus.cpp(674)
 msgctxt "Quadra.Menus,Apagar"
 msgid "Apagar"
 msgstr "Löschen"
 
 #. Key:	ApagarMesmo
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(671)
-#: Source/Quadra/SQuadraMenus.cpp(671)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(674)
+#: Source/Quadra/SQuadraMenus.cpp(674)
 msgctxt "Quadra.Menus,ApagarMesmo"
 msgid "Apagar mesmo?"
 msgstr "Wirklich löschen?"
@@ -2775,8 +2782,8 @@ msgid "Botão direito"
 msgstr "Rechte Taste"
 
 #. Key:	NaoCarregou
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(691)
-#: Source/Quadra/SQuadraMenus.cpp(691)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(694)
+#: Source/Quadra/SQuadraMenus.cpp(694)
 msgctxt "Quadra.Menus,NaoCarregou"
 msgid "Não carregou {0}: {1}"
 msgstr "{0} nicht geladen: {1}"
@@ -2817,15 +2824,15 @@ msgid "+ do teclado numérico"
 msgstr "Ziffernblock +"
 
 #. Key:	NaoSalvou
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(746)
-#: Source/Quadra/SQuadraMenus.cpp(746)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(749)
+#: Source/Quadra/SQuadraMenus.cpp(749)
 msgctxt "Quadra.Menus,NaoSalvou"
 msgid "Não salvou: {0}"
 msgstr "Nicht gespeichert: {0}"
 
 #. Key:	SalvoComo
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(746)
-#: Source/Quadra/SQuadraMenus.cpp(746)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(749)
+#: Source/Quadra/SQuadraMenus.cpp(749)
 msgctxt "Quadra.Menus,SalvoComo"
 msgid "Salvo como {0}"
 msgstr "Gespeichert als {0}"
@@ -2838,15 +2845,15 @@ msgid "- do teclado numérico"
 msgstr "Ziffernblock -"
 
 #. Key:	TeclaRepetida
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(837)
-#: Source/Quadra/SQuadraMenus.cpp(837)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(840)
+#: Source/Quadra/SQuadraMenus.cpp(840)
 msgctxt "Quadra.Menus,TeclaRepetida"
 msgid "{0} agora é {1}, que também faz: {2}"
 msgstr "{0} ist jetzt {1}, das auch belegt ist mit: {2}"
 
 #. Key:	TeclaNova
-#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(838)
-#: Source/Quadra/SQuadraMenus.cpp(838)
+#. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(841)
+#: Source/Quadra/SQuadraMenus.cpp(841)
 msgctxt "Quadra.Menus,TeclaNova"
 msgid "{0} agora é {1}"
 msgstr "{0} ist jetzt {1}"

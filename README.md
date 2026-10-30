@@ -35,7 +35,7 @@ configurações, sair). Para o editor, abra `Quadra.uproject` e aperte Play.
 | Page Up / Page Down, ou botão do meio arrastando na vertical | inclina |
 | roda do mouse | zoom |
 | barra de baixo | Selecionar, Demolir e as categorias (Estradas, Zoneamento, Utilidades, Transporte externo, Terrenos, Serviços), cada uma com o submenu dos tipos |
-| 1 a 8 | os botões da barra, na ordem da tela (o número aparece no canto de cada botão); numa categoria, pega o último tipo usado nela e abre o submenu |
+| 1 a 8 | os botões da barra, na ordem da tela (o número aparece no canto de cada botão); numa categoria, pega o último tipo usado nela e abre o submenu. Clicar na categoria faz o mesmo; clicar na categoria aberta fecha o submenu |
 | botão esquerdo | estrada: clique e arraste, ou clique no começo e no fim (continua dali); demolir: clique ou segure e arraste |
 | botão esquerdo (zona) | clique e arraste pinta um retângulo de células; um clique pinta uma célula |
 | botão esquerdo (serviços) | constrói o prédio público na célula ao lado da rua (a prévia diz se dá) |
@@ -58,7 +58,12 @@ Menu (Esc) embaixo da data; a legenda do mapa troca de mapa e fecha pelos
 botões dela. Nas velocidades altas a cidade grande pode não caber no quadro:
 a simulação usa até 6 ms por quadro (`orcamento_ms_por_quadro` no
 `Data/geral.json`) e, passando disso, o tempo do jogo anda mais devagar que o
-pedido em vez de derrubar o fps.
+pedido em vez de derrubar o fps; o botão mostra a velocidade de verdade
+("50x (real 18x)").
+
+Atalho no Menu Iniciar: "Quadra" (abre pelo `jogar.bat`). O Quadra fica fora
+da regra do botão de atualizar enquanto rodar pelo editor, sem build
+empacotado (`CLAUDE.md`).
 
 A arte do menu principal é uma foto da própria cidade em path tracing, tirada
 pelo jogo escondido: `Ferramentas\gerar_arte_menu.ps1` (o `preparar.ps1` já

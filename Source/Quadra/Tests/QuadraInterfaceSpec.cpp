@@ -4,6 +4,7 @@
 
 #include "QuadraCitySubsystem.h"
 #include "QuadraConfig.h"
+#include "QuadraFormat.h"
 #include "QuadraUserSettings.h"
 #include "CityData.h"
 #include "Internationalization/Culture.h"
@@ -26,6 +27,16 @@ void FQuadraInterfaceSpec::Define()
 		FCityData::LoadFromDirectory(Directory, Data, Errors);
 		FQuadraPresentationConfig::LoadFromDirectory(Directory, Presentation, Errors);
 		TestEqual(FString::Printf(TEXT("Data/ carrega (%s)"), *FString::Join(Errors, TEXT(" | "))), Errors.Num(), 0);
+	});
+
+	It(TEXT("velocidade: a de verdade só aparece abaixo de 90% do pedido"), [this]()
+	{
+		TestFalse(TEXT("49,6x de 50x está em dia"), QuadraFormat::IsSpeedBehind(50.0, 49.6));
+		TestTrue(TEXT("23x de 50x está atrasado"), QuadraFormat::IsSpeedBehind(50.0, 23.0));
+		TestFalse(TEXT("pausa nunca está atrasada"), QuadraFormat::IsSpeedBehind(0.0, 0.0));
+		const FString Text = QuadraFormat::SpeedWithReal(50.0, 23.4).ToString();
+		TestTrue(FString::Printf(TEXT("texto com as duas (%s)"), *Text), Text.Contains(TEXT("50x")) && Text.Contains(TEXT("23x")));
+		TestTrue(TEXT("abaixo de 10x mostra uma casa"), QuadraFormat::Speed(2.4).ToString().Contains(TEXT("2")) && QuadraFormat::Speed(2.4).ToString().Contains(TEXT("4")));
 	});
 
 	It(TEXT("o menus.json monta as categorias e cada item aponta para um tipo que existe"), [this]()

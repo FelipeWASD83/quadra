@@ -52,6 +52,11 @@ public:
 	/** Lista de mapas aberta (botão Mapas); o roteiro de teste abre para a foto. */
 	bool IsMapPickerOpen() const { return bMapPicker; }
 	void SetMapPickerOpen(bool bOpen) { bMapPicker = bOpen; }
+	/** O botão de velocidade ativo está mostrando a de verdade ("50x (real 23x)"); roteiro de teste. */
+	bool IsShowingRealSpeed() const { return bShowRealSpeed; }
+	/** Botões da barra numa fileira só: largura de cada um e se está só com ícones (roteiro de teste). */
+	float GetBarButtonWidth() const { return BarButtonWidth; }
+	bool IsBarIconsOnly() const { return bBarIconsOnly; }
 
 private:
 	TSharedRef<SWidget> MakeSpeedButtons();
@@ -111,6 +116,17 @@ private:
 	mutable FText ToastTitle;
 
 	int32 OpenCategory = INDEX_NONE;
+	/** Largura de cada botão da barra e se ela está só com ícones (monitor em pé, idioma de palavra longa). */
+	float BarButtonWidth = 112.f;
+	bool bBarIconsOnly = false;
+	bool FittedOnce = false;
+	/** Refaz a barra quando a largura da tela pede outra divisão. */
+	void FitBuildBar();
+	/** Desde quando a simulação anda abaixo do pedido (0 = não está); a velocidade de verdade aparece depois de um tempo. */
+	double SlowSince = 0.0;
+	int32 SlowSpeedIndex = INDEX_NONE;
+	bool bShowRealSpeed = false;
+	double RealMultiplier = 0.0;
 	int32 SeenBarRequest = 0;
 	bool bMapPicker = false;
 	uint8 LastActiveTool = 0;

@@ -59,6 +59,14 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 
 ## Decisões que não se desfazem
 
+- **Fora da regra do atualizador** (decisão dele em 30/10/2026, M12): a pasta
+  pede o botão de procurar atualização pelas releases do GitHub em todo app,
+  mas o Quadra roda pelo editor da Unreal (`jogar.bat`), sem build empacotado,
+  e uma release seria um pacote de vários GB que nem existe. **A exceção acaba
+  quando existir build empacotado: aí o assunto volta para ele decidir**, sem
+  criar atualizador por conta própria. O atalho no Menu Iniciar ele tem
+  (`_organizacao\atalhos\atalhos.json`, id `quadra`, aponta para o
+  `jogar.bat`, ícone da marca dos quatro quarteirões).
 - **Smart App Control:** barra DLL do jogo **e** a DLL das regras de build
   (`Intermediate\Build\BuildRules\QuadraModuleRules.dll`, erro 0x800711C7). O
   `compilar.ps1` resolve com carimbos gerados (fora do git):

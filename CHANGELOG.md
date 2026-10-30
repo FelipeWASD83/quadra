@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.2.0 (30/10/2026)
+
+**Novo**
+- Atalho do Quadra no Menu Iniciar, com o ícone dos quatro quarteirões.
+- Velocidade honesta: quando a cidade é grande demais para a velocidade pedida, o botão mostra a de verdade, por exemplo "50x (real 18x)".
+
+**Mudou**
+- Clicar numa categoria da barra faz o mesmo que a tecla dela: já pega o último tipo usado ali e abre o submenu. Clicar de novo na categoria aberta só fecha o submenu.
+- No monitor em pé a barra de construção fica sempre numa fileira só: os botões dividem a largura por igual e o nome quebra em duas linhas; em idioma de palavra longa (alemão, russo) ficam só os ícones, com o nome ao parar o mouse em cima.
+
 ## 5.1.1 (30/10/2026)
 
 **Corrigido**

@@ -10,6 +10,7 @@
 #include "QuadraAudio.h"
 #include "QuadraHUD.h"
 #include "SQuadraHud.h"
+#include "QuadraFormat.h"
 #include "SQuadraMenus.h"
 #include "QuadraUserSettings.h"
 #include "Widgets/Text/STextBlock.h"
@@ -479,7 +480,7 @@ namespace
 			return nullptr;
 		}
 		// Tamanho zero: está numa aba ou tela que nunca foi desenhada (o seletor guarda as outras telas).
-		if (Root->GetType() == FName(TEXT("STextBlock")) && static_cast<const STextBlock&>(*Root).GetText().ToString() == Label
+		if (Root->GetType() == FName(TEXT("STextBlock")) && static_cast<const STextBlock&>(*Root).GetText().ToString().Equals(Label, ESearchCase::CaseSensitive)
 			&& Root->GetPaintSpaceGeometry().GetLocalSize().X > 0.0)
 		{
 			return Root;
@@ -552,65 +553,98 @@ void AQuadraTestRunner::TickClicks()
 	if (At(1, 1.4))
 	{
 		Check(Widget->GetOpenCategory() == 1, FString::Printf(TEXT("clicar em Zoneamento abre o submenu (aberto: %d)"), Widget->GetOpenCategory()));
+		Check(PC->GetActiveTool() == EQuadraTool::Zone, FString::Printf(TEXT("clicar em Zoneamento já pega a zona, como a tecla 4 (ferramenta %d)"), static_cast<int32>(PC->GetActiveTool())));
+		Check(Widget->GetBarButtonWidth() > 0.f, FString::Printf(TEXT("barra numa fileira: botão de %.0f, %s"), Widget->GetBarButtonWidth(), Widget->IsBarIconsOnly() ? TEXT("só ícone") : TEXT("com rótulo")));
+		Click(TEXT("Industrial"));
+		++Phase;
+	}
+	if (At(2, 1.6))
+	{
+		// O último item usado da categoria volta quando ela abre de novo, pelo clique ou pela tecla.
+		Click(TEXT("Selecionar"));
+		++Phase;
+	}
+	if (At(3, 1.8))
+	{
+		Click(TEXT("Zoneamento"));
+		++Phase;
+	}
+	if (At(4, 2.0))
+	{
+		const bool bIndustrial = PC->GetActiveTool() == EQuadraTool::Zone && C->IsReady()
+			&& PC->GetTool(EQuadraTool::Zone).GetTypeId(C->GetSim()) == TEXT("industrial");
+		Check(bIndustrial, TEXT("reabrir Zoneamento pelo clique volta no último item usado (industrial)"));
+		Click(TEXT("Zoneamento"));
+		++Phase;
+	}
+	if (At(5, 2.2))
+	{
+		Check(Widget->GetOpenCategory() == INDEX_NONE && PC->GetActiveTool() == EQuadraTool::Zone, TEXT("clicar na categoria aberta fecha o submenu sem trocar a ferramenta"));
+		PC->ChooseBarSlot(3);
+		++Phase;
+	}
+	if (At(6, 2.4))
+	{
+		Check(Widget->GetOpenCategory() == 1, TEXT("a tecla 4 abre o mesmo submenu"));
 		Click(TEXT("Residencial"));
 		++Phase;
 	}
-	if (At(2, 1.8))
+	if (At(7, 2.6))
 	{
 		Check(PC->GetActiveTool() == EQuadraTool::Zone, FString::Printf(TEXT("clicar em Residencial pega a zona (ferramenta %d)"), static_cast<int32>(PC->GetActiveTool())));
 		Click(TEXT("Mapas"));
 		++Phase;
 	}
-	if (At(3, 2.2))
+	if (At(8, 3.0))
 	{
 		Check(Widget->IsMapPickerOpen(), TEXT("clicar em Mapas abre a lista"));
 		Click(TEXT("Poluição"));
 		++Phase;
 	}
-	if (At(4, 2.6))
+	if (At(9, 3.4))
 	{
 		Check(C->GetMapMode() == EQuadraMap::Pollution, TEXT("clicar em Poluição pinta o mapa"));
 		Click(TEXT("Info"));
 		++Phase;
 	}
-	if (At(5, 3.0))
+	if (At(10, 3.8))
 	{
 		Check(C->IsOverlayVisible(), TEXT("clicar em Info abre o painel"));
 		Click(TEXT("pausa"));
 		++Phase;
 	}
-	if (At(6, 3.4))
+	if (At(11, 4.2))
 	{
 		Check(C->GetSim().GetClock().IsPaused(), TEXT("clicar em pausa pausa"));
 		Click(TEXT("Orçamento"));
 		++Phase;
 	}
-	if (At(7, 3.8))
+	if (At(12, 4.6))
 	{
 		Check(C->IsBudgetVisible(), TEXT("clicar em Orçamento abre a janela"));
 		Photo(TEXT("clique"));
 		Click(TEXT("Selecionar"));
 		++Phase;
 	}
-	if (At(8, 4.2))
+	if (At(13, 5.0))
 	{
 		Check(PC->GetActiveTool() == EQuadraTool::Select, TEXT("clicar em Selecionar volta para selecionar"));
 		Click(TEXT("Menu"));
 		++Phase;
 	}
-	if (At(9, 4.6))
+	if (At(14, 5.4))
 	{
 		Check(C->GetMenu() == EQuadraMenu::Pause, TEXT("clicar em Menu abre a pausa"));
 		Click(TEXT("Continuar"));
 		++Phase;
 	}
-	if (At(10, 5.0))
+	if (At(15, 5.8))
 	{
 		Check(!C->IsMenuOpen(), TEXT("clicar em Continuar fecha a pausa e o HUD volta a receber clique"));
 		Click(TEXT("Estradas"));
 		++Phase;
 	}
-	if (At(11, 5.4))
+	if (At(16, 6.2))
 	{
 		Check(Widget->GetOpenCategory() == 0, FString::Printf(TEXT("depois da pausa, clicar em Estradas abre o submenu (aberto: %d)"), Widget->GetOpenCategory()));
 		Quit();
@@ -2350,6 +2384,17 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 	if (At(4, 19.0))
 	{
 		Photo(TEXT("fps"));
+		if (UQuadraCitySubsystem* CitySubsystem = City(); CitySubsystem && CitySubsystem->IsReady())
+		{
+			const FCityClock& SimClock = CitySubsystem->GetSim().GetClock();
+			const double Real = CitySubsystem->GetStepsPerSecond() * SimClock.GetStepSeconds();
+			const AQuadraHUD* HudActor = Controller() ? Cast<AQuadraHUD>(Controller()->GetHUD()) : nullptr;
+			const TSharedPtr<SQuadraHud> Widget = HudActor ? HudActor->GetHudWidget() : nullptr;
+			const bool bBehind = QuadraFormat::IsSpeedBehind(SimClock.GetMultiplier(), Real);
+			Check(Widget.IsValid() && Widget->IsShowingRealSpeed() == bBehind,
+				FString::Printf(TEXT("velocidade no HUD honesta: pedida %.0fx, de verdade %.1fx, mostra a real: %s"), SimClock.GetMultiplier(), Real,
+					Widget.IsValid() && Widget->IsShowingRealSpeed() ? TEXT("sim") : TEXT("não")));
+		}
 		TArray<float> Sorted = FrameSeconds;
 		Sorted.Sort();
 		// Média = quadros / tempo. No modo escondido os quadros alternam curto e longo, e a mediana engana.

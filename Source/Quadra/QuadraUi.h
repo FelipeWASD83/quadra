@@ -74,8 +74,13 @@ public:
 	 * Botão de ícone com rótulo embaixo (barra de categorias e submenu). Detail é
 	 * a segunda linha em mono (custo ou requisito); Locked apaga o botão inteiro.
 	 */
+	/**
+	 * MaxWidth > 0 prende a largura (a barra no monitor em pé divide o espaço por igual; o rótulo quebra em
+	 * duas linhas); 0 deixa crescer até 1,6x com o rótulo. bIconOnly esconde o rótulo e põe o nome na dica.
+	 */
 	TSharedRef<SWidget> IconButton(const FString& Icon, const TAttribute<FText>& Label, const TAttribute<FText>& Detail, TFunction<void()> OnClick,
-		TFunction<bool()> IsActive, TFunction<bool()> IsLocked, float Width, const TAttribute<FText>& KeyHint = TAttribute<FText>()) const;
+		TFunction<bool()> IsActive, TFunction<bool()> IsLocked, float Width, const TAttribute<FText>& KeyHint = TAttribute<FText>(),
+		float MaxWidth = 0.f, bool bIconOnly = false) const;
 	/** Ícone desenhado pelo Ferramentas/desenhar_icones_jogo.py; nulo se o arquivo não existe. */
 	const FSlateBrush* Icon(const FString& Id) const;
 	/** Arte do menu (Content/Quadra/Arte/<nome>.png, do Ferramentas/gerar_arte_menu.ps1) no tamanho dela; nulo se não existe. */

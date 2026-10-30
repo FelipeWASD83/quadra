@@ -1208,14 +1208,18 @@ o submenu sem trocar a ferramenta.
 
 **Velocidade honesta.** O subsistema já mede passos por segundo na janela de
 um segundo. A velocidade efetiva é essa medida dividida por 20 (passos por
-segundo em 1x). Quando ela ficar abaixo de 90% da pedida por mais de um
-segundo, o botão ativo mostra "50x (real 23x)"; acima disso, só "50x", para o
+segundo em 1x). Quando ela ficar abaixo de 90% da pedida por mais de 1,5 s
+(a medida é por janela de um segundo, então a troca de velocidade sozinha não
+basta), o botão ativo mostra "50x (real 23x)"; acima disso, só "50x", para o
 número não piscar com a variação normal de quadro.
 
-**Barra no monitor em pé.** A barra mede a largura disponível e divide por
-igual entre os botões, com rótulo em até duas linhas. Abaixo de uma largura
-mínima por botão (rótulo longo em alemão ou russo) ela vira só ícone, com o
-nome na dica do mouse. Nunca quebra em duas fileiras.
+**Barra no monitor em pé.** A barra é uma fileira só (`SHorizontalBox`, não
+mais a `SWrapBox`). Ela mede a largura disponível e divide por igual entre os
+botões; o rótulo quebra em duas linhas, mas palavra não quebra, então a barra
+mede a palavra mais longa de cada rótulo com a fonte do botão: se alguma não
+couber (Außenverkehr em 1080 de largura), a barra fica só com ícones, com o
+nome na dica do mouse. Em 3440 x 1440 nada muda (cada botão pode crescer até
+1,6 vez com o rótulo, como antes). Refeita só quando a largura muda.
 
 ## 23. Estradas 2 (M13)
 

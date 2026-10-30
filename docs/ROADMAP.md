@@ -930,27 +930,46 @@ e sobem X (6.0.0, 7.0.0...); M16 e M18 sobem Y; M19 decide pelo que mudar.
 
 ## M12: Ajustes, atalho e exceção do atualizador
 
-Pequeno. Desenho: `DESIGN.md` seção 22.
+**Feito em 30/10/2026 (versão 5.2.0); falta o teste manual dele.** Desenho:
+`DESIGN.md` seção 22.
 
-- [ ] Atalho no Menu Iniciar apontando para o `jogar.bat`, com ícone desenhado
+- [x] Atalho no Menu Iniciar apontando para o `jogar.bat`, com ícone desenhado
       (a marca dos quatro quarteirões), pelo processo de atalhos da pasta
       (`_organizacao\atalhos`).
-- [ ] Exceção do atualizador anotada no `CLAUDE.md` do projeto: o Quadra fica
+- [x] Exceção do atualizador anotada no `CLAUDE.md` do projeto: o Quadra fica
       fora da regra enquanto rodar pelo editor, sem build empacotado; quando
       existir build empacotado, o assunto volta para ele.
-- [ ] Categoria por clique e por tecla com o mesmo comportamento: os dois abrem
+- [x] Categoria por clique e por tecla com o mesmo comportamento: os dois abrem
       o submenu com o último item usado daquela categoria já escolhido.
-- [ ] Velocidade honesta: quando o orçamento de tempo segura a simulação, o HUD
+- [x] Velocidade honesta: quando o orçamento de tempo segura a simulação, o HUD
       mostra a velocidade de verdade ("50x (real 23x)"), medida em passos por
       segundo da última janela.
-- [ ] Monitor em pé (1080 x 1920): a barra não quebra em duas linhas com um
+- [x] Monitor em pé (1080 x 1920): a barra não quebra em duas linhas com um
       botão sozinho. Os botões encolhem por igual para caber numa fileira, com
       o rótulo em até duas linhas; se ainda não couber (alemão, russo), só o
       ícone com o nome na dica. Conferido também em 3440 x 1440.
 
-**Testes:** roteiro `clique` ganha clique em categoria (escolhe o último item)
-e a velocidade efetiva; roteiro `idiomas` sem texto cortado nos 10 idiomas nas
-duas telas; teste da conta da velocidade efetiva.
+**Testes (todos passando, 205 no total):** roteiro `clique` com clique em
+categoria (pega o último item usado, reabrir volta nele, clicar na aberta
+fecha sem trocar a ferramenta, a tecla 4 abre o mesmo submenu) nas duas
+telas; roteiro `idiomas` sem texto cortado nos 10 idiomas nas duas telas
+(alemão e russo no monitor em pé ficam só com ícones); conta e formato da
+velocidade efetiva; cena `fps` em 50x (`-Velocidade 50x`): pedida 50x, de
+verdade 18,3x, o botão mostra "50x (real 18x)", 70,2 fps em 3440x1440.
+
+**Roteiro de teste manual:**
+
+1. Menu Iniciar, "Quadra": o jogo abre com o ícone dos quatro quarteirões.
+2. Cidade nova. Clicar em Zoneamento: o submenu abre e a ferramenta já é
+   Residencial. Escolher Industrial, clicar em Selecionar e de novo em
+   Zoneamento: volta em Industrial. Clicar outra vez em Zoneamento: o submenu
+   fecha e a ferramenta continua a zona. A tecla 4 faz o mesmo.
+3. `quadra.Populacao 100000` e uma cidade grande (ou um save grande), 50x: em
+   uns dois segundos o botão vira "50x (real ...x)"; voltar para 4x, o "real"
+   some.
+4. No monitor em pé: a barra numa fileira só, com "Transporte externo" em
+   duas linhas. Configurações, Idioma, Deutsch: só os ícones, com o nome ao
+   parar o mouse em cima.
 
 ---
 

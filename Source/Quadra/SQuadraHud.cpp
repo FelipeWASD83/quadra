@@ -18,6 +18,9 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Fonts/FontMeasure.h"
+#include "Rendering/SlateRenderer.h"
 
 #define LOCTEXT_NAMESPACE "Quadra.Hud"
 
@@ -33,6 +36,9 @@ namespace
 	/** Quanto a régua sobe na tela estreita para não encostar na barra de construção. */
 	constexpr float NarrowRulerLift = 150.f;
 	constexpr float CategoryWidth = 112.f;
+	/** Abaixo disto por botão o rótulo não cabe nem em duas linhas: a barra fica só com ícones. */
+	constexpr float IconOnlyWidth = 84.f;
+	constexpr float BarDividerPadding = FQuadraUi::S3;
 	constexpr float ItemWidth = 132.f;
 	constexpr float BudgetWidth = 460.f;
 }
@@ -462,26 +468,27 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 TSharedRef<SWidget> SQuadraHud::MakeBuildBar()
 {
 	const FQuadraUi& U = *Ui;
-	// Fileira que quebra linha quando a tela é estreita (monitor em pé): a largura preferida é a da tela menos as margens.
-	TSharedRef<SWrapBox> Bar = SNew(SWrapBox)
-		.PreferredSize_Lambda([this]() { return FMath::Max(400.f, ViewWidth - ScreenMargin * 2.f - FQuadraUi::S3 * 2.f - 8.f); })
-		.InnerSlotPadding(FVector2D(0.f, FQuadraUi::S1));
+	// Uma fileira só: no monitor em pé os botões dividem a largura por igual (FitBuildBar), e o rótulo quebra em
+	// duas linhas; se nem assim couber, só o ícone, com o nome na dica.
+	TSharedRef<SHorizontalBox> Bar = SNew(SHorizontalBox);
+	const float MaxWidth = BarButtonWidth < CategoryWidth * 1.6f ? BarButtonWidth : 0.f;
+	const float Width = FMath::Min(CategoryWidth, BarButtonWidth);
 	const TPair<EQuadraTool, FString> Fixed[] = { { EQuadraTool::Select, TEXT("selecionar") }, { EQuadraTool::Demolish, TEXT("demolir") } };
 	for (int32 i = 0; i < UE_ARRAY_COUNT(Fixed); ++i)
 	{
 		const EQuadraTool Tool = Fixed[i].Key;
-		Bar->AddSlot().Padding(i > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
+		Bar->AddSlot().AutoWidth().Padding(i > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
 		[
 			U.IconButton(Fixed[i].Value,
 				TAttribute<FText>::CreateLambda([this, Tool]() { return Controller.IsValid() ? Controller->GetTool(Tool).GetName() : FText::GetEmpty(); }),
 				FText::GetEmpty(),
 				[this, Tool]() { if (Controller.IsValid()) { Controller->SetActiveTool(Tool); } },
 				[this, Tool]() { return Controller.IsValid() && Controller->GetActiveTool() == Tool; },
-				nullptr, CategoryWidth, Key(QuadraBarAction(i)))
+				nullptr, Width, Key(QuadraBarAction(i)), MaxWidth, bBarIconsOnly)
 		];
 	}
 	// Divisória fina entre as ferramentas fixas e as categorias de construção.
-	Bar->AddSlot().Padding(FQuadraUi::S3, FQuadraUi::S2).FillEmptySpace(false)
+	Bar->AddSlot().AutoWidth().Padding(BarDividerPadding, FQuadraUi::S2)
 	[
 		SNew(SBox).WidthOverride(1.f)[SNew(SImage).Image(U.Solid()).ColorAndOpacity(FSlateColor(U.Border))]
 	];
@@ -489,14 +496,27 @@ TSharedRef<SWidget> SQuadraHud::MakeBuildBar()
 	for (int32 c = 0; c < Categories.Num(); ++c)
 	{
 		const FQuadraMenuCategory& Cat = Categories[c];
-		Bar->AddSlot().Padding(c > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
+		Bar->AddSlot().AutoWidth().Padding(c > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
 		[
 			U.IconButton(Cat.Icon,
 				QuadraText::Data(FString::Printf(TEXT("menus.%s.nome"), *Cat.Id), Cat.Name),
 				FText::GetEmpty(),
-				[this, c]() { OpenCategory = OpenCategory == c ? INDEX_NONE : c; },
+				// Igual à tecla: pega o último item usado na categoria e abre o submenu. Na categoria já aberta, só fecha.
+				[this, c]()
+				{
+					if (OpenCategory == c)
+					{
+						OpenCategory = INDEX_NONE;
+						return;
+					}
+					OpenCategory = c;
+					if (Controller.IsValid())
+					{
+						Controller->ChooseBarSlot(QuadraBarFixedSlots + c);
+					}
+				},
 				[this, c]() { return OpenCategory == c || (OpenCategory == INDEX_NONE && CategoryOfActiveTool() == c); },
-				nullptr, CategoryWidth, Key(QuadraBarAction(QuadraBarFixedSlots + c)))
+				nullptr, Width, Key(QuadraBarAction(QuadraBarFixedSlots + c)), MaxWidth, bBarIconsOnly)
 		];
 	}
 
@@ -871,6 +891,26 @@ void SQuadraHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentT
 	ViewWidth = AllottedGeometry.GetLocalSize().X;
 	UpdateRuler();
 	FollowActiveTool();
+	FitBuildBar();
+	if (City.IsValid() && City->IsReady())
+	{
+		// Velocidade de verdade: passos por segundo medidos contra os do 1x. Só aparece depois de 1,5 s abaixo
+		// de 90% do pedido, para não piscar com a variação normal do quadro nem na troca de velocidade.
+		const FCityClock& Clock = City->GetSim().GetClock();
+		const double Requested = Clock.GetMultiplier();
+		RealMultiplier = City->GetStepsPerSecond() * Clock.GetStepSeconds();
+		const double Now = FPlatformTime::Seconds();
+		if (Clock.GetSpeedIndex() != SlowSpeedIndex || !QuadraFormat::IsSpeedBehind(Requested, RealMultiplier))
+		{
+			SlowSince = 0.0;
+			SlowSpeedIndex = Clock.GetSpeedIndex();
+		}
+		else if (SlowSince == 0.0)
+		{
+			SlowSince = Now;
+		}
+		bShowRealSpeed = SlowSince > 0.0 && Now - SlowSince > 1.5;
+	}
 	if (Controller.IsValid() && Controller->GetBarRequestSerial() != SeenBarRequest)
 	{
 		SeenBarRequest = Controller->GetBarRequestSerial();
@@ -885,6 +925,51 @@ void SQuadraHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentT
 		}
 		SeenWarnings = Warnings;
 	}
+}
+
+void SQuadraHud::FitBuildBar()
+{
+	if (!City.IsValid() || !City->IsReady() || !BuildBarBox.IsValid())
+	{
+		return;
+	}
+	const int32 Buttons = QuadraBarFixedSlots + City->GetPresentation().Menus.Categories.Num();
+	// O que sobra para os botões: tela menos margens, folga do painel, divisória e os vãos entre eles.
+	const float Room = ViewWidth - ScreenMargin * 2.f - FQuadraUi::S3 * 2.f - (BarDividerPadding * 2.f + 1.f) - FQuadraUi::S1 * (Buttons - 1) - 8.f;
+	// O rótulo só pode crescer 1,6x se a fileira inteira couber assim; senão todos dividem o espaço por igual.
+	float Width = Room / FMath::Max(1, Buttons);
+	Width = Width >= CategoryWidth * 1.6f ? CategoryWidth * 2.f : FMath::FloorToFloat(Width);
+	if (FMath::IsNearlyEqual(Width, BarButtonWidth, 1.f) && FittedOnce)
+	{
+		return;
+	}
+	FittedOnce = true;
+	// Rótulo quebra em duas linhas, mas palavra não quebra: se a palavra mais longa de algum botão não couber
+	// (Außenverkehr no monitor em pé), a barra fica só com ícones e o nome vai para a dica.
+	bool bIconsOnly = Width < IconOnlyWidth;
+	if (!bIconsOnly && Width < CategoryWidth * 2.f && FSlateApplication::IsInitialized() && Controller.IsValid())
+	{
+		const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+		const FSlateFontInfo LabelFont = Ui->Font(false, Ui->SmallSize);
+		TArray<FText> Labels = { Controller->GetTool(EQuadraTool::Select).GetName(), Controller->GetTool(EQuadraTool::Demolish).GetName() };
+		for (const FQuadraMenuCategory& Cat : City->GetPresentation().Menus.Categories)
+		{
+			Labels.Add(QuadraText::Data(FString::Printf(TEXT("menus.%s.nome"), *Cat.Id), Cat.Name));
+		}
+		const float Inside = Width - FQuadraUi::S2 * 2.f;
+		for (const FText& Label : Labels)
+		{
+			TArray<FString> Words;
+			Label.ToString().ParseIntoArrayWS(Words);
+			for (const FString& Word : Words)
+			{
+				bIconsOnly |= Measure->Measure(Word, LabelFont).X > Inside;
+			}
+		}
+	}
+	BarButtonWidth = Width;
+	bBarIconsOnly = bIconsOnly;
+	BuildBarBox->SetContent(MakeBuildBar());
 }
 
 void SQuadraHud::UpdateRuler()
@@ -1083,9 +1168,12 @@ TSharedRef<SWidget> SQuadraHud::MakeSpeedButtons()
 	for (int32 i = 0; i < Clock.GetSpeedCount(); ++i)
 	{
 		const double Multiplier = Clock.GetSpeed(i).Multiplier;
-		FNumberFormattingOptions Options;
-		Options.MaximumFractionalDigits = 1;
-		const FText Label = Multiplier <= 0.0 ? LOCTEXT("Pausa", "pausa") : FText::Format(LOCTEXT("Velocidade", "{0}x"), FText::AsNumber(Multiplier, &Options));
+		const FText Base = Multiplier <= 0.0 ? LOCTEXT("Pausa", "pausa") : QuadraFormat::Speed(Multiplier);
+		const TAttribute<FText> Label = TAttribute<FText>::CreateLambda([this, i, Base, Multiplier]()
+		{
+			const bool bActive = City.IsValid() && City->IsReady() && City->GetSim().GetClock().GetSpeedIndex() == i;
+			return bActive && bShowRealSpeed ? QuadraFormat::SpeedWithReal(Multiplier, RealMultiplier) : Base;
+		});
 		Row->AddSlot().AutoWidth().Padding(i > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
 		[
 			U.Button(Label,

@@ -17,4 +17,10 @@ namespace QuadraFormat
 	FText FileTime(const FDateTime& Utc);
 	/** Porcentagem inteira: 0,8 -> "80%". */
 	FText Percent(double Fraction);
+	/** Multiplicador de velocidade: "4x", "1,5x". */
+	FText Speed(double Multiplier);
+	/** Velocidade pedida com a de verdade quando a simulação não dá conta: "50x (real 23x)". */
+	FText SpeedWithReal(double Requested, double Effective);
+	/** A simulação está andando abaixo de 90% do pedido (o orçamento de tempo segurou). */
+	bool IsSpeedBehind(double Requested, double Effective);
 }

@@ -265,7 +265,7 @@ TSharedRef<SWidget> FQuadraUi::Logo(float Size) const
 }
 
 TSharedRef<SWidget> FQuadraUi::IconButton(const FString& InIcon, const TAttribute<FText>& InLabel, const TAttribute<FText>& Detail, TFunction<void()> OnClick,
-	TFunction<bool()> IsActive, TFunction<bool()> IsLocked, float Width, const TAttribute<FText>& KeyHint) const
+	TFunction<bool()> IsActive, TFunction<bool()> IsLocked, float Width, const TAttribute<FText>& KeyHint, float MaxWidth, bool bIconOnly) const
 {
 	TSharedRef<const FQuadraUi> Self = AsShared();
 	auto Locked = [IsLocked]() { return IsLocked && IsLocked(); };
@@ -274,6 +274,7 @@ TSharedRef<SWidget> FQuadraUi::IconButton(const FString& InIcon, const TAttribut
 	TSharedRef<SWidget> Result = SAssignNew(Button, SButton)
 		.ButtonStyle(&BareButton)
 		.IsFocusable(false)
+		.ToolTipText(bIconOnly ? InLabel : TAttribute<FText>())
 		.OnClicked_Lambda([Self, OnClick, Locked]()
 		{
 			if (Locked())
@@ -308,8 +309,8 @@ TSharedRef<SWidget> FQuadraUi::IconButton(const FString& InIcon, const TAttribut
 			return B.IsValid() && (B->IsHovered() || B->IsPressed()) ? &Self->IconHoverBrush : &Self->IconNormalBrush;
 		})
 		[
-			// Cresce com o rótulo (alemão e russo têm palavras longas) até 1,6x; dali em diante quebra linha.
-			SNew(SBox).MinDesiredWidth(Width - S2 * 2.f).MaxDesiredWidth((Width - S2 * 2.f) * 1.6f)
+			// Cresce com o rótulo (alemão e russo têm palavras longas) até 1,6x, ou até o MaxWidth; dali em diante quebra linha.
+			SNew(SBox).MinDesiredWidth(Width - S2 * 2.f).MaxDesiredWidth(MaxWidth > 0.f ? MaxWidth - S2 * 2.f : (Width - S2 * 2.f) * 1.6f)
 			[
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
@@ -324,6 +325,7 @@ TSharedRef<SWidget> FQuadraUi::IconButton(const FString& InIcon, const TAttribut
 				[
 					SNew(STextBlock).Text(InLabel).Font(Font(false, SmallSize)).Justification(ETextJustify::Center)
 					.AutoWrapText(true).ColorAndOpacity_Lambda(InkColor)
+					.Visibility(bIconOnly ? EVisibility::Collapsed : EVisibility::Visible)
 				]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 				[
