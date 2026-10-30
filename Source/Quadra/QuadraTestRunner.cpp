@@ -13,6 +13,9 @@
 #include "SQuadraMenus.h"
 #include "QuadraUserSettings.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Widgets/SWindow.h"
+#include "Input/HittestGrid.h"
 #include "Internationalization/Culture.h"
 #include "QuadraTerrainRenderer.h"
 #include "QuadraWorldVisuals.h"
@@ -156,9 +159,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickArt();
 	}
+	else if (Scene == TEXT("clique"))
+	{
+		TickClicks();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -460,6 +467,154 @@ void AQuadraTestRunner::FindOverflow(const TSharedPtr<SWidget>& Root, TArray<FSt
 		{
 			FindOverflow(Kids->GetChildAt(i), Out);
 		}
+	}
+}
+
+namespace
+{
+	TSharedPtr<SWidget> FindVisibleText(const TSharedPtr<SWidget>& Root, const FString& Label)
+	{
+		if (!Root.IsValid() || !Root->GetVisibility().IsVisible())
+		{
+			return nullptr;
+		}
+		// Tamanho zero: está numa aba ou tela que nunca foi desenhada (o seletor guarda as outras telas).
+		if (Root->GetType() == FName(TEXT("STextBlock")) && static_cast<const STextBlock&>(*Root).GetText().ToString() == Label
+			&& Root->GetPaintSpaceGeometry().GetLocalSize().X > 0.0)
+		{
+			return Root;
+		}
+		if (FChildren* Kids = Root->GetChildren())
+		{
+			for (int32 i = 0; i < Kids->Num(); ++i)
+			{
+				if (TSharedPtr<SWidget> Found = FindVisibleText(Kids->GetChildAt(i), Label))
+				{
+					return Found;
+				}
+			}
+		}
+		return nullptr;
+	}
+}
+
+FString AQuadraTestRunner::ClickText(const FString& Label)
+{
+	AQuadraPlayerController* PC = Controller();
+	const AQuadraHUD* HudActor = PC ? Cast<AQuadraHUD>(PC->GetHUD()) : nullptr;
+	if (!HudActor || !FSlateApplication::IsInitialized())
+	{
+		return FString();
+	}
+	TSharedPtr<SWidget> Target = FindVisibleText(HudActor->GetHudWidget(), Label);
+	if (!Target.IsValid())
+	{
+		Target = FindVisibleText(HudActor->GetMenusWidget(), Label);
+	}
+	if (!Target.IsValid())
+	{
+		return FString();
+	}
+	FSlateApplication& App = FSlateApplication::Get();
+	const TSharedPtr<SWindow> Window = App.FindWidgetWindow(Target.ToSharedRef());
+	if (!Window.IsValid())
+	{
+		return TEXT("(sem janela)");
+	}
+	const FVector2D Point = Target->GetPaintSpaceGeometry().GetAbsolutePositionAtCoordinates(FVector2D(0.5, 0.5));
+	const FWidgetPath Path(Window->GetHittestGrid().GetBubblePath(Point, 0.f, false, 0));
+	const FString Top = Path.IsValid() ? Path.GetLastWidget()->GetTypeAsString() + TEXT(" ") + Path.GetLastWidget()->GetReadableLocation() : TEXT("(nada)");
+	const TSet<FKey> Pressed = { EKeys::LeftMouseButton };
+	App.SetCursorPos(Point);
+	// O botão só clica com o mouse em cima: antes do clique vai o movimento, como o mouse de verdade faz.
+	App.RoutePointerMoveEvent(Path, FPointerEvent(0, Point, Point + FVector2D(1.0, 1.0), TSet<FKey>(), EKeys::Invalid, 0.f, FModifierKeysState()), false);
+	App.RoutePointerDownEvent(Path, FPointerEvent(0, Point, Point, Pressed, EKeys::LeftMouseButton, 0.f, FModifierKeysState()));
+	App.RoutePointerUpEvent(Path, FPointerEvent(0, Point, Point, TSet<FKey>(), EKeys::LeftMouseButton, 0.f, FModifierKeysState()));
+	return Top;
+}
+
+void AQuadraTestRunner::TickClicks()
+{
+	AQuadraPlayerController* PC = Controller();
+	UQuadraCitySubsystem* C = City();
+	const AQuadraHUD* HudActor = PC ? Cast<AQuadraHUD>(PC->GetHUD()) : nullptr;
+	const TSharedPtr<SQuadraHud> Widget = HudActor ? HudActor->GetHudWidget() : nullptr;
+	if (!PC || !C || !C->IsReady() || !Widget.IsValid())
+	{
+		return;
+	}
+	auto Click = [this](const TCHAR* Label)
+	{
+		const FString Top = ClickText(Label);
+		UE_LOG(LogCity, Display, TEXT("QUADRA: clique em \"%s\": por cima estava %s"), Label, Top.IsEmpty() ? TEXT("(texto não achado)") : *Top);
+	};
+	if (At(0, 1.0)) { Click(TEXT("Zoneamento")); ++Phase; }
+	if (At(1, 1.4))
+	{
+		Check(Widget->GetOpenCategory() == 1, FString::Printf(TEXT("clicar em Zoneamento abre o submenu (aberto: %d)"), Widget->GetOpenCategory()));
+		Click(TEXT("Residencial"));
+		++Phase;
+	}
+	if (At(2, 1.8))
+	{
+		Check(PC->GetActiveTool() == EQuadraTool::Zone, FString::Printf(TEXT("clicar em Residencial pega a zona (ferramenta %d)"), static_cast<int32>(PC->GetActiveTool())));
+		Click(TEXT("Mapas"));
+		++Phase;
+	}
+	if (At(3, 2.2))
+	{
+		Check(Widget->IsMapPickerOpen(), TEXT("clicar em Mapas abre a lista"));
+		Click(TEXT("Poluição"));
+		++Phase;
+	}
+	if (At(4, 2.6))
+	{
+		Check(C->GetMapMode() == EQuadraMap::Pollution, TEXT("clicar em Poluição pinta o mapa"));
+		Click(TEXT("Info"));
+		++Phase;
+	}
+	if (At(5, 3.0))
+	{
+		Check(C->IsOverlayVisible(), TEXT("clicar em Info abre o painel"));
+		Click(TEXT("pausa"));
+		++Phase;
+	}
+	if (At(6, 3.4))
+	{
+		Check(C->GetSim().GetClock().IsPaused(), TEXT("clicar em pausa pausa"));
+		Click(TEXT("Orçamento"));
+		++Phase;
+	}
+	if (At(7, 3.8))
+	{
+		Check(C->IsBudgetVisible(), TEXT("clicar em Orçamento abre a janela"));
+		Photo(TEXT("clique"));
+		Click(TEXT("Selecionar"));
+		++Phase;
+	}
+	if (At(8, 4.2))
+	{
+		Check(PC->GetActiveTool() == EQuadraTool::Select, TEXT("clicar em Selecionar volta para selecionar"));
+		Click(TEXT("Menu"));
+		++Phase;
+	}
+	if (At(9, 4.6))
+	{
+		Check(C->GetMenu() == EQuadraMenu::Pause, TEXT("clicar em Menu abre a pausa"));
+		Click(TEXT("Continuar"));
+		++Phase;
+	}
+	if (At(10, 5.0))
+	{
+		Check(!C->IsMenuOpen(), TEXT("clicar em Continuar fecha a pausa e o HUD volta a receber clique"));
+		Click(TEXT("Estradas"));
+		++Phase;
+	}
+	if (At(11, 5.4))
+	{
+		Check(Widget->GetOpenCategory() == 0, FString::Printf(TEXT("depois da pausa, clicar em Estradas abre o submenu (aberto: %d)"), Widget->GetOpenCategory()));
+		Quit();
+		++Phase;
 	}
 }
 

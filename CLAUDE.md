@@ -178,6 +178,12 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   chega no HISM; vai uma por uma. E o HISM some enquanto remonta a árvore
   interna: pedaço refeito ganha componentes novos e os velhos saem só quando
   os novos estão prontos (`Retire`). Não voltar para `ClearInstances`.
+- **HUD e menus por cima do jogo pegam clique só nos painéis** (5.1.1): o
+  `SQuadraHud` e o `SQuadraMenus` são `SelfHitTestInvisible`. Widget de tela
+  cheia visível por cima do HUD (como o dos menus era, mesmo fechado) engole
+  todo clique e só o teclado funciona. Os outros roteiros chamam as funções
+  direto e não pegam isso; quem pega é o roteiro `clique`, que manda
+  movimento, apertar e soltar pelo Slate na posição do botão.
 - **Prédio público tem `Zone = INDEX_NONE`** e `Type` sem sentido: quem
   desenha prédio confere os dois (o crash do M11 foi indexar a zona dele).
 - **Hora da luz não é o dia da simulação** (o dia tem 3 s): segue
@@ -222,7 +228,7 @@ dados de verdade, de `Data/`).
 salvar), `FQuadraUi` (o sistema visual azul-marinho arredondado que os dois dividem, desde a 5.1.0),
 `FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
 (sons), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique`), testes em `Tests/`.
 Visual e áudio (M11): `FQuadraMeshBuilder` (malha por código), `QuadraTreeMesh`
 e `AQuadraTreeRenderer` (árvores), `QuadraAgentMeshes` (veículos, pedestres e
 a textura de animação), `AQuadraPedestrianRenderer`, `AQuadraWeatherRenderer`

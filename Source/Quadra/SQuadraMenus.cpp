@@ -91,6 +91,9 @@ void SQuadraMenus::Construct(const FArguments& InArgs)
 	City = InArgs._City;
 	Ui = InArgs._Ui;
 	const FQuadraUi& U = *Ui;
+	// Fica por cima do HUD a tela toda: sem isto, mesmo com o menu fechado, ele pegava o clique e os botões do HUD nunca recebiam.
+	// Com um menu aberto quem segura o clique é o véu de dentro.
+	SetVisibility(EVisibility::SelfHitTestInvisible);
 
 	ChildSlot
 	[

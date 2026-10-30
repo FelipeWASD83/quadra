@@ -43,6 +43,8 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 	Controller = InArgs._Controller;
 	Ui = InArgs._Ui;
 	const FQuadraUi& U = *Ui;
+	// Só os painéis pegam clique; o resto da tela é do mapa.
+	SetVisibility(EVisibility::SelfHitTestInvisible);
 
 	const UQuadraCitySubsystem* CitySubsystem = City.Get();
 	const bool bReady = CitySubsystem && CitySubsystem->IsReady();

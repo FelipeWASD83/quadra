@@ -54,6 +54,13 @@ private:
 	void TickUltra();
 	/** Arte do menu principal: monta uma cidade no fim da tarde e tira a foto em path tracing (Ferramentas/gerar_arte_menu.ps1). */
 	void TickArt();
+	/** Clique de mouse de verdade (evento do Slate na posição do botão) nos botões do HUD. */
+	void TickClicks();
+	/**
+	 * Clica no meio do texto visível Label como o mouse faria: o Slate acha o widget de cima naquele ponto
+	 * e manda descer e subir o botão. Devolve o que estava por cima (vazio se não achou o texto).
+	 */
+	FString ClickText(const FString& Label);
 	double ArtPhotoStarted = 0.0;
 	int32 LightningBefore = 0;
 	double LightningAt = 0.0;

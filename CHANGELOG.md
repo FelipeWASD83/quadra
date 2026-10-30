@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.1.1 (30/10/2026)
+
+**Corrigido**
+- Os botões da HUD voltaram a responder ao clique. A camada dos menus (pausa, configurações) ficava por cima da tela inteira mesmo fechada e engolia o clique; só o teclado funcionava.
+
 ## 5.1.0 (30/10/2026)
 
 **Novo**
