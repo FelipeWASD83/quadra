@@ -63,6 +63,8 @@ void FQuadraPoliticsSpec::Define()
 		TestEqual(TEXT("base mais dois serviços"), Good, C.HappinessBase + 2 * C.HappinessPerService, 1e-9);
 		TestEqual(TEXT("sem energia perde"), FPolitics::HouseHappiness(false, true, 2, 0.0, 0.0, 0, 0.0, Data), Good - C.HappinessNoUtility, 1e-9);
 		TestEqual(TEXT("desemprego pesa"), FPolitics::HouseHappiness(true, true, 2, 0.0, 0.1, 0, 0.0, Data), Good - 0.1 * C.HappinessUnemployment, 1e-9);
+		TestEqual(TEXT("desemprego acima do teto não pesa mais"), FPolitics::HouseHappiness(true, true, 2, 0.0, 1.0, 0, 0.0, Data),
+			Good - C.HappinessUnemploymentCap * C.HappinessUnemployment, 1e-9);
 		TestEqual(TEXT("imposto acima do padrão pesa"), FPolitics::HouseHappiness(true, true, 2, 0.0, 0.0, 10, 0.0, Data), Good - 10 * C.HappinessPerTaxPoint, 1e-9);
 		TestEqual(TEXT("imposto abaixo não dá bônus"), FPolitics::HouseHappiness(true, true, 2, 0.0, 0.0, -10, 0.0, Data), Good, 1e-9);
 		TestEqual(TEXT("poluição pesa"), FPolitics::HouseHappiness(true, true, 2, 2.0, 0.0, 0, 0.0, Data), Good - 2.0 * C.HappinessPerPollution, 1e-9);
@@ -189,6 +191,20 @@ void FQuadraPoliticsSpec::Define()
 		TestTrue(TEXT("três avisos: protesto, greve, revolta"), City.GetPolitics().GetWarningCount() - Warnings >= 3);
 		TestTrue(FString::Printf(TEXT("a greve derruba a receita do comércio (%.0f para %.0f)"), Commerce, CommerceInStrike), CommerceInStrike >= 0.0 && CommerceInStrike < Commerce);
 		TestFalse(TEXT("com o governo caído, nada de política nova"), FCmdSetArmy(1).Validate(City).bOk);
+	});
+
+	It(TEXT("vila pequena não entra em agitação"), [this]()
+	{
+		FGovernmentType& Republic = Data.Politics.Governments[Data.Politics.FindGovernment(TEXT("republica"))];
+		Republic.UnrestPerDay = 0.05;
+		Data.Politics.UnrestMinPopulation = 1000000;
+		FCitySimulation City;
+		City.StartNew(Data);
+		BuildTown(City);
+		City.GetPoliticsMutable().SetStateForTests(0.0, 0.0);
+		Days(City, 30);
+		TestEqual(TEXT("sem agitação abaixo da população mínima"), City.GetPolitics().GetUnrest(), 0.0);
+		TestFalse(TEXT("nada de fim de jogo"), City.IsGameOver());
 	});
 
 	It(TEXT("golpe só com exército mal financiado, e com aviso"), [this]()

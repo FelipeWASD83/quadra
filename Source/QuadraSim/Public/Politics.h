@@ -84,6 +84,8 @@ struct FPoliticsConfig
 	double HappinessPerService = 0.06;
 	double HappinessNoUtility = 0.25;
 	double HappinessUnemployment = 0.6;
+	/** Desemprego acima disto não pesa mais (bairro novo, só de casas, não vira tragédia). */
+	double HappinessUnemploymentCap = 0.5;
 	double HappinessPerTaxPoint = 0.01;
 	double HappinessPerPollution = 0.05;
 	double ApprovalPerTaxPoint = 0.01;
@@ -94,6 +96,8 @@ struct FPoliticsConfig
 	double ProtestWorkLoss = 0.15;
 	double StrikeWorkLoss = 0.4;
 	double CoupWarnAt = 0.5;
+	/** Abaixo desta população a agitação não cresce: vila pequena não derruba governo. */
+	int64 UnrestMinPopulation = 0;
 
 	TArray<int64> ArmyLevelCost;
 	double ArmyNeededBase = 1000.0;

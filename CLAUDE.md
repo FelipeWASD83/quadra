@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 4.1.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 4.1.1. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -13,8 +13,8 @@ visual e áudio gerados por código, fechamento) e depois mandou seguir sem
 parar entre marcos ("depois disso já faz todo o resto, vou ficar fora do
 PC"): cada marco fecha com commit, backup e roteiro de teste manual anotado
 no `ROADMAP.md`, e os testes manuais ficam para quando ele voltar. **M6 a M10
-feitos**; deles faltam as fotos e o fps (ele voltou ao PC e pediu nada de
-teste pesado), anotados no `ROADMAP.md`.
+feitos e verificados na tela** (em 30/10/2026, com ele no PC e liberando as
+cenas pesadas); o próximo é o M11.
 Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 `docs/DESIGN.md`; o que é gerado por código em `docs/ASSETS.md`.
 
@@ -157,6 +157,12 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   sai), e a casa enche como antes; com `Data/` ninguém chega sem a rodovia
   ligada nas casas ou uma conexão externa. Roteiro que espera morador com os
   dados de verdade liga o bairro na rodovia ou usa `quadra.Cidadaos`.
+- **Roteiro com os dados de verdade (desde o M10):** a partida já nasce com a
+  rodovia de fora, e só vem gente por ela. Roteiro que espera morador ou
+  conta redes chama `ConnectToHighway` (rua da grade até a ponta da
+  rodovia); roteiro que usa avenida ou prédio de serviço chama
+  `quadra.Populacao 100000` antes; contagem de trechos exclui os que não são
+  do jogador (`bPlayerBuildable`).
 - `Content/` é gerado e fica fora do git.
 
 ## Código
@@ -184,7 +190,7 @@ dados de verdade, de `Data/`).
 salvar), `FQuadraUi` (o sistema visual "prancheta" que os dois dividem),
 `FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
 (sons), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica`), testes em `Tests/`.
 Localização: `Config/Localization/Game.ini`, `Ferramentas/localizar.ps1`,
 `Ferramentas/textos_dos_dados.py`, `Ferramentas/conferir_traducoes.py`, `.po`
 em `Localizacao/` (no git) e `.locres` em `Content/Localization/Game`

@@ -523,13 +523,15 @@ escondidas dos 10 idiomas em 3440 x 1440 e 1080 x 1920.
 
 ## M7: Terreno
 
-**Feito em 29/10/2026 (versão 2.0.0), com a verificação visual pendente:** o
-Felipe voltou ao PC no meio do marco e pediu nada de teste pesado; a GPU
-estava em 86% com um jogo dele aberto. Compilação limpa, 158 testes de
-automação e as traduções passaram. **Falta** rodar a cena
-`-QuadraTeste=terreno` (fotos em 3440 x 1440 e 1080 x 1920) e a cena `fps`
-com o relevo, com o PC livre. Até lá, nada do desenho do relevo foi visto
-por mim, só calculado.
+**Feito em 29/10/2026 (versão 2.0.0); verificado na tela em 30/10/2026**
+(versão 4.1.1). Cena `-QuadraTeste=terreno` nas duas resoluções, todas as
+conferências passando (ponte de 76 m sobre o rio, 256 pedaços e 2,1 milhões
+de triângulos de relevo, câmera rasante 22,7 m acima do morro). A foto
+mostrou a água em ladrilhos (um tom por célula): agora cada canto tem o nível
+e a cor da profundidade dele, e a superfície fica contínua, com espuma no
+raso. **Fps da cidade grande com relevo** (cena `fps`, 1.802 carros, 5.437
+prédios, Wallpaper Engine dividindo a GPU): 71,9 de média em 3440 x 1440 (pior
+1% em 20,3 ms, GPU em 13,2 ms) e 131 em 1080 x 1920.
 
 - [x] Relevo procedural por semente (`Data/terreno.json`): ruído em camadas
       com cristas, queda suave para a borda, planalto no meio na altura do
@@ -609,11 +611,9 @@ inicial roda no mapa de verdade (semente 42) e continua no azul.
 
 ## M8: Fronteiras, recursos e comércio
 
-**Feito em 29/10/2026 (versão 3.0.0), com a verificação visual pendente** pelo
-mesmo motivo do M7 (ele no PC, nada de teste pesado). Compilação sem warning,
-166 testes de automação e as traduções passaram. **Falta** rodar a cena
-`-QuadraTeste=terreno` (agora com a foto do mapa de terrenos) e o fps, com o
-PC livre. Desenho do porquê: `DESIGN.md` seção 18.
+**Feito em 29/10/2026 (versão 3.0.0); verificado na tela em 30/10/2026**
+(foto do mapa de terrenos e da rodovia na cena `terreno`, fps acima, a 4.1.1).
+Desenho do porquê: `DESIGN.md` seção 18.
 
 - [x] Mapa em 5 x 5 terrenos de 1,6 km (`Data/terrenos.json`). Começa com o do
       meio; compra os vizinhos pela ferramenta Terrenos (barra de baixo), com
@@ -674,9 +674,15 @@ rodovia (insumo 100% atendido por importação) e continua no azul.
 
 ## M9: Política e população
 
-**Feito em 29/10/2026 (versão 4.0.0), com a verificação visual pendente**
-(ele no PC; fotos, cena de idiomas e fps ficam para quando sair). Compilação
-sem warning, 173 testes e as traduções passaram. Desenho: `DESIGN.md` seção 19.
+**Feito em 29/10/2026 (versão 4.0.0); verificado na tela em 30/10/2026** pela
+cena nova `-QuadraTeste=politica` (abas Impostos e Políticas, aviso de
+protesto, revolta e tela de fim de jogo) nas duas resoluções, e pela cena de
+idiomas (nada cortado). As fotos mostraram três coisas, corrigidas na 4.1.1:
+a lista de políticas passava da altura da tela (agora rola dentro de uma
+altura máxima); o aviso dizia "em uns 1 dias" (agora "amanhã"); e um bairro
+só de casas, sem emprego, ficava com felicidade 0% e caminhava para a
+revolta em semanas. Agora o desemprego pesa no máximo até 50% e a agitação só
+anda a partir de mil moradores (`politica.json`). Desenho: `DESIGN.md` seção 19.
 
 - [x] Felicidade agregada por casa e da cidade (serviços, energia e água,
       emprego, imposto, poluição, políticas).
@@ -721,12 +727,17 @@ continua no azul com a política ligada.
 
 ## M10: Transporte externo e migração
 
-**Feito em 29/10/2026 (versão 4.1.0), com a verificação visual pendente**
-(ele no PC). Compilação sem warning, 177 testes e as traduções passaram.
-Desenho: `DESIGN.md` seção 20. **Junto das fotos:** as cenas de roteiro que
-esperam crescimento pela demanda com os dados de verdade (economia, serviços,
-fps) agora dependem da migração; se alguma falhar por falta de morador, o
-roteiro liga o bairro na rodovia ou usa `quadra.Cidadaos`.
+**Feito em 29/10/2026 (versão 4.1.0); verificado na tela em 30/10/2026.**
+Todas as cenas de roteiro rodaram de novo com os dados de verdade e passam.
+As que falharam eram dos roteiros, não do jogo: `economia` e `servicos` não
+ligavam o bairro na rodovia (sem migração, ninguém chegava; e a rodovia
+contava como uma segunda rede); `economia`, `servicos`, `trafego` e
+`estradas` pediam avenida e prédio de serviço sem liberar o marco, o que
+falhava desde o M6; `progressao` esperava o último marco em 2.000 habitantes;
+`fps` e `estradas` contavam os trechos da rodovia junto com os da grade. A
+barra de construção não cabia no monitor em pé com as duas categorias novas:
+agora quebra em duas fileiras, e a régua sobe a altura dela.
+Desenho: `DESIGN.md` seção 20.
 
 - [x] Conexões externas: heliporto (Bairro), estação de trem (Cidade), porto
       (Cidade média, só na beira da água) e aeroporto (Cidade grande), na

@@ -72,6 +72,7 @@ private:
 	FText MilestoneText() const;
 	FText PoliticsText() const;
 	FText MigrationText() const;
+	float NarrowLift() const;
 	FText WarningText() const;
 	int32 SeenWarnings = 0;
 	FText MilestoneToastText() const;
@@ -101,6 +102,8 @@ private:
 	float DpiScale = 1.f;
 	/** Monitor em pé: os dois painéis de cima não cabem lado a lado. */
 	bool bNarrow = false;
+	float ViewWidth = 3440.f;
+	TSharedPtr<class SBox> BuildBarBox;
 	double RulerMeters = 0.0;
 	float RulerWidth = 0.f;
 };

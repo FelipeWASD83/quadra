@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.1.1 (30/10/2026)
+
+**Corrigido**
+- A água dos rios e lagos não aparece mais em ladrilhos: a cor e o nível mudam suaves, com espuma na margem.
+- No monitor em pé, a barra de construção quebra em duas fileiras em vez de sair da tela, e a régua de escala fica acima dela.
+- A lista de políticas do orçamento rola dentro da janela em vez de passar da tela.
+- O aviso de agitação diz "amanhã" em vez de "em uns 1 dias".
+- Vila pequena não entra mais em revolta: a agitação só cresce a partir de mil moradores, e o desemprego pesa na felicidade até um limite (um bairro novo, só de casas, não fica com felicidade zero).
+
 ## 4.1.0 (29/10/2026)
 
 **Novo**

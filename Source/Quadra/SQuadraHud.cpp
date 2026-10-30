@@ -1,6 +1,7 @@
 #include "SQuadraHud.h"
 #include "PoliticsCommands.h"
 #include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/Layout/SWrapBox.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraFormat.h"
 #include "QuadraPlayerController.h"
@@ -166,13 +167,13 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 			SNew(SBox)
 			.Visibility(Shown(true))
 			[
-				bReady ? MakeBuildBar() : SNullWidget::NullWidget
+				SAssignNew(BuildBarBox, SBox)[bReady ? MakeBuildBar() : SNullWidget::NullWidget]
 			]
 		]
 
 		// Em tela estreita a barra de construção ocupa a largura toda: a régua sobe acima dela.
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom)
-			.Padding(TAttribute<FMargin>::CreateLambda([this]() { return FMargin(ScreenMargin, ScreenMargin, ScreenMargin, ScreenMargin + (bNarrow ? NarrowRulerLift : 0.f)); }))
+			.Padding(TAttribute<FMargin>::CreateLambda([this]() { return FMargin(ScreenMargin, ScreenMargin, ScreenMargin, ScreenMargin + (bNarrow ? NarrowLift() : 0.f)); }))
 		[
 			SNew(SBox)
 			.Visibility_Lambda([this, bReady]() { return bReady && RulerMeters > 0.0 ? EVisibility::HitTestInvisible : EVisibility::Hidden; })
@@ -191,7 +192,7 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 		]
 
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom)
-			.Padding(TAttribute<FMargin>::CreateLambda([this]() { return FMargin(ScreenMargin, ScreenMargin, ScreenMargin, ScreenMargin + (bNarrow ? NarrowRulerLift : 0.f)); }))
+			.Padding(TAttribute<FMargin>::CreateLambda([this]() { return FMargin(ScreenMargin, ScreenMargin, ScreenMargin, ScreenMargin + (bNarrow ? NarrowLift() : 0.f)); }))
 		[
 			SNew(SBox)
 			.Visibility_Lambda([this, bReady]() { return bReady && City.IsValid() && City->GetMapMode() != EQuadraMap::None ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
@@ -408,12 +409,15 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 TSharedRef<SWidget> SQuadraHud::MakeBuildBar()
 {
 	const FQuadraUi& U = *Ui;
-	TSharedRef<SHorizontalBox> Bar = SNew(SHorizontalBox);
+	// Fileira que quebra linha quando a tela é estreita (monitor em pé): a largura preferida é a da tela menos as margens.
+	TSharedRef<SWrapBox> Bar = SNew(SWrapBox)
+		.PreferredSize_Lambda([this]() { return FMath::Max(400.f, ViewWidth - ScreenMargin * 2.f - FQuadraUi::S3 * 2.f - 8.f); })
+		.InnerSlotPadding(FVector2D(0.f, FQuadraUi::S1));
 	const TPair<EQuadraTool, FString> Fixed[] = { { EQuadraTool::Select, TEXT("selecionar") }, { EQuadraTool::Demolish, TEXT("demolir") } };
 	for (int32 i = 0; i < UE_ARRAY_COUNT(Fixed); ++i)
 	{
 		const EQuadraTool Tool = Fixed[i].Key;
-		Bar->AddSlot().AutoWidth().Padding(i > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
+		Bar->AddSlot().Padding(i > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
 		[
 			U.IconButton(Fixed[i].Value,
 				TAttribute<FText>::CreateLambda([this, Tool]() { return Controller.IsValid() ? Controller->GetTool(Tool).GetName() : FText::GetEmpty(); }),
@@ -424,7 +428,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBuildBar()
 		];
 	}
 	// Divisória fina entre as ferramentas fixas e as categorias de construção.
-	Bar->AddSlot().AutoWidth().Padding(FQuadraUi::S3, FQuadraUi::S2)
+	Bar->AddSlot().Padding(FQuadraUi::S3, FQuadraUi::S2).FillEmptySpace(false)
 	[
 		SNew(SBox).WidthOverride(1.f)[SNew(SImage).Image(U.Solid()).ColorAndOpacity(FSlateColor(U.Border))]
 	];
@@ -432,7 +436,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBuildBar()
 	for (int32 c = 0; c < Categories.Num(); ++c)
 	{
 		const FQuadraMenuCategory& Cat = Categories[c];
-		Bar->AddSlot().AutoWidth().Padding(c > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
+		Bar->AddSlot().Padding(c > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
 		[
 			U.IconButton(Cat.Icon,
 				QuadraText::Data(FString::Printf(TEXT("menus.%s.nome"), *Cat.Id), Cat.Name),
@@ -792,7 +796,8 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetPolicies()
 			]
 		];
 	}
-	return SNew(SScrollBox) + SScrollBox::Slot()[Rows];
+	// A lista cresce com as políticas do JSON: rola dentro de uma altura que cabe na tela.
+	return SNew(SBox).MaxDesiredHeight(560.f)[SNew(SScrollBox) + SScrollBox::Slot()[Rows]];
 }
 
 void SQuadraHud::ChangeTax(int32 Zone, int32 Delta)
@@ -810,6 +815,7 @@ void SQuadraHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentT
 	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
 	DpiScale = FMath::Max(0.1f, AllottedGeometry.Scale);
 	bNarrow = AllottedGeometry.GetLocalSize().X < NarrowWidth;
+	ViewWidth = AllottedGeometry.GetLocalSize().X;
 	UpdateRuler();
 	FollowActiveTool();
 	if (City.IsValid() && City->IsReady())
@@ -1139,6 +1145,12 @@ FText SQuadraHud::PoliticsText() const
 	return FText::Format(LOCTEXT("FelicidadeAprovacao", "Felicidade {0} · Aprovação {1}"), QuadraFormat::Percent(P.GetHappiness()), QuadraFormat::Percent(P.GetApproval()));
 }
 
+float SQuadraHud::NarrowLift() const
+{
+	// A barra pode quebrar em duas fileiras (e o submenu abre em cima dela): a régua e a legenda sobem a altura dela.
+	return BuildBarBox.IsValid() ? BuildBarBox->GetDesiredSize().Y + FQuadraUi::S2 : NarrowRulerLift;
+}
+
 FText SQuadraHud::MigrationText() const
 {
 	if (!City.IsValid() || !City->IsReady())
@@ -1170,12 +1182,14 @@ FText SQuadraHud::WarningText() const
 	FText Text;
 	if (P.GetStage() >= 2)
 	{
-		Text = Days > 0 ? FText::Format(LOCTEXT("AvisoGreve", "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta em uns {0} dias."), Days)
+		Text = Days == 1 ? LOCTEXT("AvisoGreveAmanha", "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta amanhã.")
+			: Days > 0 ? FText::Format(LOCTEXT("AvisoGreve", "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta em uns {0} dias."), Days)
 			: LOCTEXT("AvisoGreveParada", "Greve geral: comércio e indústria rendem menos. A agitação parou de subir.");
 	}
 	else if (P.GetStage() == 1)
 	{
-		Text = Days > 0 ? FText::Format(LOCTEXT("AvisoProtesto", "Protestos: o comércio rende menos. No ritmo de hoje, greve em uns {0} dias."), Days)
+		Text = Days == 1 ? LOCTEXT("AvisoProtestoAmanha", "Protestos: o comércio rende menos. No ritmo de hoje, greve amanhã.")
+			: Days > 0 ? FText::Format(LOCTEXT("AvisoProtesto", "Protestos: o comércio rende menos. No ritmo de hoje, greve em uns {0} dias."), Days)
 			: LOCTEXT("AvisoProtestoParado", "Protestos: o comércio rende menos. A agitação parou de subir.");
 	}
 	if (P.GetCoupRisk() >= Sim.GetData().Politics.CoupWarnAt)

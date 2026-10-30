@@ -8,7 +8,7 @@
 
 namespace
 {
-	const TCHAR* RoleIds[PoliticsRoleCount] = { TEXT("moradia"), TEXT("comercio"), TEXT("industria") };
+	const TCHAR* PolicyDemandIds[PoliticsRoleCount] = { TEXT("moradia"), TEXT("comercio"), TEXT("industria") };
 }
 
 FArchive& operator<<(FArchive& Ar, FPolicyEffects& E)
@@ -83,11 +83,12 @@ bool FPoliticsConfig::Parse(const FString& Text, FPoliticsConfig& Out, TArray<FS
 	if (R.Object(Root, TEXT(""), TEXT("felicidade"), O))
 	{
 		const FString P = TEXT("felicidade");
-		R.OnlyFields(O, P, { TEXT("base"), TEXT("por_servico"), TEXT("sem_energia_ou_agua"), TEXT("peso_do_desemprego"), TEXT("por_ponto_de_imposto"), TEXT("por_poluicao") });
+		R.OnlyFields(O, P, { TEXT("base"), TEXT("por_servico"), TEXT("sem_energia_ou_agua"), TEXT("peso_do_desemprego"), TEXT("teto_do_desemprego"), TEXT("por_ponto_de_imposto"), TEXT("por_poluicao") });
 		R.Number(O, P, TEXT("base"), 0.0, 1.0, C.HappinessBase);
 		R.Number(O, P, TEXT("por_servico"), 0.0, 1.0, C.HappinessPerService);
 		R.Number(O, P, TEXT("sem_energia_ou_agua"), 0.0, 1.0, C.HappinessNoUtility);
 		R.Number(O, P, TEXT("peso_do_desemprego"), 0.0, 5.0, C.HappinessUnemployment);
+		R.Number(O, P, TEXT("teto_do_desemprego"), 0.0, 1.0, C.HappinessUnemploymentCap);
 		R.Number(O, P, TEXT("por_ponto_de_imposto"), 0.0, 1.0, C.HappinessPerTaxPoint);
 		R.Number(O, P, TEXT("por_poluicao"), 0.0, 1.0, C.HappinessPerPollution);
 	}
@@ -101,12 +102,13 @@ bool FPoliticsConfig::Parse(const FString& Text, FPoliticsConfig& Out, TArray<FS
 	if (R.Object(Root, TEXT(""), TEXT("agitacao"), O))
 	{
 		const FString P = TEXT("agitacao");
-		R.OnlyFields(O, P, { TEXT("protesto_em"), TEXT("greve_em"), TEXT("perda_no_protesto"), TEXT("perda_na_greve"), TEXT("aviso_de_golpe_em") });
+		R.OnlyFields(O, P, { TEXT("protesto_em"), TEXT("greve_em"), TEXT("perda_no_protesto"), TEXT("perda_na_greve"), TEXT("aviso_de_golpe_em"), TEXT("populacao_minima") });
 		R.Number(O, P, TEXT("protesto_em"), 0.01, 0.99, C.ProtestAt);
 		R.Number(O, P, TEXT("greve_em"), 0.01, 0.99, C.StrikeAt);
 		R.Number(O, P, TEXT("perda_no_protesto"), 0.0, 1.0, C.ProtestWorkLoss);
 		R.Number(O, P, TEXT("perda_na_greve"), 0.0, 1.0, C.StrikeWorkLoss);
 		R.Number(O, P, TEXT("aviso_de_golpe_em"), 0.01, 0.99, C.CoupWarnAt);
+		R.Integer(O, P, TEXT("populacao_minima"), 0, 100000000, C.UnrestMinPopulation);
 		if (C.StrikeAt <= C.ProtestAt)
 		{
 			R.Error(TEXT("agitacao.greve_em"), TEXT("precisa ser maior que protesto_em"));
@@ -196,7 +198,7 @@ bool FPoliticsConfig::Parse(const FString& Text, FPoliticsConfig& Out, TArray<FS
 				Optional(TEXT("repressao"), 0.0, 2.0, Policy.Repression);
 				for (int32 Role = 0; Role < PoliticsRoleCount; ++Role)
 				{
-					Optional(*FString::Printf(TEXT("demanda_%s"), RoleIds[Role]), -1.0, 1.0, Policy.Demand[Role]);
+					Optional(*FString::Printf(TEXT("demanda_%s"), PolicyDemandIds[Role]), -1.0, 1.0, Policy.Demand[Role]);
 				}
 			}
 			if (C.FindPolicy(Policy.Id) != INDEX_NONE)
@@ -271,7 +273,7 @@ double FPolitics::HouseHappiness(bool bPower, bool bWater, int32 Services, doubl
 	const FPoliticsConfig& C = Data.Politics;
 	double H = C.HappinessBase + Services * C.HappinessPerService + PolicyHappiness;
 	H -= (bPower && bWater) ? 0.0 : C.HappinessNoUtility;
-	H -= Unemployment * C.HappinessUnemployment;
+	H -= FMath::Min(Unemployment, C.HappinessUnemploymentCap) * C.HappinessUnemployment;
 	H -= FMath::Max(0, TaxPoints) * C.HappinessPerTaxPoint;
 	H -= Pollution * C.HappinessPerPollution;
 	return FMath::Clamp(H, 0.0, 1.0);
@@ -393,7 +395,7 @@ void FPolitics::DailyUpdate(const FBuildingSet& Buildings, const FLandValueGrid&
 
 	// Agitação: cresce enquanto a aprovação fica abaixo do limite, mais devagar com repressão.
 	const double Before = Unrest;
-	if (Approval < G.UnrestBelow)
+	if (Approval < G.UnrestBelow && Stats.Residents >= C.UnrestMinPopulation)
 	{
 		const double Depth = (G.UnrestBelow - Approval) / FMath::Max(G.UnrestBelow, 0.01);
 		Unrest += G.UnrestPerDay * (0.5 + Depth) * (1.0 - FMath::Min(0.9, Effects.Repression));

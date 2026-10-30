@@ -279,17 +279,34 @@ void AQuadraTerrainRenderer::BuildChunk(const FTerrain& Terrain, const FQuadraVi
 			{
 				continue;
 			}
-			const double Level = Levels[Y * Cells + X];
-			const double Depth = Level - Terrain.CellMinHeight(X, Y);
-			const float Deep = static_cast<float>(FMath::Clamp(Depth / Visual.WaterDeepM, 0.0, 1.0));
-			// O alfa leva a profundidade para o material: perto de zero é margem, onde aparece a espuma.
-			FLinearColor Color = FMath::Lerp(Visual.WaterShallow, Visual.WaterDeep, Deep);
-			Color.A = Deep;
+			// Cada canto na água mais alta das células que o tocam: as células vizinhas dividem o canto
+			// (superfície contínua, sem degrau), e a cor sai da profundidade no canto (sem ladrilho).
+			auto CornerLevel = [&](int32 Px, int32 Py)
+			{
+				double Best = Levels[Y * Cells + X];
+				for (int32 Cy = Py - 1; Cy <= Py; ++Cy)
+				{
+					for (int32 Cx = Px - 1; Cx <= Px; ++Cx)
+					{
+						if (Cx >= 0 && Cy >= 0 && Cx < Cells && Cy < Cells && Terrain.IsCellWater(Cx, Cy))
+						{
+							Best = FMath::Max(Best, static_cast<double>(Levels[Cy * Cells + Cx]));
+						}
+					}
+				}
+				return Best;
+			};
 			const int32 First = Water.Vertices.Num();
-			AddVertex(Water, Position(X, Y, Level), FVector::UpVector, Color);
-			AddVertex(Water, Position(X + 1, Y, Level), FVector::UpVector, Color);
-			AddVertex(Water, Position(X + 1, Y + 1, Level), FVector::UpVector, Color);
-			AddVertex(Water, Position(X, Y + 1, Level), FVector::UpVector, Color);
+			const FIntPoint Corners[4] = { { X, Y }, { X + 1, Y }, { X + 1, Y + 1 }, { X, Y + 1 } };
+			for (const FIntPoint& Corner : Corners)
+			{
+				const double Level = CornerLevel(Corner.X, Corner.Y);
+				const float Deep = static_cast<float>(FMath::Clamp((Level - HeightOf(Corner.X, Corner.Y)) / Visual.WaterDeepM, 0.0, 1.0));
+				// O alfa leva a profundidade para o material: perto de zero é margem, onde aparece a espuma.
+				FLinearColor Color = FMath::Lerp(Visual.WaterShallow, Visual.WaterDeep, Deep);
+				Color.A = Deep;
+				AddVertex(Water, Position(Corner.X, Corner.Y, Level), FVector::UpVector, Color);
+			}
 			AddQuad(Water, First, First + 1, First + 2, First + 3, FVector::UpVector);
 		}
 	}

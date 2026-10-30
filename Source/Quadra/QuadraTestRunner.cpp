@@ -121,9 +121,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickTerrain();
 	}
+	else if (Scene == TEXT("politica"))
+	{
+		TickPolitics();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -553,6 +557,77 @@ void AQuadraTestRunner::TickCamera()
 	if (At(7, 6.0)) { Quit(); ++Phase; }
 }
 
+void AQuadraTestRunner::TickPolitics()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraHUD* Hud = GetWorld()->GetFirstPlayerController() ? Cast<AQuadraHUD>(GetWorld()->GetFirstPlayerController()->GetHUD()) : nullptr;
+	if (!Pawn || !CitySubsystem || !CitySubsystem->IsReady() || !Hud || !Hud->GetHudWidget().IsValid())
+	{
+		return;
+	}
+	const FCitySimulation& Sim = CitySubsystem->GetSim();
+	if (At(0, 1.0))
+	{
+		Console(TEXT("quadra.Dinheiro 1000000"));
+		// Três ruas de casas: a agitação só anda a partir de mil moradores (politica.json).
+		Console(TEXT("quadra.Estrada -240 0 240 0"));
+		Console(TEXT("quadra.Estrada -240 96 240 96"));
+		Console(TEXT("quadra.Estrada -240 -96 240 -96"));
+		Console(TEXT("quadra.Estrada -240 -96 -240 96"));
+		Console(TEXT("quadra.Servico usina -200 6"));
+		Console(TEXT("quadra.Servico estacao_agua -200 -6"));
+		Pawn->SetView(FVector2D(0.0, 0.0), 35.0, 400.0);
+		++Phase;
+	}
+	if (At(1, 1.4))
+	{
+		// A zona no lote seguinte ao da rua: as faixas de célula só existem depois que a rua entrou.
+		Console(TEXT("quadra.Zona residencial -250 -140 250 140"));
+		Console(TEXT("quadra.CrescerPredios 600"));
+		CitySubsystem->SetBudgetVisible(true);
+		Hud->GetHudWidget()->SetBudgetTab(EQuadraBudgetTab::Taxes);
+		++Phase;
+	}
+	if (At(2, 2.2)) { Photo(TEXT("orcamento-impostos")); ++Phase; }
+	if (At(3, 2.3))
+	{
+		Console(TEXT("quadra.Cidadaos 100000"));
+		Hud->GetHudWidget()->SetBudgetTab(EQuadraBudgetTab::Policies);
+		++Phase;
+	}
+	if (At(4, 3.1)) { Photo(TEXT("orcamento-politicas")); ++Phase; }
+	if (At(5, 3.2))
+	{
+		// Agitação perto do protesto e aprovação no chão: o aviso aparece no HUD.
+		CitySubsystem->SetBudgetVisible(false);
+		Console(TEXT("quadra.Politica aprovacao 0.02"));
+		Console(TEXT("quadra.Politica agitacao 0.5"));
+		Console(TEXT("quadra.AvancarDias 1"));
+		++Phase;
+	}
+	if (At(6, 4.0))
+	{
+		Photo(TEXT("aviso-protesto"));
+		Check(Sim.GetPolitics().GetStage() >= 1, FString::Printf(TEXT("protesto com a agitação em %.0f%%"), Sim.GetPolitics().GetUnrest() * 100.0));
+		++Phase;
+	}
+	if (At(7, 4.1))
+	{
+		Console(TEXT("quadra.Politica agitacao 0.999"));
+		Console(TEXT("quadra.AvancarDias 2"));
+		++Phase;
+	}
+	if (At(8, 4.6))
+	{
+		Check(Sim.IsGameOver(), TEXT("a revolta acabou o jogo"));
+		Check(CitySubsystem->GetMenu() == EQuadraMenu::GameOver, TEXT("a tela de fim de jogo abriu"));
+		++Phase;
+	}
+	if (At(9, 5.4)) { Photo(TEXT("fim-de-jogo")); ++Phase; }
+	if (At(10, 5.8)) { Quit(); ++Phase; }
+}
+
 bool AQuadraTestRunner::FindBridgeSite(FVector2D& OutFrom, FVector2D& OutTo) const
 {
 	const UQuadraCitySubsystem* CitySubsystem = City();
@@ -714,6 +789,20 @@ void AQuadraTestRunner::TickTerrain()
 	if (At(16, 9.8)) { Quit(); ++Phase; }
 }
 
+void AQuadraTestRunner::ConnectToHighway(double GridHalfM) const
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || !CitySubsystem->GetSim().GetTrade().HasConnection())
+	{
+		return;
+	}
+	const FVector2D Inner = CitySubsystem->GetSim().GetTrade().GetConnectionInner();
+	FRoadRequest Request;
+	Request.From = FVector2D(FMath::Clamp(Inner.X, -GridHalfM, GridHalfM), FMath::Clamp(Inner.Y, -GridHalfM, GridHalfM));
+	Request.To = Inner;
+	CitySubsystem->Enqueue(MakeUnique<FCmdBuildRoad>(Request));
+}
+
 void AQuadraTestRunner::Console(const TCHAR* Command) const
 {
 	IConsoleManager::Get().ProcessUserConsoleInput(Command, *GLog, GetWorld());
@@ -750,6 +839,8 @@ void AQuadraTestRunner::TickRoads()
 	if (At(0, 1.0))
 	{
 		Console(TEXT("quadra.Dinheiro 10000000"));
+		// A avenida é do marco Cidade (M6): libera os marcos antes.
+		Console(TEXT("quadra.Populacao 100000"));
 		Console(TEXT("quadra.Estrada -240 0 240 0 avenida"));
 		Console(TEXT("quadra.Estrada 0 -240 0 240"));
 		Console(TEXT("quadra.Estrada -240 -120 240 -120"));
@@ -764,7 +855,13 @@ void AQuadraTestRunner::TickRoads()
 		CheckGraph(TEXT("depois de montar a rede"));
 		const UQuadraCitySubsystem& C = *CitySubsystem;
 		// Contado à mão: avenida em 4, verticais em 4 cada, horizontal de baixo em 3, T em 1, curva em 3.
-		Check(C.GetSim().GetRoads().NumEdges() == 19, FString::Printf(TEXT("a rede tem os cruzamentos esperados (%d trechos, esperado 19)"), C.GetSim().GetRoads().NumEdges()));
+		// Só os trechos do jogador: a rodovia de fora (M8) também está no grafo.
+		int32 PlayerEdges = 0;
+		C.GetSim().GetRoads().ForEachEdge([&](FRoadEdgeId, const FRoadEdge& Edge)
+		{
+			PlayerEdges += C.GetSim().GetData().Roads.Types[Edge.Type].bPlayerBuildable ? 1 : 0;
+		});
+		Check(PlayerEdges == 19, FString::Printf(TEXT("a rede tem os cruzamentos esperados (%d trechos, esperado 19)"), PlayerEdges));
 		if (const AQuadraRoadRenderer* Renderer = RoadRenderer())
 		{
 			Check(Renderer->GetChunkCount() > 0, FString::Printf(TEXT("malha em %d pedaço(s), pior pedaço %.2f ms"), Renderer->GetChunkCount(), Renderer->GetWorstChunkMs()));
@@ -944,8 +1041,11 @@ void AQuadraTestRunner::TickEconomy()
 		Console(TEXT("quadra.Estrada -240 0 240 0"));
 		Console(TEXT("quadra.Estrada -240 160 240 160"));
 		Console(TEXT("quadra.Estrada -160 -240 -160 240"));
-		Console(TEXT("quadra.Estrada 0 -240 0 240 avenida"));
+		// A avenida é do marco Cidade (M6): no começo da partida, rua.
+		Console(TEXT("quadra.Estrada 0 -240 0 240"));
 		Console(TEXT("quadra.Estrada 160 -240 160 240"));
+		// Desde o M10 só vem gente pela rodovia de fora: o bairro liga nela.
+		ConnectToHighway(240.0);
 		Pawn->SetView(FVector2D(0.0, 0.0), 35.0, 520.0);
 		++Phase;
 	}
@@ -1023,6 +1123,8 @@ void AQuadraTestRunner::TickServices()
 	if (At(0, 1.0))
 	{
 		Console(TEXT("quadra.Dinheiro 10000000"));
+		// Desde o M6 delegacia, bombeiros, posto e coleta (e a avenida) são de marco: libera tudo antes.
+		Console(TEXT("quadra.Populacao 100000"));
 		Console(TEXT("quadra.Estrada -240 -160 240 -160"));
 		Console(TEXT("quadra.Estrada -240 0 240 0"));
 		Console(TEXT("quadra.Estrada -240 160 240 160"));
@@ -1032,6 +1134,8 @@ void AQuadraTestRunner::TickServices()
 		// Uma ilha de estrada sem ligação com a usina, e uma ponta sem zona para a prévia da ferramenta.
 		Console(TEXT("quadra.Estrada 320 -200 320 200"));
 		Console(TEXT("quadra.Estrada -240 -160 -330 -160"));
+		// A rodovia de fora (M8) é estrada também: ligada no bairro, a rede fica uma só quando a ilha ligar.
+		ConnectToHighway(240.0);
 		Pawn->SetView(FVector2D(40.0, 0.0), 35.0, 620.0);
 		++Phase;
 	}
@@ -1140,6 +1244,8 @@ void AQuadraTestRunner::TickTraffic()
 	if (At(0, 1.0))
 	{
 		Console(TEXT("quadra.Dinheiro 10000000"));
+		// A avenida do meio é do marco Cidade (M6): libera os marcos antes.
+		Console(TEXT("quadra.Populacao 100000"));
 		for (int32 i = -2; i <= 2; ++i)
 		{
 			const TCHAR* Type = i == 0 ? TEXT(" avenida") : TEXT("");
@@ -1289,7 +1395,8 @@ void AQuadraTestRunner::TickProgression()
 	}
 	if (At(2, 1.5))
 	{
-		Console(TEXT("quadra.Populacao 2000"));
+		// O último marco (M8 em diante) é a Capital.
+		Console(TEXT("quadra.Populacao 60000"));
 		++Phase;
 	}
 	if (At(3, 1.7))
@@ -1409,7 +1516,8 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		if (CitySubsystem && Renderer)
 		{
 			const FRoadGraph& Roads = CitySubsystem->GetSim().GetRoads();
-			Check(Roads.NumNodes() >= 441, FString::Printf(TEXT("grade montada: %d nós, %d trechos, %d pedaços de malha, pior pedaço %.2f ms"),
+			// A rodovia de fora (M8) passa por uma das linhas da grade e leva alguns nós dela.
+			Check(Roads.NumNodes() >= 400, FString::Printf(TEXT("grade montada: %d nós, %d trechos, %d pedaços de malha, pior pedaço %.2f ms"),
 				Roads.NumNodes(), Roads.NumEdges(), Renderer->GetChunkCount(), Renderer->GetWorstChunkMs()));
 		}
 		++Phase;

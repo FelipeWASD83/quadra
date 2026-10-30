@@ -40,6 +40,8 @@ private:
 	void TickMenus();
 	void TickLanguages();
 	void TickTerrain();
+	/** Abas Impostos e Políticas do orçamento, aviso de agitação e a tela de fim de jogo (M9). */
+	void TickPolitics();
 	/** Acha um rio fora do planalto e uma estrada que o atravessa com ponte (a primeira que o planejador aceita). */
 	bool FindBridgeSite(FVector2D& OutFrom, FVector2D& OutTo) const;
 	/** Textos da tela mais largos que o espaço deles (cortados), em toda a árvore de widgets visível. */
@@ -47,6 +49,8 @@ private:
 	/** Põe um prédio público no primeiro lugar livre perto do alvo (procura com a mesma conta do comando). */
 	bool PlacePublicNear(const TCHAR* Id, const FVector2D& Target) const;
 	void Console(const TCHAR* Command) const;
+	/** Rua da grade do roteiro (de -GridHalfM a GridHalfM) até a ponta da rodovia de fora: com ela vem gente (M10). */
+	void ConnectToHighway(double GridHalfM) const;
 	void CheckGraph(const TCHAR* When) const;
 
 	/** Uma fase por quadro: depois de um quadro lento (foto), o relógio pula e várias fases rodariam juntas. */
