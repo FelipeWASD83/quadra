@@ -195,7 +195,12 @@ bool FCityData::ParseGeneral(const FString& Text, FGeneralConfig& Out, TArray<FS
 	if (R.Object(Root, TEXT(""), TEXT("tempo"), Time))
 	{
 		R.OnlyFields(Time, TEXT("tempo"), { TEXT("passo_s"), TEXT("passos_por_dia"), TEXT("max_passos_por_quadro"),
-			TEXT("data_inicial"), TEXT("velocidades"), TEXT("velocidade_inicial"), TEXT("passos_por_ciclo_de_luz"), TEXT("hora_inicial") });
+			TEXT("data_inicial"), TEXT("velocidades"), TEXT("velocidade_inicial"), TEXT("passos_por_ciclo_de_luz"), TEXT("hora_inicial"),
+			TEXT("orcamento_ms_por_quadro") });
+		if (Time->HasField(TEXT("orcamento_ms_por_quadro")))
+		{
+			R.Number(Time, TEXT("tempo"), TEXT("orcamento_ms_por_quadro"), 0.0, 1000.0, Config.StepBudgetMs);
+		}
 		if (Time->HasField(TEXT("passos_por_ciclo_de_luz")))
 		{
 			R.Integer32(Time, TEXT("tempo"), TEXT("passos_por_ciclo_de_luz"), 10, 100000000, Config.LightCycleSteps);

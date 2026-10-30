@@ -207,7 +207,7 @@ const TCHAR* QuadraActionId(EQuadraAction Action)
 		TEXT("mover_frente"), TEXT("mover_tras"), TEXT("mover_esquerda"), TEXT("mover_direita"),
 		TEXT("girar_esquerda"), TEXT("girar_direita"), TEXT("aproximar"), TEXT("afastar"),
 		TEXT("girar_com_mouse"), TEXT("confirmar"), TEXT("cancelar"),
-		TEXT("ferramenta_selecionar"), TEXT("ferramenta_estrada"), TEXT("ferramenta_zona"), TEXT("ferramenta_demolir"), TEXT("ferramenta_servico"),
+		TEXT("barra_1"), TEXT("barra_2"), TEXT("barra_3"), TEXT("barra_4"), TEXT("barra_5"), TEXT("barra_6"), TEXT("barra_7"), TEXT("barra_8"),
 		TEXT("proximo_tipo"), TEXT("alternar_curva"),
 		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay"), TEXT("orcamento"), TEXT("graficos"), TEXT("mapa"),
 		TEXT("inclinar_cima"), TEXT("inclinar_baixo"), TEXT("menu"), TEXT("foto_ultra")
@@ -230,11 +230,6 @@ FText QuadraActionName(EQuadraAction Action)
 	case EQuadraAction::MouseRotate: return LOCTEXT("AcaoGirarMouse", "Girar e inclinar com o mouse (segurar)");
 	case EQuadraAction::Confirm: return LOCTEXT("AcaoConfirmar", "Confirmar");
 	case EQuadraAction::Cancel: return LOCTEXT("AcaoCancelar", "Cancelar");
-	case EQuadraAction::ToolSelect: return LOCTEXT("AcaoSelecionar", "Ferramenta Selecionar");
-	case EQuadraAction::ToolRoad: return LOCTEXT("AcaoEstrada", "Ferramenta Estrada");
-	case EQuadraAction::ToolZone: return LOCTEXT("AcaoZona", "Ferramenta Zona");
-	case EQuadraAction::ToolDemolish: return LOCTEXT("AcaoDemolir", "Ferramenta Demolir");
-	case EQuadraAction::ToolService: return LOCTEXT("AcaoServicos", "Ferramenta Serviços");
 	case EQuadraAction::NextType: return LOCTEXT("AcaoProximoTipo", "Próximo tipo");
 	case EQuadraAction::ToggleCurve: return LOCTEXT("AcaoCurva", "Curva ligada ou desligada");
 	case EQuadraAction::TogglePause: return LOCTEXT("AcaoPausar", "Pausar");
@@ -248,8 +243,31 @@ FText QuadraActionName(EQuadraAction Action)
 	case EQuadraAction::TiltDown: return LOCTEXT("AcaoInclinarBaixo", "Inclinar para baixo");
 	case EQuadraAction::Menu: return LOCTEXT("AcaoMenu", "Menu e voltar");
 	case EQuadraAction::PhotoUltra: return LOCTEXT("AcaoFotoUltra", "Foto em path tracing (Ultra)");
-	default: return FText::GetEmpty();
+	default:
+		if (QuadraBarSlot(Action) != INDEX_NONE)
+		{
+			return FText::Format(LOCTEXT("AcaoBarra", "Barra de construção, botão {0}"), QuadraBarSlot(Action) + 1);
+		}
+		return FText::GetEmpty();
 	}
+}
+
+int32 QuadraBarSlot(EQuadraAction Action)
+{
+	const int32 Slot = static_cast<int32>(Action) - static_cast<int32>(EQuadraAction::Bar1);
+	return Slot >= 0 && Slot < QuadraBarSlotCount ? Slot : INDEX_NONE;
+}
+
+EQuadraAction QuadraBarAction(int32 Slot)
+{
+	return Slot >= 0 && Slot < QuadraBarSlotCount ? static_cast<EQuadraAction>(static_cast<int32>(EQuadraAction::Bar1) + Slot) : EQuadraAction::Count;
+}
+
+bool QuadraIsRetiredActionId(const FString& Id)
+{
+	// Até a 5.0.0 as teclas eram por ferramenta e ficaram fora da ordem da barra.
+	return Id == TEXT("ferramenta_selecionar") || Id == TEXT("ferramenta_estrada") || Id == TEXT("ferramenta_zona")
+		|| Id == TEXT("ferramenta_demolir") || Id == TEXT("ferramenta_servico");
 }
 
 int32 QuadraFindTool(const FString& Id)
@@ -839,13 +857,13 @@ namespace
 		if (R.Object(Root, TEXT(""), TEXT("hud"), Hud))
 		{
 			R.OnlyFields(Hud, TEXT("hud"), { TEXT("papel"), TEXT("papel_botao"), TEXT("papel_escuro"), TEXT("borda"), TEXT("texto"), TEXT("texto_fraco"),
-				TEXT("rotulo"), TEXT("acao"), TEXT("acao_fundo"), TEXT("erro"), TEXT("sucesso"), TEXT("veu"),
-				TEXT("tamanho_titulo"), TEXT("tamanho_fonte"), TEXT("tamanho_pequeno"), TEXT("tamanho_rotulo") });
+				TEXT("rotulo"), TEXT("acao"), TEXT("acao_fundo"), TEXT("acao_cheia"), TEXT("erro"), TEXT("sucesso"), TEXT("veu"),
+				TEXT("raio_painel"), TEXT("raio_botao"), TEXT("tamanho_titulo"), TEXT("tamanho_fonte"), TEXT("tamanho_pequeno"), TEXT("tamanho_rotulo") });
 			const TPair<const TCHAR*, FLinearColor*> Colors[] = {
 				{ TEXT("papel"), &C.HudPaper }, { TEXT("papel_botao"), &C.HudButton }, { TEXT("papel_escuro"), &C.HudPaperDark },
 				{ TEXT("borda"), &C.HudBorder }, { TEXT("texto"), &C.HudText }, { TEXT("texto_fraco"), &C.HudDim }, { TEXT("rotulo"), &C.HudLabel },
 				{ TEXT("acao"), &C.HudAction }, { TEXT("acao_fundo"), &C.HudActionFill }, { TEXT("erro"), &C.HudError },
-				{ TEXT("sucesso"), &C.HudSuccess }, { TEXT("veu"), &C.HudVeil } };
+				{ TEXT("sucesso"), &C.HudSuccess }, { TEXT("veu"), &C.HudVeil }, { TEXT("acao_cheia"), &C.HudActionSolid } };
 			for (const TPair<const TCHAR*, FLinearColor*>& Color : Colors)
 			{
 				R.Color(Hud, TEXT("hud"), Color.Key, *Color.Value);
@@ -854,6 +872,11 @@ namespace
 			R.Integer32(Hud, TEXT("hud"), TEXT("tamanho_fonte"), 8, 48, C.HudFontSize);
 			R.Integer32(Hud, TEXT("hud"), TEXT("tamanho_pequeno"), 8, 48, C.HudSmallSize);
 			R.Integer32(Hud, TEXT("hud"), TEXT("tamanho_rotulo"), 8, 48, C.HudLabelSize);
+			double PanelRadius = C.HudPanelRadius, ButtonRadius = C.HudButtonRadius;
+			R.Number(Hud, TEXT("hud"), TEXT("raio_painel"), 0.0, 48.0, PanelRadius);
+			R.Number(Hud, TEXT("hud"), TEXT("raio_botao"), 0.0, 48.0, ButtonRadius);
+			C.HudPanelRadius = static_cast<float>(PanelRadius);
+			C.HudButtonRadius = static_cast<float>(ButtonRadius);
 		}
 	}
 

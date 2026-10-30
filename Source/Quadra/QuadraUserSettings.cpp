@@ -174,6 +174,11 @@ void FQuadraUserSettings::LoadSaved()
 	{
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Keys->Values)
 		{
+			// Tecla trocada numa ação que saiu do jogo: some calada, o resto das configurações continua valendo.
+			if (QuadraIsRetiredActionId(Pair.Key))
+			{
+				continue;
+			}
 			bool bKnown = false;
 			for (int32 i = 0; i < QuadraActionCount; ++i)
 			{

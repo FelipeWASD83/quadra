@@ -82,6 +82,8 @@ public:
 
 	/** Aplica os comandos pendentes e roda os passos que couberem no tempo real. Devolve quantos passos rodou. */
 	int32 Advance(double RealSeconds);
+	/** Testes: o mesmo Advance com um relógio de mentira, para conferir o orçamento de tempo sem depender da máquina. */
+	int32 AdvanceWithTimer(double RealSeconds, TFunctionRef<double()> NowSeconds);
 	/** Um passo fixo. Público para os testes rodarem sem relógio de verdade. */
 	void Step();
 

@@ -41,7 +41,8 @@ void FQuadraDataSpec::Define()
 		TArray<FString> LoadErrors;
 		const bool bOk = FCityData::LoadFromDirectory(FPaths::Combine(FPaths::ProjectDir(), TEXT("Data")), Data, LoadErrors);
 		TestTrue(FString::Printf(TEXT("Data/ carregou (%s)"), *FString::Join(LoadErrors, TEXT(" | "))), bOk);
-		TestEqual(TEXT("quatro velocidades"), Data.General.Speeds.Num(), 4);
+		TestEqual(TEXT("sete velocidades (pausa a 50x)"), Data.General.Speeds.Num(), 7);
+		TestTrue(TEXT("orçamento de tempo da simulação ligado"), Data.General.StepBudgetMs > 0.0);
 	});
 
 	It(TEXT("os dados de teste carregam com os valores do arquivo"), [this]()

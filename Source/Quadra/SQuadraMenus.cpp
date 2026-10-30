@@ -4,6 +4,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Widgets/Images/SImage.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -95,10 +96,35 @@ void SQuadraMenus::Construct(const FArguments& InArgs)
 	[
 		SNew(SOverlay)
 		.Visibility_Lambda([this]() { return City.IsValid() && City->IsReady() && City->IsMenuOpen() ? EVisibility::Visible : EVisibility::Collapsed; })
-		// Véu sobre a cidade: segura o clique para nada passar para o mapa.
+		// Véu sobre a cidade: segura o clique para nada passar para o mapa. No menu principal quem cobre é a arte.
 		+ SOverlay::Slot()
 		[
-			SNew(SImage).Image(U.Solid()).ColorAndOpacity(FSlateColor(U.Veil))
+			SNew(SImage).Image(U.Solid()).ColorAndOpacity_Lambda([this]()
+			{
+				const bool bMain = City.IsValid() && City->GetMenu() == EQuadraMenu::Main;
+				const bool bArt = Ui->Art(TEXT("menu-larga")) || Ui->Art(TEXT("menu-alta"));
+				return FSlateColor(bMain && bArt ? FLinearColor::Transparent : bMain ? Ui->Paper.CopyWithNewOpacity(1.f) : Ui->Veil);
+			})
+		]
+		// Arte do menu principal: foto da cidade em path tracing, cobrindo a tela sem distorcer.
+		+ SOverlay::Slot()
+		[
+			SNew(SScaleBox)
+			.Stretch(EStretch::ScaleToFill)
+			.Visibility_Lambda([this]() { return City.IsValid() && City->GetMenu() == EQuadraMenu::Main ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			[
+				SNew(SImage).Image_Lambda([this]() -> const FSlateBrush*
+				{
+					const FSlateBrush* Wide = Ui->Art(TEXT("menu-larga"));
+					const FSlateBrush* Tall = Ui->Art(TEXT("menu-alta"));
+					return bTallScreen ? (Tall ? Tall : Wide) : (Wide ? Wide : Tall);
+				})
+			]
+		]
+		+ SOverlay::Slot()
+		[
+			SNew(SImage).Image(U.Scrim())
+			.Visibility_Lambda([this]() { return City.IsValid() && City->GetMenu() == EQuadraMenu::Main ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 		]
 		+ SOverlay::Slot()
 		[
@@ -137,6 +163,7 @@ EQuadraSettingsTab SQuadraMenus::GetTab() const
 void SQuadraMenus::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
 {
 	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
+	bTallScreen = AllottedGeometry.GetLocalSize().Y > AllottedGeometry.GetLocalSize().X;
 	const EQuadraMenu Now = City.IsValid() ? City->GetMenu() : EQuadraMenu::None;
 	if (Now == LastMenu)
 	{
@@ -202,19 +229,29 @@ TSharedRef<SWidget> SQuadraMenus::MessageLine()
 TSharedRef<SWidget> SQuadraMenus::MakeMain()
 {
 	const FQuadraUi& U = *Ui;
+	// Sem caixa: a marca, o nome e os botões ficam direto sobre o degradê, à esquerda da arte.
 	return SNew(SBox).HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(FMargin(FQuadraUi::S6 * 3.f, FQuadraUi::S6))
 	[
-		U.Panel(SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("Prancha", "Planejamento urbano · prancha 01"))]
+		SNew(SBox).WidthOverride(MenuButtonWidth + FQuadraUi::S6 * 2.f)
+		[
+		SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S5)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, FQuadraUi::S4, 0.f)[U.Logo(60.f)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[
+					SNew(STextBlock).Text(FText::AsCultureInvariant(TEXT("Quadra"))).Font(U.Font(true, U.TitleSize * 3)).ColorAndOpacity(FSlateColor(U.Text))
+				]
+			]
 			+ SVerticalBox::Slot().AutoHeight()
 			[
-				SNew(STextBlock).Text(FText::AsCultureInvariant(TEXT("Quadra"))).Font(U.Font(true, U.TitleSize * 2)).ColorAndOpacity(FSlateColor(U.Text))
+				U.TextBlock(LOCTEXT("Subtitulo", "Construa a sua cidade, quadra por quadra."), U.FontSize + 1, false, FSlateColor(U.Dim), MenuButtonWidth + FQuadraUi::S6)
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S4)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, FQuadraUi::S5)
 			[
 				U.Caption(FText::Format(LOCTEXT("Versao", "versão {0}"), FText::AsCultureInvariant(UQuadraCitySubsystem::GameVersion())))
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Rule()]
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(SBox)
@@ -234,8 +271,8 @@ TSharedRef<SWidget> SQuadraMenus::MakeMain()
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Carregar", "Carregar"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Load); } }, false)]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Configuracoes", "Configurações"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Settings); } }, false)]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Sair", "Sair"), [this]() { Quit(); }, false)]
-			+ SVerticalBox::Slot().AutoHeight()[MessageLine()],
-			FMargin(FQuadraUi::S6, FQuadraUi::S5))
+			+ SVerticalBox::Slot().AutoHeight()[MessageLine()]
+		]
 	];
 }
 
@@ -490,7 +527,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeKeysTab()
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 			[
-				U.TextBlock(QuadraActionName(Action), U.SmallSize, false, FSlateColor(U.Text), 300.f)
+				U.TextBlock(QuadraActionName(Action), U.SmallSize, false, FSlateColor(U.Text), 270.f)
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S2, 0.f)
 			[

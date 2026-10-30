@@ -152,9 +152,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickUltra();
 	}
+	else if (Scene == TEXT("arte"))
+	{
+		TickArt();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -250,6 +254,51 @@ void AQuadraTestRunner::TickHud()
 		++Phase;
 	}
 	if (At(6, 6.8))
+	{
+		// Teclas 1 a 8 na ordem da barra: 1 Selecionar, 2 Demolir, 3 Estradas, 4 Zoneamento...
+		const FQuadraInputConfig Input = CitySubsystem->GetInputConfig();
+		const FKey Expected[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight };
+		bool bKeysInOrder = true;
+		for (int32 Slot = 0; Slot < QuadraBarSlotCount; ++Slot)
+		{
+			const TArray<FKey>& Keys = Input.Keys[static_cast<int32>(QuadraBarAction(Slot))];
+			bKeysInOrder &= Keys.Num() > 0 && Keys[0] == Expected[Slot];
+		}
+		Check(bKeysInOrder, TEXT("teclas 1 a 8 nas posições da barra"));
+		CitySubsystem->SetGraphicsPanelVisible(false);
+		CitySubsystem->SetOverlayVisible(false);
+		if (AQuadraPlayerController* PC = Controller())
+		{
+			PC->ChooseBarSlot(3);
+		}
+		++Phase;
+	}
+	if (At(7, 7.2))
+	{
+		const AQuadraHUD* HudActor = Controller() ? Cast<AQuadraHUD>(Controller()->GetHUD()) : nullptr;
+		const TSharedPtr<SQuadraHud> Widget = HudActor ? HudActor->GetHudWidget() : nullptr;
+		AQuadraPlayerController* PC = Controller();
+		Check(PC && PC->GetActiveTool() == EQuadraTool::Zone && Widget.IsValid() && Widget->GetOpenCategory() == 1,
+			FString::Printf(TEXT("botão 4 da barra pega o zoneamento e abre o submenu dele (ferramenta %d, submenu %d)"),
+				PC ? static_cast<int32>(PC->GetActiveTool()) : -1, Widget.IsValid() ? Widget->GetOpenCategory() : -2));
+		if (PC)
+		{
+			PC->ChooseBarSlot(1);
+		}
+		Check(PC && PC->GetActiveTool() == EQuadraTool::Demolish, TEXT("botão 2 da barra é o Demolir"));
+		if (Widget.IsValid())
+		{
+			Widget->SetMapPickerOpen(true);
+		}
+		CitySubsystem->SetMapMode(EQuadraMap::LandValue);
+		++Phase;
+	}
+	if (At(8, 7.8))
+	{
+		Photo(TEXT("hud-mapas"));
+		++Phase;
+	}
+	if (At(9, 8.0))
 	{
 		Quit();
 		++Phase;
@@ -1901,6 +1950,143 @@ void AQuadraTestRunner::TickProgression()
 	if (At(18, 9.7)) { Quit(); ++Phase; }
 }
 
+namespace
+{
+	/**
+	 * Usinas e estações espalhadas pela grade de 80 m: sem elas (desde o M4) tudo abandona. Cada uma vai no
+	 * primeiro lugar livre perto do alvo: rua feita depois das transversais fica sem frente no meio do
+	 * quarteirão, e a avenida é mais larga que a rua.
+	 */
+	int32 PlaceUtilityGrid(UQuadraCitySubsystem& City, int32 RowMin, int32 RowMax, int32 ColumnMin, int32 ColumnMax)
+	{
+		FCitySimulation& Sim = City.GetSim();
+		const int32 Plant = Sim.GetData().Services.FindType(TEXT("usina"));
+		const int32 Water = Sim.GetData().Services.FindType(TEXT("estacao_agua"));
+		int32 Placed = 0;
+		TSet<int32> Used;
+		auto PlaceNear = [&](int32 Type, const FVector2D& Target)
+		{
+			for (int32 Tries = 0; Tries < 60; ++Tries)
+			{
+				const FVector2D At = Target + FVector2D((Tries % 10 - 5) * 8.0, (Tries / 10 % 2 == 0 ? 1.0 : -1.0) * (6.0 + (Tries / 20) * 6.0));
+				FText Reason;
+				const TArray<int32> Cells = FCmdPlacePublicBuilding::FootprintAt(Sim, At, Type, Reason);
+				if (Cells.Num() > 0 && !Cells.ContainsByPredicate([&Used](int32 Cell) { return Used.Contains(Cell); }))
+				{
+					Used.Append(Cells);
+					City.Enqueue(MakeUnique<FCmdPlacePublicBuilding>(At, Type));
+					++Placed;
+					return;
+				}
+			}
+		};
+		for (int32 Row = RowMin; Row <= RowMax; Row += 4)
+		{
+			for (int32 Column = ColumnMin; Column <= ColumnMax; Column += 3)
+			{
+				PlaceNear(Plant, FVector2D(Column * 80.0 + 40.0, Row * 80.0));
+				PlaceNear(Water, FVector2D(Column * 80.0 + 40.0, (Row + 1) * 80.0));
+			}
+		}
+		return Placed;
+	}
+}
+
+void AQuadraTestRunner::TickArt()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraCameraPawn* Pawn = Camera();
+	AQuadraWorldVisuals* World = Visuals();
+	AQuadraPhotoMode* PhotoMode = nullptr;
+	for (TActorIterator<AQuadraPhotoMode> It(GetWorld()); It; ++It)
+	{
+		PhotoMode = *It;
+	}
+	if (!CitySubsystem || !CitySubsystem->IsReady() || !Pawn || !World || !PhotoMode)
+	{
+		return;
+	}
+	FCitySimulation& Sim = CitySubsystem->GetSim();
+	if (At(0, 1.0))
+	{
+		// Um bairro de 9 x 9 quarteirões com avenidas a cada 240 m: casas e prédios, e a indústria num canto. Sem comércio: sem demanda
+		// ele não cresce, e o lote vazio aparece pintado na foto.
+		Sim.AddMoney(100000000);
+		Sim.ReachPopulation(TNumericLimits<int32>::Max());
+		CitySubsystem->Enqueue(MakeUnique<FCmdGrantPlots>(INDEX_NONE));
+		const int32 Avenue = FMath::Max(0, Sim.GetData().Roads.FindType(TEXT("avenida")));
+		for (int32 Axis = 0; Axis < 2; ++Axis)
+		{
+			for (int32 i = -5; i <= 5; ++i)
+			{
+				FRoadRequest Request;
+				Request.From = Axis == 0 ? FVector2D(-400.0, i * 80.0) : FVector2D(i * 80.0, -400.0);
+				Request.To = Axis == 0 ? FVector2D(400.0, i * 80.0) : FVector2D(i * 80.0, 400.0);
+				Request.Type = i % 3 == 0 ? Avenue : 0;
+				CitySubsystem->Enqueue(MakeUnique<FCmdBuildRoad>(Request));
+			}
+		}
+		Console(TEXT("quadra.Clima limpo"));
+		World->SetHourOverride(17.5);
+		++Phase;
+	}
+	if (At(1, 1.4))
+	{
+		PlaceUtilityGrid(*CitySubsystem, -4, 4, -5, 4);
+		Console(TEXT("quadra.Zona residencial -400 -400 400 400"));
+		Console(TEXT("quadra.Zona industrial 250 250 400 400"));
+		Console(TEXT("quadra.CrescerPredios 4000"));
+		++Phase;
+	}
+	if (At(2, 2.0))
+	{
+		Console(TEXT("quadra.Cidadaos 100000"));
+		Console(TEXT("quadra.Veiculos 700"));
+		Console(TEXT("quadra.CrescerPredios 4000"));
+		CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("1x")));
+		++Phase;
+	}
+	if (At(3, 2.2))
+	{
+		// De um canto do bairro, olhando para o centro com o sol de lado: as torres fazem sombra comprida nas casas.
+		Pawn->SetView(FVector2D(-40.0, 30.0), 215.0, 270.0);
+		Pawn->SetPitch(26.0);
+		Console(TEXT("quadra.CrescerPredios 4000"));
+		++Phase;
+	}
+	if (At(4, 12.0))
+	{
+		Check(Sim.GetBuildings().Num() > 300, FString::Printf(TEXT("bairro da arte: %d prédios"), Sim.GetBuildings().Num()));
+		Photo(TEXT("arte-previa"));
+		++Phase;
+	}
+	if (At(5, 12.3))
+	{
+		Check(PhotoMode->Start(), TEXT("a foto da arte começou"));
+		ArtPhotoStarted = Clock;
+		++Phase;
+	}
+	if (Phase == 6 && !PhotoMode->IsBusy() && PhotoMode->GetPhotoCount() > 0)
+	{
+		const FIntPoint Size = GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport ? GEngine->GameViewport->Viewport->GetSizeXY() : FIntPoint(16, 9);
+		const FString Name = Size.Y > Size.X ? TEXT("menu-alta.png") : TEXT("menu-larga.png");
+		const FString Target = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Quadra/Arte"), Name);
+		IFileManager::Get().MakeDirectory(*FPaths::GetPath(Target), true);
+		const bool bCopied = IFileManager::Get().Copy(*Target, *PhotoMode->GetLastPhoto()) == COPY_OK;
+		IFileManager::Get().Copy(*FPaths::Combine(OutputDirectory(), TEXT("arte.png")), *PhotoMode->GetLastPhoto());
+		IFileManager::Get().Delete(*PhotoMode->GetLastPhoto());
+		Check(bCopied, FString::Printf(TEXT("arte do menu gravada em %s"), *Target));
+		++Phase;
+	}
+	if (Phase == 7) { Quit(); ++Phase; }
+	if (Phase == 6 && Clock > ArtPhotoStarted + 180.0)
+	{
+		Check(false, TEXT("a foto da arte não terminou em três minutos"));
+		Quit();
+		Phase = 99;
+	}
+}
+
 void AQuadraTestRunner::TickFps(float DeltaSeconds)
 {
 	if (Phase == 0 && GEngine)
@@ -1913,7 +2099,10 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		if (UQuadraCitySubsystem* CitySubsystem = City(); CitySubsystem && CitySubsystem->IsReady())
 		{
 			CitySubsystem->SetOverlayVisible(true);
-			CitySubsystem->SetSpeedIndex(CitySubsystem->GetSim().GetClock().FindSpeed(TEXT("4x")));
+			// -QuadraVelocidade=50x mede outra velocidade (o orçamento de tempo da simulação segura o fps nas altas).
+			FString SpeedId = TEXT("4x");
+			FParse::Value(FCommandLine::Get(), TEXT("QuadraVelocidade="), SpeedId);
+			CitySubsystem->SetSpeedIndex(FMath::Max(0, CitySubsystem->GetSim().GetClock().FindSpeed(SpeedId)));
 			// Grade de 21 x 21 ruas a cada 80 m: 441 cruzamentos para a medição ter estrada na tela.
 			// As avenidas são do último marco (M6): libera tudo antes.
 			CitySubsystem->GetSim().AddMoney(100000000);
@@ -1955,35 +2144,7 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		// sem frente no meio do quarteirão, e a avenida é mais larga que a rua.
 		if (UQuadraCitySubsystem* CitySubsystem = City(); CitySubsystem && CitySubsystem->IsReady())
 		{
-			FCitySimulation& Sim = CitySubsystem->GetSim();
-			const int32 Plant = Sim.GetData().Services.FindType(TEXT("usina"));
-			const int32 Water = Sim.GetData().Services.FindType(TEXT("estacao_agua"));
-			int32 Placed = 0;
-			TSet<int32> Used;
-			auto PlaceNear = [&](int32 Type, const FVector2D& Target)
-			{
-				for (int32 Tries = 0; Tries < 60; ++Tries)
-				{
-					const FVector2D At = Target + FVector2D((Tries % 10 - 5) * 8.0, (Tries / 10 % 2 == 0 ? 1.0 : -1.0) * (6.0 + (Tries / 20) * 6.0));
-					FText Reason;
-					const TArray<int32> Cells = FCmdPlacePublicBuilding::FootprintAt(Sim, At, Type, Reason);
-					if (Cells.Num() > 0 && !Cells.ContainsByPredicate([&Used](int32 Cell) { return Used.Contains(Cell); }))
-					{
-						Used.Append(Cells);
-						CitySubsystem->Enqueue(MakeUnique<FCmdPlacePublicBuilding>(At, Type));
-						++Placed;
-						return;
-					}
-				}
-			};
-			for (int32 Row = -8; Row <= 8; Row += 4)
-			{
-				for (int32 Column = -9; Column <= 8; Column += 3)
-				{
-					PlaceNear(Plant, FVector2D(Column * 80.0 + 40.0, Row * 80.0));
-					PlaceNear(Water, FVector2D(Column * 80.0 + 40.0, (Row + 1) * 80.0));
-				}
-			}
+			const int32 Placed = PlaceUtilityGrid(*CitySubsystem, -8, 8, -9, 8);
 			Check(Placed >= 50, FString::Printf(TEXT("usinas e estações na grade: %d"), Placed));
 		}
 		Console(TEXT("quadra.Zona residencial -800 -800 0 800"));
@@ -2048,11 +2209,13 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		const IConsoleVariable* ScreenPercentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
 		const UQuadraCitySubsystem* CitySubsystem = City();
 		const FString Report = FString::Printf(
-			TEXT("resolucao=%dx%d quadros=%d fps_media=%.1f ms_pior1=%.1f ms_jogo=%.2f ms_render=%.2f ms_gpu=%.2f ms_simulacao=%.3f tela=%.0f%% veiculos=%d ms_passo_trafego=%.3f\n"),
+			TEXT("resolucao=%dx%d quadros=%d fps_media=%.1f ms_pior1=%.1f ms_jogo=%.2f ms_render=%.2f ms_gpu=%.2f ms_simulacao=%.3f tela=%.0f%% veiculos=%d ms_passo_trafego=%.3f velocidade=%s passos_por_s=%.0f\n"),
 			Size.X, Size.Y, Sorted.Num(), MeanFps, Worst1 * 1000.f,
 			Median(GameThreadMs), Median(RenderThreadMs), Median(GpuMs), CitySubsystem ? CitySubsystem->GetSimMsPerFrame() : 0.0,
 			ScreenPercentage ? ScreenPercentage->GetFloat() : 0.f,
-			CitySubsystem ? CitySubsystem->GetSim().GetTraffic().Num() : 0, Median(TrafficMs));
+			CitySubsystem ? CitySubsystem->GetSim().GetTraffic().Num() : 0, Median(TrafficMs),
+			CitySubsystem ? *CitySubsystem->GetSim().GetClock().GetSpeed(CitySubsystem->GetSim().GetClock().GetSpeedIndex()).Id : TEXT("-"),
+			CitySubsystem ? CitySubsystem->GetStepsPerSecond() : 0.0);
 		FFileHelper::SaveStringToFile(Report, *FPaths::Combine(OutputDirectory(), TEXT("fps.txt")));
 		UE_LOG(LogCity, Display, TEXT("QUADRA: %s"), *Report.TrimEnd());
 		++Phase;

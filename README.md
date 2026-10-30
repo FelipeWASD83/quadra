@@ -34,8 +34,8 @@ configurações, sair). Para o editor, abra `Quadra.uproject` e aperte Play.
 | Q / E, ou botão do meio arrastando na horizontal | gira |
 | Page Up / Page Down, ou botão do meio arrastando na vertical | inclina |
 | roda do mouse | zoom |
-| barra de baixo | Selecionar, Demolir e as categorias (Estradas, Zoneamento, Utilidades, Serviços), cada uma com o submenu dos tipos |
-| 1 2 3 4 5 | atalho das ferramentas: selecionar, estrada, zona, demolir, serviços |
+| barra de baixo | Selecionar, Demolir e as categorias (Estradas, Zoneamento, Utilidades, Transporte externo, Terrenos, Serviços), cada uma com o submenu dos tipos |
+| 1 a 8 | os botões da barra, na ordem da tela (o número aparece no canto de cada botão); numa categoria, pega o último tipo usado nela e abre o submenu |
 | botão esquerdo | estrada: clique e arraste, ou clique no começo e no fim (continua dali); demolir: clique ou segure e arraste |
 | botão esquerdo (zona) | clique e arraste pinta um retângulo de células; um clique pinta uma célula |
 | botão esquerdo (serviços) | constrói o prédio público na célula ao lado da rua (a prévia diz se dá) |
@@ -44,13 +44,25 @@ configurações, sair). Para o editor, abra `Quadra.uproject` e aperte Play.
 | botão direito | cancela a estrada pela metade; sem nada pela metade, volta para selecionar |
 | Esc | cancela o que estiver pela metade, depois volta para selecionar, fecha o painel de gráficos e, sem mais nada, abre a pausa (salvar, carregar, configurações, menu principal, sair); nos menus, volta |
 | espaço | pausa e volta |
-| = e - (ou + e - do teclado numérico) | acelera e desacelera |
+| = e - (ou + e - do teclado numérico) | acelera e desacelera (pausa, 1x, 2x, 4x, 10x, 20x, 50x) |
 | B | orçamento: receita, imposto de cada zona (botões − e +), despesas e saldo |
-| M | troca o mapa no chão: valor do terreno, poluição, polícia, bombeiros, saúde, lixo, energia, água, felicidade, aprovação, terrenos, fertilidade, madeira, minério, petróleo, água subterrânea, trânsito, nenhum |
+| M | troca o mapa no chão (o botão Mapas abre a lista para escolher direto): valor do terreno, poluição, polícia, bombeiros, saúde, lixo, energia, água, felicidade, aprovação, terrenos, fertilidade, madeira, minério, petróleo, água subterrânea, trânsito, nenhum |
 | F3 | painel de números da simulação |
 | F10 | painel de gráficos |
 | F9 | foto em path tracing (Ultra): pausa, junta a luz por uns segundos e grava a cidade sem a interface em `Saved/Fotos` |
 | ' (ou ~) | console |
+
+Tudo que tem tecla tem botão na tela, com a tecla escrita num selo ao lado:
+Orçamento e Mapas embaixo do caixa; Info (F3), Foto (F9), Gráficos (F10) e
+Menu (Esc) embaixo da data; a legenda do mapa troca de mapa e fecha pelos
+botões dela. Nas velocidades altas a cidade grande pode não caber no quadro:
+a simulação usa até 6 ms por quadro (`orcamento_ms_por_quadro` no
+`Data/geral.json`) e, passando disso, o tempo do jogo anda mais devagar que o
+pedido em vez de derrubar o fps.
+
+A arte do menu principal é uma foto da própria cidade em path tracing, tirada
+pelo jogo escondido: `Ferramentas\gerar_arte_menu.ps1` (o `preparar.ps1` já
+roda; precisa de placa com ray tracing, e sem ela o fundo do menu fica liso).
 
 Teclas, volume e velocidade da câmera se trocam pelo menu (Esc, Configurações)
 e ficam em `Saved/QuadraConfiguracoes.json`; o padrão de quem abre pela
@@ -114,7 +126,7 @@ por hardware ligado no Windows.
 | Comando | O que faz |
 |---|---|
 | `quadra.Dinheiro 5000` | põe (ou tira, se negativo) dinheiro |
-| `quadra.Velocidade 4x` | muda a velocidade (`pausa`, `1x`, `2x`, `4x`) |
+| `quadra.Velocidade 4x` | muda a velocidade (`pausa`, `1x`, `2x`, `4x`, `10x`, `20x`, `50x`) |
 | `quadra.Estado` / `quadra.Estado arquivo` | mostra o estado da simulação; com `arquivo`, grava em `Saved/QuadraDebug` |
 | `quadra.Overlay` / `quadra.Overlay valor` | sem nada (ou 0/1) liga o painel do F3; com um mapa (`valor`, `poluicao`, `policia`, `bombeiro`, `saude`, `lixo`, `energia`, `agua`, `trafego`, `nenhum`) pinta o chão |
 | `quadra.Populacao` / `quadra.Populacao 2000` | mostra os marcos; com número, conta como se a cidade já tivesse chegado lá (libera o que vem até ali) |

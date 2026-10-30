@@ -22,6 +22,12 @@ struct FGeneralConfig
 	double StepSeconds = 0.0;
 	int32 StepsPerDay = 0;
 	int32 MaxStepsPerFrame = 0;
+	/**
+	 * Tempo máximo de simulação por quadro, em ms (0: sem limite). Nas velocidades altas a cidade grande
+	 * não cabe em um quadro; o que passa do orçamento é descartado como o que passa do máximo de passos,
+	 * e o tempo do jogo anda mais devagar que o pedido em vez de derrubar o fps.
+	 */
+	double StepBudgetMs = 0.0;
 	FDateTime StartDate;
 	TArray<FSpeedDef> Speeds;
 	int32 InitialSpeedIndex = 0;

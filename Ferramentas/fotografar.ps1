@@ -3,12 +3,14 @@
 # Uso: powershell -ExecutionPolicy Bypass -File .\Ferramentas\fotografar.ps1 [-Cenas hud,camera,fps] [-Resolucoes 3440x1440,1080x1920] [-Comandos "r.X 0,r.Y 1"]
 #   -Comandos  comandos de console rodados ao abrir (para testar uma hipotese sem recompilar)
 #   -PerfilGPU na cena fps, grava um ProfileGPU no log no meio da medicao
+#   -Velocidade na cena fps, mede em outra velocidade (padrao 4x; ex.: 50x)
 param(
 	[string[]]$Cenas = @("hud", "camera", "fps"),
 	[string[]]$Resolucoes = @("3440x1440"),
 	[string]$Engine = "C:\Program Files\Epic Games\UE_5.8",
 	[string]$Comandos = "",
-	[switch]$PerfilGPU
+	[switch]$PerfilGPU,
+	[string]$Velocidade = ""
 )
 
 $Cenas = $Cenas | ForEach-Object { $_ -split "," } | Where-Object { $_ }
@@ -29,6 +31,7 @@ foreach ($resolucao in $Resolucoes) {
 			"-QuadraTeste=$cena", "-unattended", "-nosplash", "-nosound", "-log=$log")
 		if ($Comandos) { $argumentos += "-ExecCmds=`"$Comandos`"" }
 		if ($PerfilGPU) { $argumentos += "-QuadraPerfilGPU" }
+		if ($Velocidade) { $argumentos += "-QuadraVelocidade=$Velocidade" }
 		$proc = Start-Process $editor -ArgumentList $argumentos -PassThru -Wait
 		Write-Host "== $cena ($resolucao): saiu com $($proc.ExitCode)"
 		$linhas = Select-String -Path (Join-Path $projeto "Saved\Logs\$log") -Pattern "QUADRA:|Fatal error|Ensure condition|LogCity: Error|LogCity: Warning"

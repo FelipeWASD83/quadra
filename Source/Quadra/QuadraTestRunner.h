@@ -52,6 +52,9 @@ private:
 	void TickWeather();
 	/** Ultra (M11): reflexos com ray tracing na chuva e a foto em path tracing gravada. */
 	void TickUltra();
+	/** Arte do menu principal: monta uma cidade no fim da tarde e tira a foto em path tracing (Ferramentas/gerar_arte_menu.ps1). */
+	void TickArt();
+	double ArtPhotoStarted = 0.0;
 	int32 LightningBefore = 0;
 	double LightningAt = 0.0;
 	double StormShift = 0.0;

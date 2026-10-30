@@ -51,6 +51,15 @@ int32 FCityClock::ConsumeRealTime(double RealSeconds)
 	return static_cast<int32>(Steps);
 }
 
+void FCityClock::DropSteps(int32 Count)
+{
+	if (Count > 0)
+	{
+		DroppedStepsTotal += Count;
+		bLagging = true;
+	}
+}
+
 bool FCityClock::CompleteStep()
 {
 	++StepIndex;

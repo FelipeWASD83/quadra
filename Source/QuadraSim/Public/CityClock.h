@@ -51,6 +51,8 @@ public:
 
 	bool IsLagging() const { return bLagging; }
 	int64 GetDroppedStepsTotal() const { return DroppedStepsTotal; }
+	/** Passos já tirados do acumulador que não couberam no orçamento de tempo do quadro: viram descartados. */
+	void DropSteps(int32 Count);
 
 	/** Usado pelo load: os valores vêm de um save já validado. */
 	void RestoreProgress(int64 InStepIndex, int64 InDayIndex, int32 InStepInDay, int32 InSpeedIndex);

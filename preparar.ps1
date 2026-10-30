@@ -54,4 +54,11 @@ if ($LASTEXITCODE -ne 0) {
 	exit 1
 }
 
+Write-Host "Gerando a arte do menu (o jogo tira a foto escondido, uns 2 minutos)..."
+& (Join-Path $projeto "Ferramentas\gerar_arte_menu.ps1") -Engine $Engine
+if ($LASTEXITCODE -ne 0) {
+	# Sem a arte o jogo abre igual, com o fundo do menu liso.
+	Write-Host "A arte do menu nao saiu (precisa de placa com ray tracing); o menu fica com o fundo liso." -ForegroundColor Yellow
+}
+
 Write-Host "Pronto. Para jogar: jogar.bat. Para abrir no editor: Quadra.uproject." -ForegroundColor Green

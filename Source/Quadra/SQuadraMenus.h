@@ -85,6 +85,8 @@ private:
 	TSharedPtr<class SScrollBox> KeysScroll;
 
 	EQuadraMenu LastMenu = EQuadraMenu::None;
+	/** Tela em pé (monitor girado): a arte do menu usa a versão alta. */
+	bool bTallScreen = false;
 	EQuadraAction Capturing = EQuadraAction::Count;
 	int32 SaveRows = 0;
 

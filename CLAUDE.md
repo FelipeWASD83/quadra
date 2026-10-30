@@ -32,7 +32,9 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   mágico no código. Campo novo entra no leitor com validação (`FDataReader`).
 - **Simulação separada da apresentação:** o módulo `QuadraSim` só depende de
   `Core` e `Json` (sem `Engine`) e roda nos testes sem renderizar.
-- **Passo fixo** independente do framerate, com pausa, 1x, 2x e 4x.
+- **Passo fixo** independente do framerate, com pausa, 1x, 2x, 4x, 10x, 20x e
+  50x; nas altas, o orçamento de tempo por quadro (`geral.json`) segura o fps
+  e o tempo anda o que couber.
 - **Instâncias** (ISM/HISM) para prédios, árvores e props; veículos e
   pedestres **nunca** um Actor por agente (sistema próprio em SoA, `DESIGN.md`
   seção 8).
@@ -217,10 +219,10 @@ dados de verdade, de `Data/`).
 `AQuadraTerrainRenderer` (relevo e água em pedaços), `AQuadraRoadRenderer` + `QuadraRoadMesh` (malha das estradas em pedaços, ponte, aterro, prévia, grafo cru),
 `AQuadraZoneRenderer` (células e prédios em instâncias por pedaço), `AQuadraTrafficRenderer` (carros em instâncias, interpolados), `AQuadraMapRenderer` (mapa no chão), `AQuadraHUD` +
 `SQuadraHud` (HUD) + `SQuadraMenus` (principal, pausa, configurações, carregar,
-salvar), `FQuadraUi` (o sistema visual "prancheta" que os dois dividem),
+salvar), `FQuadraUi` (o sistema visual azul-marinho arredondado que os dois dividem, desde a 5.1.0),
 `FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
 (sons), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte`), testes em `Tests/`.
 Visual e áudio (M11): `FQuadraMeshBuilder` (malha por código), `QuadraTreeMesh`
 e `AQuadraTreeRenderer` (árvores), `QuadraAgentMeshes` (veículos, pedestres e
 a textura de animação), `AQuadraPedestrianRenderer`, `AQuadraWeatherRenderer`

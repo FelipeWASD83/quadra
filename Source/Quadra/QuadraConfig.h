@@ -22,11 +22,19 @@ enum class EQuadraAction : uint8
 	MouseRotate,
 	Confirm,
 	Cancel,
-	ToolSelect,
-	ToolRoad,
-	ToolZone,
-	ToolDemolish,
-	ToolService,
+	/**
+	 * Os botões da barra de construção, na ordem da tela: 1 é Selecionar, 2 é
+	 * Demolir e os seguintes são as categorias do menus.json. Mudou a ordem lá,
+	 * as teclas acompanham.
+	 */
+	Bar1,
+	Bar2,
+	Bar3,
+	Bar4,
+	Bar5,
+	Bar6,
+	Bar7,
+	Bar8,
 	/** Próximo tipo da ferramenta: tipo de estrada, tipo de zona, prédio público. */
 	NextType,
 	ToggleCurve,
@@ -113,6 +121,14 @@ constexpr double QuadraUnitsPerMeter = 100.0;
 constexpr double QuadraBasicShapeSizeUU = 100.0;
 
 constexpr int32 QuadraActionCount = static_cast<int32>(EQuadraAction::Count);
+constexpr int32 QuadraBarSlotCount = 8;
+/** Botões fixos no começo da barra, antes das categorias: Selecionar e Demolir. */
+constexpr int32 QuadraBarFixedSlots = 2;
+/** Posição na barra (0 a 7) da ação; INDEX_NONE se não é tecla da barra. */
+int32 QuadraBarSlot(EQuadraAction Action);
+EQuadraAction QuadraBarAction(int32 Slot);
+/** Ids das ações que saíram (ferramenta_estrada e afins): configurações salvas com eles carregam sem erro. */
+bool QuadraIsRetiredActionId(const FString& Id);
 constexpr int32 QuadraToolCount = static_cast<int32>(EQuadraTool::Count);
 
 /** Nome da ação no controles.json. */
@@ -371,6 +387,10 @@ struct FQuadraVisualConfig
 	FLinearColor HudError;
 	FLinearColor HudSuccess;
 	FLinearColor HudVeil;
+	/** Fundo do botão principal (o texto dele é branco). */
+	FLinearColor HudActionSolid;
+	float HudPanelRadius = 16.f;
+	float HudButtonRadius = 12.f;
 	int32 HudTitleSize = 22;
 	int32 HudFontSize = 15;
 	int32 HudSmallSize = 13;

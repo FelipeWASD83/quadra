@@ -12,7 +12,7 @@ namespace
 	const FLinearColor PaintOne(1.f, 1.f, 1.f, 1.f);
 	const FLinearColor PaintTwo(1.f, 1.f, 1.f, 0.5f);
 	const FLinearColor Tire(0.025f, 0.025f, 0.028f, 0.f);
-	const FLinearColor Trim(0.04f, 0.04f, 0.045f, 0.f);
+	const FLinearColor TrimColor(0.04f, 0.04f, 0.045f, 0.f);
 	const FLinearColor Chrome(0.45f, 0.46f, 0.48f, 0.f);
 	const FLinearColor Glass(0.04f, 0.06f, 0.09f, 0.f);
 	const FLinearColor HeadLamp(1.f, 0.95f, 0.85f, 0.f);
@@ -75,8 +75,8 @@ namespace
 			Box(Out, BedFrom + BedL * 0.5, -W * 0.46, CabinZ, BedL, 0.06, 0.38, PaintOne);
 			Box(Out, BedFrom + 0.03, 0.0, CabinZ, 0.06, W * 0.92, 0.38, PaintOne);
 		}
-		Box(Out, L * 0.5 + 0.02, 0.0, Clear + 0.05, 0.1, W * 0.98, 0.2, Trim);
-		Box(Out, -L * 0.5 - 0.02, 0.0, Clear + 0.05, 0.1, W * 0.98, 0.2, Trim);
+		Box(Out, L * 0.5 + 0.02, 0.0, Clear + 0.05, 0.1, W * 0.98, 0.2, TrimColor);
+		Box(Out, -L * 0.5 - 0.02, 0.0, Clear + 0.05, 0.1, W * 0.98, 0.2, TrimColor);
 		Lamps(Out, L * 0.5 + 0.01, -L * 0.5 - 0.01, W * 0.33, Clear + LowerH * 0.55, 0.12);
 		for (const double Side : { -1.0, 1.0 })
 		{
@@ -92,7 +92,7 @@ namespace
 		Wheel(Out, L * 0.5 - Rw, 0.0, Rw, 0.12, Turn);
 		Wheel(Out, -L * 0.5 + Rw, 0.0, Rw, 0.12, Turn);
 		Box(Out, 0.0, 0.0, Rw * 1.2, L * 0.6, 0.3, 0.32, PaintOne);
-		Box(Out, -L * 0.1, 0.0, Rw * 1.2 + 0.32, L * 0.32, 0.26, 0.08, Trim);
+		Box(Out, -L * 0.1, 0.0, Rw * 1.2 + 0.32, L * 0.32, 0.26, 0.08, TrimColor);
 		Box(Out, L * 0.32, 0.0, Rw * 1.6, 0.08, 0.7, 0.05, Chrome);
 		// Piloto: jaqueta na cor 2, capacete na cor 1.
 		const double Seat = Rw * 1.2 + 0.4;
@@ -100,7 +100,7 @@ namespace
 		Box(Out, -L * 0.04, 0.0, Seat + 0.58, 0.28, 0.26, 0.28, PaintOne);
 		for (const double Side : { -1.0, 1.0 })
 		{
-			Box(Out, L * 0.06, Side * 0.15, Seat - 0.35, 0.4, 0.12, 0.35, Trim);
+			Box(Out, L * 0.06, Side * 0.15, Seat - 0.35, 0.4, 0.12, 0.35, TrimColor);
 			Box(Out, L * 0.12, Side * 0.24, Seat + 0.3, 0.45, 0.09, 0.09, PaintTwo);
 		}
 		Box(Out, L * 0.5 - 0.05, 0.0, Rw * 1.9, 0.06, 0.16, 0.12, HeadLamp, 1.f);
@@ -114,7 +114,7 @@ namespace
 		const double Clear = Rw * 0.9;
 		const double CabL = R.FRandRange(1.7f, 2.1f);
 		const double CabX = L * 0.5 - CabL * 0.5;
-		Box(Out, 0.0, 0.0, Clear * 0.6, L - 0.2, W * 0.8, 0.3, Trim);
+		Box(Out, 0.0, 0.0, Clear * 0.6, L - 0.2, W * 0.8, 0.3, TrimColor);
 		Box(Out, CabX, 0.0, Clear, CabL, W, H * 0.72 - Clear, PaintOne);
 		Box(Out, L * 0.5 - 0.02, 0.0, Clear + (H * 0.72 - Clear) * 0.45, 0.06, W * 0.92, (H * 0.72 - Clear) * 0.45, Glass, 3.f);
 		const double CargoL = L - CabL - 0.2;

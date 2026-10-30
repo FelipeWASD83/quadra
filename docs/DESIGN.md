@@ -120,11 +120,16 @@ Cada sistema nasce no marco dele. No M0 só existem relógio, dados e dinheiro.
 ### 4.2 Passo fixo
 
 - **Passo de simulação:** 50 ms de tempo simulado (20 passos/s em 1x).
-  Velocidades **pausa, 1x, 2x, 4x** = 0, 20, 40, 80 passos por segundo real.
+  Velocidades **pausa, 1x, 2x, 4x, 10x, 20x, 50x** = 0, 20, 40, 80, 200, 400
+  e 1.000 passos por segundo real (as três últimas desde a 5.1.0).
 - **Acumulador** no `Tick` do subsystem: soma `DeltaTime x velocidade`, roda
-  quantos passos couberem. Limite de passos por quadro (padrão 8, no JSON):
-  se a simulação não der conta, o acumulador é cortado e o overlay mostra
-  "simulação atrasada" em vez de travar o jogo (espiral da morte).
+  quantos passos couberem. Limite de passos por quadro (40 desde a 5.1.0, no
+  JSON) e **orçamento de tempo por quadro** (`orcamento_ms_por_quadro`, 6 ms):
+  o que passa de um ou do outro é descartado e o overlay mostra "simulação
+  atrasada" em vez de travar o jogo (espiral da morte). O orçamento existe por
+  causa do 50x: na cidade grande um passo custa uns 0,8 ms (trânsito), e mil
+  passos por segundo não cabem; com ele o fps ficou em 69 em 3440x1440 e o
+  tempo anda o que a máquina aguenta. Sempre roda pelo menos um passo.
 - **Dois relógios:** o passo move o que é contínuo (veículos, M5); o
   **calendário** anda em dias, e um dia vale N passos (padrão 60 = 3 s em 1x,
   no JSON). Economia, demanda, crescimento e abandono rodam por dia. É o mesmo
@@ -405,7 +410,32 @@ nada esticado no meio. Em 3440 x 1440 os cantos ficam nos cantos e o centro
 fica livre; abaixo de 1.400 unidades de largura (o monitor em pé) a data desce
 para baixo do caixa e a régua sobe acima das ferramentas.
 
-**Direção visual (M7): "prancheta de urbanista".** Papel claro (`#F4F1E8`),
+**Direção visual (5.1.0): painéis azul-marinho arredondados.** Pedido dele:
+tema mais escuro, azulado e com bastante coisa arredondada. Painel
+`#0C1424` a 92% com raio de 18 px e borda azul clara a 16%; botões em
+pílula (`#16223A`, raio 14), o ativo em `#1E3D73` com contorno azul
+(`#7DB4FF`), o principal cheio (`#2F6FE4`) com texto branco; os botões
+grandes da barra com raio 16. Cada ação com tecla mostra a tecla num selo
+(lida da configuração de agora: trocar a tecla troca o selo). A régua e os
+rótulos em mono continuam. Raios e cores no `visual.json` (`hud`, com
+`raio_painel`, `raio_botao` e `acao_cheia`).
+
+**Menu principal (5.1.0).** Sem caixa: a marca (quatro quarteirões de cantos
+redondos, um aceso em azul), o nome grande e os botões sobre um degradê do
+azul do painel, por cima de uma foto da cidade no fim da tarde em path
+tracing. A foto sai do próprio jogo (cena de roteiro `arte`,
+`Ferramentas/gerar_arte_menu.ps1`), uma larga e uma alta, e o menu escolhe pela
+proporção da tela, cobrindo sem distorcer. Sem a foto, o fundo é o azul liso.
+
+**Teclas da barra (5.1.0).** As antigas 1 a 5 eram por ferramenta e ficaram
+fora da ordem quando a barra ganhou categorias. Agora `barra_1` a `barra_8`
+são as posições da barra: Selecionar, Demolir e as categorias do
+`menus.json` na ordem de lá. Numa categoria, a tecla pega o último item usado
+nela (ou o primeiro liberado) e pede ao HUD para abrir o submenu. Tecla salva
+nas configurações com o id antigo (`ferramenta_estrada` e afins) é ignorada,
+sem jogar fora o resto das configurações.
+
+**Direção visual anterior (M7 a 5.0.0): "prancheta de urbanista".** Papel claro (`#F4F1E8`),
 tinta escura (`#1E2226`), borda fina de 1 px a 18%, raio de 3 px, sem sombra;
 azul (`#1F5FAD`) só onde se age (botão principal, item ativo); rótulos em mono
 pequeno e maiúsculo, como legenda de planta. O elemento que só existe aqui é a

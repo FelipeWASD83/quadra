@@ -40,6 +40,19 @@ public:
 	void ChooseMenuItem(const FQuadraMenuItem& Item);
 	/** O item é o que está valendo agora (ferramenta e tipo, ou curva ligada). */
 	bool IsMenuItemActive(const FQuadraMenuItem& Item) const;
+	/** Estrada ou prédio que o marco atual ainda não liberou. */
+	bool IsMenuItemLocked(const FQuadraMenuItem& Item) const;
+	/**
+	 * Botão da barra pela posição (0 é Selecionar, 1 é Demolir, depois as
+	 * categorias): a categoria pega o último item usado nela (ou o primeiro
+	 * liberado) e pede ao HUD para abrir o submenu dela.
+	 */
+	void ChooseBarSlot(int32 Slot);
+	/** Pedido de submenu da última tecla da barra; o HUD confere o número para saber se é novo. */
+	int32 GetBarRequestSerial() const { return BarRequestSerial; }
+	int32 GetBarRequestCategory() const { return BarRequestCategory; }
+	/** Foto em path tracing (F9 ou o botão do HUD). */
+	void TakeUltraPhoto();
 	const FQuadraCursor& GetCursor() const { return Cursor; }
 
 	/** Testes automáticos desligam a rolagem pela borda (o mouse invisível fica num canto). */
@@ -81,12 +94,7 @@ private:
 	/** Menu aberto: câmera, cursor e ferramentas param. */
 	bool IsBlockedByMenu() const;
 	void OnMenuChanged();
-	void OnToolKey(EQuadraTool Tool) { if (!IsBlockedByMenu()) { SetActiveTool(Tool); } }
-	void OnToolSelect() { OnToolKey(EQuadraTool::Select); }
-	void OnToolRoad() { OnToolKey(EQuadraTool::Road); }
-	void OnToolZone() { OnToolKey(EQuadraTool::Zone); }
-	void OnToolDemolish() { OnToolKey(EQuadraTool::Demolish); }
-	void OnToolService() { OnToolKey(EQuadraTool::Service); }
+	void OnBarSlot(int32 Slot) { if (!IsBlockedByMenu()) { ChooseBarSlot(Slot); } }
 
 	UPROPERTY()
 	TObjectPtr<UInputMappingContext> Mapping;
@@ -117,4 +125,8 @@ private:
 	FDelegateHandle ReloadHandle;
 	FDelegateHandle SettingsHandle;
 	bool bWasMenuOpen = false;
+	/** Índice do último item escolhido em cada categoria (pelo id da categoria). */
+	TMap<FString, int32> LastMenuItem;
+	int32 BarRequestSerial = 0;
+	int32 BarRequestCategory = INDEX_NONE;
 };

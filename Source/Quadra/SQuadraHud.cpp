@@ -7,6 +7,7 @@
 #include "QuadraPlayerController.h"
 #include "QuadraText.h"
 #include "QuadraUi.h"
+#include "QuadraPhotoMode.h"
 #include "EconomyCommands.h"
 #include "Misc/App.h"
 #include "Internationalization/Culture.h"
@@ -94,15 +95,18 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 							SNew(SHorizontalBox)
 							+ SHorizontalBox::Slot().AutoWidth()
 							[
-								U.Button(LOCTEXT("BotaoOrcamento", "Orçamento  B"),
+								U.Button(LOCTEXT("BotaoOrcamentoSo", "Orçamento"),
 									[this]() { if (City.IsValid()) { City->SetBudgetVisible(!City->IsBudgetVisible()); } },
-									[this]() { return City.IsValid() && City->IsBudgetVisible(); })
+									[this]() { return City.IsValid() && City->IsBudgetVisible(); },
+									EQuadraButton::Normal, true, 0.f, Key(EQuadraAction::ToggleBudget))
 							]
 							+ SHorizontalBox::Slot().AutoWidth().Padding(FQuadraUi::S2, 0.f, 0.f, 0.f)
 							[
-								U.Button(LOCTEXT("BotaoMapas", "Mapas  M"),
-									[this]() { if (City.IsValid()) { City->CycleMapMode(); } },
-									[this]() { return City.IsValid() && City->GetMapMode() != EQuadraMap::None; })
+								// A tecla M troca de mapa em sequência; o botão abre a lista para escolher direto.
+								U.Button(LOCTEXT("BotaoMapasSo", "Mapas"),
+									[this]() { bMapPicker = !bMapPicker; },
+									[this]() { return bMapPicker || (City.IsValid() && City->GetMapMode() != EQuadraMap::None); },
+									EQuadraButton::Normal, true, 0.f, Key(EQuadraAction::NextMap))
 							]
 						]
 					]
@@ -119,6 +123,14 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 				.Visibility_Lambda([this]() { return bNarrow ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
 				[
 					MakeDatePanel(bReady)
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
+			[
+				SNew(SBox)
+				.Visibility_Lambda([this]() { return bMapPicker ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+				[
+					bReady ? MakeMapPicker() : SNullWidget::NullWidget
 				]
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
@@ -155,8 +167,17 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 			.Visibility_Lambda([this, bReady]() { return bReady && City.IsValid() && City->IsGraphicsPanelVisible() && !City->IsMenuOpen() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
 			[
 				U.Panel(SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("F10Fecha", "F10 fecha"))]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Title(LOCTEXT("Graficos", "Gráficos"))]
+					+ SVerticalBox::Slot().AutoHeight()
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[U.Title(LOCTEXT("Graficos", "Gráficos"))]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+						[
+							U.Button(LOCTEXT("Fechar", "Fechar"), [this]() { if (City.IsValid()) { City->SetGraphicsPanelVisible(false); } }, nullptr,
+								EQuadraButton::Quiet, true, 0.f, Key(EQuadraAction::ToggleGraphics))
+						]
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, FQuadraUi::S3)[U.Rule()]
 					+ SVerticalBox::Slot().AutoHeight()[bReady ? U.GraphicsRows(220.f, 250.f) : SNullWidget::NullWidget],
 					FMargin(FQuadraUi::S5, FQuadraUi::S4))
 			]
@@ -195,7 +216,7 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 			.Padding(TAttribute<FMargin>::CreateLambda([this]() { return FMargin(ScreenMargin, ScreenMargin, ScreenMargin, ScreenMargin + (bNarrow ? NarrowLift() : 0.f)); }))
 		[
 			SNew(SBox)
-			.Visibility_Lambda([this, bReady]() { return bReady && City.IsValid() && City->GetMapMode() != EQuadraMap::None ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			.Visibility_Lambda([this, bReady]() { return bReady && City.IsValid() && City->GetMapMode() != EQuadraMap::None ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
 			[
 				bReady ? MakeMapLegend() : SNullWidget::NullWidget
 			]
@@ -226,28 +247,65 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 TSharedRef<SWidget> SQuadraHud::MakeDatePanel(bool bReady)
 {
 	const FQuadraUi& U = *Ui;
-	return U.Panel(SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, FQuadraUi::S4, 0.f)
+	// Em cima a data e a velocidade; embaixo os botões do jogo, cada um com a tecla dele.
+	return U.Panel(SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()
 		[
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("Data", "Data"))]
-			+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(TAttribute<FText>::CreateSP(this, &SQuadraHud::DateText), U.FontSize + 2, true, FSlateColor(U.Text))]
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(0.f, 0.f, FQuadraUi::S4, 0.f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("Data", "Data"))]
+				+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(TAttribute<FText>::CreateSP(this, &SQuadraHud::DateText), U.FontSize + 2, true, FSlateColor(U.Text))]
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				bReady ? MakeSpeedButtons() : SNullWidget::NullWidget
+			]
 		]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)[U.Rule()]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
 		[
-			bReady ? MakeSpeedButtons() : SNullWidget::NullWidget
-		]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S4, 0.f, 0.f, 0.f)
-		[
-			U.Button(LOCTEXT("BotaoGraficos", "Gráficos  F10"),
-				[this]() { if (City.IsValid()) { City->SetGraphicsPanelVisible(!City->IsGraphicsPanelVisible()); } },
-				[this]() { return City.IsValid() && City->IsGraphicsPanelVisible(); })
-		]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S2, 0.f, 0.f, 0.f)
-		[
-			U.Button(LOCTEXT("BotaoMenu", "Menu  Esc"),
-				[this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Pause); } })
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				U.Button(LOCTEXT("BotaoInfo", "Info"),
+					[this]() { if (City.IsValid()) { City->SetOverlayVisible(!City->IsOverlayVisible()); } },
+					[this]() { return City.IsValid() && City->IsOverlayVisible(); },
+					EQuadraButton::Normal, true, 0.f, Key(EQuadraAction::ToggleOverlay))
+			]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)
+			[
+				// A foto em path tracing precisa de placa com ray tracing; sem ela o botão fica apagado.
+				U.Button(LOCTEXT("BotaoFoto", "Foto"),
+					[this]() { if (Controller.IsValid()) { Controller->TakeUltraPhoto(); } },
+					nullptr, EQuadraButton::Normal, TAttribute<bool>::CreateLambda([]() { return AQuadraPhotoMode::IsSupported(); }), 0.f,
+					Key(EQuadraAction::PhotoUltra))
+			]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)
+			[
+				U.Button(LOCTEXT("BotaoGraficosSo", "Gráficos"),
+					[this]() { if (City.IsValid()) { City->SetGraphicsPanelVisible(!City->IsGraphicsPanelVisible()); } },
+					[this]() { return City.IsValid() && City->IsGraphicsPanelVisible(); },
+					EQuadraButton::Normal, true, 0.f, Key(EQuadraAction::ToggleGraphics))
+			]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)
+			[
+				U.Button(LOCTEXT("BotaoMenuSo", "Menu"),
+					[this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Pause); } },
+					nullptr, EQuadraButton::Normal, true, 0.f, Key(EQuadraAction::Menu))
+			]
 		]);
+}
+
+TAttribute<FText> SQuadraHud::Key(EQuadraAction Action) const
+{
+	TWeakPtr<FQuadraUi> WeakUi = Ui;
+	return TAttribute<FText>::CreateLambda([WeakUi, Action]()
+	{
+		const TSharedPtr<FQuadraUi> U = WeakUi.Pin();
+		return U.IsValid() ? U->KeyHint(Action) : FText::GetEmpty();
+	});
 }
 
 // ---------------------------------------------------------------- barra de construção
@@ -293,22 +351,7 @@ void SQuadraHud::FollowActiveTool()
 
 bool SQuadraHud::IsItemLocked(const FQuadraMenuItem& Item) const
 {
-	if (!City.IsValid() || !City->IsReady() || Item.Type.IsEmpty())
-	{
-		return false;
-	}
-	const FCitySimulation& Sim = City->GetSim();
-	if (Item.Tool == EQuadraTool::Road)
-	{
-		const int32 Type = Sim.GetData().Roads.FindType(Item.Type);
-		return Type != INDEX_NONE && !Sim.GetProgression().IsRoadUnlocked(Sim.GetData(), Type);
-	}
-	if (Item.Tool == EQuadraTool::Service)
-	{
-		const int32 Type = Sim.GetData().Services.FindType(Item.Type);
-		return Type != INDEX_NONE && !Sim.GetProgression().IsPublicUnlocked(Sim.GetData(), Type);
-	}
-	return false;
+	return Controller.IsValid() && Controller->IsMenuItemLocked(Item);
 }
 
 FText SQuadraHud::ItemName(int32 Category, const FQuadraMenuItem& Item) const
@@ -401,9 +444,17 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 	return U.Panel(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
 		[
-			U.Caption(QuadraText::Data(FString::Printf(TEXT("menus.%s.nome"), *Cat.Id), Cat.Name))
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+			[
+				U.Caption(QuadraText::Data(FString::Printf(TEXT("menus.%s.nome"), *Cat.Id), Cat.Name))
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S3, 0.f, 0.f, 0.f)
+			[
+				U.Button(LOCTEXT("Fechar", "Fechar"), [this]() { OpenCategory = INDEX_NONE; }, nullptr, EQuadraButton::Quiet)
+			]
 		]
-		+ SVerticalBox::Slot().AutoHeight()[Row], FMargin(FQuadraUi::S3, FQuadraUi::S2));
+		+ SVerticalBox::Slot().AutoHeight()[Row], FMargin(FQuadraUi::S3, FQuadraUi::S3));
 }
 
 TSharedRef<SWidget> SQuadraHud::MakeBuildBar()
@@ -424,7 +475,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBuildBar()
 				FText::GetEmpty(),
 				[this, Tool]() { if (Controller.IsValid()) { Controller->SetActiveTool(Tool); } },
 				[this, Tool]() { return Controller.IsValid() && Controller->GetActiveTool() == Tool; },
-				nullptr, CategoryWidth)
+				nullptr, CategoryWidth, Key(QuadraBarAction(i)))
 		];
 	}
 	// Divisória fina entre as ferramentas fixas e as categorias de construção.
@@ -443,7 +494,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBuildBar()
 				FText::GetEmpty(),
 				[this, c]() { OpenCategory = OpenCategory == c ? INDEX_NONE : c; },
 				[this, c]() { return OpenCategory == c || (OpenCategory == INDEX_NONE && CategoryOfActiveTool() == c); },
-				nullptr, CategoryWidth)
+				nullptr, CategoryWidth, Key(QuadraBarAction(QuadraBarFixedSlots + c)))
 		];
 	}
 
@@ -818,6 +869,11 @@ void SQuadraHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentT
 	ViewWidth = AllottedGeometry.GetLocalSize().X;
 	UpdateRuler();
 	FollowActiveTool();
+	if (Controller.IsValid() && Controller->GetBarRequestSerial() != SeenBarRequest)
+	{
+		SeenBarRequest = Controller->GetBarRequestSerial();
+		OpenCategory = Controller->GetBarRequestCategory();
+	}
 	if (City.IsValid() && City->IsReady())
 	{
 		const int32 Warnings = City->GetSim().GetPolitics().GetWarningCount();
@@ -972,7 +1028,7 @@ TSharedRef<SWidget> SQuadraHud::MakeDemandBars()
 				[
 					SNew(SBox).WidthOverride(BarWidth).HeightOverride(HalfHeight * 2.f + 1.f)
 					[
-						SNew(SImage).Image(U.Solid()).ColorAndOpacity(FSlateColor(U.Border))
+						SNew(SImage).Image(U.Rounded()).ColorAndOpacity(FSlateColor(U.Border))
 					]
 				]
 				+ SOverlay::Slot()
@@ -985,7 +1041,7 @@ TSharedRef<SWidget> SQuadraHud::MakeDemandBars()
 						[
 							SNew(SBox).HeightOverride_Lambda([Height]() { return Height(true); })
 							[
-								SNew(SImage).Image(U.Solid()).ColorAndOpacity(FSlateColor(ZoneColors[Zone]))
+								SNew(SImage).Image(U.Rounded()).ColorAndOpacity(FSlateColor(ZoneColors[Zone]))
 							]
 						]
 					]
@@ -1002,7 +1058,7 @@ TSharedRef<SWidget> SQuadraHud::MakeDemandBars()
 						[
 							SNew(SBox).HeightOverride_Lambda([Height]() { return Height(false); })
 							[
-								SNew(SImage).Image(U.Solid()).ColorAndOpacity(FSlateColor(ZoneColors[Zone] * 0.6f))
+								SNew(SImage).Image(U.Rounded()).ColorAndOpacity(FSlateColor(ZoneColors[Zone] * 0.6f))
 							]
 						]
 					]
@@ -1078,9 +1134,71 @@ TSharedRef<SWidget> SQuadraHud::MakeMapLegend()
 		];
 	}
 	return U.Panel(SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("LegendaMapa", "Legenda do mapa"))]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[U.Caption(LOCTEXT("LegendaMapa", "Legenda do mapa"))]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S3, 0.f, 0.f, 0.f)
+			[
+				U.Button(FText::AsCultureInvariant(TEXT("‹")), [this]() { StepMap(-1); }, nullptr, EQuadraButton::Normal, true, 36.f)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)
+			[
+				U.Button(FText::AsCultureInvariant(TEXT("›")), [this]() { StepMap(1); }, nullptr, EQuadraButton::Normal, true, 36.f)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)
+			[
+				U.Button(LOCTEXT("Fechar", "Fechar"), [this]() { if (City.IsValid()) { City->SetMapMode(EQuadraMap::None); } }, nullptr, EQuadraButton::Quiet)
+			]
+		]
 		+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(TAttribute<FText>::CreateSP(this, &SQuadraHud::MapLegendText), U.SmallSize, false, FSlateColor(U.Text), 360.f)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)[Swatches]);
+}
+
+void SQuadraHud::StepMap(int32 Delta)
+{
+	if (!City.IsValid())
+	{
+		return;
+	}
+	// Anda pelos mapas pulando o "nenhum": quem quer sair usa o Fechar.
+	int32 Map = static_cast<int32>(City->GetMapMode());
+	do
+	{
+		Map = (Map + Delta + QuadraMapCount) % QuadraMapCount;
+	}
+	while (Map == static_cast<int32>(EQuadraMap::None));
+	City->SetMapMode(static_cast<EQuadraMap>(Map));
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeMapPicker()
+{
+	const FQuadraUi& U = *Ui;
+	TSharedRef<SWrapBox> Grid = SNew(SWrapBox).PreferredSize(BudgetWidth).InnerSlotPadding(FVector2D(FQuadraUi::S1, FQuadraUi::S1));
+	for (int32 i = 0; i < QuadraMapCount; ++i)
+	{
+		const EQuadraMap Map = static_cast<EQuadraMap>(i);
+		Grid->AddSlot()
+		[
+			U.Button(QuadraMapName(Map),
+				[this, Map]() { if (City.IsValid()) { City->SetMapMode(Map); } },
+				[this, Map]() { return City.IsValid() && City->GetMapMode() == Map; })
+		];
+	}
+	return SNew(SBox).MaxDesiredWidth(BudgetWidth + FQuadraUi::S6)
+	[
+		U.Panel(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[U.Caption(LOCTEXT("MapasNoChao", "Mapa no chão"))]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[
+					U.Button(LOCTEXT("Fechar", "Fechar"), [this]() { bMapPicker = false; }, nullptr, EQuadraButton::Quiet)
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight()[Grid], FMargin(FQuadraUi::S4, FQuadraUi::S3))
+	];
 }
 
 // ---------------------------------------------------------------- textos
@@ -1266,7 +1384,7 @@ FText SQuadraHud::MapLegendText() const
 	case EQuadraMap::Traffic: Help = LOCTEXT("AjudaTransito", "Ruas pela ocupação: verde livre, vermelho cheia."); break;
 	default: break;
 	}
-	return FText::Format(LOCTEXT("Mapa", "Mapa: {0} (M troca)\n{1}"), QuadraMapName(Map), Help);
+	return FText::Format(LOCTEXT("MapaNome", "{0}\n{1}"), QuadraMapName(Map), Help);
 }
 
 FText SQuadraHud::DateText() const

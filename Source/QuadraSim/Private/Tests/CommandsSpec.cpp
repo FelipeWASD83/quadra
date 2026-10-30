@@ -48,6 +48,28 @@ void FQuadraCommandsSpec::Define()
 		TestEqual(TEXT("aplicados"), Sim->GetAppliedCount(), int64(1));
 	});
 
+	It(TEXT("orçamento de tempo por quadro descarta os passos que não cabem, mas sempre anda um"), [this]()
+	{
+		FCityData Data = QuadraTest::LoadFixture(*this);
+		Data.General.StepBudgetMs = 2.5;
+		Sim->StartNew(Data);
+		// Relógio de mentira: cada leitura anda 1 ms, como se cada passo custasse isso.
+		double Now = 0.0;
+		auto Timer = [&Now]() { Now += 0.001; return Now; };
+		// 0,4 s em 1x são 8 passos; com 2,5 ms de orçamento cabem 3.
+		const int32 Steps = Sim->AdvanceWithTimer(0.4, Timer);
+		TestEqual(TEXT("passos feitos"), Steps, 3);
+		TestEqual(TEXT("passos descartados"), Sim->GetClock().GetDroppedStepsTotal(), int64(5));
+		TestTrue(TEXT("marca atraso"), Sim->GetClock().IsLagging());
+		Data.General.StepBudgetMs = 0.0;
+		Sim->StartNew(Data);
+		TestEqual(TEXT("sem orçamento faz todos"), Sim->AdvanceWithTimer(0.4, Timer), 8);
+		// Orçamento minúsculo: um passo por quadro, o tempo não para.
+		Data.General.StepBudgetMs = 0.0001;
+		Sim->StartNew(Data);
+		TestEqual(TEXT("orçamento minúsculo ainda faz um passo"), Sim->AdvanceWithTimer(0.4, Timer), 1);
+	});
+
 	It(TEXT("Preview não altera nada"), [this]()
 	{
 		const uint32 Before = Sim->ComputeStateHash();

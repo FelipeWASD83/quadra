@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Widgets/SCompoundWidget.h"
+#include "QuadraConfig.h"
 
 class AQuadraPlayerController;
 class FQuadraUi;
@@ -19,11 +20,14 @@ enum class EQuadraBudgetTab : uint8
 };
 
 /**
- * HUD em Slate puro (UMG precisaria de Widget Blueprint). Painéis de papel
- * presos nos cantos: caixa e população em cima à esquerda, data e velocidade
- * em cima à direita, a barra de construção embaixo no centro (categorias do
- * menus.json, cada uma com o submenu dos tipos), régua de escala embaixo à
- * esquerda. Todo texto é FText; trocar de idioma refaz o HUD.
+ * HUD em Slate puro (UMG precisaria de Widget Blueprint). Painéis presos nos
+ * cantos: caixa e população em cima à esquerda (com o orçamento e a lista de
+ * mapas abrindo embaixo), data, velocidade e os botões do jogo em cima à
+ * direita, a barra de construção embaixo no centro (Selecionar, Demolir e as
+ * categorias do menus.json, cada uma com o submenu dos tipos e a tecla 1 a 8
+ * na ordem da tela), régua de escala embaixo à esquerda e legenda do mapa
+ * embaixo à direita. Tudo que tem tecla tem botão. Todo texto é FText; trocar
+ * de idioma refaz o HUD.
  */
 class SQuadraHud : public SCompoundWidget
 {
@@ -45,6 +49,9 @@ public:
 	int32 GetOpenCategory() const { return OpenCategory; }
 	void SetOpenCategory(int32 Category) { OpenCategory = Category; }
 	void SetBudgetTab(EQuadraBudgetTab Tab) { BudgetTab = Tab; }
+	/** Lista de mapas aberta (botão Mapas); o roteiro de teste abre para a foto. */
+	bool IsMapPickerOpen() const { return bMapPicker; }
+	void SetMapPickerOpen(bool bOpen) { bMapPicker = bOpen; }
 
 private:
 	TSharedRef<SWidget> MakeSpeedButtons();
@@ -56,6 +63,8 @@ private:
 	TSharedRef<SWidget> MakeBudgetTaxes();
 	TSharedRef<SWidget> MakeBudgetPolicies();
 	TSharedRef<SWidget> MakeMapLegend();
+	TSharedRef<SWidget> MakeMapPicker();
+	void StepMap(int32 Delta);
 	TSharedRef<SWidget> MakeRuler();
 	TSharedRef<SWidget> MakeDatePanel(bool bReady);
 	void ChangeTax(int32 Zone, int32 Delta);
@@ -63,6 +72,8 @@ private:
 	/** Abre o submenu da ferramenta que acabou de ser escolhida pelo teclado. */
 	void FollowActiveTool();
 
+	/** Selo da tecla da ação (lê a tecla de agora: trocar no menu muda o selo). */
+	TAttribute<FText> Key(EQuadraAction Action) const;
 	FText ItemName(int32 Category, const FQuadraMenuItem& Item) const;
 	FText ItemDetail(const FQuadraMenuItem& Item) const;
 	bool IsItemLocked(const FQuadraMenuItem& Item) const;
@@ -100,6 +111,8 @@ private:
 	mutable FText ToastTitle;
 
 	int32 OpenCategory = INDEX_NONE;
+	int32 SeenBarRequest = 0;
+	bool bMapPicker = false;
 	uint8 LastActiveTool = 0;
 	EQuadraBudgetTab BudgetTab = EQuadraBudgetTab::Summary;
 

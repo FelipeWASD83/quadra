@@ -91,11 +91,11 @@ void AQuadraPlayerController::SetupInputComponent()
 	Bind(EQuadraAction::Cancel, &AQuadraPlayerController::OnCancel);
 	Bind(EQuadraAction::ZoomIn, &AQuadraPlayerController::OnZoomIn);
 	Bind(EQuadraAction::ZoomOut, &AQuadraPlayerController::OnZoomOut);
-	Bind(EQuadraAction::ToolSelect, &AQuadraPlayerController::OnToolSelect);
-	Bind(EQuadraAction::ToolRoad, &AQuadraPlayerController::OnToolRoad);
-	Bind(EQuadraAction::ToolZone, &AQuadraPlayerController::OnToolZone);
-	Bind(EQuadraAction::ToolDemolish, &AQuadraPlayerController::OnToolDemolish);
-	Bind(EQuadraAction::ToolService, &AQuadraPlayerController::OnToolService);
+	for (int32 Slot = 0; Slot < QuadraBarSlotCount; ++Slot)
+	{
+		Input->BindActionValueLambda(Actions[static_cast<int32>(QuadraBarAction(Slot))], ETriggerEvent::Started,
+			[this, Slot](const FInputActionValue&) { OnBarSlot(Slot); });
+	}
 	Bind(EQuadraAction::TogglePause, &AQuadraPlayerController::OnTogglePause);
 	Bind(EQuadraAction::SpeedUp, &AQuadraPlayerController::OnSpeedUp);
 	Bind(EQuadraAction::SpeedDown, &AQuadraPlayerController::OnSpeedDown);
@@ -395,6 +395,81 @@ void AQuadraPlayerController::ChooseMenuItem(const FQuadraMenuItem& Item)
 	}
 	Tool.SelectType(Item.Type, CitySubsystem->GetSim());
 	SetActiveTool(Item.Tool);
+	const TArray<FQuadraMenuCategory>& Categories = CitySubsystem->GetPresentation().Menus.Categories;
+	for (const FQuadraMenuCategory& Category : Categories)
+	{
+		const int32 Index = Category.Items.IndexOfByPredicate([&Item](const FQuadraMenuItem& Other) { return Other.Id == Item.Id && Other.Tool == Item.Tool && Other.Type == Item.Type; });
+		if (Index != INDEX_NONE)
+		{
+			LastMenuItem.Add(Category.Id, Index);
+			break;
+		}
+	}
+}
+
+bool AQuadraPlayerController::IsMenuItemLocked(const FQuadraMenuItem& Item) const
+{
+	const UQuadraCitySubsystem* CitySubsystem = City();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || Item.Type.IsEmpty())
+	{
+		return false;
+	}
+	const FCitySimulation& Sim = CitySubsystem->GetSim();
+	if (Item.Tool == EQuadraTool::Road)
+	{
+		const int32 Type = Sim.GetData().Roads.FindType(Item.Type);
+		return Type != INDEX_NONE && !Sim.GetProgression().IsRoadUnlocked(Sim.GetData(), Type);
+	}
+	if (Item.Tool == EQuadraTool::Service)
+	{
+		const int32 Type = Sim.GetData().Services.FindType(Item.Type);
+		return Type != INDEX_NONE && !Sim.GetProgression().IsPublicUnlocked(Sim.GetData(), Type);
+	}
+	return false;
+}
+
+void AQuadraPlayerController::ChooseBarSlot(int32 Slot)
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || Slot < 0)
+	{
+		return;
+	}
+	if (Slot < QuadraBarFixedSlots)
+	{
+		SetActiveTool(Slot == 0 ? EQuadraTool::Select : EQuadraTool::Demolish);
+		BarRequestCategory = INDEX_NONE;
+		++BarRequestSerial;
+		return;
+	}
+	const TArray<FQuadraMenuCategory>& Categories = CitySubsystem->GetPresentation().Menus.Categories;
+	const int32 CategoryIndex = Slot - QuadraBarFixedSlots;
+	if (!Categories.IsValidIndex(CategoryIndex))
+	{
+		return;
+	}
+	const FQuadraMenuCategory& Category = Categories[CategoryIndex];
+	auto Usable = [this, &Category](int32 i) { return Category.Items.IsValidIndex(i) && Category.Items[i].Toggle.IsEmpty() && !IsMenuItemLocked(Category.Items[i]); };
+	int32 Pick = INDEX_NONE;
+	if (const int32* Last = LastMenuItem.Find(Category.Id); Last && Usable(*Last))
+	{
+		Pick = *Last;
+	}
+	for (int32 i = 0; i < Category.Items.Num() && Pick == INDEX_NONE; ++i)
+	{
+		Pick = Usable(i) ? i : INDEX_NONE;
+	}
+	if (Pick != INDEX_NONE)
+	{
+		ChooseMenuItem(Category.Items[Pick]);
+	}
+	else
+	{
+		// Nada liberado nesta categoria ainda: o submenu abre para mostrar o marco que libera.
+		CitySubsystem->PlaySound(EQuadraSound::Refused);
+	}
+	BarRequestCategory = CategoryIndex;
+	++BarRequestSerial;
 }
 
 bool AQuadraPlayerController::IsMenuItemActive(const FQuadraMenuItem& Item) const
@@ -614,10 +689,14 @@ void AQuadraPlayerController::OnToggleGraphics()
 
 void AQuadraPlayerController::OnPhotoUltra()
 {
-	if (IsBlockedByMenu())
+	if (!IsBlockedByMenu())
 	{
-		return;
+		TakeUltraPhoto();
 	}
+}
+
+void AQuadraPlayerController::TakeUltraPhoto()
+{
 	for (TActorIterator<AQuadraPhotoMode> It(GetWorld()); It; ++It)
 	{
 		It->Start();

@@ -72,6 +72,11 @@ void FCitySimulation::ReplaceData(const FCityData& InData)
 
 int32 FCitySimulation::Advance(double RealSeconds)
 {
+	return AdvanceWithTimer(RealSeconds, []() { return FPlatformTime::Seconds(); });
+}
+
+int32 FCitySimulation::AdvanceWithTimer(double RealSeconds, TFunctionRef<double()> NowSeconds)
+{
 	// Entre quadros é sempre fronteira de passo, inclusive pausado: dá para construir com o jogo parado.
 	ApplyPendingCommands();
 	if (Economy.IsBankrupt())
@@ -80,8 +85,16 @@ int32 FCitySimulation::Advance(double RealSeconds)
 		return 0;
 	}
 	const int32 Steps = Clock.ConsumeRealTime(RealSeconds);
+	const double Budget = Data.General.StepBudgetMs / 1000.0;
+	const double Start = NowSeconds();
 	for (int32 i = 0; i < Steps; ++i)
 	{
+		// Sempre pelo menos um passo por quadro: o tempo nunca para por causa do orçamento.
+		if (Budget > 0.0 && i > 0 && NowSeconds() - Start > Budget)
+		{
+			Clock.DropSteps(Steps - i);
+			return i;
+		}
 		Step();
 	}
 	return Steps;

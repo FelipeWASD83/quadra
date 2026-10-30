@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.1.0 (30/10/2026)
+
+**Novo**
+- HUD nova, azul-marinho e arredondada: painéis com cantos largos, botões em pílula e a tecla de cada ação escrita num selo ao lado do botão.
+- Tudo da HUD funciona com clique: botões de Info (F3), Foto (F9), Gráficos (F10) e Menu (Esc) embaixo da data; o botão Mapas abre a lista de todos os mapas para escolher direto; a legenda do mapa troca de mapa e fecha pelos botões dela; o submenu de construção e o painel de gráficos fecham clicando.
+- Menu principal com arte: uma foto da cidade no fim da tarde tirada pelo próprio jogo em path tracing (uma para monitor deitado, outra para monitor em pé), a marca do Quadra e o nome grande.
+- Velocidades 10x, 20x e 50x, nos botões e no = e -.
+
+**Mudou**
+- As teclas 1 a 8 seguem a ordem da barra de construção: 1 Selecionar, 2 Demolir, 3 Estradas, 4 Zoneamento, 5 Utilidades, 6 Transporte externo, 7 Terrenos, 8 Serviços. Numa categoria, a tecla pega o último tipo usado nela e abre o submenu. Quem tinha trocado as teclas antigas de ferramenta volta ao padrão só nelas.
+- A cidade começa com $ 150.000 (era $ 70.000).
+- Nas velocidades altas a simulação usa no máximo 6 ms por quadro: na cidade grande o 50x anda o quanto o PC aguenta, sem derrubar o fps.
+
 ## 5.0.0 (30/10/2026)
 
 **Novo**
