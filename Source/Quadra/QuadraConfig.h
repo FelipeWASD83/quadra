@@ -2,6 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "InputCoreTypes.h"
+#include "TreeShape.h"
+#include "QuadraAgentMeshes.h"
 
 class FDataReader;
 class FJsonObject;
@@ -41,6 +43,8 @@ enum class EQuadraAction : uint8
 	TiltDown,
 	/** Esc: cancela o que a ferramenta tem pela metade; sem nada, abre a pausa; no menu, volta. */
 	Menu,
+	/** Foto em path tracing (M11, Ultra): pausa, junta a luz e grava em Saved/Fotos. */
+	PhotoUltra,
 	Count
 };
 
@@ -152,6 +156,30 @@ struct FQuadraInputConfig
 };
 
 /** Data/visual.json */
+/** Uma espécie de árvore do visual.json (M11): como cresce, as cores e onde nasce. */
+struct FQuadraTreeKind
+{
+	FTreeSpecies Species;
+	TArray<FLinearColor> LeafColors;
+	double Weight = 1.0;
+	/** Faixa da altura do terreno (0 = o ponto mais baixo do mapa, 1 = o mais alto) onde ela aparece. */
+	double TerrainMin = 0.0;
+	double TerrainMax = 1.0;
+};
+
+/** Um tipo de veículo do visual.json (M11): forma, tamanho, quantas aparências e as cores. */
+struct FQuadraVehicleKind
+{
+	FString Id;
+	QuadraAgentMeshes::FVehicleSpec Spec;
+	double Weight = 1.0;
+	int32 Variants = 1;
+	/** Cor 1 (lataria); vazia usa veiculos.cores. */
+	TArray<FLinearColor> Colors;
+	/** Cor 2 (carga, faixa do ônibus, jaqueta do motoqueiro). */
+	TArray<FLinearColor> Colors2;
+};
+
 struct FQuadraVisualConfig
 {
 	FLinearColor Ground;
@@ -165,6 +193,19 @@ struct FQuadraVisualConfig
 	double SunPitchDeg = -52.0;
 	double SunYawDeg = 35.0;
 	double SkyIntensity = 1.0;
+	/** Dia e noite (M11): horas do nascer e do pôr do sol, a lua, nuvens e névoa. */
+	double SunriseHour = 6.0;
+	double SunsetHour = 18.0;
+	double MoonLux = 0.5;
+	FLinearColor MoonColor = FLinearColor(0.6f, 0.7f, 1.0f);
+	bool bClouds = true;
+	/** Quanto a exposição desce à noite, em stops (negativo escurece). */
+	double NightExposureBias = -3.0;
+	double FogDensity = 0.002;
+	/** Postes de luz ao longo das estradas. */
+	double LampEveryM = 36.0;
+	double LampHeightM = 7.0;
+	FLinearColor LampColor = FLinearColor(0.1f, 0.1f, 0.11f);
 
 	/** Cor de cada tipo de estrada, pelo id do estradas.json. */
 	TMap<FString, FLinearColor> RoadColors;
@@ -219,10 +260,84 @@ struct FQuadraVisualConfig
 	double AlertMix = 0.6;
 	FLinearColor ServiceRadius;
 
+	/** Formas dos prédios (M11): estilo da gramática por tipo do predios.json e a paleta de cada papel. */
+	TMap<FString, FString> BuildingStyles;
+	FString PublicStyle = TEXT("publico");
+	/** Por id do zonas.json: os tons de parede sorteados para os prédios da zona. */
+	TMap<FString, TArray<FLinearColor>> WallPalettes;
+	TArray<FLinearColor> RoofPalette;
+	TArray<FLinearColor> AccentPalette;
+	TArray<FLinearColor> CropPalette;
+	FLinearColor TrimColor;
+	FLinearColor DarkColor;
+	FLinearColor GlassColor;
+	FLinearColor PavementColor;
+	FLinearColor WoodColor;
+	FLinearColor MetalColor;
+
+	/** Árvores (M11): espécies, quantas variações de cada, e onde plantar. */
+	TArray<FQuadraTreeKind> TreeKinds;
+	int32 TreeVariants = 3;
+	double TreeChunkM = 1024.0;
+	double TreeSpacingM = 9.0;
+	/** A floresta começa onde a madeira do terreno passa deste valor (0 a 1). */
+	double ForestThreshold = 0.25;
+	/** Chance de árvore solta no campo, fora da floresta. */
+	double MeadowChance = 0.015;
+	double TreeRoadClearanceM = 3.0;
+	double TreeMaxSlopeDeg = 35.0;
+	float TreeLod1Screen = 0.3f;
+	float TreeLod2Screen = 0.06f;
+	bool bTreeShadows = true;
+	/** Longe disto (m) a árvore some (0 = nunca). */
+	double TreeCullM = 4000.0;
+	FLinearColor BarkColor;
+
+	/** Clima (M11): a caixa de chuva e neve em volta da câmera, e quanto tempo de jogo molha, seca, cobre e derrete. */
+	double WeatherBoxM = 24.0;
+	int32 RainDrops = 450;
+	double RainSpeedMs = 9.0;
+	double RainLengthM = 0.7;
+	double RainWidthM = 0.02;
+	double RainOpacity = 0.35;
+	double RainSlant = 0.15;
+	FLinearColor RainColor;
+	int32 SnowFlakes = 500;
+	double SnowSpeedMs = 1.2;
+	double SnowSizeM = 0.07;
+	double SnowOpacity = 0.9;
+	double SnowSwayM = 0.4;
+	FLinearColor SnowColor;
+	double WetSeconds = 25.0;
+	double DrySeconds = 150.0;
+	double SnowCoverSeconds = 90.0;
+	double SnowMeltSeconds = 300.0;
+	double WeatherFogDensity = 0.04;
+	/** Quanto o céu fechado tira do sol (0 a 1). */
+	double CloudsDimSun = 0.65;
+	double LightningLux = 10.0;
+	FLinearColor LightningColor;
+
 	/** Cores sorteadas para os carros (cada vaga do tráfego fica com uma). */
 	TArray<FLinearColor> VehicleColors;
-	double VehicleWidthM = 1.9;
-	double VehicleHeightM = 1.5;
+	/** Veículos paramétricos (M11) e os quadros da animação das rodas. */
+	TArray<FQuadraVehicleKind> VehicleKinds;
+	int32 VehicleVatFrames = 16;
+
+	/** Pedestres (M11): só desenho, andando nas calçadas perto da câmera. */
+	int32 PedestrianCount = 2500;
+	double PedestrianRadiusM = 600.0;
+	double PedestrianMinSpeedMs = 1.0;
+	double PedestrianMaxSpeedMs = 1.6;
+	/** Da beira da pista até o meio da calçada. */
+	double PedestrianSidewalkM = 1.0;
+	/** Quanto o pedestre anda num ciclo de dois passos. */
+	double PedestrianStrideM = 1.5;
+	int32 PedestrianVariants = 8;
+	int32 PedestrianVatFrames = 16;
+	TArray<FLinearColor> ShirtColors;
+	TArray<FLinearColor> PantsColors;
+	TArray<FLinearColor> SkinColors;
 
 	/** Mapas no chão (tecla M). */
 	double MapStrength = 0.8;
@@ -335,6 +450,8 @@ struct FQuadraGraphicsSettings
 	bool bVSync = false;
 	/** 0 = sem limite. */
 	int32 FrameLimit = 0;
+	/** Ultra (M11): reflexos do Lumen por ray tracing de hardware. Não entra na meta de 60 fps. */
+	bool bUltraReflections = false;
 };
 
 /** Data/graficos.json: as escolhas possíveis e o padrão de quem abre o jogo pela primeira vez. */
@@ -343,6 +460,8 @@ struct FQuadraGraphicsConfig
 	TArray<int32> FrameLimits;
 	TArray<FQuadraScaleOption> Scales;
 	FQuadraGraphicsSettings Defaults;
+	/** Amostras por pixel da foto em path tracing (uma por quadro). */
+	int32 PhotoSamples = 128;
 
 	/**
 	 * Lê um objeto de escolhas (o "padrao" do graficos.json ou o arquivo salvo).
@@ -381,6 +500,93 @@ struct FQuadraMenuConfig
 	TArray<FQuadraMenuCategory> Categories;
 };
 
+/** Camadas do ambiente (M11), na ordem do mixer do AQuadraAudio. */
+enum class EQuadraAmbience : uint8
+{
+	City,
+	Industry,
+	Nature,
+	Night,
+	Rain,
+	Wind,
+	Count
+};
+constexpr int32 QuadraAmbienceCount = static_cast<int32>(EQuadraAmbience::Count);
+
+/** Data/audio.json e Data/musica.json (M11): o mixer do ambiente e as playlists da música. */
+struct FQuadraAudioConfig
+{
+	FString LayerSound[QuadraAmbienceCount];
+	float LayerGain[QuadraAmbienceCount] = { 1.f, 1.f, 1.f, 1.f, 1.f, 1.f };
+	double NearM = 150.0;
+	double FarM = 1500.0;
+	double ZoneRadiusM = 300.0;
+	double FullCityBuildings = 40.0;
+	double FullIndustryBuildings = 15.0;
+	double LayerFadeS = 2.5;
+	FString ThunderSound;
+	double ThunderMinDelayS = 0.4;
+	double ThunderMaxDelayS = 3.0;
+
+	/** As faixas que existem (musica.json, faixas[].id) e as playlists por momento: dia, noite, chuva, neve, tempestade. */
+	TArray<FString> Tracks;
+	TMap<FString, TArray<FString>> Playlists;
+	double CrossfadeS = 4.0;
+	int32 Repeats = 2;
+	double PauseS = 6.0;
+
+	static const TCHAR* LayerId(EQuadraAmbience Layer);
+};
+
+/**
+ * Uma vaga do Data/assets.json (M11): vazia, o jogo usa o que gera por código;
+ * com malha (ou som), usa o asset dali, sem mexer em código.
+ */
+struct FQuadraAssetSlot
+{
+	/** Caminho do asset (/Game/... ou /Engine/...); vazio = o gerado por código. */
+	FString Mesh;
+	/** Material por slot da malha; vazio = os da própria malha. */
+	TArray<FString> Materials;
+	/** Tamanho na tela de cada LOD a partir do segundo; vazio = o da malha. */
+	TArray<float> LodScreenSizes;
+	/** Quantas aparências o gerador faz quando a vaga está vazia (0 = o que o visual.json diz). */
+	int32 Variants = 0;
+	/** Faixa de música: o som que entra no lugar da faixa gerada. */
+	FString Sound;
+
+	bool HasMesh() const { return !Mesh.IsEmpty(); }
+};
+
+class UStaticMesh;
+class UMeshComponent;
+
+namespace QuadraAssets
+{
+	/** A malha da vaga, ou nulo (vaga vazia ou asset que não carrega: aí vale o gerado, com aviso no log). */
+	UStaticMesh* LoadMesh(const FQuadraAssetSlot* Slot);
+	/** Põe os materiais da vaga no componente (os que estiverem escritos). */
+	void ApplyMaterials(const FQuadraAssetSlot* Slot, UMeshComponent* Component);
+}
+
+/** Data/assets.json: vagas por tipo; as chaves são conferidas contra os outros JSON. */
+struct FQuadraAssetsConfig
+{
+	TMap<FString, FQuadraAssetSlot> Vehicles;
+	FQuadraAssetSlot Pedestrian;
+	/** Por id de espécie do visual.json. */
+	TMap<FString, FQuadraAssetSlot> Trees;
+	/** Por id do predios.json (casa, prédio de cada nível, comércio, indústria). */
+	TMap<FString, FQuadraAssetSlot> Buildings;
+	/** Por id de faixa do musica.json. */
+	TMap<FString, FQuadraAssetSlot> Music;
+
+	const FQuadraAssetSlot* FindVehicle(const FString& Id) const { return Vehicles.Find(Id); }
+	const FQuadraAssetSlot* FindTree(const FString& Id) const { return Trees.Find(Id); }
+	const FQuadraAssetSlot* FindBuilding(const FString& Id) const { return Buildings.Find(Id); }
+	const FQuadraAssetSlot* FindMusic(const FString& Id) const { return Music.Find(Id); }
+};
+
 struct FQuadraPresentationConfig
 {
 	FQuadraCameraConfig Camera;
@@ -388,6 +594,8 @@ struct FQuadraPresentationConfig
 	FQuadraVisualConfig Visual;
 	FQuadraGraphicsConfig Graphics;
 	FQuadraMenuConfig Menus;
+	FQuadraAudioConfig Audio;
+	FQuadraAssetsConfig Assets;
 
 	/** Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FQuadraPresentationConfig& Out, TArray<FString>& OutErrors);

@@ -117,6 +117,10 @@ public:
 	bool IsAlive(int32 Slot) const { return Alive.IsValidIndex(Slot) && Alive[Slot]; }
 	FVehicleView GetView(int32 Slot) const;
 	FDirectedEdge GetEdgeOf(int32 Slot) const { return FDirectedEdge{ FRoadEdgeId{ VEdge[Slot], VGen[Slot] }, VDir[Slot] }; }
+	/** Hora do dia (M11): a simulação avisa antes do passo; de madrugada sai menos gente. */
+	void SetHourOfDay(double Hour) { HourOfDay = Hour; }
+	/** Tempo (M11): multiplica a velocidade de todo mundo (neve e chuva forte deixam mais devagar). */
+	void SetWeatherSpeed(double Scale) { WeatherSpeed = FMath::Clamp(Scale, 0.1, 1.0); }
 	double GetAlongOf(int32 Slot) const { return VPos[Slot]; }
 	/** Metros desde a ponta A do trecho onde o carro é desenhado (o desenho recua nos cruzamentos). */
 	double GetDrawnAlongA(const FRoadGraph& Roads, const FCityData& Data, int32 Slot) const;
@@ -232,4 +236,6 @@ private:
 	TArray<FRoadEdgeId> SearchEdge;
 	TArray<int32> SearchPrev;
 	int32 SearchCounter = 0;
+	double HourOfDay = 12.0;
+	double WeatherSpeed = 1.0;
 };

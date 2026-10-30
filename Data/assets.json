@@ -1,0 +1,222 @@
+{
+	"veiculos": {
+		"carro": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"moto": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"caminhao": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"onibus": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		}
+	},
+	"pedestre": {
+		"malha": "",
+		"materiais": [],
+		"lods_tela": [],
+		"variacoes": 0
+	},
+	"arvores": {
+		"ipe": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"mangueira": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"pinheiro": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"palmeira": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		}
+	},
+	"predios": {
+		"casa": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"sobrado": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"predinho": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"casa_dois_andares": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"predio_baixo": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"predio": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"estreito": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"torre_pequena": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"torre": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"loja": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"mercado": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"loja_dupla": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"supermercado": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"galeria": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"centro_comercial": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"oficina": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"galpao": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"fabrica_pequena": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"fabrica": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"industria": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"complexo_industrial": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"fazenda": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"madeireira": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"mina": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"poco_petroleo": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		}
+	},
+	"musica": {
+		"M_Manha": { "som": "" },
+		"M_Dia": { "som": "" },
+		"M_Tarde": { "som": "" },
+		"M_Noite": { "som": "" },
+		"M_Madrugada": { "som": "" },
+		"M_Chuva": { "som": "" },
+		"M_Neve": { "som": "" },
+		"M_Tempestade": { "som": "" }
+	}
+}

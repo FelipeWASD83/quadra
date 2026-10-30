@@ -1,15 +1,23 @@
 #include "QuadraWorldVisuals.h"
+#include "QuadraPhotoMode.h"
 #include "QuadraSimLog.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/VolumetricCloudComponent.h"
+#include "Components/PostProcessComponent.h"
+#include "QuadraCitySubsystem.h"
+#include "Kismet/KismetMaterialLibrary.h"
+#include "Materials/MaterialParameterCollection.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
 const TCHAR* AQuadraWorldVisuals::GroundMaterialPath = TEXT("/Game/Quadra/Materiais/M_Chao.M_Chao");
 const TCHAR* AQuadraWorldVisuals::SolidMaterialPath = TEXT("/Game/Quadra/Materiais/M_Solido.M_Solido");
+const TCHAR* AQuadraWorldVisuals::CollectionPath = TEXT("/Game/Quadra/Materiais/MPC_Quadra.MPC_Quadra");
 
 namespace
 {
@@ -32,7 +40,8 @@ namespace
 
 AQuadraWorldVisuals::AQuadraWorldVisuals()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickGroup = TG_PostUpdateWork;
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> PlaneMesh(TEXT("/Engine/BasicShapes/Plane.Plane"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -60,6 +69,8 @@ AQuadraWorldVisuals::AQuadraWorldVisuals()
 	Sun->SetMobility(EComponentMobility::Movable);
 	Sun->SetAtmosphereSunLight(true);
 	Sun->SetAtmosphereSunLightIndex(0);
+	// Sol e lua são duas luzes direcionais: o sol manda na translucidez e na névoa.
+	Sun->ForwardShadingPriority = 1;
 
 	Atmosphere = CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("Atmosfera"));
 	Atmosphere->SetupAttachment(RootComponent);
@@ -68,6 +79,118 @@ AQuadraWorldVisuals::AQuadraWorldVisuals()
 	SkyLight->SetupAttachment(RootComponent);
 	SkyLight->SetMobility(EComponentMobility::Movable);
 	SkyLight->SetRealTimeCapture(true);
+
+	// Lua: segunda luz da atmosfera, fraca e azulada; acende quando o sol se põe.
+	Moon = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Lua"));
+	Moon->SetupAttachment(RootComponent);
+	Moon->SetMobility(EComponentMobility::Movable);
+	Moon->SetAtmosphereSunLight(true);
+	Moon->SetAtmosphereSunLightIndex(1);
+	// Luar quase não marca sombra e uma segunda sombra direcional custa caro.
+	Moon->SetCastShadows(false);
+	Moon->ForwardShadingPriority = 0;
+
+	Clouds = CreateDefaultSubobject<UVolumetricCloudComponent>(TEXT("Nuvens"));
+	Clouds->SetupAttachment(RootComponent);
+
+	Fog = CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("Nevoa"));
+	Fog->SetupAttachment(RootComponent);
+
+	Lightning = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Raio"));
+	Lightning->SetupAttachment(RootComponent);
+	Lightning->SetCastShadows(false);
+	Lightning->SetIntensity(0.f);
+	Lightning->SetVisibility(false);
+	Lightning->ForwardShadingPriority = 0;
+	Lightning->SetWorldRotation(FRotator(-70.0, 20.0, 0.0));
+	FlashRandom.Initialize(0x4A10);
+
+	PostProcess = CreateDefaultSubobject<UPostProcessComponent>(TEXT("Exposicao"));
+	PostProcess->SetupAttachment(RootComponent);
+	PostProcess->bUnbound = true;
+	PostProcess->Settings.bOverride_AutoExposureBias = true;
+	PostProcess->Settings.AutoExposureBias = 0.f;
+}
+
+void AQuadraWorldVisuals::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (AQuadraPhotoMode::IsCapturing())
+	{
+		return;
+	}
+	const UQuadraCitySubsystem* City = GetWorld()->GetSubsystem<UQuadraCitySubsystem>();
+	if (!City || !City->IsReady())
+	{
+		return;
+	}
+	const FCityClock& Clock = City->GetSim().GetClock();
+	Hour = HourOverride.IsSet() ? HourOverride.GetValue() : Clock.GetHourOfDay(Clock.GetAlpha());
+
+	// Sol: sobe do leste no nascer, passa a inclinação máxima ao meio-dia, desce no pôr; de noite, embaixo.
+	const double DayLength = FMath::Max(1.0, SunsetHour - SunriseHour);
+	const double DayT = (Hour - SunriseHour) / DayLength;
+	const double Elevation = FMath::Sin(DayT * UE_DOUBLE_PI) * SunMaxElevationDeg;
+	const double Yaw = SunYawDeg + (DayT - 0.5) * 160.0;
+	Sun->SetWorldRotation(FRotator(-Elevation, Yaw, 0.0));
+	// A noite chega com o sol uns graus abaixo do horizonte (crepúsculo).
+	Night = FMath::Clamp((4.0 - Elevation) / 10.0, 0.0, 1.0);
+
+	// Clima (M11): céu fechado tira sol, a neblina engrossa, o chão molha depressa e seca devagar,
+	// a neve cobre e derrete ainda mais devagar; tudo no tempo de jogo (em 4x molha quatro vezes mais rápido).
+	const FWeatherMix Mix = City->GetSim().GetWeatherMix();
+	const double GameDt = DeltaSeconds * Clock.GetMultiplier();
+	auto Approach = [GameDt](double Value, double Target, double UpSeconds, double DownSeconds)
+	{
+		const double Seconds = Target > Value ? UpSeconds : DownSeconds;
+		const double Step = GameDt / FMath::Max(0.01, Seconds);
+		return Target > Value ? FMath::Min(Target, Value + Step) : FMath::Max(Target, Value - Step);
+	};
+	Wetness = Approach(Wetness, FMath::Max(Mix.Rain, Mix.Snow * 0.3), WeatherLook.WetSeconds, WeatherLook.DrySeconds);
+	SnowCover = Approach(SnowCover, Mix.Snow, WeatherLook.SnowCoverSeconds, WeatherLook.SnowMeltSeconds);
+	// Na neblina a névoa quase não afina com a altura: o planalto da cidade fica bem acima do chão do mapa.
+	const double FogAmount = FMath::Max(Mix.Fog, Mix.Rain * 0.25);
+	Fog->SetFogDensity(static_cast<float>(BaseFogDensity + WeatherLook.WeatherFogDensity * FogAmount));
+	Fog->SetFogHeightFalloff(static_cast<float>(FMath::Lerp(0.2, 0.01, FogAmount)));
+	// Neblina é cinza clara, não o azul do céu; escurece junto com a noite.
+	Fog->SetFogInscatteringColor(FMath::Lerp(BaseFogColor, FLinearColor(0.42f, 0.44f, 0.46f) * static_cast<float>(1.0 - 0.85 * Night), static_cast<float>(FogAmount)));
+	const double Overcast = 1.0 - WeatherLook.CloudsDimSun * Mix.Clouds;
+	// Raio: chance por segundo de jogo vinda dos raios por minuto; dois clarões rápidos cada.
+	if (FlashLeft <= 0.0 && Mix.Lightning > 0.0 && FlashRandom.GetFraction() < Mix.Lightning / 60.0 * GameDt)
+	{
+		FlashLength = FlashRandom.FRandRange(0.25f, 0.45f);
+		FlashLeft = FlashLength;
+		++LightningCount;
+	}
+	double Flash = 0.0;
+	if (FlashLeft > 0.0)
+	{
+		FlashLeft -= DeltaSeconds;
+		const double T = 1.0 - FlashLeft / FlashLength;
+		Flash = FMath::Max(0.0, FMath::Sin(T * UE_DOUBLE_PI * 3.0)) * (1.0 - T);
+	}
+	Lightning->SetIntensity(static_cast<float>(WeatherLook.LightningLux * Flash));
+	Lightning->SetVisibility(Flash > 0.001);
+
+	Sun->SetIntensity(SunLux * (1.0 - Night) * Overcast);
+	Sun->SetVisibility(Night < 0.999);
+	// Lua do outro lado do céu.
+	Moon->SetWorldRotation(FRotator(-FMath::Max(20.0, -Elevation), Yaw + 180.0, 0.0));
+	Moon->SetIntensity(MoonLux * Night);
+	Moon->SetVisibility(Night > 0.001);
+	// A exposição automática compensa a noite inteira; o viés tira essa compensação aos poucos.
+	PostProcess->Settings.AutoExposureBias = static_cast<float>(NightExposureBias * Night);
+
+	if (!Collection)
+	{
+		Collection = LoadObject<UMaterialParameterCollection>(nullptr, CollectionPath);
+	}
+	if (Collection)
+	{
+		UKismetMaterialLibrary::SetScalarParameterValue(this, Collection, TEXT("Noite"), static_cast<float>(Night));
+		UKismetMaterialLibrary::SetScalarParameterValue(this, Collection, TEXT("Chuva"), static_cast<float>(Wetness));
+		UKismetMaterialLibrary::SetScalarParameterValue(this, Collection, TEXT("Neve"), static_cast<float>(SnowCover));
+	}
 }
 
 void AQuadraWorldVisuals::ApplyConfig(const FQuadraVisualConfig& Visual, double InCellSizeM, int32 CellsPerSide)
@@ -108,6 +231,20 @@ void AQuadraWorldVisuals::ApplyConfig(const FQuadraVisualConfig& Visual, double 
 	const double CellUU = CellSizeM * QuadraUnitsPerMeter;
 	Cursor->SetWorldScale3D(FVector(CellUU / QuadraBasicShapeSizeUU, CellUU / QuadraBasicShapeSizeUU, CursorHeightM * QuadraUnitsPerMeter / QuadraBasicShapeSizeUU));
 
+	SunLux = Visual.SunLux;
+	SunMaxElevationDeg = -Visual.SunPitchDeg;
+	SunYawDeg = Visual.SunYawDeg;
+	SunriseHour = Visual.SunriseHour;
+	SunsetHour = Visual.SunsetHour;
+	MoonLux = Visual.MoonLux;
+	NightExposureBias = Visual.NightExposureBias;
+	Moon->SetLightColor(Visual.MoonColor);
+	Clouds->SetVisibility(Visual.bClouds);
+	Fog->SetFogDensity(static_cast<float>(Visual.FogDensity));
+	BaseFogDensity = Visual.FogDensity;
+	BaseFogColor = Fog->FogInscatteringLuminance;
+	WeatherLook = Visual;
+	Lightning->SetLightColor(Visual.LightningColor);
 	Sun->SetIntensity(Visual.SunLux);
 	Sun->SetWorldRotation(FRotator(Visual.SunPitchDeg, Visual.SunYawDeg, 0.0));
 	SkyLight->SetIntensity(Visual.SkyIntensity);
@@ -136,6 +273,10 @@ void AQuadraWorldVisuals::SetGroundHeight(double HeightM)
 
 void AQuadraWorldVisuals::ShowCursor(bool bVisible, const FVector2D& CellCenterM, double LowM, double HighM, EQuadraTool Tool)
 {
+	if (AQuadraPhotoMode::IsCapturing())
+	{
+		return;
+	}
 	Cursor->SetVisibility(bVisible);
 	if (!bVisible)
 	{

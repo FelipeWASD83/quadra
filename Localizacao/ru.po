@@ -5,8 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-10-30 00:27\n"
-"PO-Revision-Date: 2026-10-30 00:27\n"
+"POT-Creation-Date: 2026-10-30 15:57\n"
+"PO-Revision-Date: 2026-10-30 15:57\n"
 "Language-Team: \n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -695,324 +695,331 @@ msgctxt "Quadra.Partida,CarregadoDe"
 msgid "carregado de {0}"
 msgstr "загружено из {0}"
 
-#. Key:	MapaValor
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(20)
-#: Source/Quadra/QuadraConfig.cpp(20)
-msgctxt "Quadra.Config,MapaValor"
-msgid "Valor do terreno"
-msgstr "Стоимость земли"
-
-#. Key:	MapaPoluicao
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(21)
-#: Source/Quadra/QuadraConfig.cpp(21)
-msgctxt "Quadra.Config,MapaPoluicao"
-msgid "Poluição"
-msgstr "Загрязнение"
-
 #. Key:	AcaoFrente
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(212)
-#: Source/Quadra/QuadraConfig.cpp(212)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(222)
+#: Source/Quadra/QuadraConfig.cpp(222)
 msgctxt "Quadra.Config,AcaoFrente"
 msgid "Mover para a frente"
 msgstr "Вперёд"
 
 #. Key:	AcaoTras
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(213)
-#: Source/Quadra/QuadraConfig.cpp(213)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(223)
+#: Source/Quadra/QuadraConfig.cpp(223)
 msgctxt "Quadra.Config,AcaoTras"
 msgid "Mover para trás"
 msgstr "Назад"
 
 #. Key:	AcaoEsquerda
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(214)
-#: Source/Quadra/QuadraConfig.cpp(214)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(224)
+#: Source/Quadra/QuadraConfig.cpp(224)
 msgctxt "Quadra.Config,AcaoEsquerda"
 msgid "Mover para a esquerda"
 msgstr "Влево"
 
 #. Key:	AcaoDireita
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(215)
-#: Source/Quadra/QuadraConfig.cpp(215)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(225)
+#: Source/Quadra/QuadraConfig.cpp(225)
 msgctxt "Quadra.Config,AcaoDireita"
 msgid "Mover para a direita"
 msgstr "Вправо"
 
 #. Key:	AcaoGirarEsquerda
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(216)
-#: Source/Quadra/QuadraConfig.cpp(216)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(226)
+#: Source/Quadra/QuadraConfig.cpp(226)
 msgctxt "Quadra.Config,AcaoGirarEsquerda"
 msgid "Girar para a esquerda"
 msgstr "Повернуть влево"
 
 #. Key:	AcaoGirarDireita
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(217)
-#: Source/Quadra/QuadraConfig.cpp(217)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(227)
+#: Source/Quadra/QuadraConfig.cpp(227)
 msgctxt "Quadra.Config,AcaoGirarDireita"
 msgid "Girar para a direita"
 msgstr "Повернуть вправо"
 
 #. Key:	AcaoAproximar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(218)
-#: Source/Quadra/QuadraConfig.cpp(218)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(228)
+#: Source/Quadra/QuadraConfig.cpp(228)
 msgctxt "Quadra.Config,AcaoAproximar"
 msgid "Aproximar"
 msgstr "Приблизить"
 
 #. Key:	AcaoAfastar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(219)
-#: Source/Quadra/QuadraConfig.cpp(219)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(229)
+#: Source/Quadra/QuadraConfig.cpp(229)
 msgctxt "Quadra.Config,AcaoAfastar"
 msgid "Afastar"
 msgstr "Отдалить"
 
-#. Key:	MapaPolicia
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(22)
-#: Source/Quadra/QuadraConfig.cpp(22)
-msgctxt "Quadra.Config,MapaPolicia"
-msgid "Polícia"
-msgstr "Полиция"
-
 #. Key:	AcaoGirarMouse
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(220)
-#: Source/Quadra/QuadraConfig.cpp(220)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(230)
+#: Source/Quadra/QuadraConfig.cpp(230)
 msgctxt "Quadra.Config,AcaoGirarMouse"
 msgid "Girar e inclinar com o mouse (segurar)"
 msgstr "Вращать и наклонять мышью (удерживать)"
 
 #. Key:	AcaoConfirmar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(221)
-#: Source/Quadra/QuadraConfig.cpp(221)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(231)
+#: Source/Quadra/QuadraConfig.cpp(231)
 msgctxt "Quadra.Config,AcaoConfirmar"
 msgid "Confirmar"
 msgstr "Подтвердить"
 
 #. Key:	AcaoCancelar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(222)
-#: Source/Quadra/QuadraConfig.cpp(222)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(232)
+#: Source/Quadra/QuadraConfig.cpp(232)
 msgctxt "Quadra.Config,AcaoCancelar"
 msgid "Cancelar"
 msgstr "Отмена"
 
 #. Key:	AcaoSelecionar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(223)
-#: Source/Quadra/QuadraConfig.cpp(223)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(233)
+#: Source/Quadra/QuadraConfig.cpp(233)
 msgctxt "Quadra.Config,AcaoSelecionar"
 msgid "Ferramenta Selecionar"
 msgstr "Инструмент «Выбор»"
 
 #. Key:	AcaoEstrada
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(224)
-#: Source/Quadra/QuadraConfig.cpp(224)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(234)
+#: Source/Quadra/QuadraConfig.cpp(234)
 msgctxt "Quadra.Config,AcaoEstrada"
 msgid "Ferramenta Estrada"
 msgstr "Инструмент «Дорога»"
 
 #. Key:	AcaoZona
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(225)
-#: Source/Quadra/QuadraConfig.cpp(225)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(235)
+#: Source/Quadra/QuadraConfig.cpp(235)
 msgctxt "Quadra.Config,AcaoZona"
 msgid "Ferramenta Zona"
 msgstr "Инструмент «Зона»"
 
 #. Key:	AcaoDemolir
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(226)
-#: Source/Quadra/QuadraConfig.cpp(226)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(236)
+#: Source/Quadra/QuadraConfig.cpp(236)
 msgctxt "Quadra.Config,AcaoDemolir"
 msgid "Ferramenta Demolir"
 msgstr "Инструмент «Снос»"
 
 #. Key:	AcaoServicos
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(227)
-#: Source/Quadra/QuadraConfig.cpp(227)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(237)
+#: Source/Quadra/QuadraConfig.cpp(237)
 msgctxt "Quadra.Config,AcaoServicos"
 msgid "Ferramenta Serviços"
 msgstr "Инструмент «Службы»"
 
 #. Key:	AcaoProximoTipo
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(228)
-#: Source/Quadra/QuadraConfig.cpp(228)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(238)
+#: Source/Quadra/QuadraConfig.cpp(238)
 msgctxt "Quadra.Config,AcaoProximoTipo"
 msgid "Próximo tipo"
 msgstr "Следующий тип"
 
 #. Key:	AcaoCurva
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(229)
-#: Source/Quadra/QuadraConfig.cpp(229)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(239)
+#: Source/Quadra/QuadraConfig.cpp(239)
 msgctxt "Quadra.Config,AcaoCurva"
 msgid "Curva ligada ou desligada"
 msgstr "Изгиб вкл./выкл."
 
-#. Key:	MapaBombeiros
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(23)
-#: Source/Quadra/QuadraConfig.cpp(23)
-msgctxt "Quadra.Config,MapaBombeiros"
-msgid "Bombeiros"
-msgstr "Пожарные"
-
 #. Key:	AcaoPausar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(230)
-#: Source/Quadra/QuadraConfig.cpp(230)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(240)
+#: Source/Quadra/QuadraConfig.cpp(240)
 msgctxt "Quadra.Config,AcaoPausar"
 msgid "Pausar"
 msgstr "Пауза"
 
 #. Key:	AcaoAcelerar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(231)
-#: Source/Quadra/QuadraConfig.cpp(231)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(241)
+#: Source/Quadra/QuadraConfig.cpp(241)
 msgctxt "Quadra.Config,AcaoAcelerar"
 msgid "Acelerar"
 msgstr "Быстрее"
 
 #. Key:	AcaoDesacelerar
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(232)
-#: Source/Quadra/QuadraConfig.cpp(232)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(242)
+#: Source/Quadra/QuadraConfig.cpp(242)
 msgctxt "Quadra.Config,AcaoDesacelerar"
 msgid "Desacelerar"
 msgstr "Медленнее"
 
 #. Key:	AcaoInfo
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(233)
-#: Source/Quadra/QuadraConfig.cpp(233)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(243)
+#: Source/Quadra/QuadraConfig.cpp(243)
 msgctxt "Quadra.Config,AcaoInfo"
 msgid "Informações técnicas"
 msgstr "Техническая информация"
 
 #. Key:	AcaoOrcamento
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(234)
-#: Source/Quadra/QuadraConfig.cpp(234)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(244)
+#: Source/Quadra/QuadraConfig.cpp(244)
 msgctxt "Quadra.Config,AcaoOrcamento"
 msgid "Orçamento"
 msgstr "Бюджет"
 
 #. Key:	AcaoGraficos
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(235)
-#: Source/Quadra/QuadraConfig.cpp(235)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(245)
+#: Source/Quadra/QuadraConfig.cpp(245)
 msgctxt "Quadra.Config,AcaoGraficos"
 msgid "Gráficos"
 msgstr "Графика"
 
 #. Key:	AcaoMapa
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(236)
-#: Source/Quadra/QuadraConfig.cpp(236)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(246)
+#: Source/Quadra/QuadraConfig.cpp(246)
 msgctxt "Quadra.Config,AcaoMapa"
 msgid "Próximo mapa"
 msgstr "Следующая карта"
 
 #. Key:	AcaoInclinarCima
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(237)
-#: Source/Quadra/QuadraConfig.cpp(237)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(247)
+#: Source/Quadra/QuadraConfig.cpp(247)
 msgctxt "Quadra.Config,AcaoInclinarCima"
 msgid "Inclinar para cima"
 msgstr "Наклонить вверх"
 
 #. Key:	AcaoInclinarBaixo
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(238)
-#: Source/Quadra/QuadraConfig.cpp(238)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(248)
+#: Source/Quadra/QuadraConfig.cpp(248)
 msgctxt "Quadra.Config,AcaoInclinarBaixo"
 msgid "Inclinar para baixo"
 msgstr "Наклонить вниз"
 
 #. Key:	AcaoMenu
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(239)
-#: Source/Quadra/QuadraConfig.cpp(239)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(249)
+#: Source/Quadra/QuadraConfig.cpp(249)
 msgctxt "Quadra.Config,AcaoMenu"
 msgid "Menu e voltar"
 msgstr "Меню и назад"
 
+#. Key:	MapaValor
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(25)
+#: Source/Quadra/QuadraConfig.cpp(25)
+msgctxt "Quadra.Config,MapaValor"
+msgid "Valor do terreno"
+msgstr "Стоимость земли"
+
+#. Key:	AcaoFotoUltra
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(250)
+#: Source/Quadra/QuadraConfig.cpp(250)
+msgctxt "Quadra.Config,AcaoFotoUltra"
+msgid "Foto em path tracing (Ultra)"
+msgstr "Фото с трассировкой путей (Ultra)"
+
+#. Key:	MapaPoluicao
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(26)
+#: Source/Quadra/QuadraConfig.cpp(26)
+msgctxt "Quadra.Config,MapaPoluicao"
+msgid "Poluição"
+msgstr "Загрязнение"
+
+#. Key:	MapaPolicia
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(27)
+#: Source/Quadra/QuadraConfig.cpp(27)
+msgctxt "Quadra.Config,MapaPolicia"
+msgid "Polícia"
+msgstr "Полиция"
+
+#. Key:	MapaBombeiros
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(28)
+#: Source/Quadra/QuadraConfig.cpp(28)
+msgctxt "Quadra.Config,MapaBombeiros"
+msgid "Bombeiros"
+msgstr "Пожарные"
+
 #. Key:	MapaSaude
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(24)
-#: Source/Quadra/QuadraConfig.cpp(24)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(29)
+#: Source/Quadra/QuadraConfig.cpp(29)
 msgctxt "Quadra.Config,MapaSaude"
 msgid "Saúde"
 msgstr "Здравоохранение"
 
 #. Key:	MapaLixo
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(25)
-#: Source/Quadra/QuadraConfig.cpp(25)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(30)
+#: Source/Quadra/QuadraConfig.cpp(30)
 msgctxt "Quadra.Config,MapaLixo"
 msgid "Coleta de lixo"
 msgstr "Вывоз мусора"
 
 #. Key:	MapaEnergia
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(26)
-#: Source/Quadra/QuadraConfig.cpp(26)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(31)
+#: Source/Quadra/QuadraConfig.cpp(31)
 msgctxt "Quadra.Config,MapaEnergia"
 msgid "Energia"
 msgstr "Электричество"
 
 #. Key:	MapaAgua
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(27)
-#: Source/Quadra/QuadraConfig.cpp(27)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(32)
+#: Source/Quadra/QuadraConfig.cpp(32)
 msgctxt "Quadra.Config,MapaAgua"
 msgid "Água"
 msgstr "Вода"
 
 #. Key:	MapaFelicidade
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(28)
-#: Source/Quadra/QuadraConfig.cpp(28)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(33)
+#: Source/Quadra/QuadraConfig.cpp(33)
 msgctxt "Quadra.Config,MapaFelicidade"
 msgid "Felicidade"
 msgstr "Счастье"
 
 #. Key:	MapaAprovacao
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(29)
-#: Source/Quadra/QuadraConfig.cpp(29)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(34)
+#: Source/Quadra/QuadraConfig.cpp(34)
 msgctxt "Quadra.Config,MapaAprovacao"
 msgid "Aprovação"
 msgstr "Одобрение"
 
 #. Key:	MapaTerrenos
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(30)
-#: Source/Quadra/QuadraConfig.cpp(30)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(35)
+#: Source/Quadra/QuadraConfig.cpp(35)
 msgctxt "Quadra.Config,MapaTerrenos"
 msgid "Terrenos"
 msgstr "Участки"
 
 #. Key:	MapaFertilidade
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(31)
-#: Source/Quadra/QuadraConfig.cpp(31)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(36)
+#: Source/Quadra/QuadraConfig.cpp(36)
 msgctxt "Quadra.Config,MapaFertilidade"
 msgid "Fertilidade"
 msgstr "Плодородие"
 
 #. Key:	MapaMadeira
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(32)
-#: Source/Quadra/QuadraConfig.cpp(32)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(37)
+#: Source/Quadra/QuadraConfig.cpp(37)
 msgctxt "Quadra.Config,MapaMadeira"
 msgid "Madeira"
 msgstr "Древесина"
 
 #. Key:	MapaMinerio
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(33)
-#: Source/Quadra/QuadraConfig.cpp(33)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(38)
+#: Source/Quadra/QuadraConfig.cpp(38)
 msgctxt "Quadra.Config,MapaMinerio"
 msgid "Minério"
 msgstr "Руда"
 
 #. Key:	MapaPetroleo
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(34)
-#: Source/Quadra/QuadraConfig.cpp(34)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(39)
+#: Source/Quadra/QuadraConfig.cpp(39)
 msgctxt "Quadra.Config,MapaPetroleo"
 msgid "Petróleo"
 msgstr "Нефть"
 
 #. Key:	MapaAguaSubterranea
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(35)
-#: Source/Quadra/QuadraConfig.cpp(35)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(40)
+#: Source/Quadra/QuadraConfig.cpp(40)
 msgctxt "Quadra.Config,MapaAguaSubterranea"
 msgid "Água subterrânea"
 msgstr "Грунтовые воды"
 
 #. Key:	MapaTransito
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(36)
-#: Source/Quadra/QuadraConfig.cpp(36)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(41)
+#: Source/Quadra/QuadraConfig.cpp(41)
 msgctxt "Quadra.Config,MapaTransito"
 msgid "Trânsito"
 msgstr "Трафик"
 
 #. Key:	MapaNenhum
-#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(37)
-#: Source/Quadra/QuadraConfig.cpp(37)
+#. SourceLocation:	Source/Quadra/QuadraConfig.cpp(42)
+#: Source/Quadra/QuadraConfig.cpp(42)
 msgctxt "Quadra.Config,MapaNenhum"
 msgid "Nenhum"
 msgstr "Нет"
@@ -1032,337 +1039,379 @@ msgid "{0} {1}"
 msgstr "{0} {1}"
 
 #. Key:	PrecisaRTX
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(102)
-#: Source/Quadra/QuadraGraphics.cpp(102)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(112)
+#: Source/Quadra/QuadraGraphics.cpp(112)
 msgctxt "Quadra.Graficos,PrecisaRTX"
 msgid "precisa de placa NVIDIA RTX"
 msgstr "нужна видеокарта NVIDIA RTX"
 
 #. Key:	DriverVelho
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(103)
-#: Source/Quadra/QuadraGraphics.cpp(103)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(113)
+#: Source/Quadra/QuadraGraphics.cpp(113)
 msgctxt "Quadra.Graficos,DriverVelho"
 msgid "driver de vídeo desatualizado"
 msgstr "устаревший видеодрайвер"
 
 #. Key:	WindowsVelho
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(104)
-#: Source/Quadra/QuadraGraphics.cpp(104)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(114)
+#: Source/Quadra/QuadraGraphics.cpp(114)
 msgctxt "Quadra.Graficos,WindowsVelho"
 msgid "Windows desatualizado"
 msgstr "Устаревшая Windows"
 
 #. Key:	Captura
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(105)
-#: Source/Quadra/QuadraGraphics.cpp(105)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(115)
+#: Source/Quadra/QuadraGraphics.cpp(115)
 msgctxt "Quadra.Graficos,Captura"
 msgid "desligado por ferramenta de captura (RenderDoc)"
 msgstr "отключено инструментом захвата (RenderDoc)"
 
 #. Key:	NaoFunciona
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(106)
-#: Source/Quadra/QuadraGraphics.cpp(106)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(116)
+#: Source/Quadra/QuadraGraphics.cpp(116)
 msgctxt "Quadra.Graficos,NaoFunciona"
 msgid "não funciona nesta máquina"
 msgstr "не работает на этом компьютере"
 
 #. Key:	Agendamento
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(118)
-#: Source/Quadra/QuadraGraphics.cpp(118)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(128)
+#: Source/Quadra/QuadraGraphics.cpp(128)
 msgctxt "Quadra.Graficos,Agendamento"
 msgid "ligue o agendamento de GPU acelerado por hardware nas configurações de vídeo do Windows"
 msgstr "включите аппаратное ускорение планирования GPU в настройках экрана Windows"
 
 #. Key:	PrecisaDX12
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(119)
-#: Source/Quadra/QuadraGraphics.cpp(119)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(129)
+#: Source/Quadra/QuadraGraphics.cpp(129)
 msgctxt "Quadra.Graficos,PrecisaDX12"
 msgid "precisa de DirectX 12"
 msgstr "нужен DirectX 12"
 
 #. Key:	SemPlugins
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(169)
-#: Source/Quadra/QuadraGraphics.cpp(169)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(180)
+#: Source/Quadra/QuadraGraphics.cpp(180)
 msgctxt "Quadra.Graficos,SemPlugins"
 msgid "plugins da NVIDIA não instalados (veja o README)"
 msgstr "плагины NVIDIA не установлены (см. README)"
 
 #. Key:	PrecisaNVIDIA
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(184)
-#: Source/Quadra/QuadraGraphics.cpp(184)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(195)
+#: Source/Quadra/QuadraGraphics.cpp(195)
 msgctxt "Quadra.Graficos,PrecisaNVIDIA"
 msgid "precisa de placa NVIDIA"
 msgstr "нужна видеокарта NVIDIA"
 
 #. Key:	PrecisaRTX40
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(187)
-#: Source/Quadra/QuadraGraphics.cpp(187)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(198)
+#: Source/Quadra/QuadraGraphics.cpp(198)
 msgctxt "Quadra.Graficos,PrecisaRTX40"
 msgid "precisa de RTX série 40 ou 50"
 msgstr "нужна RTX серии 40 или 50"
 
 #. Key:	Baixa
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(34)
-#: Source/Quadra/QuadraGraphics.cpp(34)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(35)
+#: Source/Quadra/QuadraGraphics.cpp(35)
 msgctxt "Quadra.Graficos,Baixa"
 msgid "Baixa"
 msgstr "Низкое"
 
 #. Key:	Media
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(35)
-#: Source/Quadra/QuadraGraphics.cpp(35)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(36)
+#: Source/Quadra/QuadraGraphics.cpp(36)
 msgctxt "Quadra.Graficos,Media"
 msgid "Média"
 msgstr "Среднее"
 
+#. Key:	Alta
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(37)
+#: Source/Quadra/QuadraGraphics.cpp(37)
+msgctxt "Quadra.Graficos,Alta"
+msgid "Alta"
+msgstr "Высокое"
+
 #. Key:	RotuloTela
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(354)
-#: Source/Quadra/QuadraGraphics.cpp(354)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(370)
+#: Source/Quadra/QuadraGraphics.cpp(370)
 msgctxt "Quadra.Graficos,RotuloTela"
 msgid "Tela"
 msgstr "Экран"
 
 #. Key:	RotuloResolucao
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(355)
-#: Source/Quadra/QuadraGraphics.cpp(355)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(371)
+#: Source/Quadra/QuadraGraphics.cpp(371)
 msgctxt "Quadra.Graficos,RotuloResolucao"
 msgid "Resolução da tela"
 msgstr "Разрешение экрана"
 
 #. Key:	RotuloQualidade
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(356)
-#: Source/Quadra/QuadraGraphics.cpp(356)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(372)
+#: Source/Quadra/QuadraGraphics.cpp(372)
 msgctxt "Quadra.Graficos,RotuloQualidade"
 msgid "Qualidade geral"
 msgstr "Общее качество"
 
 #. Key:	RotuloSombras
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(357)
-#: Source/Quadra/QuadraGraphics.cpp(357)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(373)
+#: Source/Quadra/QuadraGraphics.cpp(373)
 msgctxt "Quadra.Graficos,RotuloSombras"
 msgid "Sombras"
 msgstr "Тени"
 
 #. Key:	RotuloPos
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(358)
-#: Source/Quadra/QuadraGraphics.cpp(358)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(374)
+#: Source/Quadra/QuadraGraphics.cpp(374)
 msgctxt "Quadra.Graficos,RotuloPos"
 msgid "Pós-processamento"
 msgstr "Постобработка"
 
 #. Key:	RotuloTexturas
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(359)
-#: Source/Quadra/QuadraGraphics.cpp(359)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(375)
+#: Source/Quadra/QuadraGraphics.cpp(375)
 msgctxt "Quadra.Graficos,RotuloTexturas"
 msgid "Texturas"
 msgstr "Текстуры"
 
-#. Key:	Alta
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(36)
-#: Source/Quadra/QuadraGraphics.cpp(36)
-msgctxt "Quadra.Graficos,Alta"
-msgid "Alta"
-msgstr "Высокое"
-
 #. Key:	RotuloEfeitos
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(360)
-#: Source/Quadra/QuadraGraphics.cpp(360)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(376)
+#: Source/Quadra/QuadraGraphics.cpp(376)
 msgctxt "Quadra.Graficos,RotuloEfeitos"
 msgid "Efeitos"
 msgstr "Эффекты"
 
 #. Key:	RotuloDesfoque
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(361)
-#: Source/Quadra/QuadraGraphics.cpp(361)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(377)
+#: Source/Quadra/QuadraGraphics.cpp(377)
 msgctxt "Quadra.Graficos,RotuloDesfoque"
 msgid "Desfoque de movimento"
 msgstr "Размытие в движении"
 
 #. Key:	RotuloUpscaler
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(362)
-#: Source/Quadra/QuadraGraphics.cpp(362)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(378)
+#: Source/Quadra/QuadraGraphics.cpp(378)
 msgctxt "Quadra.Graficos,RotuloUpscaler"
 msgid "Suavização e upscaler"
 msgstr "Сглаживание и апскейлер"
 
 #. Key:	RotuloEscala
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(363)
-#: Source/Quadra/QuadraGraphics.cpp(363)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(379)
+#: Source/Quadra/QuadraGraphics.cpp(379)
 msgctxt "Quadra.Graficos,RotuloEscala"
 msgid "Escala de renderização"
 msgstr "Масштаб рендеринга"
 
+#. Key:	Epica
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(38)
+#: Source/Quadra/QuadraGraphics.cpp(38)
+msgctxt "Quadra.Graficos,Epica"
+msgid "Épica"
+msgstr "Эпическое"
+
 #. Key:	RotuloGeracao
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(364)
-#: Source/Quadra/QuadraGraphics.cpp(364)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(380)
+#: Source/Quadra/QuadraGraphics.cpp(380)
 msgctxt "Quadra.Graficos,RotuloGeracao"
 msgid "Geração de quadros"
 msgstr "Генерация кадров"
 
 #. Key:	RotuloReflex
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(365)
-#: Source/Quadra/QuadraGraphics.cpp(365)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(381)
+#: Source/Quadra/QuadraGraphics.cpp(381)
 msgctxt "Quadra.Graficos,RotuloReflex"
 msgid "NVIDIA Reflex"
 msgstr "NVIDIA Reflex"
 
+#. Key:	RotuloReflexosUltra
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(382)
+#: Source/Quadra/QuadraGraphics.cpp(382)
+msgctxt "Quadra.Graficos,RotuloReflexosUltra"
+msgid "Reflexos com ray tracing (Ultra)"
+msgstr "Отражения с трассировкой лучей (Ultra)"
+
 #. Key:	RotuloVSync
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(366)
-#: Source/Quadra/QuadraGraphics.cpp(366)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(383)
+#: Source/Quadra/QuadraGraphics.cpp(383)
 msgctxt "Quadra.Graficos,RotuloVSync"
 msgid "VSync"
 msgstr "VSync"
 
 #. Key:	RotuloLimite
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(367)
-#: Source/Quadra/QuadraGraphics.cpp(367)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(384)
+#: Source/Quadra/QuadraGraphics.cpp(384)
 msgctxt "Quadra.Graficos,RotuloLimite"
 msgid "Limite de fps"
 msgstr "Ограничение FPS"
 
-#. Key:	Epica
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(37)
-#: Source/Quadra/QuadraGraphics.cpp(37)
-msgctxt "Quadra.Graficos,Epica"
-msgid "Épica"
-msgstr "Эпическое"
-
-#. Key:	TelaCheia
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(379)
-#: Source/Quadra/QuadraGraphics.cpp(379)
-msgctxt "Quadra.Graficos,TelaCheia"
-msgid "Tela cheia"
-msgstr "Полный экран"
-
 #. Key:	Cinematica
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(38)
-#: Source/Quadra/QuadraGraphics.cpp(38)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(39)
+#: Source/Quadra/QuadraGraphics.cpp(39)
 msgctxt "Quadra.Graficos,Cinematica"
 msgid "Cinemática"
 msgstr "Кинематографическое"
 
+#. Key:	TelaCheia
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(396)
+#: Source/Quadra/QuadraGraphics.cpp(396)
+msgctxt "Quadra.Graficos,TelaCheia"
+msgid "Tela cheia"
+msgstr "Полный экран"
+
 #. Key:	Janela
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(380)
-#: Source/Quadra/QuadraGraphics.cpp(380)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(397)
+#: Source/Quadra/QuadraGraphics.cpp(397)
 msgctxt "Quadra.Graficos,Janela"
 msgid "Janela"
 msgstr "Окно"
 
 #. Key:	SemBorda
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(381)
-#: Source/Quadra/QuadraGraphics.cpp(381)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(398)
+#: Source/Quadra/QuadraGraphics.cpp(398)
 msgctxt "Quadra.Graficos,SemBorda"
 msgid "Tela cheia sem borda"
 msgstr "Полный экран без рамки"
 
 #. Key:	ResolucaoAuto
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(390)
-#: Source/Quadra/QuadraGraphics.cpp(390)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(407)
+#: Source/Quadra/QuadraGraphics.cpp(407)
 msgctxt "Quadra.Graficos,ResolucaoAuto"
 msgid "Automática, {0}"
 msgstr "Авто, {0}"
 
 #. Key:	TSR
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(402)
-#: Source/Quadra/QuadraGraphics.cpp(402)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(419)
+#: Source/Quadra/QuadraGraphics.cpp(419)
 msgctxt "Quadra.Graficos,TSR"
 msgid "TSR"
 msgstr "TSR"
 
 #. Key:	DLAA
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(403)
-#: Source/Quadra/QuadraGraphics.cpp(403)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(420)
+#: Source/Quadra/QuadraGraphics.cpp(420)
 msgctxt "Quadra.Graficos,DLAA"
 msgid "NVIDIA DLAA"
 msgstr "NVIDIA DLAA"
 
 #. Key:	DLSS
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(403)
-#: Source/Quadra/QuadraGraphics.cpp(403)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(420)
+#: Source/Quadra/QuadraGraphics.cpp(420)
 msgctxt "Quadra.Graficos,DLSS"
 msgid "NVIDIA DLSS"
 msgstr "NVIDIA DLSS"
 
 #. Key:	EscalaValor
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(412)
-#: Source/Quadra/QuadraGraphics.cpp(412)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(429)
+#: Source/Quadra/QuadraGraphics.cpp(429)
 msgctxt "Quadra.Graficos,EscalaValor"
 msgid "{0} ({1}%)"
 msgstr "{0} ({1}%)"
 
 #. Key:	Dinamica
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(418)
-#: Source/Quadra/QuadraGraphics.cpp(418)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(435)
+#: Source/Quadra/QuadraGraphics.cpp(435)
 msgctxt "Quadra.Graficos,Dinamica"
 msgid "Dinâmica"
 msgstr "Динамическая"
 
 #. Key:	ReflexTurbo
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(426)
-#: Source/Quadra/QuadraGraphics.cpp(426)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(443)
+#: Source/Quadra/QuadraGraphics.cpp(443)
 msgctxt "Quadra.Graficos,ReflexTurbo"
 msgid "Ligado + turbo"
 msgstr "Вкл. + турбо"
 
 #. Key:	SemLimite
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(430)
-#: Source/Quadra/QuadraGraphics.cpp(430)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(448)
+#: Source/Quadra/QuadraGraphics.cpp(448)
 msgctxt "Quadra.Graficos,SemLimite"
 msgid "Sem limite"
 msgstr "Без ограничения"
 
 #. Key:	JanelaFixa
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(443)
-#: Source/Quadra/QuadraGraphics.cpp(443)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(461)
+#: Source/Quadra/QuadraGraphics.cpp(461)
 msgctxt "Quadra.Graficos,JanelaFixa"
 msgid "a janela do teste escondido é fixa"
 msgstr "окно скрытого теста фиксировано"
 
 #. Key:	SemBordaUsaMonitor
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(445)
-#: Source/Quadra/QuadraGraphics.cpp(445)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(463)
+#: Source/Quadra/QuadraGraphics.cpp(463)
 msgctxt "Quadra.Graficos,SemBordaUsaMonitor"
 msgid "sem borda usa a do monitor; escolha Tela cheia ou Janela"
 msgstr "без рамки — разрешение монитора; выберите «Полный экран» или «Окно»"
 
 #. Key:	PrecisaTSR
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(447)
-#: Source/Quadra/QuadraGraphics.cpp(447)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(465)
+#: Source/Quadra/QuadraGraphics.cpp(465)
 msgctxt "Quadra.Graficos,PrecisaTSR"
 msgid "precisa de TSR ou DLSS"
 msgstr "нужен TSR или DLSS"
 
 #. Key:	Desligada
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(46)
-#: Source/Quadra/QuadraGraphics.cpp(46)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(47)
+#: Source/Quadra/QuadraGraphics.cpp(47)
 msgctxt "Quadra.Graficos,Desligada"
 msgid "Desligada"
 msgstr "Выкл."
 
 #. Key:	Ligada
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(46)
-#: Source/Quadra/QuadraGraphics.cpp(46)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(47)
+#: Source/Quadra/QuadraGraphics.cpp(47)
 msgctxt "Quadra.Graficos,Ligada"
 msgid "Ligada"
 msgstr "Вкл."
 
+#. Key:	SemRayTracing
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(472)
+#: Source/Quadra/QuadraGraphics.cpp(472)
+msgctxt "Quadra.Graficos,SemRayTracing"
+msgid "esta placa de vídeo não faz ray tracing"
+msgstr "эта видеокарта не поддерживает трассировку лучей"
+
 #. Key:	Desligado
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(48)
-#: Source/Quadra/QuadraGraphics.cpp(48)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(49)
+#: Source/Quadra/QuadraGraphics.cpp(49)
 msgctxt "Quadra.Graficos,Desligado"
 msgid "Desligado"
 msgstr "Выкл."
 
 #. Key:	Ligado
-#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(48)
-#: Source/Quadra/QuadraGraphics.cpp(48)
+#. SourceLocation:	Source/Quadra/QuadraGraphics.cpp(49)
+#: Source/Quadra/QuadraGraphics.cpp(49)
 msgctxt "Quadra.Graficos,Ligado"
 msgid "Ligado"
 msgstr "Вкл."
 
+#. Key:	FotoSalva
+#. SourceLocation:	Source/Quadra/QuadraPhotoMode.cpp(110)
+#: Source/Quadra/QuadraPhotoMode.cpp(110)
+msgctxt "Quadra.Foto,FotoSalva"
+msgid "Foto salva em {0}"
+msgstr "Фото сохранено: {0}"
+
+#. Key:	Acumulando
+#. SourceLocation:	Source/Quadra/QuadraPhotoMode.cpp(123)
+#: Source/Quadra/QuadraPhotoMode.cpp(123)
+msgctxt "Quadra.Foto,Acumulando"
+msgid "Juntando a luz: {0}%"
+msgstr "Сбор света: {0}%"
+
+#. Key:	TituloFoto
+#. SourceLocation:	Source/Quadra/QuadraPhotoMode.cpp(39)
+#: Source/Quadra/QuadraPhotoMode.cpp(39)
+msgctxt "Quadra.Foto,TituloFoto"
+msgid "Foto em path tracing (Ultra)"
+msgstr "Фото с трассировкой путей (Ultra)"
+
+#. Key:	SemRayTracing
+#. SourceLocation:	Source/Quadra/QuadraPhotoMode.cpp(67)
+#: Source/Quadra/QuadraPhotoMode.cpp(67)
+msgctxt "Quadra.Foto,SemRayTracing"
+msgid "Esta placa de vídeo não faz ray tracing."
+msgstr "Эта видеокарта не поддерживает трассировку лучей."
+
 #. Key:	Caixa
-#. SourceLocation:	Source/Quadra/QuadraTestRunner.cpp(458)
-#: Source/Quadra/QuadraTestRunner.cpp(458)
+#. SourceLocation:	Source/Quadra/QuadraTestRunner.cpp(485)
+#: Source/Quadra/QuadraTestRunner.cpp(485)
 msgctxt "Quadra.Hud,Caixa"
 msgid "Caixa"
 msgstr "Казна"
@@ -1913,79 +1962,86 @@ msgctxt "Quadra.Hud,NovoMarco"
 msgid "{0}! Liberou {1}."
 msgstr "{0}! Открыто: {1}."
 
+#. Key:	MarcoAlcancado
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1222)
+#: Source/Quadra/SQuadraHud.cpp(1222)
+msgctxt "Quadra.Hud,MarcoAlcancado"
+msgid "Marco alcançado"
+msgstr "Веха достигнута"
+
 #. Key:	AjudaValor
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1242)
-#: Source/Quadra/SQuadraHud.cpp(1242)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1250)
+#: Source/Quadra/SQuadraHud.cpp(1250)
 msgctxt "Quadra.Hud,AjudaValor"
 msgid "Vermelho barato, verde caro. Sobe com serviço, cai com poluição."
 msgstr "Красный — дёшево, зелёный — дорого. Растёт от служб, падает от загрязнения."
 
 #. Key:	AjudaPoluicao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1243)
-#: Source/Quadra/SQuadraHud.cpp(1243)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1251)
+#: Source/Quadra/SQuadraHud.cpp(1251)
 msgctxt "Quadra.Hud,AjudaPoluicao"
 msgid "A indústria polui; a poluição espalha e some aos poucos."
 msgstr "Промышленность загрязняет; загрязнение расползается и постепенно исчезает."
 
 #. Key:	AjudaCobertura
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1247)
-#: Source/Quadra/SQuadraHud.cpp(1247)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1255)
+#: Source/Quadra/SQuadraHud.cpp(1255)
 msgctxt "Quadra.Hud,AjudaCobertura"
 msgid "Azul: aonde o serviço chega."
 msgstr "Синим: куда доходит служба."
 
 #. Key:	AjudaRede
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1249)
-#: Source/Quadra/SQuadraHud.cpp(1249)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1257)
+#: Source/Quadra/SQuadraHud.cpp(1257)
 msgctxt "Quadra.Hud,AjudaRede"
 msgid "Verde: prédios atendidos. Vermelho: sem."
 msgstr "Зелёный: здания обслужены. Красный: нет."
 
 #. Key:	AjudaFelicidade
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1250)
-#: Source/Quadra/SQuadraHud.cpp(1250)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1258)
+#: Source/Quadra/SQuadraHud.cpp(1258)
 msgctxt "Quadra.Hud,AjudaFelicidade"
 msgid "Felicidade de quem mora: vermelho triste, verde feliz. Serviço, emprego e ar limpo sobem; imposto e poluição descem."
 msgstr "Счастье жителей: красный: несчастны, зелёный: счастливы. Услуги, работа и чистый воздух повышают; налоги и загрязнение снижают."
 
 #. Key:	AjudaAprovacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1251)
-#: Source/Quadra/SQuadraHud.cpp(1251)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1259)
+#: Source/Quadra/SQuadraHud.cpp(1259)
 msgctxt "Quadra.Hud,AjudaAprovacao"
 msgid "Aprovação do governo por bairro: segue a da cidade, mais alta onde o povo é mais feliz."
 msgstr "Одобрение власти по районам: следует общему, выше там, где люди счастливее."
 
 #. Key:	AjudaTerrenos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1252)
-#: Source/Quadra/SQuadraHud.cpp(1252)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1260)
+#: Source/Quadra/SQuadraHud.cpp(1260)
 msgctxt "Quadra.Hud,AjudaTerrenos"
 msgid "Verde: seus. Amarelo: dá para comprar agora. Cinza: ainda não."
 msgstr "Зелёный: ваши. Жёлтый: можно купить сейчас. Серый: пока нельзя."
 
 #. Key:	AjudaRecurso
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1257)
-#: Source/Quadra/SQuadraHud.cpp(1257)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1265)
+#: Source/Quadra/SQuadraHud.cpp(1265)
 msgctxt "Quadra.Hud,AjudaRecurso"
 msgid "Cor forte: o solo tem muito. Sem cor: quase nada."
 msgstr "Яркий цвет: в почве много. Без цвета: почти нет."
 
 #. Key:	AjudaTransito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1258)
-#: Source/Quadra/SQuadraHud.cpp(1258)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1266)
+#: Source/Quadra/SQuadraHud.cpp(1266)
 msgctxt "Quadra.Hud,AjudaTransito"
 msgid "Ruas pela ocupação: verde livre, vermelho cheia."
 msgstr "Улицы по загрузке: зелёный — свободно, красный — забито."
 
 #. Key:	Mapa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1261)
-#: Source/Quadra/SQuadraHud.cpp(1261)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1269)
+#: Source/Quadra/SQuadraHud.cpp(1269)
 msgctxt "Quadra.Hud,Mapa"
 msgid "Mapa: {0} (M troca)\n{1}"
 msgstr "Карта: {0} (M — сменить)\n{1}"
 
 #. Key:	ErroDados
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1368)
-#: Source/Quadra/SQuadraHud.cpp(1368)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1376)
+#: Source/Quadra/SQuadraHud.cpp(1376)
 msgctxt "Quadra.Hud,ErroDados"
 msgid "Os dados do jogo têm erro; corrija em Data/ e rode quadra.RecarregarDados no console.{0}"
 msgstr "В данных игры ошибки; исправьте их в Data/ и выполните quadra.RecarregarDados в консоли.{0}"
@@ -2003,13 +2059,6 @@ msgstr "F10 — закрыть"
 msgctxt "Quadra.Hud,Graficos"
 msgid "Gráficos"
 msgstr "Графика"
-
-#. Key:	MarcoAlcancado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(210)
-#: Source/Quadra/SQuadraHud.cpp(210)
-msgctxt "Quadra.Hud,MarcoAlcancado"
-msgid "Marco alcançado"
-msgstr "Веха достигнута"
 
 #. Key:	Data
 #. SourceLocation:	Source/Quadra/SQuadraHud.cpp(233)
@@ -2838,183 +2887,183 @@ msgid "valor zero"
 msgstr "нулевая сумма"
 
 #. Key:	TipoEnergia
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(151)
-#: Source/QuadraSim/Private/CityData.cpp(151)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(152)
+#: Source/QuadraSim/Private/CityData.cpp(152)
 msgctxt "Quadra.Servicos,TipoEnergia"
 msgid "energia"
 msgstr "электричество"
 
 #. Key:	TipoAgua
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(152)
-#: Source/QuadraSim/Private/CityData.cpp(152)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(153)
+#: Source/QuadraSim/Private/CityData.cpp(153)
 msgctxt "Quadra.Servicos,TipoAgua"
 msgid "água"
 msgstr "вода"
 
 #. Key:	TipoPolicia
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(153)
-#: Source/QuadraSim/Private/CityData.cpp(153)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(154)
+#: Source/QuadraSim/Private/CityData.cpp(154)
 msgctxt "Quadra.Servicos,TipoPolicia"
 msgid "polícia"
 msgstr "полиция"
 
 #. Key:	TipoBombeiros
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(154)
-#: Source/QuadraSim/Private/CityData.cpp(154)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(155)
+#: Source/QuadraSim/Private/CityData.cpp(155)
 msgctxt "Quadra.Servicos,TipoBombeiros"
 msgid "bombeiros"
 msgstr "пожарные"
 
 #. Key:	TipoSaude
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(155)
-#: Source/QuadraSim/Private/CityData.cpp(155)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(156)
+#: Source/QuadraSim/Private/CityData.cpp(156)
 msgctxt "Quadra.Servicos,TipoSaude"
 msgid "saúde"
 msgstr "здравоохранение"
 
 #. Key:	TipoTransporte
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(156)
-#: Source/QuadraSim/Private/CityData.cpp(156)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(157)
+#: Source/QuadraSim/Private/CityData.cpp(157)
 msgctxt "Quadra.Servicos,TipoTransporte"
 msgid "transporte"
 msgstr "транспорт"
 
 #. Key:	TipoLixo
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(157)
-#: Source/QuadraSim/Private/CityData.cpp(157)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(158)
+#: Source/QuadraSim/Private/CityData.cpp(158)
 msgctxt "Quadra.Servicos,TipoLixo"
 msgid "lixo"
 msgstr "мусор"
 
 #. Key:	AssinaturaErrada
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(139)
-#: Source/QuadraSim/Private/CitySave.cpp(139)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(141)
+#: Source/QuadraSim/Private/CitySave.cpp(141)
 msgctxt "Quadra.Save,AssinaturaErrada"
 msgid "não é um save do Quadra (assinatura errada)"
 msgstr "это не сохранение Quadra (неверная подпись)"
 
 #. Key:	CabecalhoCorrompido
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(145)
-#: Source/QuadraSim/Private/CitySave.cpp(145)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(147)
+#: Source/QuadraSim/Private/CitySave.cpp(147)
 msgctxt "Quadra.Save,CabecalhoCorrompido"
 msgid "cabeçalho corrompido"
 msgstr "заголовок повреждён"
 
 #. Key:	FormatoNovo
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(150)
-#: Source/QuadraSim/Private/CitySave.cpp(150)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(152)
+#: Source/QuadraSim/Private/CitySave.cpp(152)
 msgctxt "Quadra.Save,FormatoNovo"
 msgid "save de formato {0}, mais novo que o deste jogo ({1})"
 msgstr "формат сохранения {0} новее, чем у этой игры ({1})"
 
 #. Key:	CabecalhoVersao
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(155)
-#: Source/QuadraSim/Private/CitySave.cpp(155)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(157)
+#: Source/QuadraSim/Private/CitySave.cpp(157)
 msgctxt "Quadra.Save,CabecalhoVersao"
 msgid "cabeçalho corrompido (versão do jogo)"
 msgstr "заголовок повреждён (версия игры)"
 
 #. Key:	VersaoSecao
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(176)
-#: Source/QuadraSim/Private/CitySave.cpp(176)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(178)
+#: Source/QuadraSim/Private/CitySave.cpp(178)
 msgctxt "Quadra.Save,VersaoSecao"
 msgid "seção {0} em versão {1} desconhecida"
 msgstr "раздел {0} неизвестной версии {1}"
 
 #. Key:	SecaoCortada
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(269)
-#: Source/QuadraSim/Private/CitySave.cpp(269)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(277)
+#: Source/QuadraSim/Private/CitySave.cpp(277)
 msgctxt "Quadra.Save,SecaoCortada"
 msgid "seção cortada no meio"
 msgstr "раздел обрывается посередине"
 
 #. Key:	TiposSumiram
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(293)
-#: Source/QuadraSim/Private/CitySave.cpp(293)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(301)
+#: Source/QuadraSim/Private/CitySave.cpp(301)
 msgctxt "Quadra.Save,TiposSumiram"
 msgid "o save usa tipos de estrada, zona ou prédio que os dados de agora não têm"
 msgstr "в сохранении есть типы дорог, зон или зданий, которых нет в текущих данных"
 
 #. Key:	OutroMapa
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(299)
-#: Source/QuadraSim/Private/CitySave.cpp(299)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(307)
+#: Source/QuadraSim/Private/CitySave.cpp(307)
 msgctxt "Quadra.Save,OutroMapa"
 msgid "o save é de um mapa de outro tamanho"
 msgstr "сохранение с карты другого размера"
 
 #. Key:	OutrasZonas
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(309)
-#: Source/QuadraSim/Private/CitySave.cpp(309)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(317)
+#: Source/QuadraSim/Private/CitySave.cpp(317)
 msgctxt "Quadra.Save,OutrasZonas"
 msgid "o save tem outro número de zonas"
 msgstr "в сохранении другое число зон"
 
 #. Key:	ArquivoCortado
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(354)
-#: Source/QuadraSim/Private/CitySave.cpp(354)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(362)
+#: Source/QuadraSim/Private/CitySave.cpp(362)
 msgctxt "Quadra.Save,ArquivoCortado"
 msgid "arquivo cortado"
 msgstr "файл обрезан"
 
 #. Key:	TamanhoInvalido
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(393)
-#: Source/QuadraSim/Private/CitySave.cpp(393)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(401)
+#: Source/QuadraSim/Private/CitySave.cpp(401)
 msgctxt "Quadra.Save,TamanhoInvalido"
 msgid "seção com tamanho inválido (arquivo cortado?)"
 msgstr "раздел неверного размера (файл обрезан?)"
 
 #. Key:	SobraDados
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(405)
-#: Source/QuadraSim/Private/CitySave.cpp(405)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(413)
+#: Source/QuadraSim/Private/CitySave.cpp(413)
 msgctxt "Quadra.Save,SobraDados"
 msgid "seção com sobra de dados"
 msgstr "раздел с лишними данными"
 
 #. Key:	FaltamSecoes
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(413)
-#: Source/QuadraSim/Private/CitySave.cpp(413)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(421)
+#: Source/QuadraSim/Private/CitySave.cpp(421)
 msgctxt "Quadra.Save,FaltamSecoes"
 msgid "faltam seções obrigatórias (relógio, economia ou sorteio)"
 msgstr "нет обязательных разделов (часы, экономика или зерно)"
 
 #. Key:	Juntos
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(418)
-#: Source/QuadraSim/Private/CitySave.cpp(418)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(426)
+#: Source/QuadraSim/Private/CitySave.cpp(426)
 msgctxt "Quadra.Save,Juntos"
 msgid "estradas, zonas e prédios precisam vir juntos"
 msgstr "дороги, зоны и здания должны быть вместе"
 
 #. Key:	NaoGravou
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(441)
-#: Source/QuadraSim/Private/CitySave.cpp(441)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(449)
+#: Source/QuadraSim/Private/CitySave.cpp(449)
 msgctxt "Quadra.Save,NaoGravou"
 msgid "não consegui gravar {0}"
 msgstr "не удалось записать {0}"
 
 #. Key:	NaoTrocou
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(446)
-#: Source/QuadraSim/Private/CitySave.cpp(446)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(454)
+#: Source/QuadraSim/Private/CitySave.cpp(454)
 msgctxt "Quadra.Save,NaoTrocou"
 msgid "não consegui trocar {0}"
 msgstr "не удалось заменить {0}"
 
 #. Key:	NaoEncontrado
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(458)
-#: Source/QuadraSim/Private/CitySave.cpp(458)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(466)
+#: Source/QuadraSim/Private/CitySave.cpp(466)
 msgctxt "Quadra.Save,NaoEncontrado"
 msgid "save não encontrado: {0}"
 msgstr "сохранение не найдено: {0}"
 
 #. Key:	Faliu
-#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(269)
-#: Source/QuadraSim/Private/CitySimulation.cpp(269)
+#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(273)
+#: Source/QuadraSim/Private/CitySimulation.cpp(273)
 msgctxt "Quadra.Simulacao,Faliu"
 msgid "a cidade faliu; carregue um save para continuar"
 msgstr "город обанкротился; загрузите сохранение, чтобы продолжить"
 
 #. Key:	SemDinheiro
-#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(274)
-#: Source/QuadraSim/Private/CitySimulation.cpp(274)
+#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(278)
+#: Source/QuadraSim/Private/CitySimulation.cpp(278)
 msgctxt "Quadra.Simulacao,SemDinheiro"
 msgid "dinheiro insuficiente (custa {0}, caixa {1})"
 msgstr "не хватает денег (стоит {0}, в казне {1})"

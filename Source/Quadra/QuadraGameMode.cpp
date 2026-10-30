@@ -6,10 +6,14 @@
 #include "QuadraRoadRenderer.h"
 #include "QuadraTestRunner.h"
 #include "QuadraTrafficRenderer.h"
+#include "QuadraPedestrianRenderer.h"
+#include "QuadraWeatherRenderer.h"
+#include "QuadraPhotoMode.h"
 #include "QuadraMapRenderer.h"
 #include "QuadraWorldVisuals.h"
 #include "QuadraTerrainRenderer.h"
 #include "QuadraZoneRenderer.h"
+#include "QuadraTreeRenderer.h"
 
 AQuadraGameMode::AQuadraGameMode()
 {
@@ -28,7 +32,11 @@ void AQuadraGameMode::BeginPlay()
 	GetWorld()->SpawnActor<AQuadraTerrainRenderer>(AQuadraTerrainRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraRoadRenderer>(AQuadraRoadRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraZoneRenderer>(AQuadraZoneRenderer::StaticClass(), FTransform::Identity, Params);
+	GetWorld()->SpawnActor<AQuadraTreeRenderer>(AQuadraTreeRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraTrafficRenderer>(AQuadraTrafficRenderer::StaticClass(), FTransform::Identity, Params);
+	GetWorld()->SpawnActor<AQuadraPedestrianRenderer>(AQuadraPedestrianRenderer::StaticClass(), FTransform::Identity, Params);
+	GetWorld()->SpawnActor<AQuadraWeatherRenderer>(AQuadraWeatherRenderer::StaticClass(), FTransform::Identity, Params);
+	GetWorld()->SpawnActor<AQuadraPhotoMode>(AQuadraPhotoMode::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraMapRenderer>(AQuadraMapRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraAudio>(AQuadraAudio::StaticClass(), FTransform::Identity, Params);
 

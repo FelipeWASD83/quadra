@@ -9,6 +9,11 @@
 #include "ProceduralMeshComponent.h"
 #include "RoadGeometry.h"
 #include "Terrain.h"
+#include "QuadraWorldVisuals.h"
+#include "RoadProfile.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "UObject/ConstructorHelpers.h"
 
 const TCHAR* AQuadraRoadRenderer::MaterialPath = TEXT("/Game/Quadra/Materiais/M_Vertice.M_Vertice");
 
@@ -36,6 +41,10 @@ AQuadraRoadRenderer::AQuadraRoadRenderer()
 	// Depois da simulação andar (o subsystem roda no começo do quadro), para desenhar o estado novo.
 	PrimaryActorTick.TickGroup = TG_PostUpdateWork;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Raiz"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	Cube = CubeMesh.Object;
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> PlaneMesh(TEXT("/Engine/BasicShapes/Plane.Plane"));
+	Plane = PlaneMesh.Object;
 }
 
 void AQuadraRoadRenderer::BeginPlay()
@@ -46,6 +55,9 @@ void AQuadraRoadRenderer::BeginPlay()
 	{
 		UE_LOG(LogRoads, Error, TEXT("Material %s não existe: rode o preparar.ps1 (ele gera os materiais)."), MaterialPath);
 	}
+	PoleMaterial = LoadObject<UMaterialInterface>(nullptr, AQuadraWorldVisuals::SolidMaterialPath);
+	HeadMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Quadra/Materiais/M_Lampada.M_Lampada"));
+	PoolMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Quadra/Materiais/M_PocaDeLuz.M_PocaDeLuz"));
 	PreviewMesh = MakeMeshComponent(TEXT("Previa"));
 	PreviewMesh->SetRelativeLocation(FVector(0.0, 0.0, PreviewLiftM * QuadraUnitsPerMeter));
 }
@@ -119,6 +131,14 @@ void AQuadraRoadRenderer::Sync(const UQuadraCitySubsystem& City)
 			Pair.Value->DestroyComponent();
 		}
 		Chunks.Reset();
+		for (TMap<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>>* Lamps : { &LampPoles, &LampHeads, &LampPools })
+		{
+			for (const TPair<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>>& Pair : *Lamps)
+			{
+				Pair.Value->DestroyComponent();
+			}
+			Lamps->Reset();
+		}
 		Graph.ForEachEdge([&](FRoadEdgeId, const FRoadEdge& Edge)
 		{
 			Dirty.Add(QuadraRoadMesh::ChunkOf(RoadGeometry::PointAt(Edge.Points, Edge.Length * 0.5).Point, ChunkM));
@@ -133,6 +153,7 @@ void AQuadraRoadRenderer::Sync(const UQuadraCitySubsystem& City)
 	{
 		const double ChunkStart = FPlatformTime::Seconds();
 		RebuildChunk(City, Chunk);
+		RebuildLamps(City, Chunk);
 		WorstChunkMs = FMath::Max(WorstChunkMs, (FPlatformTime::Seconds() - ChunkStart) * 1000.0);
 	}
 	LastRebuiltChunks = Dirty.Num();
@@ -141,6 +162,88 @@ void AQuadraRoadRenderer::Sync(const UQuadraCitySubsystem& City)
 	SeenChunkM = ChunkM;
 	SeenTerrainVersion = TerrainVersion;
 	UE_LOG(LogRoads, Verbose, TEXT("Malha: %d pedaço(s) refeito(s) em %.2f ms"), LastRebuiltChunks, LastRebuildMs);
+}
+
+UInstancedStaticMeshComponent* AQuadraRoadRenderer::MakeLampComponent(UStaticMesh* InMesh, UMaterialInterface* InMaterial, bool bCastShadow)
+{
+	UInstancedStaticMeshComponent* Instances = NewObject<UInstancedStaticMeshComponent>(this, FName(*FString::Printf(TEXT("Postes_%d"), MeshCounter++)));
+	Instances->SetupAttachment(RootComponent);
+	Instances->SetStaticMesh(InMesh);
+	Instances->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Instances->SetCastShadow(bCastShadow);
+	Instances->SetMobility(EComponentMobility::Movable);
+	Instances->SetNumCustomDataFloats(3);
+	if (InMaterial)
+	{
+		Instances->SetMaterial(0, InMaterial);
+	}
+	Instances->RegisterComponent();
+	return Instances;
+}
+
+void AQuadraRoadRenderer::RebuildLamps(const UQuadraCitySubsystem& City, const FIntPoint& Chunk)
+{
+	const FRoadGraph& Graph = City.GetSim().GetRoads();
+	const FCityData& Data = City.GetSim().GetData();
+	const FQuadraVisualConfig& V = City.GetPresentation().Visual;
+	const double ChunkM = V.RoadChunkM;
+	TArray<FRoadEdgeId> Edges;
+	Graph.QueryEdges(QuadraRoadMesh::ChunkBounds(Chunk, ChunkM), Edges);
+	TArray<FTransform> Poles, Heads, Pools;
+	const double U = QuadraUnitsPerMeter / QuadraBasicShapeSizeUU;
+	for (const FRoadEdgeId EdgeId : Edges)
+	{
+		const FRoadEdge& Edge = Graph.GetEdge(EdgeId);
+		if (QuadraRoadMesh::ChunkOf(RoadGeometry::PointAt(Edge.Points, Edge.Length * 0.5).Point, ChunkM) != Chunk || !Data.Roads.Types.IsValidIndex(Edge.Type))
+		{
+			continue;
+		}
+		const double Half = Data.Roads.Types[Edge.Type].WidthM * 0.5;
+		const FRoadProfile* Profile = City.GetRoadProfile(EdgeId);
+		// Um poste a cada tanto, um lado e o outro, longe das pontas (o cruzamento fica livre).
+		int32 Index = 0;
+		for (double S = V.LampEveryM * 0.5; S < Edge.Length - V.LampEveryM * 0.25; S += V.LampEveryM, ++Index)
+		{
+			const RoadGeometry::FPolylinePoint P = RoadGeometry::PointAt(Edge.Points, S);
+			const double Side = (Index % 2 == 0) ? 1.0 : -1.0;
+			const FVector2D Normal = FVector2D(-P.Tangent.Y, P.Tangent.X) * Side;
+			const FVector2D Base = P.Point + Normal * (Half + 0.6);
+			const double Ground = Profile ? Profile->DeckAt(S) : City.GroundM(Base);
+			const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(-Normal.Y, -Normal.X));
+			Poles.Add(FTransform(FRotator(0.0, Yaw, 0.0), FVector(Base.X, Base.Y, Ground + V.LampHeightM * 0.5) * QuadraUnitsPerMeter, FVector(0.18, 0.18, V.LampHeightM) * U));
+			// A cabeça se debruça sobre a pista.
+			const FVector2D HeadAt = Base - Normal * 1.1;
+			Heads.Add(FTransform(FRotator(0.0, Yaw, 0.0), FVector(HeadAt.X, HeadAt.Y, Ground + V.LampHeightM - 0.1) * QuadraUnitsPerMeter, FVector(2.2, 0.45, 0.22) * U));
+			const FVector2D PoolAt = Base - Normal * 2.5;
+			const double PoolM = V.LampHeightM * 2.0;
+			Pools.Add(FTransform(FRotator(0.0, Yaw, 0.0), FVector(PoolAt.X, PoolAt.Y, Ground + 0.06) * QuadraUnitsPerMeter, FVector(PoolM, PoolM, 1.0) * U));
+		}
+	}
+	auto Fill = [&](TMap<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>>& Map, const TArray<FTransform>& Transforms, UStaticMesh* InMesh, UMaterialInterface* InMaterial, bool bShadow)
+	{
+		TObjectPtr<UInstancedStaticMeshComponent>* Found = Map.Find(Chunk);
+		if (Transforms.Num() == 0)
+		{
+			if (Found)
+			{
+				(*Found)->DestroyComponent();
+				Map.Remove(Chunk);
+			}
+			return;
+		}
+		UInstancedStaticMeshComponent* Instances = Found ? Found->Get() : Map.Add(Chunk, MakeLampComponent(InMesh, InMaterial, bShadow)).Get();
+		Instances->ClearInstances();
+		Instances->AddInstances(Transforms, false, true, false);
+		TArray<float> Colors;
+		for (int32 i = 0; i < Transforms.Num(); ++i)
+		{
+			Colors.Append({ V.LampColor.R, V.LampColor.G, V.LampColor.B });
+		}
+		Instances->SetCustomData(0, Transforms.Num() - 1, Colors, true);
+	};
+	Fill(LampPoles, Poles, Cube, PoleMaterial, true);
+	Fill(LampHeads, Heads, Cube, HeadMaterial, false);
+	Fill(LampPools, Pools, Plane, PoolMaterial, false);
 }
 
 void AQuadraRoadRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const FIntPoint& Chunk)

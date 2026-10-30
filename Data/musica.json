@@ -1,0 +1,23 @@
+{
+	"taxa": 32000,
+	"faixas": [
+		{ "id": "M_Manha", "semente": 101, "tom": "D", "modo": "maior", "bpm": 92, "instrumentos": ["pad", "baixo", "piano", "dedilhado"], "bateria": true, "brilho": 0.8, "reverb": 0.5 },
+		{ "id": "M_Dia", "semente": 202, "tom": "G", "modo": "mixolidio", "bpm": 98, "instrumentos": ["pad", "baixo", "piano", "dedilhado"], "bateria": true, "brilho": 0.9, "reverb": 0.45 },
+		{ "id": "M_Tarde", "semente": 303, "tom": "F", "modo": "maior", "bpm": 84, "instrumentos": ["pad", "baixo", "piano"], "bateria": true, "brilho": 0.6, "setimas": true, "reverb": 0.55 },
+		{ "id": "M_Noite", "semente": 404, "tom": "A", "modo": "dorico", "bpm": 72, "instrumentos": ["pad", "baixo", "piano"], "brilho": 0.35, "setimas": true, "reverb": 0.8 },
+		{ "id": "M_Madrugada", "semente": 505, "tom": "E", "modo": "menor", "bpm": 66, "instrumentos": ["pad", "piano"], "brilho": 0.25, "setimas": true, "reverb": 0.9 },
+		{ "id": "M_Chuva", "semente": 606, "tom": "C", "modo": "menor", "bpm": 76, "instrumentos": ["pad", "baixo", "dedilhado"], "brilho": 0.4, "reverb": 0.85 },
+		{ "id": "M_Neve", "semente": 707, "tom": "B", "modo": "lidio", "bpm": 70, "instrumentos": ["pad", "piano", "dedilhado"], "brilho": 0.55, "reverb": 0.9 },
+		{ "id": "M_Tempestade", "semente": 808, "tom": "F#", "modo": "menor", "bpm": 80, "instrumentos": ["pad", "baixo"], "brilho": 0.3, "setimas": true, "reverb": 0.75 }
+	],
+	"playlists": {
+		"dia": ["M_Manha", "M_Dia", "M_Tarde"],
+		"noite": ["M_Noite", "M_Madrugada"],
+		"chuva": ["M_Chuva", "M_Noite"],
+		"neve": ["M_Neve"],
+		"tempestade": ["M_Tempestade", "M_Chuva"]
+	},
+	"troca_s": 4,
+	"repeticoes": 2,
+	"pausa_entre_faixas_s": 6
+}

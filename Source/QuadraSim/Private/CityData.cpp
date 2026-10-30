@@ -19,6 +19,7 @@ namespace
 	const TCHAR* PlotsFile = TEXT("terrenos.json");
 	const TCHAR* TradeFile = TEXT("comercio.json");
 	const TCHAR* PoliticsFile = TEXT("politica.json");
+	const TCHAR* WeatherFile = TEXT("clima.json");
 	const TCHAR* ServiceIds[ServiceKindCount] = { TEXT("energia"), TEXT("agua"), TEXT("policia"), TEXT("bombeiro"), TEXT("saude"), TEXT("lixo"), TEXT("transporte") };
 
 	/** Lê a lista "predios" de um dos dois arquivos de prédio público. */
@@ -194,7 +195,15 @@ bool FCityData::ParseGeneral(const FString& Text, FGeneralConfig& Out, TArray<FS
 	if (R.Object(Root, TEXT(""), TEXT("tempo"), Time))
 	{
 		R.OnlyFields(Time, TEXT("tempo"), { TEXT("passo_s"), TEXT("passos_por_dia"), TEXT("max_passos_por_quadro"),
-			TEXT("data_inicial"), TEXT("velocidades"), TEXT("velocidade_inicial") });
+			TEXT("data_inicial"), TEXT("velocidades"), TEXT("velocidade_inicial"), TEXT("passos_por_ciclo_de_luz"), TEXT("hora_inicial") });
+		if (Time->HasField(TEXT("passos_por_ciclo_de_luz")))
+		{
+			R.Integer32(Time, TEXT("tempo"), TEXT("passos_por_ciclo_de_luz"), 10, 100000000, Config.LightCycleSteps);
+		}
+		if (Time->HasField(TEXT("hora_inicial")))
+		{
+			R.Number(Time, TEXT("tempo"), TEXT("hora_inicial"), 0.0, 23.999, Config.StartHour);
+		}
 		R.Number(Time, TEXT("tempo"), TEXT("passo_s"), 0.005, 1.0, Config.StepSeconds);
 		R.Integer32(Time, TEXT("tempo"), TEXT("passos_por_dia"), 1, 100000, Config.StepsPerDay);
 		R.Integer32(Time, TEXT("tempo"), TEXT("max_passos_por_quadro"), 1, 1000, Config.MaxStepsPerFrame);
@@ -683,8 +692,24 @@ bool FCityData::ParseTraffic(const FString& Text, FTrafficConfig& Out, TArray<FS
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("veiculo"), TEXT("viagens"), TEXT("cruzamento"), TEXT("rotas"), TEXT("efeito") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("veiculo"), TEXT("viagens"), TEXT("cruzamento"), TEXT("rotas"), TEXT("efeito"), TEXT("por_hora") });
 	FTrafficConfig C;
+	if (Root->HasField(TEXT("por_hora")))
+	{
+		TArray<TSharedPtr<FJsonValue>> Hours;
+		if (R.Array(Root, TEXT(""), TEXT("por_hora"), 24, 24, Hours))
+		{
+			for (int32 h = 0; h < 24; ++h)
+			{
+				double V = 1.0;
+				if (!Hours[h].IsValid() || !Hours[h]->TryGetNumber(V) || V < 0.0 || V > 10.0)
+				{
+					R.Error(FString::Printf(TEXT("por_hora[%d]"), h), TEXT("esperado número de 0 a 10"));
+				}
+				C.HourlyTrips[h] = V;
+			}
+		}
+	}
 
 	TSharedPtr<FJsonObject> Vehicle;
 	if (R.Object(Root, TEXT(""), TEXT("veiculo"), Vehicle))
@@ -1024,6 +1049,12 @@ bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArr
 	if (ReadFile(PoliticsFile, PoliticsText))
 	{
 		FPoliticsConfig::Parse(PoliticsText, Loaded.Politics, OutErrors);
+	}
+
+	FString WeatherText;
+	if (ReadFile(WeatherFile, WeatherText))
+	{
+		FWeatherConfig::Parse(WeatherText, Loaded.Weather, OutErrors);
 	}
 
 	FString TradeText;

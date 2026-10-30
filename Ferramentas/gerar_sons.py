@@ -1,4 +1,9 @@
-"""Sons placeholder do Quadra, sintetizados (sem arquivo de fora, sem licença de ninguém).
+"""Sons do Quadra, sintetizados (sem arquivo de fora, sem licença de ninguém).
+
+Desde o M11 o ambiente é em camadas, cada uma num laço de 24 s que o jogo mistura
+pelo zoom, pelas zonas em volta, pela hora e pelo clima: A_Cidade (o S_Ambiente
+de antes), A_Industria, A_Natureza, A_Noite, A_Chuva e A_Vento; e o S_Trovao,
+tiro único da tempestade. A música fica no gerar_musica.py.
 
 Gera WAV mono 16 bits em Saved/SonsGerados. O criar_conteudo.py chama gerar() e
 importa os arquivos para /Game/Quadra/Sons; rodar sozinho serve para ouvir:
@@ -144,6 +149,153 @@ def ambiente():
     return _normalizar(laco, 0.5)
 
 
+DURACAO_LACO = 24.0
+EMENDA_LACO = 2.0
+
+
+def _laco(out):
+    """O fim (24 a 26 s) entra por cima do começo com potência constante: o laço não tem emenda."""
+    m = int(EMENDA_LACO * TAXA)
+    base = int(DURACAO_LACO * TAXA)
+    laco = out[:base]
+    for j in range(m):
+        x = j / m
+        laco[j] = laco[j] * math.sin(0.5 * math.pi * x) + out[base + j] * math.cos(0.5 * math.pi * x)
+    return laco
+
+
+def _ruido(n, semente):
+    rng = random.Random(semente)
+    return [rng.random() * 2 - 1 for _ in range(n)]
+
+
+def _passa_alta(amostras, corte_hz):
+    baixa = _passa_baixa(amostras, corte_hz)
+    return [x - y for x, y in zip(amostras, baixa)]
+
+
+def _amostras_laco():
+    return int((DURACAO_LACO + EMENDA_LACO) * TAXA)
+
+
+def natureza():
+    """Campo de dia: vento leve nas folhas, passarinhos de três jeitos, um farfalhar de vez em quando."""
+    n = _amostras_laco()
+    rng = random.Random(61)
+    folhas = _normalizar(_passa_alta(_passa_baixa(_ruido(n, 62), 2500), 400), 1.0)
+    out = []
+    for i in range(n):
+        t = i / TAXA
+        onda = 0.5 + 0.3 * math.sin(2 * math.pi * t / 6.0) + 0.2 * math.sin(2 * math.pi * t / 4.0 + 0.7)
+        out.append(folhas[i] * 0.12 * onda)
+    # Passarinhos: trinado (notas curtas repetidas), assobio que sobe e um que desce.
+    t0 = 0.5
+    while t0 < DURACAO_LACO:
+        tipo = rng.randint(0, 2)
+        base = rng.uniform(2600, 4200)
+        notas = rng.randint(3, 7) if tipo == 0 else 1
+        for k in range(notas):
+            ini = t0 + k * 0.08
+            dur = 0.05 if tipo == 0 else rng.uniform(0.15, 0.3)
+            i0 = int(ini * TAXA)
+            for j in range(int(dur * TAXA)):
+                t = j / TAXA
+                f = base + (900 * t / dur if tipo == 1 else -700 * t / dur if tipo == 2 else 0)
+                if i0 + j < n:
+                    out[i0 + j] += math.sin(2 * math.pi * f * t) * math.sin(math.pi * t / dur) * 0.09
+        t0 += rng.uniform(0.8, 3.5)
+    return _normalizar(_laco(out), 0.5)
+
+
+def noite():
+    """Noite: grilos em ritmos diferentes, um ronco bem baixo da cidade dormindo."""
+    n = _amostras_laco()
+    out = _normalizar(_passa_baixa(_passa_baixa(_ruido(n, 71), 90), 90), 0.15)
+    for grilo, (f, periodo, fase) in enumerate([(4400, 0.9, 0.0), (4700, 1.15, 0.3), (5100, 0.75, 0.55), (4200, 1.4, 0.8)]):
+        ganho = 0.12 / (1 + grilo * 0.4)
+        t = fase
+        while t < DURACAO_LACO + EMENDA_LACO:
+            # Um cri: três pulsos de 30 ms.
+            for k in range(3):
+                i0 = int((t + k * 0.045) * TAXA)
+                for j in range(int(0.03 * TAXA)):
+                    if i0 + j < n:
+                        tt = j / TAXA
+                        out[i0 + j] += math.sin(2 * math.pi * f * tt) * math.sin(math.pi * tt / 0.03) * ganho
+            t += periodo
+    return _normalizar(_laco(out), 0.45)
+
+
+def chuva():
+    """Chuva: chiado das gotas, ronco grave da água no chão e pingos soltos."""
+    n = _amostras_laco()
+    rng = random.Random(81)
+    chiado = _normalizar(_passa_baixa(_passa_alta(_ruido(n, 82), 900), 6000), 1.0)
+    ronco = _normalizar(_passa_baixa(_ruido(n, 83), 250), 1.0)
+    out = [chiado[i] * 0.45 + ronco[i] * 0.35 for i in range(n)]
+    for _ in range(int(DURACAO_LACO * 25)):
+        i0 = rng.randint(0, n - 1)
+        f = rng.uniform(1800, 4000)
+        for j in range(int(0.012 * TAXA)):
+            if i0 + j < n:
+                t = j / TAXA
+                out[i0 + j] += math.sin(2 * math.pi * f * t) * math.exp(-t * 400) * 0.25
+    return _normalizar(_laco(out), 0.55)
+
+
+def vento():
+    """Vento: ruído com o corte e o volume subindo e descendo em rajadas."""
+    n = _amostras_laco()
+    branco = _ruido(n, 91)
+    out = []
+    y = 0.0
+    for i in range(n):
+        t = i / TAXA
+        rajada = 0.5 + 0.3 * math.sin(2 * math.pi * t / 8.0) + 0.2 * math.sin(2 * math.pi * t / 3.0 + 1.1)
+        corte = 300 + 900 * rajada
+        a = 1.0 - math.exp(-2.0 * math.pi * corte / TAXA)
+        y += a * (branco[i] - y)
+        out.append(y * rajada)
+    return _normalizar(_laco(_passa_alta(out, 120)), 0.55)
+
+
+def industria():
+    """Fábrica: zumbido de 50 Hz com harmônicos, batida de prensa a cada 2 s e um chiado de vapor."""
+    n = _amostras_laco()
+    rng = random.Random(101)
+    vapor = _normalizar(_passa_alta(_ruido(n, 102), 2000), 1.0)
+    out = []
+    for i in range(n):
+        t = i / TAXA
+        zumbido = math.sin(2 * math.pi * 50 * t) * 0.3 + math.sin(2 * math.pi * 100 * t) * 0.2 + math.sin(2 * math.pi * 150 * t) * 0.08
+        ciclo = t % 6.0
+        chiado = vapor[i] * (0.25 * math.exp(-(ciclo - 3.0) * 3) if ciclo > 3.0 else 0.0)
+        out.append(zumbido * 0.4 + chiado)
+    for k in range(int((DURACAO_LACO + EMENDA_LACO) / 2.0)):
+        i0 = int((k * 2.0 + 0.3) * TAXA)
+        parciais = [(rng.uniform(180, 260), 1.0), (rng.uniform(430, 520), 0.6), (rng.uniform(900, 1300), 0.35)]
+        for j in range(int(0.5 * TAXA)):
+            if i0 + j < n:
+                t = j / TAXA
+                out[i0 + j] += sum(math.sin(2 * math.pi * f * t) * g for f, g in parciais) * math.exp(-t * 9) * 0.35
+    return _normalizar(_laco(out), 0.5)
+
+
+def trovao():
+    """Trovão: estalo seco e um ronco grave que rola e some em 6 s."""
+    n = int(6.0 * TAXA)
+    branco = _ruido(n, 111)
+    estalo = _passa_alta(branco, 1500)
+    ronco = _passa_baixa(_passa_baixa(branco, 140), 140)
+    ronco = _normalizar(ronco, 1.0)
+    out = []
+    for i in range(n):
+        t = i / TAXA
+        rola = (0.6 + 0.4 * math.sin(2 * math.pi * t * 1.7)) * math.exp(-t * 0.7)
+        out.append(estalo[i] * math.exp(-t * 25) * 0.6 + ronco[i] * rola * min(1.0, t / 0.05))
+    return _normalizar(out, 0.9)
+
+
 SONS = {
     "S_Clique": clique,
     "S_Construir": construir,
@@ -151,6 +303,12 @@ SONS = {
     "S_Recusado": recusado,
     "S_Marco": marco,
     "S_Ambiente": ambiente,
+    "S_Trovao": trovao,
+    "A_Industria": industria,
+    "A_Natureza": natureza,
+    "A_Noite": noite,
+    "A_Chuva": chuva,
+    "A_Vento": vento,
 }
 
 

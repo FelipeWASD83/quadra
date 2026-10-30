@@ -21,6 +21,8 @@
 		"geracao_de_quadros": "desligada",
 		"reflex": "ligado",
 		"vsync": false,
-		"limite_fps": 0
-	}
+		"limite_fps": 0,
+		"reflexos_ultra": false
+	},
+	"foto_amostras": 128
 }

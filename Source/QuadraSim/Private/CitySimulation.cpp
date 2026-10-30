@@ -38,6 +38,7 @@ void FCitySimulation::StartNewWithSeed(const FCityData& InData, int32 Seed)
 	Progression.Reset();
 	Trade.Reset(Data, Terrain);
 	Politics.Reset(Data);
+	Weather.Reset(Data.Weather, Seed);
 	LinkParts();
 	if (Data.Trade.bCreateConnection)
 	{
@@ -174,6 +175,9 @@ void FCitySimulation::Step()
 {
 	const bool bNewDay = Clock.CompleteStep();
 	const FCityStats& Stats = Economy.GetStats();
+	Traffic.SetHourOfDay(Clock.GetHourOfDay());
+	Weather.Step(Data.Weather, Clock.GetDate().GetMonth());
+	Traffic.SetWeatherSpeed(Weather.GetMix(Data.Weather).TrafficSpeed);
 	Traffic.Step(Clock.GetStepSeconds(), Roads, Buildings, Zones, Data, Stats.Employed, Stats.Residents);
 	if (bNewDay)
 	{
@@ -531,6 +535,7 @@ void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 	Out.bPlots = false;
 	Out.bTrade = false;
 	Out.bPolitics = false;
+	Out.bWeather = false;
 	Out.Buildings.Reset();
 	Out.Economy.Reset(Data, Clock.GetDate());
 	Out.Traffic.Reset(Data.General.Seed);
@@ -588,6 +593,14 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	else
 	{
 		Politics.Reset(Data);
+	}
+	if (City.bWeather)
+	{
+		Weather = MoveTemp(City.Weather);
+	}
+	else
+	{
+		Weather.Reset(Data.Weather, City.Seed);
 	}
 	LinkParts();
 	if (City.bEconomy)

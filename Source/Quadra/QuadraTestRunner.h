@@ -42,6 +42,25 @@ private:
 	void TickTerrain();
 	/** Abas Impostos e Políticas do orçamento, aviso de agitação e a tela de fim de jogo (M9). */
 	void TickPolitics();
+	/** Dia e noite (M11): o mesmo bairro de manhã, no pôr do sol e de noite. */
+	void TickNight();
+	/** Árvores (M11): florestas de longe e de perto, e a estrada que abre caminho. */
+	void TickTrees();
+	/** Veículos e pedestres (M11): a rua de perto, de dia e de noite, sem esqueleto em ninguém. */
+	void TickPeople();
+	/** Clima (M11): chuva de dia, tempestade de noite com raio, neblina e neve acumulada. */
+	void TickWeather();
+	/** Ultra (M11): reflexos com ray tracing na chuva e a foto em path tracing gravada. */
+	void TickUltra();
+	int32 LightningBefore = 0;
+	double LightningAt = 0.0;
+	double StormShift = 0.0;
+	double PhotoDone = 0.0;
+	double PhotoStarted = 0.0;
+	bool bProgressShot = false;
+	FVector2D TreeSpot = FVector2D::ZeroVector;
+	int32 TreesBeforeRoad = 0;
+	class AQuadraWorldVisuals* Visuals() const;
 	/** Acha um rio fora do planalto e uma estrada que o atravessa com ponte (a primeira que o planejador aceita). */
 	bool FindBridgeSite(FVector2D& OutFrom, FVector2D& OutTo) const;
 	/** Textos da tela mais largos que o espaço deles (cortados), em toda a árvore de widgets visível. */

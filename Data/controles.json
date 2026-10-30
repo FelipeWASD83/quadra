@@ -27,6 +27,7 @@
 		"overlay": ["F3"],
 		"orcamento": ["B"],
 		"graficos": ["F10"],
-		"mapa": ["M"]
+		"mapa": ["M"],
+		"foto_ultra": ["F9"]
 	}
 }

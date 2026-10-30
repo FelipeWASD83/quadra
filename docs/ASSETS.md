@@ -8,41 +8,58 @@ fica fora do git. Como e por quê: `DESIGN.md` seção 17.
 
 | Asset | Gerador | Observação |
 |---|---|---|
-| `M_Chao` (chão com grade de 8 m e mapas) | `Ferramentas/criar_conteudo.py` | grade antisserrilhada medida em pixels |
-| `M_Solido` (cor por instância) | `Ferramentas/criar_conteudo.py` | prédios, carros, cursor |
-| `M_Vertice` (cor por vértice) | `Ferramentas/criar_conteudo.py` | estradas, pontes, pilares e prévias |
-| `M_Terreno` (relevo) | `Ferramentas/criar_conteudo.py` | cor por vértice calculada em C++ (paleta `terreno` do `visual.json`), grade de 8 m, manchas de poucos metros, mapa no chão |
-| `M_Agua` (rios e lagos) | `Ferramentas/criar_conteudo.py` | opaca; cor por profundidade, ondas na normal pelo tempo, espuma no raso |
-| Relevo, rios e lagos | `FTerrain` (C++, `Data/terreno.json`) | um mapa por semente; malha por pedaço montada em tempo de jogo |
+| `M_Chao` (chão com grade de 8 m e mapas) | `Ferramentas/criar_conteudo.py` | grade antisserrilhada medida em pixels; molha e pega neve |
+| `M_Solido` (cor por instância) | `Ferramentas/criar_conteudo.py` | peças sólidas dos prédios, telhados, postes; molha e pega neve |
+| `M_Vertice` (cor por vértice) | `Ferramentas/criar_conteudo.py` | estradas, pontes, prévias e a casca das árvores |
+| `M_Terreno` (relevo) | `Ferramentas/criar_conteudo.py` | cor por vértice calculada em C++, manchas, mapa no chão; molha e pega neve |
+| `M_Agua` (rios e lagos) | `Ferramentas/criar_conteudo.py` | cor por profundidade, ondas, espuma |
+| `M_Predio` (corpo dos prédios) | `Ferramentas/criar_conteudo.py` | grade de janelas pela posição no mundo, interior mapping, luz de noite por instância, vidro liso |
+| `M_Lampada`, `M_PocaDeLuz` | `Ferramentas/criar_conteudo.py` | cabeça do poste e a mancha de luz somada no asfalto |
+| `M_Folha` | `Ferramentas/criar_conteudo.py` | recorte pela textura, dois lados, tom por instância |
+| `M_Animado` (veículos e pedestres) | `Ferramentas/criar_conteudo.py` | WPO pela textura de animação, cores por instância, faróis e lanternas de noite |
+| `M_Precipitacao` (chuva e neve) | `Ferramentas/criar_conteudo.py` | queda, inclinação e balanço no material |
+| `MPC_Quadra` (Noite, Chuva, Neve) | `Ferramentas/criar_conteudo.py` | o C++ muda a cada quadro |
+| `T_Folhas` (atlas: tufo, copa redonda, copa em cone, folha de palmeira) | `Ferramentas/gerar_texturas.py` | PNG em Python puro, 2048 x 512 |
+| `T_VatVazia` | `Ferramentas/gerar_texturas.py` | padrão do `M_Animado` (a do jogo é feita em tempo de jogo) |
+| Prédios (15 estilos) | `FBuildingGrammar` (C++, `visual.json` `formas`) | peças instanciadas por pedaço; prismas de telhado pelo `FQuadraMeshBuilder` |
+| Árvores (4 espécies, 3 variações, 3 LODs) | `FTreeGenerator` + `QuadraTreeMesh` (C++, `visual.json` `arvores`) | malhas em tempo de jogo, HISM |
+| Veículos (carro em 4 carrocerias, moto, caminhão, ônibus) e texturas de animação | `QuadraAgentMeshes` (C++, `visual.json` `veiculos`) | 16 quadros de roda |
+| Pedestres (8 aparências) e texturas de animação | `QuadraAgentMeshes` (C++, `visual.json` `pedestres`) | 16 quadros de passo |
+| Postes de rua | `AQuadraRoadRenderer` (C++, `visual.json` `estradas`) | caixas instanciadas |
+| Relevo, rios e lagos | `FTerrain` (C++, `Data/terreno.json`) | um mapa por semente |
 | Mapa `Cidade` (mundo vazio) | `Ferramentas/criar_conteudo.py` | tudo nele é montado em C++ |
-| Sons `S_Clique`, `S_Construir`, `S_Demolir`, `S_Recusado`, `S_Marco`, `S_Ambiente` | `Ferramentas/gerar_sons.py` (importados pelo `criar_conteudo.py`) | WAV mono 48 kHz sintetizado em Python puro |
-| Ícones da barra de construção (26) | `Ferramentas/desenhar_icones_jogo.py` (Pillow) | traço único, 96 px, tingidos pelo Slate |
+| Sons de ação (`S_Clique`, `S_Construir`, `S_Demolir`, `S_Recusado`, `S_Marco`) e `S_Trovao` | `Ferramentas/gerar_sons.py` | WAV mono 48 kHz sintetizado em Python puro |
+| Camadas de ambiente (`S_Ambiente` cidade, `A_Industria`, `A_Natureza`, `A_Noite`, `A_Chuva`, `A_Vento`) | `Ferramentas/gerar_sons.py` | laços de 24 s sem emenda |
+| Música (8 faixas) | `Ferramentas/gerar_musica.py` (`Data/musica.json`) | composta e sintetizada por semente; laço sem emenda; refeita só quando a receita muda |
+| Ícones da barra de construção (26) | `Ferramentas/desenhar_icones_jogo.py` (Pillow) | traço único, 96 px |
 | Tabela de textos dos JSON | `Ferramentas/textos_dos_dados.py` | `Content/Localization/QuadraDados.csv` |
-| Ícone do atalho (não existe) | | o Quadra roda pelo `jogar.bat`, sem atalho |
+| Denoiser da foto Ultra | plugin OpenImageDenoise da própria engine (Intel, Apache 2.0) | nada baixado; vem com a Unreal |
 
-Malhas: por enquanto as básicas da engine (`/Engine/BasicShapes`),
-referenciadas, não copiadas. Fontes: as da engine (Roboto, DroidSansMono,
-DroidSansFallback), sem baixar nada.
+Malhas básicas da engine (`/Engine/BasicShapes`: cubo, cilindro, plano)
+continuam como peças das instâncias, referenciadas, não copiadas. Fontes: as
+da engine. Trocar qualquer um destes por um asset de fora é preencher a vaga
+dele no `Data/assets.json`.
 
 ## Abaixo da qualidade possível, por prioridade
 
-1. **Água opaca e em degraus:** um quadrado por célula no nível dela, sem
-   transparência nem reflexo de verdade; rio que desce mostra um degrau fino
-   entre células. Água translúcida com profundidade e malha contínua no M11.
-2. **Chão sem textura:** a cor por vértice a cada 8 m e manchas de material
-   não mostram grama, pedra ou areia de perto. Detalhe procedural no M11.
-3. **Prédios e carros são caixas** de cor sólida. Vira gramática de formas e
-   carrocerias paramétricas no M11.
-4. **Sons placeholder** curtos e sem variação (o mesmo clique sempre, um
-   ambiente só). Camadas e música no M11.
-5. **Ícones simples** de traço único, sem variação de tamanho; bons até 32 px.
-6. **Fonte CJK** (a partir do M6): o DroidSansFallback tem um peso só (negrito
-   sai regular) e desenha o kanji japonês com a forma chinesa. Trocar por uma
-   fonte própria para cada idioma pediria baixar fonte, o que só acontece com o
-   sim dele.
+1. **Foto em path tracing** com 128 amostras ainda deixa um pouco de ruído
+   fino nas sombras de céu mesmo com o denoiser; mais amostras no
+   `graficos.json` resolvem, ao custo de mais segundos parado.
+2. **Árvores de longe** são dois cartões cruzados e um deitado: de cima
+   leem bem como copa; muito rasante, aparecem os cartões.
+3. **Interior das janelas** é uma sala vazia em cinco tons (sem móveis,
+   pessoas ou cortinas).
+4. **Pedestres** são caixas articuladas, sem rosto; servem a partir de uns
+   10 m de distância.
+5. **Chão sem textura:** cor por vértice a cada 8 m e manchas; de perto não
+   mostra grama, pedra ou areia.
+6. **Água opaca** em degraus finos entre células de rio que desce.
+7. **Música** de oito faixas curtas (40 a 60 s) que repetem duas vezes cada;
+   sintetizador simples, sem mixagem estéreo.
+8. **Ícones simples** de traço único; bons até 32 px.
+9. **Fonte CJK** (desde o M6): o DroidSansFallback tem um peso só e desenha o
+   kanji japonês com a forma chinesa.
 
 ## Planejados
 
-Prédios,
-veículos, pedestres com VAT, árvores, céu, clima, sons em camadas e música
-(M11). Cada um entra nesta tabela com o gerador quando existir.
+Nada novo de asset planejado; o M12 é fechamento (save, otimização, dívida).

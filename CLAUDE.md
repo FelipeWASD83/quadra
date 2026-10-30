@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 4.1.1. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 5.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -14,7 +14,8 @@ parar entre marcos ("depois disso já faz todo o resto, vou ficar fora do
 PC"): cada marco fecha com commit, backup e roteiro de teste manual anotado
 no `ROADMAP.md`, e os testes manuais ficam para quando ele voltar. **M6 a M10
 feitos e verificados na tela** (em 30/10/2026, com ele no PC e liberando as
-cenas pesadas); o próximo é o M11.
+cenas pesadas). **M11 (visual e áudio) feito em 30/10/2026**, esperando o
+teste manual dele (roteiro no `ROADMAP.md`); depois vem o M12.
 Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 `docs/DESIGN.md`; o que é gerado por código em `docs/ASSETS.md`.
 
@@ -35,8 +36,10 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 - **Instâncias** (ISM/HISM) para prédios, árvores e props; veículos e
   pedestres **nunca** um Actor por agente (sistema próprio em SoA, `DESIGN.md`
   seção 8).
-- **Arte placeholder** (malhas básicas da engine, cor sólida) enquanto os
-  sistemas são feitos.
+- **Asset gerado por código, nunca baixado** (desde o M11 o visual saiu do
+  placeholder): prédio, árvore, veículo, pedestre, textura, som e música têm
+  gerador no repositório (`docs/ASSETS.md`). Trocar por um de fora é a vaga
+  dele no `Data/assets.json`, e baixar qualquer coisa só com o sim dele.
 - Ferramentas de verificação (log, comandos `quadra.*`, overlay, despejo de
   estado, Automation Spec, roteiros de foto) crescem com cada sistema.
 
@@ -164,6 +167,33 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   `quadra.Populacao 100000` antes; contagem de trechos exclui os que não são
   do jogador (`bPlayerBuildable`).
 - `Content/` é gerado e fica fora do git.
+- **Malha gerada em tempo de jogo (M11)** pelo `FQuadraMeshBuilder`
+  (`BuildFromMeshDescriptions`, caminho rápido): o tamanho de tela do LOD 0
+  tem que ser 1, senão a malha some de perto (o construtor grava). A ordem
+  dos cantos de face segue a regra das estradas: `(B - A) x (C - A)` aponta
+  para dentro.
+- **HISM (árvores):** a gravação de cor por instância em lote do ISM não
+  chega no HISM; vai uma por uma. E o HISM some enquanto remonta a árvore
+  interna: pedaço refeito ganha componentes novos e os velhos saem só quando
+  os novos estão prontos (`Retire`). Não voltar para `ClearInstances`.
+- **Prédio público tem `Zone = INDEX_NONE`** e `Type` sem sentido: quem
+  desenha prédio confere os dois (o crash do M11 foi indexar a zona dele).
+- **Hora da luz não é o dia da simulação** (o dia tem 3 s): segue
+  `passos_por_ciclo_de_luz` do `geral.json`; o tempo (clima) dura em passos
+  pelo `clima.json`. Nos dados de teste o clima é sempre limpo.
+- **Ray tracing compilado e desligado** (`DefaultEngine.ini`): o painel e a
+  foto gravam `r.RayTracing.Enable`, `r.ReflectionMethod` e
+  `r.Lumen.HardwareRayTracing` com prioridade de código, porque o ini grava
+  com prioridade de projeto, acima da de configuração do jogo.
+- **Foto em path tracing:** qualquer mudança na cena zera a soma (instância
+  reenviada, parâmetro de material, câmera suavizando). A foto pausa o mundo
+  da engine e `AQuadraPhotoMode::IsCapturing()` congela céu, câmera, cursor e
+  chuva; carros e pedestres não reenviam nada com a cidade parada.
+- **Oclusão de ambiente com um nível** (`Config/DefaultScalability.ini`):
+  mesma foto e uns 3 ms a menos em 3440x1440. Não voltar sem medir.
+- **Mínimo de 60 fps medido com a GPU livre:** o Wallpaper Engine sozinho
+  chegou a tirar 10 fps da cena `fps` neste marco; conferir `nvidia-smi`
+  antes e repetir a medição.
 
 ## Código
 
@@ -190,7 +220,14 @@ dados de verdade, de `Data/`).
 salvar), `FQuadraUi` (o sistema visual "prancheta" que os dois dividem),
 `FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
 (sons), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra`), testes em `Tests/`.
+Visual e áudio (M11): `FQuadraMeshBuilder` (malha por código), `QuadraTreeMesh`
+e `AQuadraTreeRenderer` (árvores), `QuadraAgentMeshes` (veículos, pedestres e
+a textura de animação), `AQuadraPedestrianRenderer`, `AQuadraWeatherRenderer`
+(chuva e neve), `AQuadraPhotoMode` (foto Ultra); na simulação,
+`BuildingShape` (gramática dos prédios), `TreeShape` (gerador de árvore) e
+`Weather` (clima, no save). Geradores: `Ferramentas/gerar_texturas.py`,
+`gerar_sons.py` (camadas) e `gerar_musica.py`.
 Localização: `Config/Localization/Game.ini`, `Ferramentas/localizar.ps1`,
 `Ferramentas/textos_dos_dados.py`, `Ferramentas/conferir_traducoes.py`, `.po`
 em `Localizacao/` (no git) e `.locres` em `Content/Localization/Game`

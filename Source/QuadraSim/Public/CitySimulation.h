@@ -49,6 +49,9 @@ struct FLoadedCity
 	/** Falso em save de antes do M9: a política começa do padrão. */
 	bool bPolitics = false;
 	FPolitics Politics;
+	/** Falso em save de antes do M11: o tempo começa do inicial. */
+	bool bWeather = false;
+	FWeather Weather;
 	FProgression Progression;
 };
 
@@ -114,6 +117,10 @@ public:
 	const FLandPlots& GetPlots() const { return Plots; }
 	const FTrade& GetTrade() const { return Trade; }
 	const FPolitics& GetPolitics() const { return Politics; }
+	/** Tempo (M11): chuva, neve, neblina; a apresentação desenha, o trânsito sente. */
+	const FWeather& GetWeather() const { return Weather; }
+	FWeatherMix GetWeatherMix() const { return Weather.GetMix(Data.Weather); }
+	bool ForceWeather(int32 State) { return Weather.Force(Data.Weather, State); }
 	FPolitics& GetPoliticsMutable() { return Politics; }
 	/** Revolta ou golpe (M9): a partida acabou. */
 	bool IsGameOver() const { return Politics.GetGameOver() != EGameOver::None; }
@@ -172,6 +179,7 @@ private:
 	FLandPlots Plots;
 	FTrade Trade;
 	FPolitics Politics;
+	FWeather Weather;
 	FProgression Progression;
 	int64 Money = 0;
 	FRandomStream Random;

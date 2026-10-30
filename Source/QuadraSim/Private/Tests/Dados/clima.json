@@ -1,0 +1,18 @@
+{
+	"tempos": [
+		{
+			"id": "limpo",
+			"chuva": 0,
+			"neve": 0,
+			"neblina": 0,
+			"nuvens": 0.15,
+			"raios_por_minuto": 0,
+			"velocidade_transito": 1.0,
+			"peso_por_mes": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+		}
+	],
+	"inicial": "limpo",
+	"duracao_min_passos": 2400,
+	"duracao_max_passos": 12000,
+	"transicao_passos": 400
+}

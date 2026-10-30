@@ -769,48 +769,73 @@ com a migração nova (e cresce mais: 425 moradores, mês no azul).
 
 ## M11: Visual e áudio
 
-Tudo gerado por código (regras acima). Marco grande: entrego em levas, cada
-uma com foto e fps, mas a parada para o teste manual é no fim do marco.
-Hoje existem só os três materiais simples e os sons placeholder do 1.8.0.
+**Feito em 30/10/2026 (versão 5.0.0); falta o teste manual dele.** Tudo
+gerado por código, nada baixado. Desenho e os desvios do plano, com o porquê:
+`DESIGN.md` seção 21. Cenas de roteiro novas: `noite`, `arvores`, `gente`,
+`clima` e `ultra`; as 18 passam em 3440x1440 e em 1080x1920.
 
-- [ ] Dia e noite: Sky Atmosphere com sol andando; luz de rua e janelas
-      acesas à noite; a simulação reage onde fizer sentido (menos trânsito de
-      madrugada).
-- [ ] Clima: chuva, neve, neblina e tempestade (Niagara, mais parâmetros de
-      material para chão molhado e nevado); afeta a simulação só de leve
-      (trânsito mais lento na neve). Risco: montar sistema Niagara por script
-      é limitado; se não der, partícula própria em instâncias com material,
-      dito antes.
-- [ ] Nuvens volumétricas.
-- [ ] Árvores: gerador procedural (L-system ou space colonization) com várias
-      espécies, folhas em cards com textura alpha gerada por código, LODs e
-      impostor de longe, em HISM.
-- [ ] Prédios por gramática de formas: térreo, andares, janelas, sacadas,
-      telhado, com variação por semente, zona e nível; várias aparências por
-      tipo, nunca um prédio só repetido; Nanite onde fizer sentido.
-- [ ] Janelas com interior falso por shader (interior mapping) e emissivo à
-      noite.
-- [ ] Veículos paramétricos (carro, moto, caminhão, ônibus) com rodas, vidros
-      e faróis, variação de proporção e cor; pedestres low-poly paramétricos
-      com roupa por material. Animação por textura de vértices (VAT) gerada
-      por código (passo de caminhada, giro de roda), nunca skeletal mesh por
-      agente.
-- [ ] Opcionais nas configurações (o "Ultra" rotulado): reflexos com Lumen em
-      ray tracing de hardware; modo foto com o Path Tracer, só captura, com o
-      jogo pausado.
-- [ ] Áudio: ambiente em camadas que mudam com zoom, zona, hora e clima;
-      música com playlist, troca suave e versão por hora do dia e clima,
-      composta por um gerador de progressões e melodias que toca num
-      sintetizador próprio e renderiza faixas em laço; tudo ligado às
-      configurações de áudio do M6.
-- [ ] Cada tipo (carro, moto, pedestre, casa, prédio por nível, comércio,
-      indústria, árvore, faixa de música) tem uma vaga em `Data/assets.json`
-      com malha, LODs, materiais e variações; trocar um asset não mexe em
-      código.
+- [x] Dia e noite: Sky Atmosphere com sol andando e lua; postes por trecho de
+      rua com mancha de luz no asfalto e janelas acesas à noite (só com
+      energia); menos trânsito e menos gente de madrugada (`trafego.json`,
+      `por_hora`).
+- [x] Clima: limpo, nublado, chuva, tempestade (raio e trovão), neblina e
+      neve, no save; chão molhado e nevado nos materiais; trânsito mais lento
+      na neve e na chuva forte. **Sem Niagara**, como o risco previa: a chuva e
+      a neve são partícula própria em instâncias com a queda no material.
+- [x] Nuvens volumétricas (escurecem o sol com o tempo fechado).
+- [x] Árvores: gerador procedural com quatro espécies (ipê, mangueira,
+      pinheiro, palmeira), folhas em cartões com atlas desenhado em Python,
+      três LODs com impostor de cartões cruzados, em HISM por pedaço. **L-system,
+      não space colonization**, e o impostor não é captura em octaedro (pedia
+      render no editor).
+- [x] Prédios por gramática de formas em 15 estilos (térreo, andares,
+      janelas, varandas, telhados, toldo, chaminé, silo...), com variação por
+      semente, zona e nível. **Sem Nanite**: são peças de 12 triângulos, e a
+      medição não pediu.
+- [x] Janelas com interior mapping e emissivo à noite.
+- [x] Veículos (três carrocerias, picape, moto, caminhão, ônibus) com rodas,
+      vidro, farol e lanterna; pedestres low-poly com roupa e pele variadas.
+      Animação por textura de vértices gerada (giro de roda, passo); zero
+      skeletal mesh.
+- [x] Ultra nas configurações: reflexos com Lumen em ray tracing de hardware;
+      foto em path tracing no F9, com o mundo pausado e o denoiser
+      OpenImageDenoise.
+- [x] Áudio: seis camadas de ambiente que mudam com zoom, entorno, hora e
+      tempo; trovão atrasado do clarão; oito faixas de música compostas e
+      sintetizadas pelo jogo, em playlist por momento, com fade cruzado;
+      volumes do M6.
+- [x] `Data/assets.json` com uma vaga por tipo de veículo, pedestre, árvore,
+      prédio e faixa de música; trocar não mexe em código.
 
-**Testes:** gerador com a mesma semente dá o mesmo asset (hash da malha);
-nenhum agente usa skeletal mesh; fps da cidade grande de noite com chuva,
-nas duas resoluções.
+**Testes (todos passando, 203 no total):** a mesma semente dá a mesma malha
+(hash) para prédio, árvore, veículo e pedestre, e semente diferente dá outra;
+o clima sorteia igual com a mesma semente, respeita o mês, mistura suave e
+volta igual do save; o trânsito segue a hora e anda mais devagar na neve; as
+vagas do `assets.json` recusam tipo sobrando ou faltando. No roteiro `gente`,
+nenhuma skeletal mesh no mundo.
+
+**Fps (escondido, cidade grande no relevo com árvores, carros e pedestres):**
+3440x1440 de dia 64,2 e de noite com tempestade 84,5; 1080x1920 de dia 144,3 e
+de noite com tempestade 167,9. A oclusão de ambiente com um nível tirou uns
+3 ms em 3440x1440 sem mudar a imagem.
+
+**Roteiro de teste manual (para quando ele voltar):**
+
+1. Cidade nova, 4x por alguns minutos: o sol anda, a noite chega, as janelas
+   e os postes acendem; prédio sem energia fica escuro.
+2. Chegar perto de um prédio de noite: dentro da janela aparece a sala, e ela
+   muda conforme o ângulo.
+3. Olhar as florestas e as árvores soltas; fazer uma estrada no meio delas:
+   só as do caminho somem, sem piscar o resto.
+4. Zoom perto da rua: carros, motos, caminhões e ônibus com as rodas girando;
+   pedestres andando nas calçadas das ruas com prédio.
+5. `quadra.Clima chuva`, `tempestade`, `neblina` e `neve` (e `limpo`): o chão
+   molha, o raio clareia e o trovão vem depois, a neblina fecha, a neve cobre
+   chão e telhado; a música troca suave.
+6. Zoom de perto e de longe, perto de indústria e de campo: o som ambiente
+   muda.
+7. Configurações, Gráficos: ligar o Ultra e ver os reflexos no vidro; F9 tira
+   a foto (o jogo pausa um pouco e volta), o arquivo aparece no aviso.
 
 ---
 

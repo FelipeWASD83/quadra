@@ -8,6 +8,9 @@
 #include "ServiceCommands.h"
 #include "TrafficCommands.h"
 #include "LandCommands.h"
+#include "QuadraWorldVisuals.h"
+#include "QuadraTreeRenderer.h"
+#include "EngineUtils.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
@@ -595,6 +598,77 @@ namespace
 			P.GetApprovalTarget() * 100.0, P.GetUnrest() * 100.0, P.GetStage(), P.GetCoupRisk() * 100.0, P.GetArmyLevel(), P.GetArmyStrength() * 100.0));
 	}
 
+	void Hour(const TArray<FString>& Args, UWorld* World)
+	{
+		AQuadraWorldVisuals* Visuals = nullptr;
+		for (TActorIterator<AQuadraWorldVisuals> It(World); It; ++It)
+		{
+			Visuals = *It;
+			break;
+		}
+		if (!Visuals)
+		{
+			return;
+		}
+		if (Args.Num() == 0)
+		{
+			Visuals->SetHourOverride(TOptional<double>());
+			Report(true, TEXT("quadra.Hora: a luz volta a seguir o relógio"));
+			return;
+		}
+		double Hour = 0.0;
+		if (!LexTryParseString(Hour, *Args[0]) || Hour < 0.0 || Hour >= 24.0)
+		{
+			Report(false, TEXT("uso: quadra.Hora [0..24) (sem número a luz volta a seguir o relógio)"));
+			return;
+		}
+		Visuals->SetHourOverride(Hour);
+		Report(true, FString::Printf(TEXT("quadra.Hora: luz parada às %.1f h"), Hour));
+	}
+
+	void Trees(const TArray<FString>& Args, UWorld* World)
+	{
+		for (TActorIterator<AQuadraTreeRenderer> It(World); It; ++It)
+		{
+			if (Args.Num() > 0)
+			{
+				It->SetActorHiddenInGame(Args[0] == TEXT("0"));
+			}
+			Report(true, FString::Printf(TEXT("quadra.Arvores: %d árvores em %d malhas, %d pedaços na fila, %s"), It->GetTreeCount(), It->GetMeshCount(),
+				It->GetPendingChunks(), It->IsHidden() ? TEXT("escondidas") : TEXT("visíveis")));
+		}
+	}
+
+	void Weather(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		FCitySimulation& Sim = City->GetSim();
+		const FWeatherConfig& Config = Sim.GetData().Weather;
+		if (Args.Num() > 0)
+		{
+			const int32 State = Config.Find(Args[0]);
+			if (!Sim.ForceWeather(State))
+			{
+				TArray<FString> Ids;
+				for (const FWeatherState& S : Config.States)
+				{
+					Ids.Add(S.Id);
+				}
+				Report(false, FString::Printf(TEXT("uso: quadra.Clima [%s]"), *FString::Join(Ids, TEXT("|"))));
+				return;
+			}
+		}
+		const FWeatherMix Mix = Sim.GetWeatherMix();
+		const FWeather& W = Sim.GetWeather();
+		Report(true, FString::Printf(TEXT("quadra.Clima: %s (vindo de %s, %.0f%%), faltam %d passo(s); chuva %.2f, neve %.2f, neblina %.2f, nuvens %.2f, trânsito x%.2f"),
+			*Config.States[W.GetCurrent()].Id, *Config.States[W.GetPrevious()].Id, W.GetBlend(Config) * 100.0, W.GetStepsLeft(),
+			Mix.Rain, Mix.Snow, Mix.Fog, Mix.Clouds, Mix.TrafficSpeed));
+	}
+
 	void Population(const TArray<FString>& Args, UWorld* World)
 	{
 		UQuadraCitySubsystem* City = CityOf(World);
@@ -693,6 +767,15 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdPopulation(TEXT("quadra.Populacao"),
 		TEXT("quadra.Populacao [n]: mostra os marcos; com n, conta como se a cidade já tivesse chegado a n habitantes (libera os marcos até ali)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Population));
+	FAutoConsoleCommandWithWorldAndArgs CmdHour(TEXT("quadra.Hora"),
+		TEXT("quadra.Hora [h]: para a luz na hora h (0 a 24, só o visual; a simulação segue); sem h, volta a seguir o relógio."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Hour));
+	FAutoConsoleCommandWithWorldAndArgs CmdTrees(TEXT("quadra.Arvores"),
+		TEXT("quadra.Arvores [0|1]: conta as árvores; com 0 esconde e com 1 mostra (para medir o custo delas)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Trees));
+	FAutoConsoleCommandWithWorldAndArgs CmdWeather(TEXT("quadra.Clima"),
+		TEXT("quadra.Clima [tempo]: mostra o tempo de agora; com um tempo do clima.json (chuva, neve...), troca já, com a mistura de sempre."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Weather));
 	FAutoConsoleCommandWithWorldAndArgs CmdReload(TEXT("quadra.RecarregarDados"),
 		TEXT("quadra.RecarregarDados: relê os JSON de Data/ sem fechar o jogo; com erro, nada muda."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Reload));

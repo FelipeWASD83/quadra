@@ -1,4 +1,9 @@
 #include "QuadraConfig.h"
+#include "Materials/MaterialInterface.h"
+#include "Components/MeshComponent.h"
+#include "StaticMeshResources.h"
+#include "Engine/StaticMesh.h"
+#include "BuildingShape.h"
 #include "DataReader.h"
 #include "Misc/Paths.h"
 #include "Dom/JsonObject.h"
@@ -94,7 +99,7 @@ namespace
 void FQuadraGraphicsConfig::ReadSettings(FDataReader& R, const TSharedPtr<FJsonObject>& Object, const FString& Path, FQuadraGraphicsSettings& Out, bool bRequireAll) const
 {
 	R.OnlyFields(Object, Path, { TEXT("janela"), TEXT("resolucao_tela"), TEXT("qualidade"), TEXT("sombras"), TEXT("pos_processamento"), TEXT("texturas"), TEXT("efeitos"), TEXT("desfoque_movimento"),
-		TEXT("suavizacao"), TEXT("escala"), TEXT("geracao_de_quadros"), TEXT("reflex"), TEXT("vsync"), TEXT("limite_fps") });
+		TEXT("suavizacao"), TEXT("escala"), TEXT("geracao_de_quadros"), TEXT("reflex"), TEXT("vsync"), TEXT("limite_fps"), TEXT("reflexos_ultra") });
 	ReadEnum(R, Object, Path, TEXT("janela"), &QuadraWindowModeId, Out.Window, bRequireAll);
 	if (bRequireAll || Object->HasField(TEXT("resolucao_tela")))
 	{
@@ -153,6 +158,10 @@ void FQuadraGraphicsConfig::ReadSettings(FDataReader& R, const TSharedPtr<FJsonO
 	{
 		R.Bool(Object, Path, TEXT("vsync"), Out.bVSync);
 	}
+	if (bRequireAll || Object->HasField(TEXT("reflexos_ultra")))
+	{
+		R.Bool(Object, Path, TEXT("reflexos_ultra"), Out.bUltraReflections);
+	}
 	if (bRequireAll || Object->HasField(TEXT("limite_fps")))
 	{
 		int32 Limit = 0;
@@ -188,6 +197,7 @@ TSharedRef<FJsonObject> FQuadraGraphicsConfig::WriteSettings(const FQuadraGraphi
 	Object->SetStringField(TEXT("reflex"), QuadraReflexId(S.Reflex));
 	Object->SetBoolField(TEXT("vsync"), S.bVSync);
 	Object->SetNumberField(TEXT("limite_fps"), S.FrameLimit);
+	Object->SetBoolField(TEXT("reflexos_ultra"), S.bUltraReflections);
 	return Object;
 }
 
@@ -200,7 +210,7 @@ const TCHAR* QuadraActionId(EQuadraAction Action)
 		TEXT("ferramenta_selecionar"), TEXT("ferramenta_estrada"), TEXT("ferramenta_zona"), TEXT("ferramenta_demolir"), TEXT("ferramenta_servico"),
 		TEXT("proximo_tipo"), TEXT("alternar_curva"),
 		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay"), TEXT("orcamento"), TEXT("graficos"), TEXT("mapa"),
-		TEXT("inclinar_cima"), TEXT("inclinar_baixo"), TEXT("menu")
+		TEXT("inclinar_cima"), TEXT("inclinar_baixo"), TEXT("menu"), TEXT("foto_ultra")
 	};
 	return Ids[static_cast<int32>(Action)];
 }
@@ -237,6 +247,7 @@ FText QuadraActionName(EQuadraAction Action)
 	case EQuadraAction::TiltUp: return LOCTEXT("AcaoInclinarCima", "Inclinar para cima");
 	case EQuadraAction::TiltDown: return LOCTEXT("AcaoInclinarBaixo", "Inclinar para baixo");
 	case EQuadraAction::Menu: return LOCTEXT("AcaoMenu", "Menu e voltar");
+	case EQuadraAction::PhotoUltra: return LOCTEXT("AcaoFotoUltra", "Foto em path tracing (Ultra)");
 	default: return FText::GetEmpty();
 	}
 }
@@ -381,7 +392,7 @@ namespace
 
 	void ReadVisual(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraVisualConfig& C)
 	{
-		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("terreno"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("servicos"), TEXT("veiculos"), TEXT("mapas"), TEXT("cursor"), TEXT("hud") });
+		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("terreno"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("servicos"), TEXT("veiculos"), TEXT("mapas"), TEXT("cursor"), TEXT("hud"), TEXT("formas"), TEXT("arvores"), TEXT("pedestres"), TEXT("clima") });
 
 		TSharedPtr<FJsonObject> Ground;
 		if (R.Object(Root, TEXT(""), TEXT("chao"), Ground))
@@ -399,11 +410,19 @@ namespace
 		TSharedPtr<FJsonObject> Light;
 		if (R.Object(Root, TEXT(""), TEXT("luz"), Light))
 		{
-			R.OnlyFields(Light, TEXT("luz"), { TEXT("sol_lux"), TEXT("sol_inclinacao_graus"), TEXT("sol_direcao_graus"), TEXT("ceu_intensidade") });
+			R.OnlyFields(Light, TEXT("luz"), { TEXT("sol_lux"), TEXT("sol_inclinacao_graus"), TEXT("sol_direcao_graus"), TEXT("ceu_intensidade"), TEXT("nascer_hora"),
+				TEXT("por_do_sol_hora"), TEXT("lua_lux"), TEXT("lua_cor"), TEXT("nuvens"), TEXT("nevoa_densidade"), TEXT("noite_exposicao") });
 			R.Number(Light, TEXT("luz"), TEXT("sol_lux"), 0.0, 150000.0, C.SunLux);
 			R.Number(Light, TEXT("luz"), TEXT("sol_inclinacao_graus"), -90.0, 0.0, C.SunPitchDeg);
 			R.Number(Light, TEXT("luz"), TEXT("sol_direcao_graus"), -360.0, 360.0, C.SunYawDeg);
 			R.Number(Light, TEXT("luz"), TEXT("ceu_intensidade"), 0.0, 20.0, C.SkyIntensity);
+			R.Number(Light, TEXT("luz"), TEXT("nascer_hora"), 0.0, 12.0, C.SunriseHour);
+			R.Number(Light, TEXT("luz"), TEXT("por_do_sol_hora"), 12.0, 24.0, C.SunsetHour);
+			R.Number(Light, TEXT("luz"), TEXT("lua_lux"), 0.0, 100.0, C.MoonLux);
+			R.Color(Light, TEXT("luz"), TEXT("lua_cor"), C.MoonColor);
+			R.Bool(Light, TEXT("luz"), TEXT("nuvens"), C.bClouds);
+			R.Number(Light, TEXT("luz"), TEXT("nevoa_densidade"), 0.0, 1.0, C.FogDensity);
+			R.Number(Light, TEXT("luz"), TEXT("noite_exposicao"), -15.0, 5.0, C.NightExposureBias);
 		}
 
 		TSharedPtr<FJsonObject> Roads;
@@ -411,7 +430,8 @@ namespace
 		{
 			const FString P = TEXT("estradas");
 			R.OnlyFields(Roads, P, { TEXT("tipos"), TEXT("linha"), TEXT("largura_linha_m"), TEXT("previa_ok"), TEXT("previa_erro"),
-				TEXT("demolir"), TEXT("altura_m"), TEXT("pedaco_m"), TEXT("ponte"), TEXT("aterro"), TEXT("ponte_espessura_m"), TEXT("pilar_cada_m"), TEXT("pilar_largura_m") });
+				TEXT("demolir"), TEXT("altura_m"), TEXT("pedaco_m"), TEXT("ponte"), TEXT("aterro"), TEXT("ponte_espessura_m"), TEXT("pilar_cada_m"), TEXT("pilar_largura_m"),
+				TEXT("poste_cada_m"), TEXT("poste_altura_m"), TEXT("cor_poste") });
 			TSharedPtr<FJsonObject> Types;
 			if (R.Object(Roads, P, TEXT("tipos"), Types))
 			{
@@ -437,6 +457,9 @@ namespace
 			R.Number(Roads, P, TEXT("ponte_espessura_m"), 0.2, 10.0, C.BridgeThicknessM);
 			R.Number(Roads, P, TEXT("pilar_cada_m"), 4.0, 400.0, C.PillarEveryM);
 			R.Number(Roads, P, TEXT("pilar_largura_m"), 0.2, 20.0, C.PillarWidthM);
+			R.Number(Roads, P, TEXT("poste_cada_m"), 8.0, 1000.0, C.LampEveryM);
+			R.Number(Roads, P, TEXT("poste_altura_m"), 2.0, 30.0, C.LampHeightM);
+			R.Color(Roads, P, TEXT("cor_poste"), C.LampColor);
 		}
 
 		TSharedPtr<FJsonObject> Terrain;
@@ -521,11 +544,126 @@ namespace
 			R.Color(Services, P, TEXT("raio"), C.ServiceRadius);
 		}
 
+		TSharedPtr<FJsonObject> Shapes;
+		if (R.Object(Root, TEXT(""), TEXT("formas"), Shapes))
+		{
+			const FString P = TEXT("formas");
+			R.OnlyFields(Shapes, P, { TEXT("estilos"), TEXT("estilo_publico"), TEXT("paredes"), TEXT("telhados"), TEXT("toldos"), TEXT("plantacao"),
+				TEXT("acabamento"), TEXT("escuro"), TEXT("vidro"), TEXT("piso"), TEXT("madeira"), TEXT("metal") });
+			const FString KnownStyles = FString::Join(FBuildingGrammar::Styles(), TEXT(", "));
+			TSharedPtr<FJsonObject> Styles;
+			if (R.Object(Shapes, P, TEXT("estilos"), Styles))
+			{
+				// Os tipos são conferidos contra o predios.json depois, como as cores das zonas.
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Styles->Values)
+				{
+					FString Style;
+					if (R.String(Styles, TEXT("formas.estilos"), *Pair.Key, Style))
+					{
+						if (FBuildingGrammar::IsStyle(Style))
+						{
+							C.BuildingStyles.Add(Pair.Key, Style);
+						}
+						else
+						{
+							R.Error(FDataReader::Join(TEXT("formas.estilos"), *Pair.Key), FString::Printf(TEXT("estilo \"%s\" não existe (tem %s)"), *Style, *KnownStyles));
+						}
+					}
+				}
+			}
+			if (R.String(Shapes, P, TEXT("estilo_publico"), C.PublicStyle) && !FBuildingGrammar::IsStyle(C.PublicStyle))
+			{
+				R.Error(FDataReader::Join(P, TEXT("estilo_publico")), FString::Printf(TEXT("estilo \"%s\" não existe (tem %s)"), *C.PublicStyle, *KnownStyles));
+			}
+			TSharedPtr<FJsonObject> Walls;
+			if (R.Object(Shapes, P, TEXT("paredes"), Walls))
+			{
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Walls->Values)
+				{
+					TArray<FLinearColor> Palette;
+					if (R.ColorList(Walls, TEXT("formas.paredes"), *Pair.Key, 1, Palette))
+					{
+						C.WallPalettes.Add(Pair.Key, Palette);
+					}
+				}
+			}
+			R.ColorList(Shapes, P, TEXT("telhados"), 1, C.RoofPalette);
+			R.ColorList(Shapes, P, TEXT("toldos"), 1, C.AccentPalette);
+			R.ColorList(Shapes, P, TEXT("plantacao"), 1, C.CropPalette);
+			R.Color(Shapes, P, TEXT("acabamento"), C.TrimColor);
+			R.Color(Shapes, P, TEXT("escuro"), C.DarkColor);
+			R.Color(Shapes, P, TEXT("vidro"), C.GlassColor);
+			R.Color(Shapes, P, TEXT("piso"), C.PavementColor);
+			R.Color(Shapes, P, TEXT("madeira"), C.WoodColor);
+			R.Color(Shapes, P, TEXT("metal"), C.MetalColor);
+		}
+
+		TSharedPtr<FJsonObject> Trees;
+		if (R.Object(Root, TEXT(""), TEXT("arvores"), Trees))
+		{
+			const FString P = TEXT("arvores");
+			R.OnlyFields(Trees, P, { TEXT("pedaco_m"), TEXT("espaco_m"), TEXT("variacoes"), TEXT("floresta_limiar"), TEXT("campo"), TEXT("folga_estrada_m"),
+				TEXT("inclinacao_max_graus"), TEXT("lod1_tela"), TEXT("lod2_tela"), TEXT("sombra"), TEXT("cor_casca"), TEXT("especies"), TEXT("distancia_max_m") });
+			R.Number(Trees, P, TEXT("pedaco_m"), 128.0, 4096.0, C.TreeChunkM);
+			R.Number(Trees, P, TEXT("espaco_m"), 3.0, 64.0, C.TreeSpacingM);
+			R.Integer32(Trees, P, TEXT("variacoes"), 1, 8, C.TreeVariants);
+			R.Number(Trees, P, TEXT("floresta_limiar"), 0.0, 1.0, C.ForestThreshold);
+			R.Number(Trees, P, TEXT("campo"), 0.0, 1.0, C.MeadowChance);
+			R.Number(Trees, P, TEXT("folga_estrada_m"), 0.0, 50.0, C.TreeRoadClearanceM);
+			R.Number(Trees, P, TEXT("inclinacao_max_graus"), 0.0, 90.0, C.TreeMaxSlopeDeg);
+			double Lod1 = C.TreeLod1Screen, Lod2 = C.TreeLod2Screen;
+			R.Number(Trees, P, TEXT("lod1_tela"), 0.001, 1.0, Lod1);
+			R.Number(Trees, P, TEXT("lod2_tela"), 0.0001, 1.0, Lod2);
+			C.TreeLod1Screen = static_cast<float>(Lod1);
+			C.TreeLod2Screen = static_cast<float>(FMath::Min(Lod2, Lod1));
+			R.Bool(Trees, P, TEXT("sombra"), C.bTreeShadows);
+			R.Number(Trees, P, TEXT("distancia_max_m"), 0.0, 100000.0, C.TreeCullM);
+			R.Color(Trees, P, TEXT("cor_casca"), C.BarkColor);
+			TArray<TSharedPtr<FJsonValue>> Species;
+			if (R.Array(Trees, P, TEXT("especies"), 1, 16, Species))
+			{
+				for (int32 i = 0; i < Species.Num(); ++i)
+				{
+					const FString ItemPath = FDataReader::Index(TEXT("arvores.especies"), i);
+					const TSharedPtr<FJsonObject> Item = Species[i].IsValid() ? Species[i]->AsObject() : nullptr;
+					if (!Item.IsValid())
+					{
+						R.Error(ItemPath, TEXT("esperado objeto"));
+						continue;
+					}
+					R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("forma"), TEXT("altura_m"), TEXT("tronco_raio_m"), TEXT("niveis"), TEXT("filhos"), TEXT("angulo_graus"),
+						TEXT("encurta"), TEXT("folha_m"), TEXT("folhas_por_ponta"), TEXT("sobe"), TEXT("folhas"), TEXT("peso"), TEXT("terreno_min"), TEXT("terreno_max") });
+					FQuadraTreeKind Kind;
+					FTreeSpecies& S = Kind.Species;
+					R.String(Item, ItemPath, TEXT("id"), S.Id);
+					FString Form;
+					if (R.String(Item, ItemPath, TEXT("forma"), Form) && !FTreeGenerator::ParseForm(Form, S.Form))
+					{
+						R.Error(FDataReader::Join(ItemPath, TEXT("forma")), FString::Printf(TEXT("esperado galhos, conifera ou palmeira, veio \"%s\""), *Form));
+					}
+					R.Number(Item, ItemPath, TEXT("altura_m"), 1.0, 60.0, S.HeightM);
+					R.Number(Item, ItemPath, TEXT("tronco_raio_m"), 0.02, 3.0, S.TrunkRadiusM);
+					R.Integer32(Item, ItemPath, TEXT("niveis"), 1, 6, S.Depth);
+					R.Integer32(Item, ItemPath, TEXT("filhos"), 1, 5, S.Children);
+					R.Number(Item, ItemPath, TEXT("angulo_graus"), 0.0, 90.0, S.AngleDeg);
+					R.Number(Item, ItemPath, TEXT("encurta"), 0.3, 1.0, S.LengthRatio);
+					R.Number(Item, ItemPath, TEXT("folha_m"), 0.1, 10.0, S.LeafSizeM);
+					R.Integer32(Item, ItemPath, TEXT("folhas_por_ponta"), 1, 8, S.LeavesPerTip);
+					R.Number(Item, ItemPath, TEXT("sobe"), 0.0, 1.0, S.Upward);
+					R.ColorList(Item, ItemPath, TEXT("folhas"), 1, Kind.LeafColors);
+					R.Number(Item, ItemPath, TEXT("peso"), 0.0, 100.0, Kind.Weight);
+					R.Number(Item, ItemPath, TEXT("terreno_min"), 0.0, 1.0, Kind.TerrainMin);
+					R.Number(Item, ItemPath, TEXT("terreno_max"), 0.0, 1.0, Kind.TerrainMax);
+					C.TreeKinds.Add(Kind);
+				}
+			}
+		}
+
 		TSharedPtr<FJsonObject> Vehicles;
 		if (R.Object(Root, TEXT(""), TEXT("veiculos"), Vehicles))
 		{
 			const FString P = TEXT("veiculos");
-			R.OnlyFields(Vehicles, P, { TEXT("cores"), TEXT("largura_m"), TEXT("altura_m") });
+			R.OnlyFields(Vehicles, P, { TEXT("cores"), TEXT("tipos"), TEXT("quadros_vat") });
 			TSharedPtr<FJsonObject> Colors;
 			if (R.Object(Vehicles, P, TEXT("cores"), Colors))
 			{
@@ -542,8 +680,102 @@ namespace
 					R.Error(TEXT("veiculos.cores"), TEXT("precisa de pelo menos uma cor"));
 				}
 			}
-			R.Number(Vehicles, P, TEXT("largura_m"), 0.5, 10.0, C.VehicleWidthM);
-			R.Number(Vehicles, P, TEXT("altura_m"), 0.5, 10.0, C.VehicleHeightM);
+			R.Integer32(Vehicles, P, TEXT("quadros_vat"), 2, 64, C.VehicleVatFrames);
+			TArray<TSharedPtr<FJsonValue>> Kinds;
+			if (R.Array(Vehicles, P, TEXT("tipos"), 1, 16, Kinds))
+			{
+				for (int32 i = 0; i < Kinds.Num(); ++i)
+				{
+					const FString ItemPath = FDataReader::Index(TEXT("veiculos.tipos"), i);
+					const TSharedPtr<FJsonObject> Item = Kinds[i].IsValid() ? Kinds[i]->AsObject() : nullptr;
+					if (!Item.IsValid())
+					{
+						R.Error(ItemPath, TEXT("esperado objeto"));
+						continue;
+					}
+					R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("forma"), TEXT("peso"), TEXT("comprimento_m"), TEXT("largura_m"), TEXT("altura_m"), TEXT("variacoes"), TEXT("cores"), TEXT("cores2") });
+					FQuadraVehicleKind Kind;
+					R.String(Item, ItemPath, TEXT("id"), Kind.Id);
+					FString Shape;
+					if (R.String(Item, ItemPath, TEXT("forma"), Shape) && !QuadraAgentMeshes::ParseVehicleShape(Shape, Kind.Spec.Shape))
+					{
+						R.Error(FDataReader::Join(ItemPath, TEXT("forma")), FString::Printf(TEXT("esperado carro, moto, caminhao ou onibus, veio \"%s\""), *Shape));
+					}
+					R.Number(Item, ItemPath, TEXT("peso"), 0.0, 100.0, Kind.Weight);
+					R.Number(Item, ItemPath, TEXT("comprimento_m"), 1.0, 30.0, Kind.Spec.LengthM);
+					R.Number(Item, ItemPath, TEXT("largura_m"), 0.4, 5.0, Kind.Spec.WidthM);
+					R.Number(Item, ItemPath, TEXT("altura_m"), 0.8, 6.0, Kind.Spec.HeightM);
+					R.Integer32(Item, ItemPath, TEXT("variacoes"), 1, 8, Kind.Variants);
+					if (Item->HasField(TEXT("cores")))
+					{
+						R.ColorList(Item, ItemPath, TEXT("cores"), 1, Kind.Colors);
+					}
+					R.ColorList(Item, ItemPath, TEXT("cores2"), 1, Kind.Colors2);
+					C.VehicleKinds.Add(Kind);
+				}
+			}
+		}
+
+		TSharedPtr<FJsonObject> Weather;
+		if (R.Object(Root, TEXT(""), TEXT("clima"), Weather))
+		{
+			const FString P = TEXT("clima");
+			R.OnlyFields(Weather, P, { TEXT("caixa_m"), TEXT("chuva"), TEXT("neve"), TEXT("molha_s"), TEXT("seca_s"), TEXT("neve_cobre_s"), TEXT("neve_derrete_s"),
+				TEXT("neblina_densidade"), TEXT("nuvens_tiram_sol"), TEXT("raio_lux"), TEXT("raio_cor") });
+			R.Number(Weather, P, TEXT("caixa_m"), 4.0, 200.0, C.WeatherBoxM);
+			TSharedPtr<FJsonObject> Rain;
+			if (R.Object(Weather, P, TEXT("chuva"), Rain))
+			{
+				const FString PR = TEXT("clima.chuva");
+				R.OnlyFields(Rain, PR, { TEXT("gotas"), TEXT("velocidade_ms"), TEXT("comprimento_m"), TEXT("largura_m"), TEXT("opacidade"), TEXT("inclinacao"), TEXT("cor") });
+				R.Integer32(Rain, PR, TEXT("gotas"), 1, 20000, C.RainDrops);
+				R.Number(Rain, PR, TEXT("velocidade_ms"), 0.1, 100.0, C.RainSpeedMs);
+				R.Number(Rain, PR, TEXT("comprimento_m"), 0.01, 10.0, C.RainLengthM);
+				R.Number(Rain, PR, TEXT("largura_m"), 0.001, 1.0, C.RainWidthM);
+				R.Number(Rain, PR, TEXT("opacidade"), 0.0, 1.0, C.RainOpacity);
+				R.Number(Rain, PR, TEXT("inclinacao"), -2.0, 2.0, C.RainSlant);
+				R.Color(Rain, PR, TEXT("cor"), C.RainColor);
+			}
+			TSharedPtr<FJsonObject> Snow;
+			if (R.Object(Weather, P, TEXT("neve"), Snow))
+			{
+				const FString PS = TEXT("clima.neve");
+				R.OnlyFields(Snow, PS, { TEXT("flocos"), TEXT("velocidade_ms"), TEXT("tamanho_m"), TEXT("opacidade"), TEXT("balanco_m"), TEXT("cor") });
+				R.Integer32(Snow, PS, TEXT("flocos"), 1, 20000, C.SnowFlakes);
+				R.Number(Snow, PS, TEXT("velocidade_ms"), 0.05, 20.0, C.SnowSpeedMs);
+				R.Number(Snow, PS, TEXT("tamanho_m"), 0.005, 1.0, C.SnowSizeM);
+				R.Number(Snow, PS, TEXT("opacidade"), 0.0, 1.0, C.SnowOpacity);
+				R.Number(Snow, PS, TEXT("balanco_m"), 0.0, 10.0, C.SnowSwayM);
+				R.Color(Snow, PS, TEXT("cor"), C.SnowColor);
+			}
+			R.Number(Weather, P, TEXT("molha_s"), 0.1, 10000.0, C.WetSeconds);
+			R.Number(Weather, P, TEXT("seca_s"), 0.1, 10000.0, C.DrySeconds);
+			R.Number(Weather, P, TEXT("neve_cobre_s"), 0.1, 10000.0, C.SnowCoverSeconds);
+			R.Number(Weather, P, TEXT("neve_derrete_s"), 0.1, 10000.0, C.SnowMeltSeconds);
+			R.Number(Weather, P, TEXT("neblina_densidade"), 0.0, 1.0, C.WeatherFogDensity);
+			R.Number(Weather, P, TEXT("nuvens_tiram_sol"), 0.0, 1.0, C.CloudsDimSun);
+			R.Number(Weather, P, TEXT("raio_lux"), 0.0, 1000.0, C.LightningLux);
+			R.Color(Weather, P, TEXT("raio_cor"), C.LightningColor);
+		}
+
+		TSharedPtr<FJsonObject> People;
+		if (R.Object(Root, TEXT(""), TEXT("pedestres"), People))
+		{
+			const FString P = TEXT("pedestres");
+			R.OnlyFields(People, P, { TEXT("quantidade"), TEXT("raio_m"), TEXT("velocidade_min_ms"), TEXT("velocidade_max_ms"), TEXT("calcada_m"), TEXT("passada_m"),
+				TEXT("variacoes"), TEXT("quadros_vat"), TEXT("camisas"), TEXT("calcas"), TEXT("peles") });
+			R.Integer32(People, P, TEXT("quantidade"), 0, 50000, C.PedestrianCount);
+			R.Number(People, P, TEXT("raio_m"), 50.0, 5000.0, C.PedestrianRadiusM);
+			R.Number(People, P, TEXT("velocidade_min_ms"), 0.1, 5.0, C.PedestrianMinSpeedMs);
+			R.Number(People, P, TEXT("velocidade_max_ms"), 0.1, 5.0, C.PedestrianMaxSpeedMs);
+			C.PedestrianMaxSpeedMs = FMath::Max(C.PedestrianMaxSpeedMs, C.PedestrianMinSpeedMs);
+			R.Number(People, P, TEXT("calcada_m"), 0.0, 10.0, C.PedestrianSidewalkM);
+			R.Number(People, P, TEXT("passada_m"), 0.3, 5.0, C.PedestrianStrideM);
+			R.Integer32(People, P, TEXT("variacoes"), 1, 32, C.PedestrianVariants);
+			R.Integer32(People, P, TEXT("quadros_vat"), 2, 64, C.PedestrianVatFrames);
+			R.ColorList(People, P, TEXT("camisas"), 1, C.ShirtColors);
+			R.ColorList(People, P, TEXT("calcas"), 1, C.PantsColors);
+			R.ColorList(People, P, TEXT("peles"), 1, C.SkinColors);
 		}
 
 		TSharedPtr<FJsonObject> Maps;
@@ -627,7 +859,8 @@ namespace
 
 	void ReadGraphics(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraGraphicsConfig& C)
 	{
-		R.OnlyFields(Root, TEXT(""), { TEXT("limites_fps"), TEXT("escalas"), TEXT("padrao") });
+		R.OnlyFields(Root, TEXT(""), { TEXT("limites_fps"), TEXT("escalas"), TEXT("padrao"), TEXT("foto_amostras") });
+		R.Integer32(Root, TEXT(""), TEXT("foto_amostras"), 1, 4096, C.PhotoSamples);
 		TArray<TSharedPtr<FJsonValue>> Limits;
 		if (R.Array(Root, TEXT(""), TEXT("limites_fps"), 1, 32, Limits))
 		{
@@ -761,6 +994,242 @@ namespace
 		}
 	}
 
+	void ReadAudio(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraAudioConfig& C)
+	{
+		R.OnlyFields(Root, TEXT(""), { TEXT("camadas"), TEXT("perto_m"), TEXT("longe_m"), TEXT("raio_zonas_m"), TEXT("predios_cidade_cheia"), TEXT("predios_industria_cheia"),
+			TEXT("troca_camada_s"), TEXT("trovao"), TEXT("trovao_atraso_s") });
+		TSharedPtr<FJsonObject> Layers;
+		if (R.Object(Root, TEXT(""), TEXT("camadas"), Layers))
+		{
+			R.OnlyFields(Layers, TEXT("camadas"), { TEXT("cidade"), TEXT("industria"), TEXT("natureza"), TEXT("noite"), TEXT("chuva"), TEXT("vento") });
+			for (int32 i = 0; i < QuadraAmbienceCount; ++i)
+			{
+				const TCHAR* Id = FQuadraAudioConfig::LayerId(static_cast<EQuadraAmbience>(i));
+				TSharedPtr<FJsonObject> Layer;
+				const FString P = FDataReader::Join(TEXT("camadas"), Id);
+				if (R.Object(Layers, TEXT("camadas"), Id, Layer))
+				{
+					R.OnlyFields(Layer, P, { TEXT("som"), TEXT("ganho") });
+					R.String(Layer, P, TEXT("som"), C.LayerSound[i]);
+					double Gain = 1.0;
+					R.Number(Layer, P, TEXT("ganho"), 0.0, 4.0, Gain);
+					C.LayerGain[i] = static_cast<float>(Gain);
+				}
+			}
+		}
+		R.Number(Root, TEXT(""), TEXT("perto_m"), 1.0, 100000.0, C.NearM);
+		R.Number(Root, TEXT(""), TEXT("longe_m"), 1.0, 100000.0, C.FarM);
+		if (C.FarM <= C.NearM)
+		{
+			R.Error(TEXT("longe_m"), TEXT("precisa ser maior que perto_m"));
+		}
+		R.Number(Root, TEXT(""), TEXT("raio_zonas_m"), 10.0, 10000.0, C.ZoneRadiusM);
+		R.Number(Root, TEXT(""), TEXT("predios_cidade_cheia"), 1.0, 10000.0, C.FullCityBuildings);
+		R.Number(Root, TEXT(""), TEXT("predios_industria_cheia"), 1.0, 10000.0, C.FullIndustryBuildings);
+		R.Number(Root, TEXT(""), TEXT("troca_camada_s"), 0.01, 60.0, C.LayerFadeS);
+		R.String(Root, TEXT(""), TEXT("trovao"), C.ThunderSound);
+		TArray<TSharedPtr<FJsonValue>> Delay;
+		if (R.Array(Root, TEXT(""), TEXT("trovao_atraso_s"), 2, 2, Delay))
+		{
+			Delay[0]->TryGetNumber(C.ThunderMinDelayS);
+			Delay[1]->TryGetNumber(C.ThunderMaxDelayS);
+			if (C.ThunderMinDelayS < 0.0 || C.ThunderMaxDelayS < C.ThunderMinDelayS)
+			{
+				R.Error(TEXT("trovao_atraso_s"), TEXT("esperado [mínimo, máximo] com 0 <= mínimo <= máximo"));
+			}
+		}
+	}
+
+	/** O musica.json também é lido pelo gerar_musica.py: aqui confere a receita e guarda as playlists. */
+	void ReadMusic(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraAudioConfig& C)
+	{
+		R.OnlyFields(Root, TEXT(""), { TEXT("taxa"), TEXT("faixas"), TEXT("playlists"), TEXT("troca_s"), TEXT("repeticoes"), TEXT("pausa_entre_faixas_s") });
+		int32 Rate = 0;
+		R.Integer32(Root, TEXT(""), TEXT("taxa"), 8000, 96000, Rate);
+		static const TSet<FString> Keys = { TEXT("C"), TEXT("C#"), TEXT("D"), TEXT("D#"), TEXT("E"), TEXT("F"), TEXT("F#"), TEXT("G"), TEXT("G#"), TEXT("A"), TEXT("A#"), TEXT("B") };
+		static const TSet<FString> Modes = { TEXT("maior"), TEXT("menor"), TEXT("dorico"), TEXT("lidio"), TEXT("mixolidio") };
+		static const TSet<FString> Instruments = { TEXT("pad"), TEXT("baixo"), TEXT("piano"), TEXT("dedilhado") };
+		TArray<TSharedPtr<FJsonValue>> Items;
+		if (R.Array(Root, TEXT(""), TEXT("faixas"), 1, 64, Items))
+		{
+			for (int32 i = 0; i < Items.Num(); ++i)
+			{
+				const FString P = FDataReader::Index(TEXT("faixas"), i);
+				const TSharedPtr<FJsonObject> Item = Items[i].IsValid() ? Items[i]->AsObject() : nullptr;
+				if (!Item.IsValid())
+				{
+					R.Error(P, TEXT("esperado objeto"));
+					continue;
+				}
+				R.OnlyFields(Item, P, { TEXT("id"), TEXT("semente"), TEXT("tom"), TEXT("modo"), TEXT("bpm"), TEXT("instrumentos"), TEXT("bateria"), TEXT("brilho"), TEXT("setimas"), TEXT("reverb") });
+				FString Id, Key, Mode;
+				R.String(Item, P, TEXT("id"), Id);
+				int32 Seed = 0;
+				R.Integer32(Item, P, TEXT("semente"), 0, MAX_int32, Seed);
+				if (R.String(Item, P, TEXT("tom"), Key) && !Keys.Contains(Key))
+				{
+					R.Error(FDataReader::Join(P, TEXT("tom")), FString::Printf(TEXT("tom \"%s\" não existe"), *Key));
+				}
+				if (R.String(Item, P, TEXT("modo"), Mode) && !Modes.Contains(Mode))
+				{
+					R.Error(FDataReader::Join(P, TEXT("modo")), FString::Printf(TEXT("modo \"%s\" não existe (maior, menor, dorico, lidio, mixolidio)"), *Mode));
+				}
+				double Bpm = 0.0;
+				R.Number(Item, P, TEXT("bpm"), 30.0, 240.0, Bpm);
+				TArray<FString> Used;
+				if (R.StringList(Item, P, TEXT("instrumentos"), 1, Used))
+				{
+					for (const FString& Name : Used)
+					{
+						if (!Instruments.Contains(Name))
+						{
+							R.Error(FDataReader::Join(P, TEXT("instrumentos")), FString::Printf(TEXT("instrumento \"%s\" não existe (pad, baixo, piano, dedilhado)"), *Name));
+						}
+					}
+				}
+				for (const TCHAR* Optional : { TEXT("brilho"), TEXT("reverb") })
+				{
+					if (Item->HasField(Optional))
+					{
+						double Value = 0.0;
+						R.Number(Item, P, Optional, 0.0, 1.0, Value);
+					}
+				}
+				for (const TCHAR* Optional : { TEXT("bateria"), TEXT("setimas") })
+				{
+					if (Item->HasField(Optional))
+					{
+						bool bValue = false;
+						R.Bool(Item, P, Optional, bValue);
+					}
+				}
+				if (C.Tracks.Contains(Id))
+				{
+					R.Error(FDataReader::Join(P, TEXT("id")), FString::Printf(TEXT("\"%s\" repetida"), *Id));
+				}
+				C.Tracks.Add(Id);
+			}
+		}
+		TSharedPtr<FJsonObject> Playlists;
+		if (R.Object(Root, TEXT(""), TEXT("playlists"), Playlists))
+		{
+			R.OnlyFields(Playlists, TEXT("playlists"), { TEXT("dia"), TEXT("noite"), TEXT("chuva"), TEXT("neve"), TEXT("tempestade") });
+			for (const TCHAR* Moment : { TEXT("dia"), TEXT("noite"), TEXT("chuva"), TEXT("neve"), TEXT("tempestade") })
+			{
+				TArray<FString> List;
+				if (R.StringList(Playlists, TEXT("playlists"), Moment, 1, List))
+				{
+					for (const FString& Track : List)
+					{
+						if (!C.Tracks.Contains(Track))
+						{
+							R.Error(FDataReader::Join(TEXT("playlists"), Moment), FString::Printf(TEXT("faixa \"%s\" não está em faixas"), *Track));
+						}
+					}
+					C.Playlists.Add(Moment, List);
+				}
+			}
+		}
+		R.Number(Root, TEXT(""), TEXT("troca_s"), 0.0, 60.0, C.CrossfadeS);
+		R.Integer32(Root, TEXT(""), TEXT("repeticoes"), 1, 100, C.Repeats);
+		R.Number(Root, TEXT(""), TEXT("pausa_entre_faixas_s"), 0.0, 600.0, C.PauseS);
+	}
+
+	/** Texto que pode ser vazio (vaga vazia = o gerado por código); o leitor comum recusa vazio. */
+	void SlotText(FDataReader& R, const TSharedPtr<FJsonObject>& Object, const FString& Path, const TCHAR* Field, FString& Out)
+	{
+		const TSharedPtr<FJsonValue> Value = Object->TryGetField(Field);
+		if (!Value.IsValid() || Value->Type != EJson::String)
+		{
+			R.Error(FDataReader::Join(Path, Field), TEXT("esperado texto (vazio = gerado por código)"));
+			return;
+		}
+		Out = Value->AsString();
+	}
+
+	void ReadSlot(FDataReader& R, const TSharedPtr<FJsonObject>& Object, const FString& Path, FQuadraAssetSlot& Slot, bool bSound)
+	{
+		if (bSound)
+		{
+			R.OnlyFields(Object, Path, { TEXT("som") });
+			SlotText(R, Object, Path, TEXT("som"), Slot.Sound);
+		}
+		else
+		{
+			R.OnlyFields(Object, Path, { TEXT("malha"), TEXT("materiais"), TEXT("lods_tela"), TEXT("variacoes") });
+			SlotText(R, Object, Path, TEXT("malha"), Slot.Mesh);
+			if (Object->HasField(TEXT("materiais")))
+			{
+				R.StringList(Object, Path, TEXT("materiais"), 0, Slot.Materials);
+			}
+			if (Object->HasField(TEXT("lods_tela")))
+			{
+				TArray<TSharedPtr<FJsonValue>> Sizes;
+				if (R.Array(Object, Path, TEXT("lods_tela"), 0, 7, Sizes))
+				{
+					for (int32 i = 0; i < Sizes.Num(); ++i)
+					{
+						double Size = 0.0;
+						if (!Sizes[i].IsValid() || !Sizes[i]->TryGetNumber(Size) || Size <= 0.0 || Size > 1.0)
+						{
+							R.Error(FDataReader::Index(FDataReader::Join(Path, TEXT("lods_tela")), i), TEXT("esperado número de 0 a 1"));
+						}
+						Slot.LodScreenSizes.Add(static_cast<float>(Size));
+					}
+				}
+			}
+			if (Object->HasField(TEXT("variacoes")))
+			{
+				R.Integer32(Object, Path, TEXT("variacoes"), 0, 16, Slot.Variants);
+			}
+		}
+		// Só asset de dentro do projeto ou da engine: caminho de disco solto não carrega.
+		for (const FString* Asset : { &Slot.Mesh, &Slot.Sound })
+		{
+			if (!Asset->IsEmpty() && !Asset->StartsWith(TEXT("/Game/")) && !Asset->StartsWith(TEXT("/Engine/")))
+			{
+				R.Error(Path, FString::Printf(TEXT("\"%s\": o caminho começa com /Game/ ou /Engine/"), **Asset));
+			}
+		}
+		for (const FString& Material : Slot.Materials)
+		{
+			if (!Material.StartsWith(TEXT("/Game/")) && !Material.StartsWith(TEXT("/Engine/")))
+			{
+				R.Error(FDataReader::Join(Path, TEXT("materiais")), FString::Printf(TEXT("\"%s\": o caminho começa com /Game/ ou /Engine/"), *Material));
+			}
+		}
+	}
+
+	void ReadSlotMap(FDataReader& R, const TSharedPtr<FJsonObject>& Root, const TCHAR* Field, TMap<FString, FQuadraAssetSlot>& Out, bool bSound)
+	{
+		TSharedPtr<FJsonObject> Group;
+		if (R.Object(Root, TEXT(""), Field, Group))
+		{
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Group->Values)
+			{
+				TSharedPtr<FJsonObject> Item;
+				if (R.Object(Group, Field, *Pair.Key, Item))
+				{
+					ReadSlot(R, Item, FDataReader::Join(Field, *Pair.Key), Out.Add(Pair.Key), bSound);
+				}
+			}
+		}
+	}
+
+	void ReadAssets(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraAssetsConfig& C)
+	{
+		R.OnlyFields(Root, TEXT(""), { TEXT("veiculos"), TEXT("pedestre"), TEXT("arvores"), TEXT("predios"), TEXT("musica") });
+		ReadSlotMap(R, Root, TEXT("veiculos"), C.Vehicles, false);
+		TSharedPtr<FJsonObject> Pedestrian;
+		if (R.Object(Root, TEXT(""), TEXT("pedestre"), Pedestrian))
+		{
+			ReadSlot(R, Pedestrian, TEXT("pedestre"), C.Pedestrian, false);
+		}
+		ReadSlotMap(R, Root, TEXT("arvores"), C.Trees, false);
+		ReadSlotMap(R, Root, TEXT("predios"), C.Buildings, false);
+		ReadSlotMap(R, Root, TEXT("musica"), C.Music, true);
+	}
+
 	template <typename TConfig, typename TReadFn>
 	void ReadFile(const FString& Directory, const TCHAR* FileName, TConfig& Out, TArray<FString>& Errors, TReadFn Read)
 	{
@@ -769,6 +1238,56 @@ namespace
 		if (Root.IsValid())
 		{
 			Read(R, Root, Out);
+		}
+	}
+}
+
+const TCHAR* FQuadraAudioConfig::LayerId(EQuadraAmbience Layer)
+{
+	static const TCHAR* Ids[QuadraAmbienceCount] = { TEXT("cidade"), TEXT("industria"), TEXT("natureza"), TEXT("noite"), TEXT("chuva"), TEXT("vento") };
+	return Ids[static_cast<int32>(Layer)];
+}
+
+UStaticMesh* QuadraAssets::LoadMesh(const FQuadraAssetSlot* Slot)
+{
+	if (!Slot || !Slot->HasMesh())
+	{
+		return nullptr;
+	}
+	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Slot->Mesh, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (!Mesh)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("assets.json: a malha %s não carregou; fica a gerada por código."), *Slot->Mesh);
+		return nullptr;
+	}
+	if (Slot->LodScreenSizes.Num() > 0)
+	{
+		if (FStaticMeshRenderData* RenderData = Mesh->GetRenderData())
+		{
+			for (int32 i = 0; i < Slot->LodScreenSizes.Num() && i + 1 < RenderData->LODResources.Num(); ++i)
+			{
+				RenderData->ScreenSize[i + 1].Default = Slot->LodScreenSizes[i];
+			}
+		}
+	}
+	return Mesh;
+}
+
+void QuadraAssets::ApplyMaterials(const FQuadraAssetSlot* Slot, UMeshComponent* Component)
+{
+	if (!Slot || !Component)
+	{
+		return;
+	}
+	for (int32 i = 0; i < Slot->Materials.Num(); ++i)
+	{
+		if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, *Slot->Materials[i]))
+		{
+			Component->SetMaterial(i, Material);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("assets.json: o material %s não carregou."), *Slot->Materials[i]);
 		}
 	}
 }
@@ -782,6 +1301,41 @@ bool FQuadraPresentationConfig::LoadFromDirectory(const FString& Directory, FQua
 	ReadFile(Directory, TEXT("visual.json"), Loaded.Visual, OutErrors, &ReadVisual);
 	ReadFile(Directory, TEXT("graficos.json"), Loaded.Graphics, OutErrors, &ReadGraphics);
 	ReadFile(Directory, TEXT("menus.json"), Loaded.Menus, OutErrors, &ReadMenus);
+	ReadFile(Directory, TEXT("audio.json"), Loaded.Audio, OutErrors, &ReadAudio);
+	ReadFile(Directory, TEXT("musica.json"), Loaded.Audio, OutErrors, &ReadMusic);
+	ReadFile(Directory, TEXT("assets.json"), Loaded.Assets, OutErrors, &ReadAssets);
+	// As vagas apontam para os tipos do visual.json e do musica.json: cada tipo tem a dele, e nenhuma vaga sobra.
+	{
+		auto Expect = [&OutErrors](const TCHAR* Group, const TMap<FString, FQuadraAssetSlot>& Slots, const TArray<FString>& Ids)
+		{
+			for (const FString& Id : Ids)
+			{
+				if (!Slots.Contains(Id))
+				{
+					OutErrors.Add(FString::Printf(TEXT("assets.json: %s: falta a vaga \"%s\""), Group, *Id));
+				}
+			}
+			for (const TPair<FString, FQuadraAssetSlot>& Pair : Slots)
+			{
+				if (!Ids.Contains(Pair.Key))
+				{
+					OutErrors.Add(FString::Printf(TEXT("assets.json: %s.%s: esse tipo não existe"), Group, *Pair.Key));
+				}
+			}
+		};
+		TArray<FString> VehicleIds, TreeIds;
+		for (const FQuadraVehicleKind& Kind : Loaded.Visual.VehicleKinds)
+		{
+			VehicleIds.Add(Kind.Id);
+		}
+		for (const FQuadraTreeKind& Kind : Loaded.Visual.TreeKinds)
+		{
+			TreeIds.Add(Kind.Species.Id);
+		}
+		Expect(TEXT("veiculos"), Loaded.Assets.Vehicles, VehicleIds);
+		Expect(TEXT("arvores"), Loaded.Assets.Trees, TreeIds);
+		Expect(TEXT("musica"), Loaded.Assets.Music, Loaded.Audio.Tracks);
+	}
 	if (OutErrors.Num() > ErrorsBefore)
 	{
 		return false;

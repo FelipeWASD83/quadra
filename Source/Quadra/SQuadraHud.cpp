@@ -207,7 +207,7 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 			.Visibility_Lambda([this]() { return IsToastVisible() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 			[
 				U.Panel(SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[U.Caption(LOCTEXT("MarcoAlcancado", "Marco alcançado"))]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SNew(STextBlock).Text_Lambda([this]() { return ToastTitle.ToUpper(); }).Font(U.Mono(U.LabelSize)).ColorAndOpacity(FSlateColor(U.Label))]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[U.TextBlock(Text(&SQuadraHud::MilestoneToastText), U.FontSize + 2, true, FSlateColor(U.Action), 640.f)])
 			]
 		]
@@ -1219,9 +1219,17 @@ bool SQuadraHud::IsToastVisible() const
 		ToastMessage = FText::Format(LOCTEXT("NovoMarco", "{0}! Liberou {1}."), FProgression::MilestoneName(Sim.GetData(), Reached),
 			FProgression::DescribeUnlocks(Sim.GetData(), Reached));
 		ToastUntil = FPlatformTime::Seconds() + ToastSeconds;
+		ToastTitle = LOCTEXT("MarcoAlcancado", "Marco alcançado");
 		SeenMilestone = Reached;
 	}
 	return FPlatformTime::Seconds() < ToastUntil;
+}
+
+void SQuadraHud::ShowNotice(const FText& Title, const FText& Message, double Seconds)
+{
+	ToastTitle = Title;
+	ToastMessage = Message;
+	ToastUntil = FPlatformTime::Seconds() + Seconds;
 }
 
 FText SQuadraHud::MilestoneToastText() const

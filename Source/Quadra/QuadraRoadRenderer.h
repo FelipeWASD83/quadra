@@ -5,7 +5,9 @@
 #include "RoadGraph.h"
 #include "QuadraRoadRenderer.generated.h"
 
+class UInstancedStaticMeshComponent;
 class UMaterialInterface;
+class UStaticMesh;
 class UProceduralMeshComponent;
 class UQuadraCitySubsystem;
 struct FQuadraToolPreview;
@@ -38,6 +40,8 @@ public:
 private:
 	void Sync(const UQuadraCitySubsystem& City);
 	void RebuildChunk(const UQuadraCitySubsystem& City, const FIntPoint& Chunk);
+	void RebuildLamps(const UQuadraCitySubsystem& City, const FIntPoint& Chunk);
+	UInstancedStaticMeshComponent* MakeLampComponent(UStaticMesh* InMesh, UMaterialInterface* InMaterial, bool bCastShadow);
 	UProceduralMeshComponent* MakeMeshComponent(const TCHAR* Prefix);
 	void DrawGraph(const UQuadraCitySubsystem& City) const;
 	const struct FQuadraVisualConfig& Visual() const;
@@ -46,6 +50,32 @@ private:
 
 	UPROPERTY()
 	TMap<FIntPoint, TObjectPtr<UProceduralMeshComponent>> Chunks;
+
+	/** Postes de luz por pedaço (M11): corpo e cabeça em instâncias. */
+	UPROPERTY()
+	TMap<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>> LampPoles;
+
+	UPROPERTY()
+	TMap<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>> LampHeads;
+
+	/** A mancha de luz no asfalto embaixo de cada poste. */
+	UPROPERTY()
+	TMap<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>> LampPools;
+
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> Plane;
+
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> PoolMaterial;
+
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> Cube;
+
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> PoleMaterial;
+
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> HeadMaterial;
 
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> PreviewMesh;

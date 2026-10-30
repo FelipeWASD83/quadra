@@ -99,6 +99,30 @@ void FQuadraClockSpec::Define()
 		});
 	});
 
+	Describe(TEXT("hora do dia"), [this]()
+	{
+		It(TEXT("a luz dá a volta em passos_por_ciclo_de_luz, sem depender do calendário"), [this]()
+		{
+			FGeneralConfig General = Data.General;
+			General.LightCycleSteps = 240;
+			General.StartHour = 9.0;
+			Clock = FCityClock();
+			Clock.Configure(General);
+			TestEqual(TEXT("começa na hora inicial"), Clock.GetHourOfDay(), 9.0, 1e-9);
+			for (int32 i = 0; i < 120; ++i)
+			{
+				Clock.CompleteStep();
+			}
+			TestEqual(TEXT("meio ciclo depois são 21 h"), Clock.GetHourOfDay(), 21.0, 1e-9);
+			TestEqual(TEXT("a interpolação anda entre passos"), Clock.GetHourOfDay(0.5), 21.05, 1e-9);
+			for (int32 i = 0; i < 120; ++i)
+			{
+				Clock.CompleteStep();
+			}
+			TestEqual(TEXT("um ciclo inteiro volta à hora inicial"), Clock.GetHourOfDay(), 9.0, 1e-9);
+		});
+	});
+
 	Describe(TEXT("limite por quadro"), [this]()
 	{
 		It(TEXT("corta o excesso, avisa o atraso e volta ao normal"), [this]()

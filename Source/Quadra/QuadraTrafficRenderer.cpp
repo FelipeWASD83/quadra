@@ -1,15 +1,30 @@
 #include "QuadraTrafficRenderer.h"
+#include "QuadraAgentMeshes.h"
 #include "QuadraCitySubsystem.h"
+#include "QuadraConfig.h"
+#include "QuadraMeshBuilder.h"
 #include "QuadraSimLog.h"
 #include "QuadraWorldVisuals.h"
+#include "RoadProfile.h"
+#include "Traffic.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "Materials/MaterialInterface.h"
-#include "UObject/ConstructorHelpers.h"
+#include "Engine/Texture2D.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 namespace
 {
-	constexpr int32 VehicleColorFloats = 3;
+	/** Por instância: cor 1 (3), fase da animação (1), cor 2 (3). O M_Animado lê nessa ordem. */
+	constexpr int32 AgentFloats = 7;
+
+	uint32 SlotHash(int32 Slot, uint32 Salt)
+	{
+		uint32 Hash = HashCombine(::GetTypeHash(Slot), Salt);
+		Hash ^= Hash >> 15;
+		Hash *= 0x2C1B3C6Du;
+		Hash ^= Hash >> 12;
+		return Hash;
+	}
 }
 
 AQuadraTrafficRenderer::AQuadraTrafficRenderer()
@@ -17,38 +32,152 @@ AQuadraTrafficRenderer::AQuadraTrafficRenderer()
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.TickGroup = TG_PostUpdateWork;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Raiz"));
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
-	Cube = CubeMesh.Object;
 }
 
 void AQuadraTrafficRenderer::BeginPlay()
 {
 	Super::BeginPlay();
-	Vehicles = NewObject<UInstancedStaticMeshComponent>(this, TEXT("Veiculos"));
-	Vehicles->SetupAttachment(RootComponent);
-	Vehicles->SetStaticMesh(Cube);
-	Vehicles->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Vehicles->SetNumCustomDataFloats(VehicleColorFloats);
-	Vehicles->SetMobility(EComponentMobility::Movable);
-	Vehicles->SetCastShadow(true);
-	if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, AQuadraWorldVisuals::SolidMaterialPath))
+}
+
+void AQuadraTrafficRenderer::BuildMeshes(const UQuadraCitySubsystem& City)
+{
+	const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Quadra/Materiais/M_Animado.M_Animado"));
+	if (!Base)
 	{
-		Vehicles->SetMaterial(0, Material);
+		UE_LOG(LogTraffic, Error, TEXT("Material M_Animado não existe: rode o preparar.ps1."));
 	}
-	else
+	const double Start = FPlatformTime::Seconds();
+	for (int32 Kind = 0; Kind < Visual.VehicleKinds.Num(); ++Kind)
 	{
-		UE_LOG(LogTraffic, Error, TEXT("Material %s não existe: rode o preparar.ps1."), AQuadraWorldVisuals::SolidMaterialPath);
+		const FQuadraVehicleKind& K = Visual.VehicleKinds[Kind];
+		const FQuadraAssetSlot* Slot = City.GetPresentation().Assets.FindVehicle(K.Id);
+		UStaticMesh* Custom = QuadraAssets::LoadMesh(Slot);
+		const int32 Variants = Custom ? 1 : (Slot && Slot->Variants > 0 ? Slot->Variants : K.Variants);
+		for (int32 Variant = 0; Variant < Variants; ++Variant)
+		{
+			const uint32 Seed = HashCombine(GetTypeHash(K.Id), ::GetTypeHash(Variant));
+			QuadraAgentMeshes::FAnimatedMesh Animated;
+			if (Custom)
+			{
+				// Vaga preenchida no assets.json: a malha de lá, parada (a roda só gira na gerada).
+				Animated.Mesh = Custom;
+			}
+			else
+			{
+				Animated = QuadraAgentMeshes::BuildAnimated(this, FName(*FString::Printf(TEXT("Veiculo_%s_%d"), *K.Id, Variant)),
+					Visual.VehicleVatFrames, [&K, Seed](double Phase, FQuadraMeshBuilder& Out) { QuadraAgentMeshes::BuildVehicle(K.Spec, Seed, Phase, Out); });
+			}
+			if (!Animated.Mesh)
+			{
+				UE_LOG(LogTraffic, Error, TEXT("Veículo %s %d: a malha não montou."), *K.Id, Variant);
+				continue;
+			}
+			UMaterialInstanceDynamic* Material = Base && !Custom ? UMaterialInstanceDynamic::Create(Base, this) : nullptr;
+			if (Material)
+			{
+				Material->SetTextureParameterValue(TEXT("VAT"), Animated.Vat);
+				Material->SetScalarParameterValue(TEXT("Quadros"), static_cast<float>(Animated.Frames));
+			}
+			UInstancedStaticMeshComponent* Instances = NewObject<UInstancedStaticMeshComponent>(this, FName(*FString::Printf(TEXT("Veiculos_%s_%d"), *K.Id, Variant)));
+			Instances->SetupAttachment(RootComponent);
+			Instances->SetStaticMesh(Animated.Mesh);
+			Instances->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Instances->SetNumCustomDataFloats(AgentFloats);
+			Instances->SetMobility(EComponentMobility::Movable);
+			Instances->SetCastShadow(true);
+			if (Material)
+			{
+				Instances->SetMaterial(0, Material);
+			}
+			QuadraAssets::ApplyMaterials(Slot, Instances);
+			Instances->RegisterComponent();
+			Meshes.Add(Animated.Mesh);
+			Vats.Add(Animated.Vat);
+			Materials.Add(Material);
+			Components.Add(Instances);
+			MeshKind.Add(Kind);
+			MeshWheelTurnM.Add(UE_TWO_PI * QuadraAgentMeshes::WheelRadiusM(K.Spec));
+		}
 	}
-	Vehicles->RegisterComponent();
+	Transforms.SetNum(Components.Num());
+	CustomData.SetNum(Components.Num());
+	UE_LOG(LogTraffic, Display, TEXT("Veículos: %d malhas animadas geradas em %.1f ms."), Meshes.Num(), (FPlatformTime::Seconds() - Start) * 1000.0);
+}
+
+void AQuadraTrafficRenderer::AssignSlot(const UQuadraCitySubsystem& City, int32 Slot)
+{
+	const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+	// Tipo pelo peso, aparência e cores pelo sorteio da vaga: a vaga fica com o mesmo carro a partida toda.
+	double Total = 0.0;
+	for (const FQuadraVehicleKind& K : Visual.VehicleKinds)
+	{
+		Total += K.Weight;
+	}
+	double Pick = (SlotHash(Slot, 0x6A09E667u) & 0xFFFFFF) / double(0x1000000) * Total;
+	int32 Kind = 0;
+	for (; Kind < Visual.VehicleKinds.Num() - 1; ++Kind)
+	{
+		Pick -= Visual.VehicleKinds[Kind].Weight;
+		if (Pick < 0.0)
+		{
+			break;
+		}
+	}
+	TArray<int32> Candidates;
+	for (int32 Mesh = 0; Mesh < MeshKind.Num(); ++Mesh)
+	{
+		if (MeshKind[Mesh] == Kind)
+		{
+			Candidates.Add(Mesh);
+		}
+	}
+	const int32 Mesh = Candidates.Num() ? Candidates[SlotHash(Slot, 0xBB67AE85u) % Candidates.Num()] : 0;
+	const FQuadraVehicleKind& K = Visual.VehicleKinds[MeshKind.IsValidIndex(Mesh) ? MeshKind[Mesh] : 0];
+	const TArray<FLinearColor>& Palette = K.Colors.Num() ? K.Colors : Visual.VehicleColors;
+	SlotMesh[Slot] = Mesh;
+	SlotColor[Slot] = Palette.Num() ? Palette[SlotHash(Slot, 0x3C6EF372u) % Palette.Num()] : FLinearColor::White;
+	SlotColor2[Slot] = K.Colors2.Num() ? K.Colors2[SlotHash(Slot, 0xA54FF53Au) % K.Colors2.Num()] : FLinearColor::Gray;
+	SlotPhase[Slot] = (SlotHash(Slot, 0x510E527Fu) & 0xFFFF) / 65536.0;
+	SlotIndex[Slot] = Components[Mesh]->AddInstance(FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector), false);
+	SlotLastXY[Slot] = FVector2D(TNumericLimits<double>::Max());
+	Transforms[Mesh].SetNum(Components[Mesh]->GetInstanceCount());
+	CustomData[Mesh].SetNumZeroed(Components[Mesh]->GetInstanceCount() * AgentFloats);
+}
+
+TArray<int32> AQuadraTrafficRenderer::CountByKind() const
+{
+	TArray<int32> Counts;
+	for (const int32 Mesh : SlotMesh)
+	{
+		if (MeshKind.IsValidIndex(Mesh))
+		{
+			const int32 Kind = MeshKind[Mesh];
+			if (Counts.Num() <= Kind)
+			{
+				Counts.SetNumZeroed(Kind + 1);
+			}
+			++Counts[Kind];
+		}
+	}
+	return Counts;
 }
 
 void AQuadraTrafficRenderer::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	const UQuadraCitySubsystem* City = GetWorld()->GetSubsystem<UQuadraCitySubsystem>();
-	if (!City || !City->IsReady() || !Vehicles)
+	if (!City || !City->IsReady())
 	{
 		return;
+	}
+	if (Components.Num() == 0)
+	{
+		BuildMeshes(*City);
+		if (Components.Num() == 0)
+		{
+			return;
+		}
 	}
 	const double Start = FPlatformTime::Seconds();
 	const FCitySimulation& Sim = City->GetSim();
@@ -56,43 +185,57 @@ void AQuadraTrafficRenderer::Tick(float DeltaSeconds)
 	const FQuadraVisualConfig& Visual = City->GetPresentation().Visual;
 	const int32 Slots = Traffic.GetSlotCount();
 
-	// Vaga nova ganha instância e cor uma vez só; a cor fica presa à vaga.
-	const int32 Existing = Vehicles->GetInstanceCount();
-	if (Slots > Existing)
+	// Vaga nova ganha tipo, malha, instância e cor uma vez só.
+	for (int32 Slot = SlotMesh.Num(); Slot < Slots; ++Slot)
 	{
-		TArray<FTransform> Added;
-		Added.Init(FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector), Slots - Existing);
-		Vehicles->AddInstances(Added, false, false, false);
-		for (int32 Slot = Existing; Slot < Slots; ++Slot)
-		{
-			const FLinearColor Color = Visual.VehicleColors.Num() > 0
-				? Visual.VehicleColors[HashCombine(::GetTypeHash(Slot), 0x2545F491u) % Visual.VehicleColors.Num()]
-				: FLinearColor::White;
-			Vehicles->SetCustomDataValue(Slot, 0, Color.R, false);
-			Vehicles->SetCustomDataValue(Slot, 1, Color.G, false);
-			Vehicles->SetCustomDataValue(Slot, 2, Color.B, Slot == Slots - 1);
-		}
+		SlotMesh.Add(0);
+		SlotIndex.Add(0);
+		SlotColor.Add(FLinearColor::White);
+		SlotColor2.Add(FLinearColor::White);
+		SlotPhase.Add(0.0);
+		SlotLastXY.Add(FVector2D::ZeroVector);
+		AssignSlot(*City, Slot);
 	}
 
 	const double Alpha = Sim.GetClock().GetAlpha();
-	const double Length = Sim.GetData().Traffic.VehicleLengthM;
-	const FVector Scale = FVector(Length, Visual.VehicleWidthM, Visual.VehicleHeightM) * QuadraUnitsPerMeter / QuadraBasicShapeSizeUU;
-	const double Lift = Visual.RoadHeightM + Visual.VehicleHeightM * 0.5;
+	// Cidade parada e nada novo: não reenvia as instâncias (o path tracer da foto Ultra zera a soma a cada envio).
+	const bool bNewSlots = SlotMesh.Num() != DrawnSlots;
+	if (!bNewSlots && Sim.GetClock().GetStepIndex() == DrawnStep && Alpha == DrawnAlpha)
+	{
+		return;
+	}
+	DrawnSlots = SlotMesh.Num();
+	DrawnStep = Sim.GetClock().GetStepIndex();
+	DrawnAlpha = Alpha;
+	const double Lift = Visual.RoadHeightM;
 	const FRoadGraph& Roads = Sim.GetRoads();
 	const bool bRelief = !Sim.GetTerrain().IsFlat();
-	Transforms.SetNum(Vehicles->GetInstanceCount());
 	VisibleVehicles = 0;
-	for (int32 Slot = 0; Slot < Transforms.Num(); ++Slot)
+	for (int32 Slot = 0; Slot < SlotMesh.Num(); ++Slot)
 	{
+		const int32 Mesh = SlotMesh[Slot];
+		const int32 Index = SlotIndex[Slot];
+		if (!Transforms.IsValidIndex(Mesh) || !Transforms[Mesh].IsValidIndex(Index))
+		{
+			continue;
+		}
+		float* Data = CustomData[Mesh].GetData() + Index * AgentFloats;
 		if (!Traffic.IsAlive(Slot))
 		{
-			Transforms[Slot] = FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
+			Transforms[Mesh][Index] = FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
+			SlotLastXY[Slot] = FVector2D(TNumericLimits<double>::Max());
 			continue;
 		}
 		const FTrafficSystem::FVehicleView View = Traffic.GetView(Slot);
 		const FVector2D XY = FMath::Lerp(View.PrevXY, View.XY, Alpha);
 		const float Yaw = View.PrevYawDeg + FMath::FindDeltaAngleDegrees(View.PrevYawDeg, View.YawDeg) * static_cast<float>(Alpha);
-		// No relevo, a altura do tabuleiro onde o carro é desenhado (o perfil do trecho já está guardado).
+		// A roda gira o quanto o carro andou na tela desde o quadro anterior (parado no congestionamento, para).
+		const double Moved = SlotLastXY[Slot].X == TNumericLimits<double>::Max() ? 0.0 : FVector2D::Distance(XY, SlotLastXY[Slot]);
+		if (Moved < 20.0)
+		{
+			SlotPhase[Slot] = FMath::Fmod(SlotPhase[Slot] + Moved / MeshWheelTurnM[Mesh], 1.0);
+		}
+		SlotLastXY[Slot] = XY;
 		double DeckM = 0.0;
 		if (bRelief)
 		{
@@ -100,12 +243,21 @@ void AQuadraTrafficRenderer::Tick(float DeltaSeconds)
 			const FRoadProfile* Profile = Roads.IsAlive(Edge.Edge) ? City->GetRoadProfile(Edge.Edge) : nullptr;
 			DeckM = Profile ? Profile->DeckAt(Traffic.GetDrawnAlongA(Roads, Sim.GetData(), Slot)) : City->GroundM(XY);
 		}
-		Transforms[Slot] = FTransform(FRotator(0.0, Yaw, 0.0), FVector(XY.X, XY.Y, DeckM + Lift) * QuadraUnitsPerMeter, Scale);
+		Transforms[Mesh][Index] = FTransform(FRotator(0.0, Yaw, 0.0), FVector(XY.X, XY.Y, DeckM + Lift) * QuadraUnitsPerMeter);
+		const FLinearColor& C1 = SlotColor[Slot];
+		const FLinearColor& C2 = SlotColor2[Slot];
+		Data[0] = C1.R; Data[1] = C1.G; Data[2] = C1.B;
+		Data[3] = static_cast<float>(SlotPhase[Slot]);
+		Data[4] = C2.R; Data[5] = C2.G; Data[6] = C2.B;
 		++VisibleVehicles;
 	}
-	if (Transforms.Num() > 0)
+	for (int32 Mesh = 0; Mesh < Components.Num(); ++Mesh)
 	{
-		Vehicles->BatchUpdateInstancesTransforms(0, Transforms, false, true, true);
+		if (Transforms[Mesh].Num() > 0)
+		{
+			Components[Mesh]->BatchUpdateInstancesTransforms(0, Transforms[Mesh], false, false, true);
+			Components[Mesh]->SetCustomData(0, Transforms[Mesh].Num() - 1, CustomData[Mesh], true);
+		}
 	}
 	LastUpdateMs = (FPlatformTime::Seconds() - Start) * 1000.0;
 }

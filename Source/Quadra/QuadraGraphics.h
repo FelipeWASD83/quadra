@@ -18,6 +18,8 @@ enum class EQuadraGraphicsOption : uint8
 	Scale,
 	FrameGen,
 	Reflex,
+	/** Ultra (M11): reflexos com ray tracing de hardware. */
+	UltraReflections,
 	VSync,
 	FrameLimit,
 	Count
@@ -79,6 +81,7 @@ private:
 
 	bool bDLSSSupported = false;
 	bool bReflexSupported = false;
+	bool bRayTracingSupported = false;
 	bool FrameGenSupported[static_cast<int32>(EQuadraFrameGen::Count)] = {};
 	FText DLSSReason;
 	FText FrameGenReason;

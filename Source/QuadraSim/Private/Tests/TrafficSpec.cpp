@@ -382,6 +382,32 @@ void FQuadraTrafficSpec::Define()
 		ExpectClean(TEXT("com a população andando"));
 	});
 
+	It(TEXT("de madrugada saem menos viagens que no rush"), [this]()
+	{
+		auto Trips = [this](double PerHour)
+		{
+			City.Sim.Reset();
+			City.Data = QuadraTest::LoadFixture(*this);
+			City.Data.Economy.BuildingsPerDayAtFullDemand = 0.0;
+			for (double& Hour : City.Data.Traffic.HourlyTrips)
+			{
+				Hour = PerHour;
+			}
+			City.Start();
+			City.Road(FVector2D(-160, 0), FVector2D(160, 0));
+			QuadraTest::PlaceUtilities(*City.Sim, FVector2D(0, 6), FVector2D(0, -6));
+			City.Run(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(-170, 0.1), FVector2D(170, 50)), 0));
+			City.Run(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(-170, -50), FVector2D(170, -0.1)), 1));
+			City.Run(MakeUnique<FCmdGrowBuildings>(100, INDEX_NONE));
+			City.Run(MakeUnique<FCmdAddResidents>(100000));
+			City.Steps(4000);
+			return City.Traffic().GetStats().Spawned;
+		};
+		const int64 Night = Trips(0.1);
+		const int64 Rush = Trips(2.0);
+		TestTrue(FString::Printf(TEXT("madrugada %lld viagens, rush %lld"), Night, Rush), Rush >= 10 && Night * 4 < Rush);
+	});
+
 	It(TEXT("trânsito ruim tira receita dos empregos e do comércio"), [this]()
 	{
 		City.Data.Economy.BuildingsPerDayAtFullDemand = 0.0;
@@ -410,6 +436,9 @@ void FQuadraTrafficSpec::Define()
 		TArray<FString> Errors;
 		TestFalse(TEXT("comprimento negativo recusa"), FCityData::ParseTraffic(TEXT("{\"veiculo\":{\"comprimento_m\":-1,\"distancia_minima_m\":2,\"aceleracao_ms2\":2}}"), Out, Errors));
 		TestTrue(TEXT("aponta o campo"), QuadraTest::AnyErrorContains(Errors, TEXT("comprimento_m")));
+		Errors.Reset();
+		TestFalse(TEXT("por_hora com 23 horas recusa"), FCityData::ParseTraffic(TEXT("{\"por_hora\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}"), Out, Errors));
+		TestTrue(TEXT("aponta o por_hora"), QuadraTest::AnyErrorContains(Errors, TEXT("por_hora")));
 	});
 }
 

@@ -30,14 +30,17 @@
 		"sol_lux": 8,
 		"sol_inclinacao_graus": -52,
 		"sol_direcao_graus": 35,
-		"ceu_intensidade": 1
+		"ceu_intensidade": 1,
+		"nascer_hora": 6,
+		"por_do_sol_hora": 18,
+		"lua_lux": 0.5,
+		"lua_cor": "#9DB4FF",
+		"nuvens": true,
+		"nevoa_densidade": 0.002,
+		"noite_exposicao": -3
 	},
 	"estradas": {
-		"tipos": {
-			"rua": "#4B5058",
-			"avenida": "#3F434A",
-			"rodovia": "#55595F"
-		},
+		"tipos": { "rua": "#4B5058", "avenida": "#3F434A", "rodovia": "#55595F" },
 		"linha": "#E6DFC8",
 		"largura_linha_m": 0.25,
 		"previa_ok": "#5FA8E8",
@@ -49,7 +52,10 @@
 		"aterro": "#8A8378",
 		"ponte_espessura_m": 1.2,
 		"pilar_cada_m": 24,
-		"pilar_largura_m": 2
+		"pilar_largura_m": 2,
+		"poste_cada_m": 36,
+		"poste_altura_m": 7,
+		"cor_poste": "#55585E"
 	},
 	"zonas": {
 		"tipos": {
@@ -92,8 +98,52 @@
 			"verde": "#4E7A4A",
 			"areia": "#C9B48A"
 		},
-		"largura_m": 1.9,
-		"altura_m": 1.5
+		"quadros_vat": 16,
+		"tipos": [
+			{
+				"id": "carro",
+				"forma": "carro",
+				"peso": 0.74,
+				"comprimento_m": 4.3,
+				"largura_m": 1.8,
+				"altura_m": 1.45,
+				"variacoes": 6,
+				"cores2": ["#2B2D31"]
+			},
+			{
+				"id": "moto",
+				"forma": "moto",
+				"peso": 0.1,
+				"comprimento_m": 2.1,
+				"largura_m": 0.7,
+				"altura_m": 1.5,
+				"variacoes": 2,
+				"cores": ["#B4372F", "#24262A", "#2F5E9E", "#E9E7E1"],
+				"cores2": ["#2B2D31", "#3D4A5C", "#5A3B2A"]
+			},
+			{
+				"id": "caminhao",
+				"forma": "caminhao",
+				"peso": 0.1,
+				"comprimento_m": 6.6,
+				"largura_m": 2.3,
+				"altura_m": 3.1,
+				"variacoes": 3,
+				"cores": ["#E9E7E1", "#2F5E9E", "#B4372F", "#4E7A4A"],
+				"cores2": ["#D8D6D0", "#B8BCC2", "#C9A13A", "#9A3B2E"]
+			},
+			{
+				"id": "onibus",
+				"forma": "onibus",
+				"peso": 0.06,
+				"comprimento_m": 8.6,
+				"largura_m": 2.5,
+				"altura_m": 3.0,
+				"variacoes": 1,
+				"cores": ["#E0A53A", "#2F7F6D", "#3D6FB5", "#E9E7E1"],
+				"cores2": ["#D8D6D0"]
+			}
+		]
 	},
 	"mapas": {
 		"forca": 0.8,
@@ -132,5 +182,159 @@
 		"tamanho_fonte": 15,
 		"tamanho_pequeno": 13,
 		"tamanho_rotulo": 11
+	},
+	"formas": {
+		"estilos": {
+			"casa": "casa",
+			"sobrado": "casa",
+			"predinho": "predio",
+			"casa_dois_andares": "casa",
+			"predio_baixo": "predio",
+			"predio": "predio",
+			"estreito": "predio",
+			"torre_pequena": "torre",
+			"torre": "torre",
+			"loja": "loja",
+			"mercado": "mercado",
+			"loja_dupla": "loja",
+			"supermercado": "mercado",
+			"galeria": "escritorio",
+			"centro_comercial": "shopping",
+			"oficina": "galpao",
+			"galpao": "galpao",
+			"fabrica_pequena": "fabrica",
+			"fabrica": "fabrica",
+			"industria": "fabrica",
+			"complexo_industrial": "fabrica",
+			"fazenda": "fazenda",
+			"madeireira": "madeireira",
+			"mina": "mina",
+			"poco_petroleo": "poco"
+		},
+		"estilo_publico": "publico",
+		"paredes": {
+			"residencial": ["#E8D9B5", "#EADFC8", "#D9B99B", "#C98F6B", "#E3C9A6", "#F0E6D2", "#B9C4A8", "#D6A88B"],
+			"comercial": ["#9EC2E6", "#C9D6E3", "#E6E9ED", "#A9B8C8", "#D4DDE6", "#B7CBD9", "#EDEFF2"],
+			"industrial": ["#8F8A84", "#A39D94", "#7E7A75", "#B0A898", "#9A8F80", "#8B5A47"]
+		},
+		"telhados": ["#8C3B2A", "#9E4B32", "#6E4A3A", "#4E535B", "#7A6555", "#5C3A30"],
+		"toldos": ["#C8443A", "#2F7F6D", "#E0A53A", "#3D6FB5", "#7A4FA0", "#D96A2B"],
+		"plantacao": ["#7FA04A", "#9DB35A", "#C9B05A", "#6E8F3E", "#A88F4E"],
+		"acabamento": "#E8E4DA",
+		"escuro": "#2E3034",
+		"vidro": "#3E5A73",
+		"piso": "#5C5F63",
+		"madeira": "#7B5A3C",
+		"metal": "#9AA1A8"
+	},
+	"arvores": {
+		"pedaco_m": 1024,
+		"espaco_m": 7.5,
+		"variacoes": 3,
+		"floresta_limiar": 0.25,
+		"campo": 0.015,
+		"folga_estrada_m": 3,
+		"inclinacao_max_graus": 35,
+		"lod1_tela": 0.45,
+		"lod2_tela": 0.12,
+		"sombra": true,
+		"distancia_max_m": 4000,
+		"cor_casca": "#5A4535",
+		"especies": [
+			{
+				"id": "ipe",
+				"forma": "galhos",
+				"altura_m": 11,
+				"tronco_raio_m": 0.28,
+				"niveis": 4,
+				"filhos": 3,
+				"angulo_graus": 38,
+				"encurta": 0.72,
+				"folha_m": 1.8,
+				"folhas_por_ponta": 2,
+				"sobe": 0.35,
+				"folhas": ["#4E7A34", "#5E8C3A", "#6B8F2F", "#C9A13A"],
+				"peso": 1.0,
+				"terreno_min": 0.0,
+				"terreno_max": 0.75
+			},
+			{
+				"id": "mangueira",
+				"forma": "galhos",
+				"altura_m": 9,
+				"tronco_raio_m": 0.32,
+				"niveis": 4,
+				"filhos": 3,
+				"angulo_graus": 52,
+				"encurta": 0.7,
+				"folha_m": 2.0,
+				"folhas_por_ponta": 2,
+				"sobe": 0.12,
+				"folhas": ["#2F5E2A", "#3B6B2E", "#476F34"],
+				"peso": 1.2,
+				"terreno_min": 0.0,
+				"terreno_max": 0.6
+			},
+			{
+				"id": "pinheiro",
+				"forma": "conifera",
+				"altura_m": 16,
+				"tronco_raio_m": 0.3,
+				"niveis": 4,
+				"filhos": 3,
+				"angulo_graus": 30,
+				"encurta": 0.7,
+				"folha_m": 1.6,
+				"folhas_por_ponta": 1,
+				"sobe": 0.0,
+				"folhas": ["#2A4A2E", "#30553A", "#263F2A"],
+				"peso": 1.0,
+				"terreno_min": 0.4,
+				"terreno_max": 1.0
+			},
+			{
+				"id": "palmeira",
+				"forma": "palmeira",
+				"altura_m": 10,
+				"tronco_raio_m": 0.2,
+				"niveis": 1,
+				"filhos": 3,
+				"angulo_graus": 45,
+				"encurta": 0.7,
+				"folha_m": 4.2,
+				"folhas_por_ponta": 1,
+				"sobe": 0.0,
+				"folhas": ["#5C8A3A", "#6E9440", "#4F7A33"],
+				"peso": 0.35,
+				"terreno_min": 0.0,
+				"terreno_max": 0.3
+			}
+		]
+	},
+	"pedestres": {
+		"quantidade": 2500,
+		"raio_m": 600,
+		"velocidade_min_ms": 1.0,
+		"velocidade_max_ms": 1.6,
+		"calcada_m": 1.0,
+		"passada_m": 1.5,
+		"variacoes": 8,
+		"quadros_vat": 16,
+		"camisas": ["#C8443A", "#2F5E9E", "#E9E7E1", "#2B2D31", "#E0A53A", "#4E7A4A", "#7A4FA0", "#D96A2B", "#8EA6B8"],
+		"calcas": ["#2B3A55", "#24262A", "#5C4A3A", "#6B6F75", "#3C4A3A", "#C9B48A"],
+		"peles": ["#F1C9A5", "#D9A27A", "#B5774E", "#8A5634", "#5E3A22"]
+	},
+	"clima": {
+		"caixa_m": 24,
+		"chuva": { "gotas": 450, "velocidade_ms": 9, "comprimento_m": 0.7, "largura_m": 0.02, "opacidade": 0.35, "inclinacao": 0.15, "cor": "#C9D4E0" },
+		"neve": { "flocos": 500, "velocidade_ms": 1.2, "tamanho_m": 0.07, "opacidade": 0.9, "balanco_m": 0.4, "cor": "#F4F7FA" },
+		"molha_s": 25,
+		"seca_s": 150,
+		"neve_cobre_s": 60,
+		"neve_derrete_s": 300,
+		"neblina_densidade": 0.1,
+		"nuvens_tiram_sol": 0.65,
+		"raio_lux": 10,
+		"raio_cor": "#DCE4FF"
 	}
 }

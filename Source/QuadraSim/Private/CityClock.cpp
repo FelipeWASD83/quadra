@@ -8,6 +8,8 @@ void FCityClock::Configure(const FGeneralConfig& Config)
 	StartDate = Config.StartDate;
 	Speeds = Config.Speeds;
 	InitialSpeedIndex = Config.InitialSpeedIndex;
+	LightCycleSteps = Config.LightCycleSteps;
+	StartHour = Config.StartHour;
 
 	SpeedIndex = FMath::Clamp(SpeedIndex, 0, FMath::Max(0, Speeds.Num() - 1));
 	StepInDay = FMath::Clamp(StepInDay, 0, StepsPerDay - 1);

@@ -594,6 +594,41 @@ void UQuadraCitySubsystem::CrossCheck(const FCityData& Data, const FQuadraPresen
 			OutErrors.Add(FString::Printf(TEXT("visual.json: servicos.tipos.%s: esse prédio não existe no utilidades.json nem no servicos.json"), *Pair.Key));
 		}
 	}
+	for (const FBuildingType& Type : Data.Buildings.Types)
+	{
+		if (!InPresentation.Visual.BuildingStyles.Contains(Type.Id))
+		{
+			OutErrors.Add(FString::Printf(TEXT("visual.json: formas.estilos: falta o estilo do prédio \"%s\" do predios.json"), *Type.Id));
+		}
+	}
+	for (const FBuildingType& Type : Data.Buildings.Types)
+	{
+		if (!InPresentation.Assets.Buildings.Contains(Type.Id))
+		{
+			OutErrors.Add(FString::Printf(TEXT("assets.json: predios: falta a vaga do prédio \"%s\" do predios.json"), *Type.Id));
+		}
+	}
+	for (const TPair<FString, FQuadraAssetSlot>& Pair : InPresentation.Assets.Buildings)
+	{
+		if (!Data.Buildings.Types.ContainsByPredicate([&Pair](const FBuildingType& Type) { return Type.Id == Pair.Key; }))
+		{
+			OutErrors.Add(FString::Printf(TEXT("assets.json: predios.%s: esse prédio não existe no predios.json"), *Pair.Key));
+		}
+	}
+	for (const TPair<FString, FString>& Pair : InPresentation.Visual.BuildingStyles)
+	{
+		if (!Data.Buildings.Types.ContainsByPredicate([&Pair](const FBuildingType& Type) { return Type.Id == Pair.Key; }))
+		{
+			OutErrors.Add(FString::Printf(TEXT("visual.json: formas.estilos.%s: esse prédio não existe no predios.json"), *Pair.Key));
+		}
+	}
+	for (const TPair<FString, TArray<FLinearColor>>& Pair : InPresentation.Visual.WallPalettes)
+	{
+		if (Data.Zones.FindType(Pair.Key) == INDEX_NONE)
+		{
+			OutErrors.Add(FString::Printf(TEXT("visual.json: formas.paredes.%s: essa zona não existe no zonas.json"), *Pair.Key));
+		}
+	}
 }
 
 FString UQuadraCitySubsystem::DataDirectory()

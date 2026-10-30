@@ -26,6 +26,7 @@ namespace QuadraSave
 		constexpr uint32 TagPlots = Tag('P', 'L', 'O', 'T');
 		constexpr uint32 TagTrade = Tag('T', 'R', 'A', 'D');
 		constexpr uint32 TagPolitics = Tag('P', 'O', 'L', 'I');
+		constexpr uint32 TagWeather = Tag('C', 'L', 'I', 'M');
 		/** Relevo: 2 (M8) com as regiões dos terrenos. Prédios: 2 (M8) com os dias sem recurso. */
 		constexpr int32 TerrainVersion = 2;
 		constexpr int32 BuildingsVersion = 2;
@@ -93,6 +94,7 @@ namespace QuadraSave
 			Section(Ar, TagPlots, 1, [&Sim](FArchive& W) { const_cast<FLandPlots&>(Sim.GetPlots()).SerializeSave(W); });
 			Section(Ar, TagTrade, 1, [&Sim](FArchive& W) { const_cast<FTrade&>(Sim.GetTrade()).SerializeSave(W); });
 			Section(Ar, TagPolitics, 1, [&Sim](FArchive& W) { const_cast<FPolitics&>(Sim.GetPolitics()).SerializeSave(W); });
+			Section(Ar, TagWeather, 1, [&Sim](FArchive& W) { const_cast<FWeather&>(Sim.GetWeather()).SerializeSave(W); });
 		}
 
 		void WriteShortString(FArchive& Ar, const FString& Text)
@@ -259,6 +261,12 @@ namespace QuadraSave
 				if (!Expect(1, TEXT("política"))) { return false; }
 				City.Politics.SerializeSave(Ar);
 				City.bPolitics = !Ar.IsError();
+			}
+			else if (SectionTag == TagWeather)
+			{
+				if (!Expect(1, TEXT("tempo"))) { return false; }
+				City.Weather.SerializeSave(Ar);
+				City.bWeather = !Ar.IsError();
 			}
 			else
 			{

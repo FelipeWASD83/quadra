@@ -25,6 +25,8 @@ public class Quadra : ModuleRules
 
 		PrivateDependencyModuleNames.AddRange(new string[] {
 			"EngineSettings",
+			"MeshDescription",
+			"StaticMeshDescription",
 			"RHI",
 			"RenderCore"
 		});

@@ -1,4 +1,5 @@
 #include "QuadraCameraPawn.h"
+#include "QuadraPhotoMode.h"
 #include "QuadraCitySubsystem.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/World.h"
@@ -36,6 +37,11 @@ void AQuadraCameraPawn::ApplyConfig(const FQuadraCameraConfig& InConfig, double 
 void AQuadraCameraPawn::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	// Foto Ultra: a câmera não pode nem tremer (o zoom suave nunca para de vez e zeraria a soma do path tracer).
+	if (AQuadraPhotoMode::IsCapturing())
+	{
+		return;
+	}
 	// Zoom suave em escala logarítmica: cada degrau leva o mesmo tempo perto ou longe.
 	const double Blend = 1.0 - FMath::Exp(-Config.ZoomSmoothing * DeltaTime);
 	DistanceM = FMath::Exp(FMath::Lerp(FMath::Loge(DistanceM), FMath::Loge(TargetDistanceM), Blend));

@@ -171,6 +171,34 @@ bool FDataReader::Color(const TSharedPtr<FJsonObject>& Parent, const FString& Pa
 	return true;
 }
 
+bool FDataReader::ColorList(const TSharedPtr<FJsonObject>& Parent, const FString& Path, const TCHAR* Name, int32 MinCount, TArray<FLinearColor>& Out)
+{
+	Out.Reset();
+	TArray<FString> Items;
+	if (!StringList(Parent, Path, Name, MinCount, Items))
+	{
+		return false;
+	}
+	bool bAll = true;
+	for (int32 i = 0; i < Items.Num(); ++i)
+	{
+		const FString& Read = Items[i];
+		bool bValid = Read.StartsWith(TEXT("#")) && (Read.Len() == 7 || Read.Len() == 9);
+		for (int32 c = 1; bValid && c < Read.Len(); ++c)
+		{
+			bValid = FChar::IsHexDigit(Read[c]);
+		}
+		if (!bValid)
+		{
+			Error(Index(Join(Path, Name), i), FString::Printf(TEXT("esperado cor #RRGGBB ou #RRGGBBAA, veio \"%s\""), *Read));
+			bAll = false;
+			continue;
+		}
+		Out.Add(FLinearColor(FColor::FromHex(Read)));
+	}
+	return bAll;
+}
+
 bool FDataReader::StringList(const TSharedPtr<FJsonObject>& Parent, const FString& Path, const TCHAR* Name, int32 MinCount, TArray<FString>& Out)
 {
 	Out.Reset();

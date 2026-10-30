@@ -881,6 +881,9 @@ ou o gerador, nunca o código do jogo.
 **Lista viva.** `docs/ASSETS.md`: o que é gerado, por qual script, e o que
 ficou abaixo da qualidade possível, por prioridade.
 
+O que foi feito de fato no M11, e onde mudou em relação a este plano, está
+na seção 21.
+
 ---
 
 ## 18. Terrenos, recursos e comércio (M8)
@@ -1035,3 +1038,122 @@ igual de cada casa, também até a capacidade.
 Os dados de teste deixam a migração livre (capacidade enorme, atração sempre
 cheia, ninguém sai): com isso a casa enche exatamente como antes e os testes
 antigos não mudam.
+
+---
+
+## 21. Visual e áudio (M11)
+
+Tudo gerado por código; nada baixado. Onde o feito mudou em relação ao plano
+da seção 17, o porquê vem junto.
+
+**Malha montada em tempo de jogo, não no editor.** O plano era Geometry
+Script no Python do editor. Ficou C++ em tempo de jogo: `FQuadraMeshBuilder`
+monta faces planas numa `FMeshDescription` e chama
+`UStaticMesh::BuildFromMeshDescriptions` pelo caminho rápido (`bFastBuild`),
+com material por face, cor de vértice, dois canais de UV e LODs. Motivo: a
+semente e os parâmetros estão no `visual.json`, que muda sem `preparar.ps1`;
+os testes conferem o hash da malha sem editor; e são poucas malhas (12
+árvores, 13 veículos, 8 pedestres, 2 prismas), prontas em ~60 ms. Armadilha
+achada: no caminho rápido o tamanho de tela do LOD 0 fica zerado e a malha
+some de perto; o construtor grava 1.
+
+**Prédios: gramática de formas em peças instanciadas.** `FBuildingGrammar`
+(simulação, sem engine) divide o terreno do prédio por estilo (15: casa,
+prédio, torre, loja, mercado, escritório, shopping, galpão, fábrica, fazenda,
+madeireira, mina, poço, público e caixa) e devolve peças: corpo com janelas,
+sólido, prisma de duas águas, prisma de serra e cilindro, cada uma com papel
+de cor (parede, telhado, acabamento, toldo, vidro...). O desenho junta as
+peças por forma num componente de instâncias por pedaço do mapa, em vez de
+assar uma malha por prédio: são ~45 mil instâncias na cidade de teste e o
+pedaço refaz em menos de 1 ms. Semente pelo lugar (no centímetro) e pelo
+tipo: não muda ao salvar e carregar. Estilo de cada tipo e paletas no
+`visual.json` (`formas`). Nanite não entrou: as peças são cubos e prismas de
+12 triângulos; a medição não pediu.
+
+**Janelas.** Desenhadas no `M_Predio` pela posição no mundo (grade de 3 m por
+3,2 m, só nas paredes), com o tipo por instância (nenhuma, comum, pele de
+vidro) e a luz por instância (sem energia ou abandonado fica escuro). Atrás
+do vidro, interior mapping: o raio da câmera entra na célula da janela e bate
+no fundo, no chão, no teto ou numa parede da sala; a sala acesa vira o brilho
+da noite.
+
+**Dia e noite.** A hora não é o dia da simulação (3 s); segue
+`passos_por_ciclo_de_luz` (9.600 passos, uns 8 minutos em 1x). O sol anda
+pelo céu, a lua aparece do outro lado, a exposição desce de noite (sem isso a
+exposição automática clareava a noite até virar dia nublado) e a coleção
+`MPC_Quadra` leva `Noite` para os materiais. Postes por trecho de rua
+(instâncias) com uma mancha de luz somada no asfalto em vez de luz de
+verdade: centenas de luzes custariam caro. O trânsito segue a curva
+`por_hora` do `trafego.json`. A lua não faz sombra: a segunda sombra
+direcional custava uns 10 fps à noite.
+
+**Árvores.** `FTreeGenerator` (simulação): L-system de galhos para copa
+redonda, andares que encurtam para a conífera, tronco curvo e leque para a
+palmeira. Space colonization (o plano) ficou de fora: para quatro espécies
+vistas de cima o L-system dá a forma e é bem mais simples. Três LODs: a árvore
+inteira, galhos grossos com cartões maiores, e de longe dois cartões em pé
+cruzados e um deitado com a copa inteira desenhada (o impostor; captura em
+octaedro pedia render no editor). Folhas e copas num atlas desenhado em
+Python puro (`gerar_texturas.py`). Plantio pela camada de madeira do terreno,
+mais árvores soltas no campo, longe de estrada, zona e água, em HISM por
+pedaço de 1 km. Armadilhas: o HISM esconde a gravação de cor em lote do ISM
+(fica uma por uma), e some enquanto remonta a árvore interna dele; por isso o
+pedaço refeito ganha componentes novos e os velhos só saem quando os novos
+estão prontos (buffer duplo, sem piscar).
+
+**Veículos e pedestres: VAT gerada.** A malha é montada em 16 poses (a roda
+girada, o passo da caminhada); a diferença de cada canto em cada pose vira uma
+textura de meia precisão (canto na coluna, quadro na linha) e o `M_Animado`
+move os cantos pelo WPO lendo a coluna do segundo UV. A fase vem por
+instância (a roda gira o quanto o carro andou na tela). Cada agente é uma
+instância; nenhum esqueleto (o roteiro `gente` confere zero skeletal mesh no
+mundo). Pedestres são só desenho: andam nas calçadas das ruas com prédio
+perto da câmera, viram na esquina do mesmo lado do corpo, e a quantidade
+segue a população e a hora.
+
+**Clima.** `FWeather` (simulação, vai no save): seis tempos do `clima.json`
+com peso por mês, duração sorteada em passos (de 2 a 10 minutos em 1x; o dia
+da simulação é curto demais para isso) e mistura suave na troca. O trânsito
+anda mais devagar na neve e na chuva forte. Desenho: chuva e neve sem
+Niagara (montar sistema Niagara por script é limitado, como o plano avisava):
+uma malha com centenas de gotas numa caixa, repetida numa grade em volta da
+câmera, presa ao mundo, com a queda no material. Chão molhado e neve por
+`Chuva` e `Neve` na coleção, aplicados nos materiais de chão, terreno,
+estrada, prédio, sólido e folha (a estrada pega pouca neve; a parede molha
+pouco). Neblina pela névoa de altura (com o decaimento baixo, porque o
+planalto da cidade fica bem acima do chão do mapa), raio por uma luz
+direcional que pisca, nuvens tirando sol.
+
+**Som.** Seis camadas de ambiente em laço (`gerar_sons.py`) misturadas pelo
+`AQuadraAudio` a cada 50 ms: zoom da câmera, prédios em volta (casa e
+comércio fazem cidade, indústria faz fábrica, nada faz campo), noite e tempo;
+trovão um pouco depois do clarão. Música: `gerar_musica.py` compõe cada faixa
+pela semente (progressão por funções harmônicas, frases A A' B A'', melodia
+com nota do acorde no tempo forte e cadência na tônica) e toca num
+sintetizador próprio (pad, baixo, piano elétrico FM, Karplus-Strong, bateria
+leve, reverb Schroeder), com a cauda voltando para o começo para o laço não
+ter emenda. Python puro, então cada faixa guarda um hash e só é refeita
+quando a receita muda (8 faixas, uns 40 s da primeira vez). Playlists por
+momento no `musica.json`; troca por fade cruzado em dois `AudioComponent`;
+volumes do M6 (ambiente e música).
+
+**Ultra.** Ray tracing e path tracing compilados no projeto, mas o ray
+tracing nasce desligado (`r.RayTracing.Enable=0` com `EnableOnDemand`): sem o
+Ultra não custa nada (medido: mesmo fps). A opção liga reflexos do Lumen por
+hardware sem a GI do Lumen (a engine permite reflexo sozinho com hit
+lighting). Esses cvars vêm do `DefaultEngine.ini` com prioridade de projeto,
+acima da de configuração do jogo: o painel grava com prioridade de código. A
+foto (F9) pausa a cidade e o mundo da engine (qualquer mudança zera a soma do
+path tracer: instância reenviada, parâmetro de material, câmera que nunca
+para de suavizar), junta as amostras com o denoiser OpenImageDenoise (plugin
+da engine) e grava sem a interface.
+
+**Vagas.** `Data/assets.json` tem uma vaga por tipo de veículo, pedestre,
+espécie de árvore, tipo de prédio e faixa de música, todas vazias (o gerado).
+Com malha (`/Game/` ou `/Engine/`), o jogo usa a de lá; com som, a faixa de
+lá. Vaga sobrando ou faltando é erro de carga.
+
+**Desempenho.** A oclusão de ambiente passou a um nível só
+(`DefaultScalability.ini`): mesma imagem nas fotos comparadas e uns 3 ms a
+menos em 3440x1440. Números do fechamento no `ROADMAP.md`.
+

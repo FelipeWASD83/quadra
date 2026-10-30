@@ -1,4 +1,5 @@
 #include "QuadraGraphics.h"
+#include "QuadraPhotoMode.h"
 #include "QuadraText.h"
 #include "DataReader.h"
 #include "Dom/JsonObject.h"
@@ -70,6 +71,15 @@ namespace
 		if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(Name))
 		{
 			CVar->Set(Value, ECVF_SetByGameSetting);
+		}
+	}
+
+	/** Para cvar que o DefaultEngine.ini grava (prioridade de projeto, acima da de configuração do jogo). */
+	void SetProjectCVar(const TCHAR* Name, int32 Value)
+	{
+		if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(Name))
+		{
+			CVar->Set(Value, ECVF_SetByCode);
 		}
 	}
 
@@ -166,6 +176,7 @@ void FQuadraGraphics::QuerySupport()
 	}
 	Resolutions.Sort([](const FIntPoint& A, const FIntPoint& B) { return A.X != B.X ? A.X < B.X : A.Y < B.Y; });
 
+	bRayTracingSupported = AQuadraPhotoMode::IsSupported();
 	const FText NoPlugins = LOCTEXT("SemPlugins", "plugins da NVIDIA não instalados (veja o README)");
 	bDLSSSupported = false;
 	bReflexSupported = false;
@@ -329,6 +340,11 @@ void FQuadraGraphics::Apply()
 	SetCVar(TEXT("r.ScreenPercentage"), static_cast<float>(EffectivePercent()));
 	// Prioridade de configuração do jogo: o grupo de pós-processamento da qualidade não religa por cima.
 	SetCVar(TEXT("r.MotionBlurQuality"), Settings.bMotionBlur ? 4 : 0);
+	// Ultra: o ray tracing só liga aqui (ou na foto); desligado, os reflexos voltam a ser de tela.
+	const bool bUltra = Settings.bUltraReflections && bRayTracingSupported;
+	SetProjectCVar(TEXT("r.RayTracing.Enable"), bUltra ? 1 : 0);
+	SetProjectCVar(TEXT("r.Lumen.HardwareRayTracing"), bUltra ? 1 : 0);
+	SetProjectCVar(TEXT("r.ReflectionMethod"), bUltra ? 1 : 2);
 #if QUADRA_COM_NVIDIA
 	if (bDLSSSupported)
 	{
@@ -363,6 +379,7 @@ FText FQuadraGraphics::GetLabel(EQuadraGraphicsOption Option) const
 	case EQuadraGraphicsOption::Scale: return LOCTEXT("RotuloEscala", "Escala de renderização");
 	case EQuadraGraphicsOption::FrameGen: return LOCTEXT("RotuloGeracao", "Geração de quadros");
 	case EQuadraGraphicsOption::Reflex: return LOCTEXT("RotuloReflex", "NVIDIA Reflex");
+	case EQuadraGraphicsOption::UltraReflections: return LOCTEXT("RotuloReflexosUltra", "Reflexos com ray tracing (Ultra)");
 	case EQuadraGraphicsOption::VSync: return LOCTEXT("RotuloVSync", "VSync");
 	case EQuadraGraphicsOption::FrameLimit: return LOCTEXT("RotuloLimite", "Limite de fps");
 	default: return FText::GetEmpty();
@@ -425,6 +442,7 @@ FText FQuadraGraphics::GetValue(EQuadraGraphicsOption Option) const
 		case EQuadraReflex::On: return OnOff(true, false);
 		default: return LOCTEXT("ReflexTurbo", "Ligado + turbo");
 		}
+	case EQuadraGraphicsOption::UltraReflections: return OnOff(Settings.bUltraReflections, false);
 	case EQuadraGraphicsOption::VSync: return OnOff(Settings.bVSync, false);
 	case EQuadraGraphicsOption::FrameLimit:
 		return Settings.FrameLimit > 0 ? FText::AsNumber(Settings.FrameLimit) : LOCTEXT("SemLimite", "Sem limite");
@@ -450,6 +468,8 @@ FText FQuadraGraphics::GetBlockedReason(EQuadraGraphicsOption Option) const
 	case EQuadraGraphicsOption::Reflex:
 		// Com geração de quadros o Reflex não desliga (o Sanitize volta para ligado); aqui só a máquina bloqueia.
 		return bReflexSupported ? FText::GetEmpty() : ReflexReason;
+	case EQuadraGraphicsOption::UltraReflections:
+		return bRayTracingSupported ? FText::GetEmpty() : LOCTEXT("SemRayTracing", "esta placa de vídeo não faz ray tracing");
 	default:
 		return FText::GetEmpty();
 	}
@@ -512,6 +532,9 @@ void FQuadraGraphics::Step(EQuadraGraphicsOption Option, int32 Delta)
 	case EQuadraGraphicsOption::Reflex:
 		Settings.Reflex = Cycle(Settings.Reflex, Delta);
 		break;
+	case EQuadraGraphicsOption::UltraReflections:
+		Settings.bUltraReflections = !Settings.bUltraReflections;
+		break;
 	case EQuadraGraphicsOption::VSync:
 		Settings.bVSync = !Settings.bVSync;
 		break;
@@ -554,10 +577,10 @@ void FQuadraGraphics::Save() const
 
 FString FQuadraGraphics::Describe() const
 {
-	FString Text = FString::Printf(TEXT("%s, escala %s, geração %s, Reflex %s | qualidade %d (sombras %d), vsync %s, limite %d | r.ScreenPercentage %s, r.AntiAliasingMethod %s"),
+	FString Text = FString::Printf(TEXT("%s, escala %s, geração %s, Reflex %s, Ultra %s | qualidade %d (sombras %d), vsync %s, limite %d | r.ScreenPercentage %s, r.AntiAliasingMethod %s, r.RayTracing.Enable %s"),
 		*GetValue(EQuadraGraphicsOption::AntiAliasing).ToString(), *GetValue(EQuadraGraphicsOption::Scale).ToString(), *GetValue(EQuadraGraphicsOption::FrameGen).ToString(),
-		*GetValue(EQuadraGraphicsOption::Reflex).ToString(), Settings.Quality, Settings.Shadows, Settings.bVSync ? TEXT("sim") : TEXT("não"), Settings.FrameLimit,
-		*CVarText(TEXT("r.ScreenPercentage")), *CVarText(TEXT("r.AntiAliasingMethod")));
+		*GetValue(EQuadraGraphicsOption::Reflex).ToString(), Settings.bUltraReflections ? TEXT("sim") : TEXT("não"), Settings.Quality, Settings.Shadows, Settings.bVSync ? TEXT("sim") : TEXT("não"), Settings.FrameLimit,
+		*CVarText(TEXT("r.ScreenPercentage")), *CVarText(TEXT("r.AntiAliasingMethod")), *CVarText(TEXT("r.RayTracing.Enable")));
 #if QUADRA_COM_NVIDIA
 	Text += FString::Printf(TEXT(", r.NGX.DLSS.Enable %s, r.Streamline.DLSSG.Enable %s"), *CVarText(TEXT("r.NGX.DLSS.Enable")), *CVarText(TEXT("r.Streamline.DLSSG.Enable")));
 	if (Settings.FrameGen != EQuadraFrameGen::Off)

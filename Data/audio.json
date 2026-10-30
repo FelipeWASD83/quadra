@@ -1,0 +1,18 @@
+{
+	"camadas": {
+		"cidade": { "som": "S_Ambiente", "ganho": 1.0 },
+		"industria": { "som": "A_Industria", "ganho": 0.8 },
+		"natureza": { "som": "A_Natureza", "ganho": 0.8 },
+		"noite": { "som": "A_Noite", "ganho": 0.75 },
+		"chuva": { "som": "A_Chuva", "ganho": 1.0 },
+		"vento": { "som": "A_Vento", "ganho": 0.7 }
+	},
+	"perto_m": 150,
+	"longe_m": 1500,
+	"raio_zonas_m": 300,
+	"predios_cidade_cheia": 40,
+	"predios_industria_cheia": 15,
+	"troca_camada_s": 2.5,
+	"trovao": "S_Trovao",
+	"trovao_atraso_s": [0.4, 3.0]
+}

@@ -1,4 +1,5 @@
 #include "QuadraPlayerController.h"
+#include "QuadraPhotoMode.h"
 #include "QuadraCameraPawn.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraRoadRenderer.h"
@@ -101,6 +102,7 @@ void AQuadraPlayerController::SetupInputComponent()
 	Bind(EQuadraAction::ToggleOverlay, &AQuadraPlayerController::OnToggleOverlay);
 	Bind(EQuadraAction::ToggleBudget, &AQuadraPlayerController::OnToggleBudget);
 	Bind(EQuadraAction::ToggleGraphics, &AQuadraPlayerController::OnToggleGraphics);
+	Bind(EQuadraAction::PhotoUltra, &AQuadraPlayerController::OnPhotoUltra);
 	Bind(EQuadraAction::NextMap, &AQuadraPlayerController::OnNextMap);
 	Bind(EQuadraAction::Menu, &AQuadraPlayerController::OnMenu);
 }
@@ -607,6 +609,18 @@ void AQuadraPlayerController::OnToggleGraphics()
 	if (UQuadraCitySubsystem* CitySubsystem = City())
 	{
 		CitySubsystem->SetGraphicsPanelVisible(!CitySubsystem->IsGraphicsPanelVisible());
+	}
+}
+
+void AQuadraPlayerController::OnPhotoUltra()
+{
+	if (IsBlockedByMenu())
+	{
+		return;
+	}
+	for (TActorIterator<AQuadraPhotoMode> It(GetWorld()); It; ++It)
+	{
+		It->Start();
 	}
 }
 

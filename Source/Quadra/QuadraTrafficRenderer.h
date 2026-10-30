@@ -5,12 +5,16 @@
 #include "QuadraTrafficRenderer.generated.h"
 
 class UInstancedStaticMeshComponent;
-class UMaterialInterface;
+class UMaterialInstanceDynamic;
+class UQuadraCitySubsystem;
 class UStaticMesh;
+class UTexture2D;
 
 /**
- * Desenha os veículos: uma instância por vaga do tráfego (vaga vazia fica com
- * escala zero), transformações atualizadas em lote uma vez por quadro e
+ * Desenha os veículos: cada vaga do tráfego ganha, uma vez, um tipo (carro,
+ * moto, caminhão, ônibus), uma aparência e as cores (M11); uma instância por
+ * vaga no componente da malha dela (vaga vazia fica com escala zero),
+ * transformações e fase das rodas atualizadas em lote uma vez por quadro e
  * interpoladas entre o passo anterior e o atual da simulação.
  */
 UCLASS()
@@ -26,15 +30,45 @@ public:
 
 	int32 GetVisibleVehicles() const { return VisibleVehicles; }
 	double GetLastUpdateMs() const { return LastUpdateMs; }
+	int32 GetMeshCount() const { return Meshes.Num(); }
+	/** Quantas vagas caíram em cada tipo do visual.json (para o roteiro conferir a mistura). */
+	TArray<int32> CountByKind() const;
 
 private:
-	UPROPERTY()
-	TObjectPtr<UStaticMesh> Cube;
+	void BuildMeshes(const UQuadraCitySubsystem& City);
+	void AssignSlot(const UQuadraCitySubsystem& City, int32 Slot);
 
 	UPROPERTY()
-	TObjectPtr<UInstancedStaticMeshComponent> Vehicles;
+	TArray<TObjectPtr<UStaticMesh>> Meshes;
 
-	TArray<FTransform> Transforms;
+	UPROPERTY()
+	TArray<TObjectPtr<UTexture2D>> Vats;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UMaterialInstanceDynamic>> Materials;
+
+	/** Um componente por malha. */
+	UPROPERTY()
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Components;
+
+	/** Por malha: o tipo dela e a volta da roda em metros. */
+	TArray<int32> MeshKind;
+	TArray<double> MeshWheelTurnM;
+
+	/** Por vaga do tráfego (SoA): a malha, a instância dentro dela, as cores, a fase das rodas e onde foi desenhada. */
+	TArray<int32> SlotMesh;
+	TArray<int32> SlotIndex;
+	TArray<FLinearColor> SlotColor;
+	TArray<FLinearColor> SlotColor2;
+	TArray<double> SlotPhase;
+	TArray<FVector2D> SlotLastXY;
+
+	TArray<TArray<FTransform>> Transforms;
+	TArray<TArray<float>> CustomData;
 	int32 VisibleVehicles = 0;
+	/** O último quadro desenhado: passo, mistura entre passos e vagas. */
+	int32 DrawnSlots = -1;
+	int64 DrawnStep = -1;
+	double DrawnAlpha = -1.0;
 	double LastUpdateMs = 0.0;
 };

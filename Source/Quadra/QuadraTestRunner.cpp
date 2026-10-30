@@ -15,6 +15,13 @@
 #include "Widgets/Text/STextBlock.h"
 #include "Internationalization/Culture.h"
 #include "QuadraTerrainRenderer.h"
+#include "QuadraWorldVisuals.h"
+#include "HAL/FileManager.h"
+#include "QuadraPhotoMode.h"
+#include "UObject/UObjectIterator.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "QuadraPedestrianRenderer.h"
+#include "QuadraTreeRenderer.h"
 #include "RoadCommands.h"
 #include "LandCommands.h"
 #include "RoadPlanner.h"
@@ -125,9 +132,29 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickPolitics();
 	}
+	else if (Scene == TEXT("noite"))
+	{
+		TickNight();
+	}
+	else if (Scene == TEXT("arvores"))
+	{
+		TickTrees();
+	}
+	else if (Scene == TEXT("gente"))
+	{
+		TickPeople();
+	}
+	else if (Scene == TEXT("clima"))
+	{
+		TickWeather();
+	}
+	else if (Scene == TEXT("ultra"))
+	{
+		TickUltra();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -555,6 +582,405 @@ void AQuadraTestRunner::TickCamera()
 		++Phase;
 	}
 	if (At(7, 6.0)) { Quit(); ++Phase; }
+}
+
+AQuadraWorldVisuals* AQuadraTestRunner::Visuals() const
+{
+	for (TActorIterator<AQuadraWorldVisuals> It(GetWorld()); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
+void AQuadraTestRunner::TickNight()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraWorldVisuals* World = Visuals();
+	if (!Pawn || !CitySubsystem || !CitySubsystem->IsReady() || !World)
+	{
+		return;
+	}
+	if (At(0, 1.0))
+	{
+		Console(TEXT("quadra.Dinheiro 10000000"));
+		Console(TEXT("quadra.Populacao 100000"));
+		Console(TEXT("quadra.Estrada -240 -160 240 -160"));
+		Console(TEXT("quadra.Estrada -240 0 240 0"));
+		Console(TEXT("quadra.Estrada -240 160 240 160"));
+		Console(TEXT("quadra.Estrada -160 -240 -160 240"));
+		Console(TEXT("quadra.Estrada 0 -240 0 240 avenida"));
+		Console(TEXT("quadra.Estrada 160 -240 160 240"));
+		World->SetHourOverride(10.0);
+		Pawn->SetView(FVector2D(0.0, 0.0), 35.0, 420.0);
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		// O serviço no lote seguinte ao da rua: as células de frente só existem depois que a rua entrou.
+		Console(TEXT("quadra.Servico usina -200 -154"));
+		Console(TEXT("quadra.Servico estacao_agua -200 -166"));
+		Console(TEXT("quadra.Zona residencial -250 -250 0 250"));
+		Console(TEXT("quadra.Zona comercial 0 -250 250 0"));
+		Console(TEXT("quadra.Zona industrial 0 0 250 250"));
+		Console(TEXT("quadra.CrescerPredios 600"));
+		++Phase;
+	}
+	if (At(2, 1.6))
+	{
+		Console(TEXT("quadra.Cidadaos 100000"));
+		Console(TEXT("quadra.Veiculos 300"));
+		++Phase;
+	}
+	// A luz em tempo real (céu, nuvens, Lumen) leva uns segundos para assentar em cada hora.
+	if (At(3, 4.5)) { Photo(TEXT("manha")); ++Phase; }
+	if (At(4, 4.6)) { World->SetHourOverride(17.4); ++Phase; }
+	if (At(5, 8.0)) { Photo(TEXT("por-do-sol")); ++Phase; }
+	if (At(6, 8.1)) { World->SetHourOverride(22.0); ++Phase; }
+	if (At(7, 11.5))
+	{
+		Photo(TEXT("noite"));
+		Check(World->GetNight() > 0.99, FString::Printf(TEXT("é noite às 22h (%.2f)"), World->GetNight()));
+		++Phase;
+	}
+	if (At(8, 11.6)) { Pawn->SetView(FVector2D(-160.0, -70.0), 90.0, 70.0); Pawn->SetPitch(22.0); ++Phase; }
+	if (At(9, 14.5)) { Photo(TEXT("noite-perto")); ++Phase; }
+	if (At(10, 14.8)) { Quit(); ++Phase; }
+}
+
+void AQuadraTestRunner::TickUltra()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraWorldVisuals* World = Visuals();
+	AQuadraPhotoMode* PhotoMode = nullptr;
+	for (TActorIterator<AQuadraPhotoMode> It(GetWorld()); It; ++It)
+	{
+		PhotoMode = *It;
+	}
+	if (!Pawn || !CitySubsystem || !CitySubsystem->IsReady() || !World || !PhotoMode)
+	{
+		return;
+	}
+	if (At(0, 1.0))
+	{
+		Console(TEXT("quadra.Dinheiro 10000000"));
+		Console(TEXT("quadra.Populacao 100000"));
+		Console(TEXT("quadra.Estrada -160 -80 160 -80"));
+		Console(TEXT("quadra.Estrada -160 0 160 0 avenida"));
+		Console(TEXT("quadra.Estrada -160 80 160 80"));
+		Console(TEXT("quadra.Estrada -80 -160 -80 160"));
+		Console(TEXT("quadra.Estrada 80 -160 80 160"));
+		World->SetHourOverride(17.2);
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		Console(TEXT("quadra.Servico usina -120 -74"));
+		Console(TEXT("quadra.Servico estacao_agua -120 -86"));
+		Console(TEXT("quadra.Zona residencial -170 -170 0 170"));
+		Console(TEXT("quadra.Zona comercial 0 -170 170 170"));
+		Console(TEXT("quadra.CrescerPredios 400"));
+		++Phase;
+	}
+	if (At(2, 1.6))
+	{
+		Console(TEXT("quadra.Cidadaos 100000"));
+		Console(TEXT("quadra.Veiculos 300"));
+		Console(TEXT("quadra.Clima chuva"));
+		CitySubsystem->SetSpeedIndex(CitySubsystem->GetSim().GetClock().FindSpeed(TEXT("4x")));
+		Pawn->SetView(FVector2D(-40.0, 0.0), 0.0, 40.0);
+		Pawn->SetPitch(14.0);
+		++Phase;
+	}
+	if (At(3, 8.0)) { Photo(TEXT("ultra-desligado")); ++Phase; }
+	if (At(4, 8.2))
+	{
+		FQuadraGraphics& Graphics = CitySubsystem->GetGraphics();
+		Check(Graphics.GetBlockedReason(EQuadraGraphicsOption::UltraReflections).IsEmpty(), TEXT("a placa faz ray tracing (opção Ultra livre)"));
+		if (!Graphics.GetSettings().bUltraReflections)
+		{
+			Graphics.Step(EQuadraGraphicsOption::UltraReflections, 1);
+		}
+		++Phase;
+	}
+	if (At(5, 12.0))
+	{
+		const IConsoleVariable* RayTracing = IConsoleManager::Get().FindConsoleVariable(TEXT("r.RayTracing.Enable"));
+		const IConsoleVariable* Reflections = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ReflectionMethod"));
+		Check(RayTracing && RayTracing->GetInt() == 1 && Reflections && Reflections->GetInt() == 1,
+			FString::Printf(TEXT("Ultra ligado: r.RayTracing.Enable %d, r.ReflectionMethod %d"), RayTracing ? RayTracing->GetInt() : -1, Reflections ? Reflections->GetInt() : -1));
+		Photo(TEXT("ultra-ligado"));
+		++Phase;
+	}
+	if (At(6, 12.2))
+	{
+		CitySubsystem->GetGraphics().Step(EQuadraGraphicsOption::UltraReflections, 1);
+		Check(PhotoMode->Start(), TEXT("a foto em path tracing começou"));
+		PhotoStarted = Clock;
+		++Phase;
+	}
+	if (Phase == 7 && PhotoMode->IsBusy() && !bProgressShot && Clock > PhotoStarted + 6.0)
+	{
+		// No meio da soma, com o contador do path tracer na tela (r.PathTracing.ProgressDisplay).
+		Photo(TEXT("ultra-progresso"));
+		bProgressShot = true;
+	}
+	if (Phase == 7 && !PhotoMode->IsBusy() && PhotoMode->GetPhotoCount() > 0)
+	{
+		Check(IFileManager::Get().FileExists(*PhotoMode->GetLastPhoto()) || FPaths::FileExists(PhotoMode->GetLastPhoto()), FString::Printf(TEXT("foto em path tracing gravada: %s"), *PhotoMode->GetLastPhoto()));
+		const IConsoleVariable* RayTracing = IConsoleManager::Get().FindConsoleVariable(TEXT("r.RayTracing.Enable"));
+		Check(RayTracing && RayTracing->GetInt() == 0 && !CitySubsystem->GetSim().GetClock().IsPaused(), TEXT("depois da foto o ray tracing desliga e a cidade volta a andar"));
+		PhotoDone = Clock;
+		++Phase;
+	}
+	if (Phase == 8 && Clock > PhotoDone + 1.0)
+	{
+		// A foto é copiada para a pasta do roteiro, para conferir junto com as outras.
+		IFileManager::Get().Copy(*FPaths::Combine(OutputDirectory(), TEXT("ultra-path-tracing.png")), *PhotoMode->GetLastPhoto());
+		IFileManager::Get().Delete(*PhotoMode->GetLastPhoto());
+		++Phase;
+	}
+	if (Phase == 9) { Quit(); ++Phase; }
+	if (Phase == 7 && Clock > 120.0)
+	{
+		Check(false, TEXT("a foto em path tracing não terminou em dois minutos"));
+		Quit();
+		Phase = 99;
+	}
+}
+
+void AQuadraTestRunner::TickWeather()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraWorldVisuals* World = Visuals();
+	AQuadraAudio* Audio = nullptr;
+	for (TActorIterator<AQuadraAudio> It(GetWorld()); It; ++It)
+	{
+		Audio = *It;
+	}
+	if (!Pawn || !CitySubsystem || !CitySubsystem->IsReady() || !World || !Audio)
+	{
+		return;
+	}
+	if (At(0, 1.0))
+	{
+		Console(TEXT("quadra.Dinheiro 10000000"));
+		Console(TEXT("quadra.Populacao 100000"));
+		Console(TEXT("quadra.Estrada -160 -80 160 -80"));
+		Console(TEXT("quadra.Estrada -160 0 160 0 avenida"));
+		Console(TEXT("quadra.Estrada -160 80 160 80"));
+		Console(TEXT("quadra.Estrada -80 -160 -80 160"));
+		Console(TEXT("quadra.Estrada 80 -160 80 160"));
+		World->SetHourOverride(11.0);
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		Console(TEXT("quadra.Servico usina -120 -74"));
+		Console(TEXT("quadra.Servico estacao_agua -120 -86"));
+		Console(TEXT("quadra.Zona residencial -170 -170 0 170"));
+		Console(TEXT("quadra.Zona comercial 0 -170 170 170"));
+		Console(TEXT("quadra.CrescerPredios 400"));
+		++Phase;
+	}
+	if (At(2, 1.6))
+	{
+		Check(Audio->GetPlaylist() == TEXT("dia"), FString::Printf(TEXT("música de dia com o tempo limpo: %s (%s)"), *Audio->GetPlaylist(), *Audio->GetTrack()));
+		Console(TEXT("quadra.Cidadaos 100000"));
+		Console(TEXT("quadra.Veiculos 300"));
+		Console(TEXT("quadra.Clima chuva"));
+		CitySubsystem->SetSpeedIndex(CitySubsystem->GetSim().GetClock().FindSpeed(TEXT("4x")));
+		Pawn->SetView(FVector2D(-20.0, 0.0), 30.0, 70.0);
+		Pawn->SetPitch(30.0);
+		++Phase;
+	}
+	if (At(3, 9.0))
+	{
+		Check(World->GetWetness() > 0.4, FString::Printf(TEXT("a chuva molhou o chão: %.2f"), World->GetWetness()));
+		Check(Audio->GetPlaylist() == TEXT("chuva") && Audio->GetLayerLevel(EQuadraAmbience::Rain) > 0.4f,
+			FString::Printf(TEXT("som de chuva %.2f e música de chuva: %s (%s); cidade %.2f"), Audio->GetLayerLevel(EQuadraAmbience::Rain), *Audio->GetPlaylist(), *Audio->GetTrack(),
+				Audio->GetLayerLevel(EQuadraAmbience::City)));
+		Photo(TEXT("clima-chuva"));
+		++Phase;
+	}
+	if (At(4, 9.2))
+	{
+		Console(TEXT("quadra.Clima tempestade"));
+		World->SetHourOverride(21.0);
+		LightningBefore = World->GetLightningCount();
+		++Phase;
+	}
+	// O raio é sorteado (uns 6 por minuto com a tempestade inteira): espera o primeiro, com prazo, e confere o trovão
+	// 3,5 s depois (o atraso dele é de até 3 s). As fases seguintes andam junto com essa espera.
+	if (Phase == 5 && LightningAt == 0.0 && (World->GetLightningCount() > LightningBefore || Clock > 40.0))
+	{
+		LightningAt = Clock;
+	}
+	if (Phase == 5 && LightningAt > 0.0 && Clock > LightningAt + 3.5)
+	{
+		StormShift = Clock - 16.0;
+		Check(World->GetLightningCount() > LightningBefore, FString::Printf(TEXT("a tempestade deu raio: %d"), World->GetLightningCount() - LightningBefore));
+		// O trovão vem até uns segundos depois do clarão: conta o que já tocou e o que está marcado.
+		Check(Audio->GetThunderCount() + Audio->GetPendingThunders() > 0 && Audio->GetPlaylist() == TEXT("tempestade"), FString::Printf(TEXT("trovão depois do raio: %d tocados, %d a caminho; música %s; noite %.2f"),
+			Audio->GetThunderCount(), Audio->GetPendingThunders(), *Audio->GetPlaylist(), Audio->GetLayerLevel(EQuadraAmbience::Night)));
+		Photo(TEXT("clima-tempestade"));
+		++Phase;
+	}
+	if (At(6, 16.2 + StormShift)) { Console(TEXT("quadra.Clima neblina")); World->SetHourOverride(8.0); Pawn->SetView(FVector2D(0.0, 0.0), 30.0, 260.0); Pawn->SetPitch(35.0); ++Phase; }
+	if (At(7, 22.0 + StormShift)) { Photo(TEXT("clima-neblina")); ++Phase; }
+	if (At(8, 22.2 + StormShift)) { Console(TEXT("quadra.Clima neve")); World->SetHourOverride(13.0); Pawn->SetView(FVector2D(-20.0, 0.0), 30.0, 90.0); Pawn->SetPitch(32.0); ++Phase; }
+	if (At(9, 40.0 + StormShift))
+	{
+		Check(World->GetSnowCover() > 0.6, FString::Printf(TEXT("a neve cobriu: %.2f"), World->GetSnowCover()));
+		Check(Audio->GetPlaylist() == TEXT("neve") && Audio->GetLayerLevel(EQuadraAmbience::Wind) > 0.4f,
+			FString::Printf(TEXT("vento %.2f e música de neve: %s"), Audio->GetLayerLevel(EQuadraAmbience::Wind), *Audio->GetPlaylist()));
+		Check(CitySubsystem->GetSim().GetWeatherMix().TrafficSpeed < 0.8, FString::Printf(TEXT("o trânsito anda mais devagar na neve: x%.2f"), CitySubsystem->GetSim().GetWeatherMix().TrafficSpeed));
+		Photo(TEXT("clima-neve"));
+		++Phase;
+	}
+	if (At(10, 40.3 + StormShift)) { Quit(); ++Phase; }
+}
+
+void AQuadraTestRunner::TickPeople()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraWorldVisuals* World = Visuals();
+	AQuadraTrafficRenderer* Cars = nullptr;
+	for (TActorIterator<AQuadraTrafficRenderer> It(GetWorld()); It; ++It)
+	{
+		Cars = *It;
+	}
+	AQuadraPedestrianRenderer* People = nullptr;
+	for (TActorIterator<AQuadraPedestrianRenderer> It(GetWorld()); It; ++It)
+	{
+		People = *It;
+	}
+	if (!Pawn || !CitySubsystem || !CitySubsystem->IsReady() || !World || !Cars || !People)
+	{
+		return;
+	}
+	if (At(0, 1.0))
+	{
+		Console(TEXT("quadra.Dinheiro 10000000"));
+		Console(TEXT("quadra.Populacao 100000"));
+		Console(TEXT("quadra.Estrada -160 -80 160 -80"));
+		Console(TEXT("quadra.Estrada -160 0 160 0 avenida"));
+		Console(TEXT("quadra.Estrada -160 80 160 80"));
+		Console(TEXT("quadra.Estrada -80 -160 -80 160"));
+		Console(TEXT("quadra.Estrada 80 -160 80 160"));
+		World->SetHourOverride(11.0);
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		Console(TEXT("quadra.Servico usina -120 -74"));
+		Console(TEXT("quadra.Servico estacao_agua -120 -86"));
+		Console(TEXT("quadra.Zona residencial -170 -170 0 170"));
+		Console(TEXT("quadra.Zona comercial 0 -170 170 170"));
+		Console(TEXT("quadra.CrescerPredios 400"));
+		++Phase;
+	}
+	if (At(2, 1.6))
+	{
+		Console(TEXT("quadra.Cidadaos 100000"));
+		Console(TEXT("quadra.Veiculos 400"));
+		Pawn->SetView(FVector2D(-20.0, 0.0), 35.0, 38.0);
+		Pawn->SetPitch(28.0);
+		++Phase;
+	}
+	if (At(3, 6.0))
+	{
+		Photo(TEXT("gente-dia"));
+		const TArray<int32> Kinds = Cars->CountByKind();
+		FString Mix;
+		for (int32 i = 0; i < Kinds.Num(); ++i)
+		{
+			Mix += FString::Printf(TEXT("%s%d"), i ? TEXT("/") : TEXT(""), Kinds[i]);
+		}
+		Check(Kinds.Num() >= 4 && Kinds[1] > 0 && Kinds[2] > 0 && Kinds[3] > 0, FString::Printf(TEXT("veículos de todos os tipos (carro/moto/caminhão/ônibus): %s, %d malhas"), *Mix, Cars->GetMeshCount()));
+		Check(People->GetActiveCount() > 50, FString::Printf(TEXT("pedestres andando: %d em %d aparências, %.2f ms"), People->GetActiveCount(), People->GetMeshCount(), People->GetLastUpdateMs()));
+		int32 Skeletal = 0;
+		for (TObjectIterator<USkeletalMeshComponent> It; It; ++It)
+		{
+			Skeletal += It->GetWorld() == GetWorld() ? 1 : 0;
+		}
+		Check(Skeletal == 0, FString::Printf(TEXT("nenhum agente com esqueleto: %d componentes de skeletal mesh no mundo"), Skeletal));
+		++Phase;
+	}
+	if (At(4, 6.2)) { Pawn->SetView(FVector2D(-40.0, 0.0), 0.0, 16.0); Pawn->SetPitch(10.0); ++Phase; }
+	if (At(5, 8.0)) { Photo(TEXT("gente-perto")); ++Phase; }
+	if (At(6, 8.2)) { World->SetHourOverride(21.5); Pawn->SetView(FVector2D(-20.0, 0.0), 35.0, 45.0); Pawn->SetPitch(25.0); ++Phase; }
+	if (At(7, 11.5)) { Photo(TEXT("gente-noite")); ++Phase; }
+	if (At(8, 11.8)) { Quit(); ++Phase; }
+}
+
+void AQuadraTestRunner::TickTrees()
+{
+	AQuadraCameraPawn* Pawn = Camera();
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraTreeRenderer* Trees = nullptr;
+	for (TActorIterator<AQuadraTreeRenderer> It(GetWorld()); It; ++It)
+	{
+		Trees = *It;
+	}
+	if (!Pawn || !CitySubsystem || !CitySubsystem->IsReady() || !Trees)
+	{
+		return;
+	}
+	if (At(0, 1.0))
+	{
+		Console(TEXT("quadra.Dinheiro 10000000"));
+		Console(TEXT("quadra.Terreno todos"));
+		Pawn->SetView(FVector2D(0.0, 0.0), 30.0, 1800.0);
+		++Phase;
+	}
+	if (At(1, 8.0))
+	{
+		Check(Trees->GetPendingChunks() == 0 && Trees->GetTreeCount() > 2000, FString::Printf(TEXT("árvores plantadas: %d em %d malhas, %d pedaços faltando"),
+			Trees->GetTreeCount(), Trees->GetMeshCount(), Trees->GetPendingChunks()));
+		Photo(TEXT("arvores-longe"));
+		// O ponto de mais madeira perto do centro, em terra seca: lá tem floresta.
+		const FTerrain& Terrain = CitySubsystem->GetSim().GetTerrain();
+		double Best = -1.0;
+		for (double X = -1600.0; X <= 1600.0; X += 32.0)
+		{
+			for (double Y = -1600.0; Y <= 1600.0; Y += 32.0)
+			{
+				const FVector2D P(X, Y);
+				const double Wood = Terrain.ResourceAt(EResource::Wood, P) - P.Size() / 20000.0;
+				if (Wood > Best && !Terrain.IsWaterAt(P) && Terrain.SlopeDegAt(P) < 20.0)
+				{
+					Best = Wood;
+					TreeSpot = P;
+				}
+			}
+		}
+		++Phase;
+	}
+	if (At(2, 8.2)) { Pawn->SetView(TreeSpot, 30.0, 140.0); Pawn->SetPitch(35.0); ++Phase; }
+	if (At(3, 11.0)) { Photo(TEXT("arvores-perto")); ++Phase; }
+	if (At(4, 11.2)) { Pawn->SetView(TreeSpot, 75.0, 45.0); Pawn->SetPitch(12.0); ++Phase; }
+	if (At(5, 14.0))
+	{
+		Photo(TEXT("arvores-chao"));
+		TreesBeforeRoad = Trees->GetTreeCount();
+		const FVector2D A = TreeSpot - FVector2D(160.0, 0.0), B = TreeSpot + FVector2D(160.0, 0.0);
+		Console(*FString::Printf(TEXT("quadra.Estrada %.0f %.0f %.0f %.0f"), FMath::GridSnap(A.X, 8.0), FMath::GridSnap(A.Y, 8.0), FMath::GridSnap(B.X, 8.0), FMath::GridSnap(B.Y, 8.0)));
+		Pawn->SetView(TreeSpot, 30.0, 140.0);
+		Pawn->SetPitch(35.0);
+		++Phase;
+	}
+	if (At(6, 17.0))
+	{
+		Check(Trees->GetTreeCount() < TreesBeforeRoad, FString::Printf(TEXT("a estrada derrubou árvores: %d antes, %d depois"), TreesBeforeRoad, Trees->GetTreeCount()));
+		Photo(TEXT("arvores-estrada"));
+		++Phase;
+	}
+	if (At(7, 17.3)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickPolitics()
@@ -1589,6 +2015,11 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		Pawn->SetView(FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * 600.0, Clock * 20.0, Distance);
 	}
 
+	// -QuadraPerfilGPU: um ProfileGPU no meio da medição, para saber em que passe o tempo da placa vai.
+	if (Clock > 12.0 && Clock - DeltaSeconds <= 12.0 && FParse::Param(FCommandLine::Get(), TEXT("QuadraPerfilGPU")))
+	{
+		Console(TEXT("ProfileGPU"));
+	}
 	if (Clock > 4.0 && Clock <= 19.0)
 	{
 		FrameSeconds.Add(DeltaSeconds);

@@ -75,6 +75,7 @@ private:
 	void OnToggleOverlay();
 	void OnToggleBudget();
 	void OnToggleGraphics();
+	void OnPhotoUltra();
 	void OnNextMap();
 	void OnMenu();
 	/** Menu aberto: câmera, cursor e ferramentas param. */

@@ -7,8 +7,10 @@ configurações, a localização em dez idiomas com a interface por menus (M6) e
 o terreno com morros, rios, lagos, pontes e mapas de recurso (M7), e os
 terrenos compráveis com indústria extrativa e comércio pela rodovia de fora
 (M8), e a política com felicidade, aprovação, governo, revolta e exército
-(M9), e o transporte externo com migração (M10). Vêm aí: visual e áudio
-gerados por código. O plano inteiro fica em
+(M9), o transporte externo com migração (M10) e o visual e o áudio gerados
+por código (M11): dia e noite, clima, prédios por gramática de formas,
+árvores, carros e pedestres animados, ambiente em camadas e música composta
+pelo próprio jogo. Vem aí o fechamento (M12). O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 Idiomas: português do Brasil, inglês, espanhol, francês, alemão, italiano,
@@ -47,6 +49,7 @@ configurações, sair). Para o editor, abra `Quadra.uproject` e aperte Play.
 | M | troca o mapa no chão: valor do terreno, poluição, polícia, bombeiros, saúde, lixo, energia, água, felicidade, aprovação, terrenos, fertilidade, madeira, minério, petróleo, água subterrânea, trânsito, nenhum |
 | F3 | painel de números da simulação |
 | F10 | painel de gráficos |
+| F9 | foto em path tracing (Ultra): pausa, junta a luz por uns segundos e grava a cidade sem a interface em `Saved/Fotos` |
 | ' (ou ~) | console |
 
 Teclas, volume e velocidade da câmera se trocam pelo menu (Esc, Configurações)
@@ -66,15 +69,30 @@ recursos do mapa em `Data/terreno.json` (rampa e pontes no `estradas.json`,
 inclinação máxima das zonas no `zonas.json`); terrenos, perfis e preço em
 `Data/terrenos.json`; recursos, extrativas, insumo e rodovia de fora em
 `Data/comercio.json`; governos, políticas, exército, revolta e impostos novos
-em `Data/politica.json`. Mudou um JSON? No console, `quadra.RecarregarDados`.
+em `Data/politica.json`; os tempos (chuva, neve, neblina, tempestade), quanto
+cada um dura e o peso de cada mês em `Data/clima.json`; as camadas do som
+ambiente em `Data/audio.json`; as faixas de música e as playlists em
+`Data/musica.json`; as vagas para trocar um asset gerado por um de fora em
+`Data/assets.json`. No `visual.json` também ficam o dia e a noite, os
+estilos e as cores dos prédios (`formas`), as espécies de árvore, os tipos de
+veículo, os pedestres e o desenho do clima. Mudou um JSON? No console,
+`quadra.RecarregarDados`.
 
 ## Gráficos
 
 F10 (ou o botão ao lado da data, ou a aba Gráficos das configurações) abre o
 painel: modo de tela, resolução da tela, qualidade, desfoque de movimento,
 suavização (TSR ou NVIDIA DLSS), escala de renderização, geração de quadros,
-Reflex, VSync e limite de fps. A escolha fica em `Saved/QuadraGraficos.json`; o padrão de
+Reflex, reflexos com ray tracing (Ultra), VSync e limite de fps. A escolha fica em `Saved/QuadraGraficos.json`; o padrão de
 quem abre pela primeira vez está em `Data/graficos.json`.
+
+**Ultra** (rotulado assim de propósito: fica fora da meta de 60 fps) liga os
+reflexos do Lumen por ray tracing de hardware; aparecem no vidro das janelas
+e no chão molhado. O F9 tira uma foto em path tracing com denoiser (o
+OpenImageDenoise que vem com a engine), sempre com o jogo pausado; as
+amostras por pixel ficam no `graficos.json` (`foto_amostras`). Os dois
+precisam de placa com ray tracing (RTX ou equivalente); sem ela, a opção
+aparece travada com o motivo.
 
 DLSS, geração de quadros e Reflex usam os plugins oficiais da NVIDIA, que não
 estão no repositório (licença da NVIDIA e 1 GB). Para ter:
@@ -116,3 +134,6 @@ por hardware ligado no Windows.
 | `quadra.Rota -150 -160 150 160` | calcula a rota entre dois pontos com o trânsito de agora e desenha por 10 s |
 | `quadra.Graficos` / `quadra.Graficos suavizacao` | mostra o que está aplicado; com uma opção, passa para o próximo valor (`-` no fim volta) |
 | `quadra.Cobertura` / `quadra.Cobertura energia` | capacidade, uso e prédios atendidos de cada serviço, redes de estrada e abandonados |
+| `quadra.Hora 22` / `quadra.Hora` | para a luz na hora dada (só o visual; a simulação segue); sem número, volta a seguir o relógio |
+| `quadra.Clima chuva` / `quadra.Clima` | troca o tempo agora (`limpo`, `nublado`, `chuva`, `tempestade`, `neblina`, `neve`), com a mistura de sempre; sem nada, mostra o tempo de agora |
+| `quadra.Arvores 0` / `quadra.Arvores 1` | esconde ou mostra as árvores (para medir o custo); sem nada, conta |

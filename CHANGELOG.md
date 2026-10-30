@@ -1,5 +1,23 @@
 # Changelog
 
+## 5.0.0 (30/10/2026)
+
+**Novo**
+- Dia e noite: o sol anda (um dia de luz leva uns 8 minutos em 1x), a lua aparece de noite, as janelas acendem e a rua ganha poste com luz no asfalto. De madrugada sai menos carro e menos gente.
+- Prédios desenhados por uma gramática de formas: casa com telhado de duas águas, varanda e garagem; prédio com recuo, varandas e caixa d'água; torre com pódio; loja com toldo e letreiro; mercado e shopping com estacionamento; galpão, fábrica com chaminé e tanques; fazenda com lavoura e silo; madeireira, mina e poço de petróleo. Cada prédio sai diferente, sempre igual no mesmo lugar.
+- Janelas com sala por dentro (aparece o chão, o fundo e as paredes conforme o ângulo); de noite só acendem nos prédios com energia.
+- Florestas e árvores soltas pelo mapa, de quatro espécies (ipê, mangueira, pinheiro e palmeira), onde o terreno tem madeira. Estrada e zona nova derrubam só as árvores do caminho.
+- Carros de três carrocerias, picape, moto com piloto, caminhão e ônibus, com rodas girando, vidro, farol e lanterna acesos de noite.
+- Pedestres andando nas calçadas das ruas com prédio, com camisa, calça e pele variadas.
+- Clima: tempo limpo, nublado, chuva, tempestade com raio e trovão, neblina e neve. O chão molha e seca, a neve cobre o chão e os telhados e derrete devagar, e na neve e na chuva forte o trânsito anda mais devagar. Neve só no inverno.
+- Som ambiente em camadas que mudam com o zoom, o que tem em volta, a hora e o tempo: cidade, indústria, campo, grilos de noite, chuva e vento.
+- Música composta pelo próprio jogo: oito faixas (manhã, dia, tarde, noite, madrugada, chuva, neve, tempestade) que trocam suave conforme a hora e o tempo.
+- Ultra no painel de gráficos: reflexos com ray tracing. F9 tira uma foto em path tracing.
+- `Data/assets.json`: dá para trocar qualquer carro, árvore, prédio ou música gerado por um asset de fora sem mexer no código.
+
+**Mudou**
+- O vidro das janelas fica liso (reflete com o Ultra); a oclusão de ambiente usa um nível só, sem diferença na tela e mais leve.
+
 ## 4.1.1 (30/10/2026)
 
 **Corrigido**

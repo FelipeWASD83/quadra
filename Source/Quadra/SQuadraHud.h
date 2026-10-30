@@ -28,6 +28,8 @@ enum class EQuadraBudgetTab : uint8
 class SQuadraHud : public SCompoundWidget
 {
 public:
+	/** Aviso no alto da tela por uns segundos (o mesmo lugar do marco novo): a foto Ultra usa. */
+	void ShowNotice(const FText& Title, const FText& Message, double Seconds);
 	SLATE_BEGIN_ARGS(SQuadraHud) {}
 		SLATE_ARGUMENT(TWeakObjectPtr<UQuadraCitySubsystem>, City)
 		SLATE_ARGUMENT(TWeakObjectPtr<AQuadraPlayerController>, Controller)
@@ -76,6 +78,7 @@ private:
 	FText WarningText() const;
 	int32 SeenWarnings = 0;
 	FText MilestoneToastText() const;
+	FText ToastTitleText() const { return ToastTitle; }
 	bool IsToastVisible() const;
 	FText MapLegendText() const;
 	FText DateText() const;
@@ -94,6 +97,7 @@ private:
 	mutable int32 SeenMilestone = INDEX_NONE;
 	mutable double ToastUntil = 0.0;
 	mutable FText ToastMessage;
+	mutable FText ToastTitle;
 
 	int32 OpenCategory = INDEX_NONE;
 	uint8 LastActiveTool = 0;

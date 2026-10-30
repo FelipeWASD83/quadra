@@ -837,7 +837,10 @@ void FTrafficSystem::SpawnTrips(double Dt, const FRoadGraph& Roads, const FBuild
 		RebuildTripWeights(Buildings, Zones, Roads, Data);
 		TripWeightsClock = 0.0;
 	}
-	const double PerPersonPerS = 1.0 / (T.SecondsBetweenTrips * T.PeoplePerVehicle);
+	// Hora do dia: interpola entre as duas horas cheias da curva.
+	const int32 H0 = FMath::Clamp(FMath::FloorToInt32(HourOfDay), 0, 23);
+	const double Hourly = FMath::Lerp(T.HourlyTrips[H0], T.HourlyTrips[(H0 + 1) % 24], HourOfDay - FMath::FloorToDouble(HourOfDay));
+	const double PerPersonPerS = Hourly / (T.SecondsBetweenTrips * T.PeoplePerVehicle);
 	CommuteCarry += Employed * PerPersonPerS * Dt;
 	ShoppingCarry += Residents * T.ShoppingShare * PerPersonPerS * Dt;
 
@@ -962,7 +965,7 @@ void FTrafficSystem::Move(double Dt, const FRoadGraph& Roads, const FCityData& D
 			{
 				Limit = FMath::Min(Limit, VPos[Queue[i - 1]] - Need);
 			}
-			double Speed = FMath::Min(VSpeed[Slot] + T.AccelerationMs2 * Dt, SpeedMs(Data, Edge.Type));
+			double Speed = FMath::Min(VSpeed[Slot] + T.AccelerationMs2 * WeatherSpeed * Dt, SpeedMs(Data, Edge.Type) * WeatherSpeed);
 			const double Room = FMath::Max(0.0, Limit - VPos[Slot]);
 			if (Speed * Dt > Room)
 			{

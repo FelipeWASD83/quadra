@@ -5,6 +5,7 @@
 #include "LandPlots.h"
 #include "Trade.h"
 #include "Politics.h"
+#include "Weather.h"
 
 struct FSpeedDef
 {
@@ -24,6 +25,9 @@ struct FGeneralConfig
 	FDateTime StartDate;
 	TArray<FSpeedDef> Speeds;
 	int32 InitialSpeedIndex = 0;
+	/** Dia e noite (M11): o dia da simulação é curto demais para a luz; ela tem um ciclo próprio, em passos. */
+	int32 LightCycleSteps = 9600;
+	double StartHour = 9.0;
 
 	int64 StartMoney = 0;
 	FString Currency;
@@ -234,6 +238,8 @@ struct FServicesConfig
 /** Data/trafego.json */
 struct FTrafficConfig
 {
+	/** Quanto das viagens sai em cada hora do dia (M11); sem o campo, todas iguais. */
+	double HourlyTrips[24] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 	double VehicleLengthM = 4.5;
 	double MinGapM = 2.5;
 	double AccelerationMs2 = 2.5;
@@ -365,6 +371,7 @@ struct QUADRASIM_API FCityData
 	FPlotsConfig Plots;
 	FTradeConfig Trade;
 	FPoliticsConfig Politics;
+	FWeatherConfig Weather;
 
 	/** Carrega os JSON da simulação de uma pasta. Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors);

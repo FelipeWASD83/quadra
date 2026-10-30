@@ -27,6 +27,8 @@ public:
 	/** "#RRGGBB" ou "#RRGGBBAA", em sRGB; devolve a cor já em espaço linear. */
 	bool Color(const TSharedPtr<FJsonObject>& Parent, const FString& Path, const TCHAR* Field, FLinearColor& Out);
 	bool StringList(const TSharedPtr<FJsonObject>& Parent, const FString& Path, const TCHAR* Field, int32 MinCount, TArray<FString>& Out);
+	/** Lista de cores "#RRGGBB", já em espaço linear. */
+	bool ColorList(const TSharedPtr<FJsonObject>& Parent, const FString& Path, const TCHAR* Field, int32 MinCount, TArray<FLinearColor>& Out);
 
 	/** Campo fora desta lista é erro: nome digitado errado não pode passar calado. */
 	void OnlyFields(const TSharedPtr<FJsonObject>& Obj, const FString& Path, std::initializer_list<const TCHAR*> Allowed);
