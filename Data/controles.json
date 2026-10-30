@@ -22,6 +22,8 @@
 		"barra_6": ["Six"],
 		"barra_7": ["Seven"],
 		"barra_8": ["Eight"],
+		"barra_9": ["Nine"],
+		"barra_10": ["Zero"],
 		"proximo_tipo": ["R"],
 		"alternar_curva": ["C"],
 		"pausar": ["SpaceBar"],

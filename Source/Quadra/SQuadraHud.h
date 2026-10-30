@@ -9,6 +9,7 @@ class FQuadraUi;
 class SHorizontalBox;
 class UQuadraCitySubsystem;
 struct FQuadraMenuItem;
+struct FDistrictRequest;
 
 /** Abas da janela de orçamento. Políticas chega no M9; a aba já existe. */
 enum class EQuadraBudgetTab : uint8
@@ -57,11 +58,16 @@ public:
 	/** Botões da barra numa fileira só: largura de cada um e se está só com ícones (roteiro de teste). */
 	float GetBarButtonWidth() const { return BarButtonWidth; }
 	bool IsBarIconsOnly() const { return bBarIconsOnly; }
+	/** A barra de construção (para o roteiro de clique achar o botão pelo selo da tecla quando só há ícones). */
+	TSharedPtr<SWidget> GetBuildBar() const;
 
 private:
 	TSharedRef<SWidget> MakeSpeedButtons();
 	TSharedRef<SWidget> MakeBuildBar();
 	TSharedRef<SWidget> MakeSubmenu(int32 Category);
+	/** Opções da ferramenta Bairro (M13), embaixo dos moldes. */
+	TSharedRef<SWidget> MakeDistrictOptions();
+	FDistrictRequest* DistrictOptions() const;
 	TSharedRef<SWidget> MakeDemandBars();
 	TSharedRef<SWidget> MakeBudgetWindow();
 	TSharedRef<SWidget> MakeBudgetSummary();

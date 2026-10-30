@@ -48,6 +48,9 @@ FRoadNodeId FRoadGraph::AddNode(const FVector2D& Position)
 	Node.Position = Position;
 	Node.Edges.Reset();
 	Node.bAlive = true;
+	Node.Control = ENodeControl::Auto;
+	Node.SignalCycleS = 0.f;
+	Node.SignalSplit = 0.f;
 	++AliveNodes;
 	const FRoadNodeId Id{ Index, Node.Generation };
 	IndexNode(Id, true);
@@ -71,7 +74,26 @@ void FRoadGraph::BuildGeometry(FRoadEdge& Edge) const
 	Edge.Bounds = RoadGeometry::Bounds(Edge.Points, 0.0);
 }
 
-FRoadEdgeId FRoadGraph::AddEdge(FRoadNodeId A, FRoadNodeId B, int32 Type, const FVector2D* Control)
+const TCHAR* NodeControlId(ENodeControl Control)
+{
+	static const TCHAR* Ids[NodeControlCount] = { TEXT("auto"), TEXT("nenhum"), TEXT("sinal"), TEXT("pare"), TEXT("preferencia"),
+		TEXT("rotatoria_p"), TEXT("rotatoria_m"), TEXT("rotatoria_g") };
+	return Control < ENodeControl::Count ? Ids[static_cast<int32>(Control)] : TEXT("");
+}
+
+int32 FindNodeControl(const FString& Id)
+{
+	for (int32 i = 0; i < NodeControlCount; ++i)
+	{
+		if (Id == NodeControlId(static_cast<ENodeControl>(i)))
+		{
+			return i;
+		}
+	}
+	return INDEX_NONE;
+}
+
+FRoadEdgeId FRoadGraph::AddEdge(FRoadNodeId A, FRoadNodeId B, int32 Type, const FVector2D* Control, ERoadOneway Oneway)
 {
 	if (!IsAlive(A) || !IsAlive(B) || A == B)
 	{
@@ -94,6 +116,11 @@ FRoadEdgeId FRoadGraph::AddEdge(FRoadNodeId A, FRoadNodeId B, int32 Type, const 
 	Edge.bCurved = Control != nullptr;
 	Edge.Control = Control ? *Control : FVector2D::ZeroVector;
 	Edge.bAlive = true;
+	// O lugar pode ser de uma aresta morta: o que é do M13 volta ao padrão.
+	Edge.Oneway = Oneway;
+	Edge.bCrossA = false;
+	Edge.bCrossB = false;
+	Edge.MidCrossings.Reset();
 	BuildGeometry(Edge);
 	++AliveEdges;
 
@@ -143,8 +170,23 @@ FRoadNodeId FRoadGraph::SplitEdge(FRoadEdgeId Id, double Along)
 	--AliveEdges;
 
 	const FRoadNodeId Middle = AddNode(Point);
-	AddEdge(Old.A, Middle, Old.Type, Old.bCurved ? &ControlA : nullptr);
-	AddEdge(Middle, Old.B, Old.Type, Old.bCurved ? &ControlB : nullptr);
+	const FRoadEdgeId First = AddEdge(Old.A, Middle, Old.Type, Old.bCurved ? &ControlA : nullptr, Old.Oneway);
+	const FRoadEdgeId Second = AddEdge(Middle, Old.B, Old.Type, Old.bCurved ? &ControlB : nullptr, Old.Oneway);
+	// As faixas de pedestres ficam onde estavam: as das pontas nas metades certas, as do meio pela posição.
+	Edges[First.Index].bCrossA = Old.bCrossA;
+	Edges[Second.Index].bCrossB = Old.bCrossB;
+	const double FirstLength = Edges[First.Index].Length;
+	for (const double Along : Old.MidCrossings)
+	{
+		if (Along < FirstLength - 1.0)
+		{
+			Edges[First.Index].MidCrossings.Add(Along);
+		}
+		else if (Along > FirstLength + 1.0)
+		{
+			Edges[Second.Index].MidCrossings.Add(Along - FirstLength);
+		}
+	}
 	return Middle;
 }
 
@@ -212,6 +254,14 @@ void FRoadGraph::TryMergeAt(FRoadNodeId Id)
 	{
 		return;
 	}
+	// Mão única só funde no mesmo sentido; faixa de pedestres no nó do meio sumiria, então não funde.
+	auto FlowsTowardId = [Id](const FRoadEdge& E) { return E.Oneway == ERoadOneway::Both ? 0 : ((E.Oneway == ERoadOneway::AtoB) == (E.B == Id) ? 1 : -1); };
+	const int32 Flow1 = FlowsTowardId(Edge1);
+	const int32 Flow2 = FlowsTowardId(Edge2);
+	if (Flow1 != -Flow2 || (Edge1.A == Id ? Edge1.bCrossA : Edge1.bCrossB) || (Edge2.A == Id ? Edge2.bCrossA : Edge2.bCrossB))
+	{
+		return;
+	}
 	if (RoadGeometry::DirectionAngleDeg(DirectionFrom(E1, Id), DirectionFrom(E2, Id)) < MergeStraightDeg)
 	{
 		return;
@@ -223,6 +273,20 @@ void FRoadGraph::TryMergeAt(FRoadNodeId Id)
 		return;
 	}
 	const int32 Type = Edge1.Type;
+	// Sentido da fundida: de Far1 para Far2 se a primeira corre para o nó do meio.
+	const ERoadOneway MergedOneway = Flow1 == 0 ? ERoadOneway::Both : (Flow1 > 0 ? ERoadOneway::AtoB : ERoadOneway::BtoA);
+	const bool bFarCrossA = Edge1.A == Far1 ? Edge1.bCrossA : Edge1.bCrossB;
+	const bool bFarCrossB = Edge2.A == Far2 ? Edge2.bCrossA : Edge2.bCrossB;
+	TArray<double> Mids;
+	const double Length1 = Edge1.Length;
+	for (const double Along : Edge1.MidCrossings)
+	{
+		Mids.Add(Edge1.A == Far1 ? Along : Length1 - Along);
+	}
+	for (const double Along : Edge2.MidCrossings)
+	{
+		Mids.Add(Length1 + (Edge2.A == Id ? Along : Edge2.Length - Along));
+	}
 	for (const FRoadEdgeId E : { E1, E2 })
 	{
 		const FRoadEdge& Edge = Edges[E.Index];
@@ -237,7 +301,108 @@ void FRoadGraph::TryMergeAt(FRoadNodeId Id)
 		--AliveEdges;
 	}
 	RemoveNodeIfEmpty(Id);
-	AddEdge(Far1, Far2, Type);
+	const FRoadEdgeId Merged = AddEdge(Far1, Far2, Type, nullptr, MergedOneway);
+	if (Merged.IsSet())
+	{
+		Edges[Merged.Index].bCrossA = bFarCrossA;
+		Edges[Merged.Index].bCrossB = bFarCrossB;
+		Edges[Merged.Index].MidCrossings = MoveTemp(Mids);
+	}
+}
+
+void FRoadGraph::SetOneway(FRoadEdgeId Edge, ERoadOneway Oneway)
+{
+	if (IsAlive(Edge) && Edges[Edge.Index].Oneway != Oneway)
+	{
+		Edges[Edge.Index].Oneway = Oneway;
+		MarkChanged(Edges[Edge.Index].Bounds);
+	}
+}
+
+void FRoadGraph::SetCrossingAtEnd(FRoadEdgeId Edge, bool bAtA, bool bOn)
+{
+	if (!IsAlive(Edge))
+	{
+		return;
+	}
+	bool& Flag = bAtA ? Edges[Edge.Index].bCrossA : Edges[Edge.Index].bCrossB;
+	if (Flag != bOn)
+	{
+		Flag = bOn;
+		MarkChanged(Edges[Edge.Index].Bounds);
+	}
+}
+
+bool FRoadGraph::ToggleMidCrossing(FRoadEdgeId Edge, double AlongA, double Tolerance)
+{
+	if (!IsAlive(Edge))
+	{
+		return false;
+	}
+	TArray<double>& Mids = Edges[Edge.Index].MidCrossings;
+	const int32 Near = Mids.IndexOfByPredicate([AlongA, Tolerance](double Along) { return FMath::Abs(Along - AlongA) < Tolerance; });
+	bool bNow = false;
+	if (Near != INDEX_NONE)
+	{
+		Mids.RemoveAt(Near);
+	}
+	else
+	{
+		Mids.Add(AlongA);
+		Mids.Sort();
+		bNow = true;
+	}
+	MarkChanged(Edges[Edge.Index].Bounds);
+	return bNow;
+}
+
+void FRoadGraph::SetControl(FRoadNodeId Node, ENodeControl Control)
+{
+	if (IsAlive(Node) && Nodes[Node.Index].Control != Control)
+	{
+		Nodes[Node.Index].Control = Control;
+		MarkNodeChanged(Node);
+	}
+}
+
+void FRoadGraph::SetSignalTiming(FRoadNodeId Node, float CycleS, float Split)
+{
+	if (IsAlive(Node))
+	{
+		Nodes[Node.Index].SignalCycleS = FMath::Max(0.f, CycleS);
+		Nodes[Node.Index].SignalSplit = FMath::Clamp(Split, 0.f, 0.9f);
+		MarkNodeChanged(Node);
+	}
+}
+
+void FRoadGraph::SerializeExtras(FArchive& Ar)
+{
+	int32 EdgeCount = Edges.Num();
+	int32 NodeCount = Nodes.Num();
+	Ar << EdgeCount << NodeCount;
+	if (Ar.IsLoading() && (EdgeCount != Edges.Num() || NodeCount != Nodes.Num()))
+	{
+		// Seção de outro grafo: fica o padrão (não deve acontecer, as duas seções saem juntas).
+		Ar.SetError();
+		return;
+	}
+	for (FRoadEdge& E : Edges)
+	{
+		uint8 Way = static_cast<uint8>(E.Oneway);
+		Ar << Way << E.bCrossA << E.bCrossB << E.MidCrossings;
+		E.Oneway = static_cast<ERoadOneway>(FMath::Min<uint8>(Way, 2));
+	}
+	for (FRoadNode& N : Nodes)
+	{
+		uint8 Control = static_cast<uint8>(N.Control);
+		Ar << Control << N.SignalCycleS << N.SignalSplit;
+		N.Control = static_cast<ENodeControl>(FMath::Min<uint8>(Control, NodeControlCount - 1));
+	}
+	if (Ar.IsLoading())
+	{
+		++Version;
+		Changes.Reset();
+	}
 }
 
 FRoadNodeId FRoadGraph::OtherEnd(FRoadEdgeId Edge, FRoadNodeId From) const
@@ -626,6 +791,15 @@ void FRoadGraph::WriteState(FArchive& Ar) const
 			bool bCurved = E.bCurved;
 			FVector2D Control = E.Control;
 			Ar << Index << A << B << Type << bCurved << Control;
+			// M13: só entra no hash quando difere do padrão, para o hash de cidade sem nada disso não mudar.
+			if (E.Oneway != ERoadOneway::Both || E.bCrossA || E.bCrossB || E.MidCrossings.Num() > 0)
+			{
+				uint8 Way = static_cast<uint8>(E.Oneway);
+				bool bA = E.bCrossA;
+				bool bB = E.bCrossB;
+				TArray<double> Mids = E.MidCrossings;
+				Ar << Way << bA << bB << Mids;
+			}
 		}
 	}
 }

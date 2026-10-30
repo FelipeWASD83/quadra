@@ -5,8 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-10-30 18:37\n"
-"PO-Revision-Date: 2026-10-30 18:37\n"
+"POT-Creation-Date: 2026-10-30 20:47\n"
+"PO-Revision-Date: 2026-10-30 20:47\n"
 "Language-Team: \n"
 "Language: zh-Hans\n"
 "MIME-Version: 1.0\n"
@@ -21,6 +21,38 @@ msgstr ""
 msgctxt "QuadraDados,estradas.avenida.nome"
 msgid "Avenida"
 msgstr "大道"
+
+#. Key:	estradas.avenida_larga.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/estradas.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,estradas.avenida_larga.nome"
+msgid "Avenida larga"
+msgstr "宽阔大道"
+
+#. Key:	estradas.calcadao.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/estradas.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,estradas.calcadao.nome"
+msgid "Calçadão"
+msgstr "步行街"
+
+#. Key:	estradas.expressa.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/estradas.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,estradas.expressa.nome"
+msgid "Rodovia urbana"
+msgstr "城市快速路"
+
+#. Key:	estradas.rampa.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/estradas.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,estradas.rampa.nome"
+msgid "Rampa"
+msgstr "匝道"
 
 #. Key:	estradas.rodovia.nome
 #. SourceLocation:	Localization/QuadraDados.csv
@@ -37,6 +69,22 @@ msgstr "公路"
 msgctxt "QuadraDados,estradas.rua.nome"
 msgid "Rua"
 msgstr "街道"
+
+#. Key:	estradas.rua_mao_unica.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/estradas.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,estradas.rua_mao_unica.nome"
+msgid "Rua de mão única"
+msgstr "单行道"
+
+#. Key:	estradas.via_servico.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/estradas.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,estradas.via_servico.nome"
+msgid "Via de serviço"
+msgstr "辅路"
 
 #. Key:	governos.ditadura.nome
 #. SourceLocation:	Localization/QuadraDados.csv
@@ -94,6 +142,54 @@ msgctxt "QuadraDados,graficos.ultra_desempenho.nome"
 msgid "Ultra desempenho"
 msgstr "超高性能"
 
+#. Key:	menus.bairro.grade.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.bairro.grade.nome"
+msgid "Grade"
+msgstr "网格"
+
+#. Key:	menus.bairro.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.bairro.nome"
+msgid "Bairro"
+msgstr "街区"
+
+#. Key:	menus.bairro.organico.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.bairro.organico.nome"
+msgid "Orgânico"
+msgstr "自然式"
+
+#. Key:	menus.bairro.quarteiroes_longos.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.bairro.quarteiroes_longos.nome"
+msgid "Quarteirões longos"
+msgstr "长街区"
+
+#. Key:	menus.bairro.radial.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.bairro.radial.nome"
+msgid "Radial"
+msgstr "放射状"
+
+#. Key:	menus.bairro.sem_saida.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.bairro.sem_saida.nome"
+msgid "Ruas sem saída"
+msgstr "尽端路"
+
 #. Key:	menus.estradas.curva.nome
 #. SourceLocation:	Localization/QuadraDados.csv
 #. InfoMetaData:	"Comment" : "Data/menus.json"
@@ -133,6 +229,94 @@ msgstr "购买土地"
 msgctxt "QuadraDados,menus.terrenos.nome"
 msgid "Terrenos"
 msgstr "土地"
+
+#. Key:	menus.transito.auto.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.transito.auto.nome"
+msgid "Automático"
+msgstr "自动"
+
+#. Key:	menus.transito.faixa.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.transito.faixa.nome"
+msgid "Faixa de pedestres"
+msgstr "人行横道"
+
+#. Key:	menus.transito.nenhum.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.transito.nenhum.nome"
+msgid "Sem controle"
+msgstr "无管制"
+
+#. Key:	menus.transito.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.transito.nome"
+msgid "Trânsito"
+msgstr "交通"
+
+#. Key:	menus.transito.pare.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.transito.pare.nome"
+msgid "Pare"
+msgstr "停车让行"
+
+#. Key:	menus.transito.preferencia.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.transito.preferencia.nome"
+msgid "Dê a preferência"
+msgstr "减速让行"
+
+#. Key:	menus.transito.rotatoria_g.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.transito.rotatoria_g.nome"
+msgid "Rotatória grande"
+msgstr "大型环岛"
+
+#. Key:	menus.transito.rotatoria_m.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.transito.rotatoria_m.nome"
+msgid "Rotatória média"
+msgstr "中型环岛"
+
+#. Key:	menus.transito.rotatoria_p.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.transito.rotatoria_p.nome"
+msgid "Rotatória pequena"
+msgstr "小型环岛"
+
+#. Key:	menus.transito.sentido.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.transito.sentido.nome"
+msgid "Inverter sentido"
+msgstr "反转方向"
+
+#. Key:	menus.transito.sinal.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.transito.sinal.nome"
+msgid "Sinal"
+msgstr "红绿灯"
 
 #. Key:	menus.transporte.nome
 #. SourceLocation:	Localization/QuadraDados.csv
@@ -1396,365 +1580,561 @@ msgid "Esta placa de vídeo não faz ray tracing."
 msgstr "这块显卡不支持光线追踪。"
 
 #. Key:	Caixa
-#. SourceLocation:	Source/Quadra/QuadraTestRunner.cpp(723)
-#: Source/Quadra/QuadraTestRunner.cpp(723)
+#. SourceLocation:	Source/Quadra/QuadraTestRunner.cpp(867)
+#: Source/Quadra/QuadraTestRunner.cpp(867)
 msgctxt "Quadra.Hud,Caixa"
 msgid "Caixa"
 msgstr "资金"
 
+#. Key:	ControleAuto
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1001)
+#: Source/Quadra/QuadraTools.cpp(1001)
+msgctxt "Quadra.Ferramentas,ControleAuto"
+msgid "Automático"
+msgstr "自动"
+
+#. Key:	ControleNenhum
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1002)
+#: Source/Quadra/QuadraTools.cpp(1002)
+msgctxt "Quadra.Ferramentas,ControleNenhum"
+msgid "Sem controle"
+msgstr "无管制"
+
+#. Key:	ControleSinal
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1003)
+#: Source/Quadra/QuadraTools.cpp(1003)
+msgctxt "Quadra.Ferramentas,ControleSinal"
+msgid "Sinal"
+msgstr "红绿灯"
+
+#. Key:	ControlePare
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1004)
+#: Source/Quadra/QuadraTools.cpp(1004)
+msgctxt "Quadra.Ferramentas,ControlePare"
+msgid "Pare"
+msgstr "停车让行"
+
+#. Key:	ControlePreferencia
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1005)
+#: Source/Quadra/QuadraTools.cpp(1005)
+msgctxt "Quadra.Ferramentas,ControlePreferencia"
+msgid "Dê a preferência"
+msgstr "减速让行"
+
+#. Key:	ControleRotP
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1006)
+#: Source/Quadra/QuadraTools.cpp(1006)
+msgctxt "Quadra.Ferramentas,ControleRotP"
+msgid "Rotatória pequena"
+msgstr "小型环岛"
+
+#. Key:	ControleRotM
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1007)
+#: Source/Quadra/QuadraTools.cpp(1007)
+msgctxt "Quadra.Ferramentas,ControleRotM"
+msgid "Rotatória média"
+msgstr "中型环岛"
+
+#. Key:	ControleRotG
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1008)
+#: Source/Quadra/QuadraTools.cpp(1008)
+msgctxt "Quadra.Ferramentas,ControleRotG"
+msgid "Rotatória grande"
+msgstr "大型环岛"
+
+#. Key:	MoldeGrade
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1017)
+#: Source/Quadra/QuadraTools.cpp(1017)
+msgctxt "Quadra.Ferramentas,MoldeGrade"
+msgid "grade"
+msgstr "网格"
+
+#. Key:	MoldeLongos
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1018)
+#: Source/Quadra/QuadraTools.cpp(1018)
+msgctxt "Quadra.Ferramentas,MoldeLongos"
+msgid "quarteirões longos"
+msgstr "长街区"
+
+#. Key:	MoldeRadial
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1019)
+#: Source/Quadra/QuadraTools.cpp(1019)
+msgctxt "Quadra.Ferramentas,MoldeRadial"
+msgid "radial"
+msgstr "放射状"
+
+#. Key:	MoldeOrganico
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1020)
+#: Source/Quadra/QuadraTools.cpp(1020)
+msgctxt "Quadra.Ferramentas,MoldeOrganico"
+msgid "orgânico"
+msgstr "自然式"
+
+#. Key:	MoldeSemSaida
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1021)
+#: Source/Quadra/QuadraTools.cpp(1021)
+msgctxt "Quadra.Ferramentas,MoldeSemSaida"
+msgid "ruas sem saída"
+msgstr "尽端路"
+
+#. Key:	Sentido
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1031)
+#: Source/Quadra/QuadraTools.cpp(1031)
+msgctxt "Quadra.Ferramentas,Sentido"
+msgid "Inverter sentido"
+msgstr "反转方向"
+
+#. Key:	SentidoComo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1038)
+#: Source/Quadra/QuadraTools.cpp(1038)
+msgctxt "Quadra.Ferramentas,SentidoComo"
+msgid "Inverter sentido: aponte para uma via de mão única e clique"
+msgstr "反转方向：指向单行道并点击"
+
+#. Key:	SentidoClique
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1040)
+#: Source/Quadra/QuadraTools.cpp(1040)
+msgctxt "Quadra.Ferramentas,SentidoClique"
+msgid "Inverter sentido: clique para a mão única ir para o outro lado"
+msgstr "反转方向：点击让单行道改为另一个方向"
+
+#. Key:	SentidoDupla
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1041)
+#: Source/Quadra/QuadraTools.cpp(1041)
+msgctxt "Quadra.Ferramentas,SentidoDupla"
+msgid "Inverter sentido: esta via é de mão dupla"
+msgstr "反转方向：这条路是双向的"
+
 #. Key:	UtilidadeUso
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(102)
-#: Source/Quadra/QuadraTools.cpp(102)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(105)
+#: Source/Quadra/QuadraTools.cpp(105)
 msgctxt "Quadra.Ferramentas,UtilidadeUso"
 msgid "{0} ({1}), usa {2} de {3}"
 msgstr "{0}（{1}），已用 {2}/{3}"
 
 #. Key:	ServicoUso
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(103)
-#: Source/Quadra/QuadraTools.cpp(103)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(106)
+#: Source/Quadra/QuadraTools.cpp(106)
 msgctxt "Quadra.Ferramentas,ServicoUso"
 msgid "{0} ({1}), atende {2} de {3} prédios, raio {4}"
 msgstr "{0}（{1}），覆盖 {2}/{3} 栋建筑，半径 {4}"
 
+#. Key:	Controle
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1097)
+#: Source/Quadra/QuadraTools.cpp(1097)
+msgctxt "Quadra.Ferramentas,Controle"
+msgid "Controle de cruzamento"
+msgstr "路口管制"
+
+#. Key:	ControleComo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1124)
+#: Source/Quadra/QuadraTools.cpp(1124)
+msgctxt "Quadra.Ferramentas,ControleComo"
+msgid "{0}: aponte para um cruzamento e clique (agora: {1})"
+msgstr "{0}：指向路口并点击（当前：{1}）"
+
+#. Key:	ControleCusto
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1126)
+#: Source/Quadra/QuadraTools.cpp(1126)
+msgctxt "Quadra.Ferramentas,ControleCusto"
+msgid "{0} aqui (agora: {1}), {2}"
+msgstr "此处设为{0}（当前：{1}），{2}"
+
+#. Key:	ControleNao
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1127)
+#: Source/Quadra/QuadraTools.cpp(1127)
+msgctxt "Quadra.Ferramentas,ControleNao"
+msgid "{0}: {1}"
+msgstr "{0}：{1}"
+
 #. Key:	Abandonado
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(111)
-#: Source/Quadra/QuadraTools.cpp(111)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(114)
+#: Source/Quadra/QuadraTools.cpp(114)
 msgctxt "Quadra.Ferramentas,Abandonado"
 msgid ", abandonado (some em {0} dia(s))"
 msgstr "，已废弃（{0} 天后消失）"
 
+#. Key:	Faixa
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1182)
+#: Source/Quadra/QuadraTools.cpp(1182)
+msgctxt "Quadra.Ferramentas,Faixa"
+msgid "Faixa de pedestres"
+msgstr "人行横道"
+
+#. Key:	FaixaComo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1189)
+#: Source/Quadra/QuadraTools.cpp(1189)
+msgctxt "Quadra.Ferramentas,FaixaComo"
+msgid "Faixa de pedestres: aponte para a rua (perto do cruzamento ou no meio) e clique; clicar onde já tem tira"
+msgstr "人行横道：指向街道（路口附近或路段中间）并点击；点击已有的会移除"
+
 #. Key:	SemAmbos
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(116)
-#: Source/Quadra/QuadraTools.cpp(116)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(119)
+#: Source/Quadra/QuadraTools.cpp(119)
 msgctxt "Quadra.Ferramentas,SemAmbos"
 msgid "sem energia e sem água"
 msgstr "无电无水"
 
+#. Key:	FaixaCruzamento
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1191)
+#: Source/Quadra/QuadraTools.cpp(1191)
+msgctxt "Quadra.Ferramentas,FaixaCruzamento"
+msgid "Faixa no cruzamento, {0}"
+msgstr "路口人行横道，{0}"
+
+#. Key:	FaixaMeio
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1191)
+#: Source/Quadra/QuadraTools.cpp(1191)
+msgctxt "Quadra.Ferramentas,FaixaMeio"
+msgid "Faixa no meio da rua, {0}"
+msgstr "路段中间人行横道，{0}"
+
 #. Key:	SemAgua
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(117)
-#: Source/Quadra/QuadraTools.cpp(117)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(120)
+#: Source/Quadra/QuadraTools.cpp(120)
 msgctxt "Quadra.Ferramentas,SemAgua"
 msgid "sem água"
 msgstr "无供水"
 
 #. Key:	SemEnergia
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(117)
-#: Source/Quadra/QuadraTools.cpp(117)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(120)
+#: Source/Quadra/QuadraTools.cpp(120)
 msgctxt "Quadra.Ferramentas,SemEnergia"
 msgid "sem energia"
 msgstr "无电力"
 
 #. Key:	SemHaDias
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(118)
-#: Source/Quadra/QuadraTools.cpp(118)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(121)
+#: Source/Quadra/QuadraTools.cpp(121)
 msgctxt "Quadra.Ferramentas,SemHaDias"
 msgid ", {0} há {1} de {2} dia(s)"
 msgstr "，{0}已 {1}/{2} 天"
 
+#. Key:	Bairro
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1246)
+#: Source/Quadra/QuadraTools.cpp(1246)
+msgctxt "Quadra.Ferramentas,Bairro"
+msgid "Bairro"
+msgstr "街区"
+
+#. Key:	BairroComo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1276)
+#: Source/Quadra/QuadraTools.cpp(1276)
+msgctxt "Quadra.Ferramentas,BairroComo"
+msgid "Bairro ({0}): clique e arraste a área; o painel ao lado muda quarteirão, vias e giro"
+msgstr "街区（{0}）：点击并拖出区域；旁边的面板可改街区、道路和旋转"
+
+#. Key:	BairroPrevia
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1278)
+#: Source/Quadra/QuadraTools.cpp(1278)
+msgctxt "Quadra.Ferramentas,BairroPrevia"
+msgid "Bairro ({0}): {1} ruas, {2}; {3} recusadas (em vermelho). Solte para construir"
+msgstr "街区（{0}）：{1} 条街道，{2}；{3} 条被拒（红色）。松开即建造"
+
 #. Key:	ComServicos
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(130)
-#: Source/Quadra/QuadraTools.cpp(130)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(133)
+#: Source/Quadra/QuadraTools.cpp(133)
 msgctxt "Quadra.Ferramentas,ComServicos"
 msgid "{0}, com {1}"
 msgstr "{0}，有{1}"
 
 #. Key:	Selecionar
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(150)
-#: Source/Quadra/QuadraTools.cpp(150)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(153)
+#: Source/Quadra/QuadraTools.cpp(153)
 msgctxt "Quadra.Ferramentas,Selecionar"
 msgid "Selecionar"
 msgstr "选择"
 
 #. Key:	SelecionarStatus
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(153)
-#: Source/Quadra/QuadraTools.cpp(153)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(156)
+#: Source/Quadra/QuadraTools.cpp(156)
 msgctxt "Quadra.Ferramentas,SelecionarStatus"
 msgid "Selecionar: {0}"
 msgstr "选择：{0}"
 
 #. Key:	Trecho
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(165)
-#: Source/Quadra/QuadraTools.cpp(165)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(168)
+#: Source/Quadra/QuadraTools.cpp(168)
 msgctxt "Quadra.Ferramentas,Trecho"
 msgid "{0} (trecho {1})"
 msgstr "{0}（路段 {1}）"
 
 #. Key:	SemZona
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(176)
-#: Source/Quadra/QuadraTools.cpp(176)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(179)
+#: Source/Quadra/QuadraTools.cpp(179)
 msgctxt "Quadra.Ferramentas,SemZona"
 msgid "célula sem zona"
 msgstr "未分区格子"
 
 #. Key:	ZonaX
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(176)
-#: Source/Quadra/QuadraTools.cpp(176)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(179)
+#: Source/Quadra/QuadraTools.cpp(179)
 msgctxt "Quadra.Ferramentas,ZonaX"
 msgid "zona {0}"
 msgstr "分区 {0}"
 
 #. Key:	PredioInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(193)
-#: Source/Quadra/QuadraTools.cpp(193)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(196)
+#: Source/Quadra/QuadraTools.cpp(196)
 msgctxt "Quadra.Ferramentas,PredioInfo"
 msgid "{Nome} (nível {Nivel}), {Zona}, valor do terreno {Valor}, {Domicilios} domicílio(s), {Vagas} vaga(s){Situacao}"
 msgstr "{Nome}（等级 {Nivel}），{Zona}，地价 {Valor}，{Domicilios} 户，{Vagas} 个岗位{Situacao}"
 
 #. Key:	Estrada
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(213)
-#: Source/Quadra/QuadraTools.cpp(213)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(216)
+#: Source/Quadra/QuadraTools.cpp(216)
 msgctxt "Quadra.Ferramentas,Estrada"
 msgid "Estrada"
 msgstr "道路"
 
 #. Key:	ModoCurva
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(218)
-#: Source/Quadra/QuadraTools.cpp(218)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(221)
+#: Source/Quadra/QuadraTools.cpp(221)
 msgctxt "Quadra.Ferramentas,ModoCurva"
 msgid "{0} em curva"
 msgstr "{0}（弯道）"
 
 #. Key:	ModoReta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(218)
-#: Source/Quadra/QuadraTools.cpp(218)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(221)
+#: Source/Quadra/QuadraTools.cpp(221)
 msgctxt "Quadra.Ferramentas,ModoReta"
 msgid "{0} em reta"
 msgstr "{0}（直线）"
 
 #. Key:	PuxarCurva
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(221)
-#: Source/Quadra/QuadraTools.cpp(221)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(224)
+#: Source/Quadra/QuadraTools.cpp(224)
 msgctxt "Quadra.Ferramentas,PuxarCurva"
 msgid "{0}: clique onde a curva deve puxar"
 msgstr "{0}：点击弯道要拉向的位置"
 
 #. Key:	PlanoPonte
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(227)
-#: Source/Quadra/QuadraTools.cpp(227)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(230)
+#: Source/Quadra/QuadraTools.cpp(230)
 msgctxt "Quadra.Ferramentas,PlanoPonte"
 msgid "{0}: {1} ({2} de ponte), {3}"
 msgstr "{0}：{1}（桥 {2}），{3}"
 
 #. Key:	PlanoOk
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(229)
-#: Source/Quadra/QuadraTools.cpp(229)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(232)
+#: Source/Quadra/QuadraTools.cpp(232)
 msgctxt "Quadra.Ferramentas,PlanoOk"
 msgid "{0}: {1}, {2}"
 msgstr "{0}：{1}，{2}"
 
-#. Key:	ForaDoMapa
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(23)
-#: Source/Quadra/QuadraTools.cpp(23)
-msgctxt "Quadra.Ferramentas,ForaDoMapa"
-msgid "fora do mapa"
-msgstr "地图之外"
-
 #. Key:	NaoDa
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(230)
-#: Source/Quadra/QuadraTools.cpp(230)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(233)
+#: Source/Quadra/QuadraTools.cpp(233)
 msgctxt "Quadra.Ferramentas,NaoDa"
 msgid "{0}: não dá, {1}"
 msgstr "{0}：不行，{1}"
 
 #. Key:	ComoCurva
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(233)
-#: Source/Quadra/QuadraTools.cpp(233)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(236)
+#: Source/Quadra/QuadraTools.cpp(236)
 msgctxt "Quadra.Ferramentas,ComoCurva"
 msgid "{0}: clique no começo, no ponto da curva e no fim"
 msgstr "{0}：依次点击起点、弯曲点和终点"
 
 #. Key:	ComoReta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(234)
-#: Source/Quadra/QuadraTools.cpp(234)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(237)
+#: Source/Quadra/QuadraTools.cpp(237)
 msgctxt "Quadra.Ferramentas,ComoReta"
 msgid "{0}: clique e arraste (ou clique no começo e no fim)"
 msgstr "{0}：点击并拖动（或点击起点和终点）"
 
+#. Key:	ForaDoMapa
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(26)
+#: Source/Quadra/QuadraTools.cpp(26)
+msgctxt "Quadra.Ferramentas,ForaDoMapa"
+msgid "fora do mapa"
+msgstr "地图之外"
+
 #. Key:	Celula
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(25)
-#: Source/Quadra/QuadraTools.cpp(25)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(28)
+#: Source/Quadra/QuadraTools.cpp(28)
 msgctxt "Quadra.Ferramentas,Celula"
 msgid "célula {0}, {1}"
 msgstr "格子 {0}, {1}"
 
 #. Key:	Metros
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(30)
-#: Source/Quadra/QuadraTools.cpp(30)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(33)
+#: Source/Quadra/QuadraTools.cpp(33)
 msgctxt "Quadra.Ferramentas,Metros"
 msgid "{0} m"
 msgstr "{0} 米"
 
 #. Key:	Demolir
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(470)
-#: Source/Quadra/QuadraTools.cpp(470)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(473)
+#: Source/Quadra/QuadraTools.cpp(473)
 msgctxt "Quadra.Ferramentas,Demolir"
 msgid "Demolir"
 msgstr "拆除"
 
 #. Key:	DemolirVolta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(475)
-#: Source/Quadra/QuadraTools.cpp(475)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(478)
+#: Source/Quadra/QuadraTools.cpp(478)
 msgctxt "Quadra.Ferramentas,DemolirVolta"
 msgid "Demolir: {0}, volta {1}"
 msgstr "拆除：{0}，返还 {1}"
 
 #. Key:	DemolirComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(476)
-#: Source/Quadra/QuadraTools.cpp(476)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(479)
+#: Source/Quadra/QuadraTools.cpp(479)
 msgctxt "Quadra.Ferramentas,DemolirComo"
 msgid "Demolir: aponte para uma estrada ou um prédio público (segure e arraste para demolir várias)"
 msgstr "拆除：指向道路或公共建筑（按住拖动可拆除多个）"
 
 #. Key:	Zona
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(576)
-#: Source/Quadra/QuadraTools.cpp(576)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(579)
+#: Source/Quadra/QuadraTools.cpp(579)
 msgctxt "Quadra.Ferramentas,Zona"
 msgid "Zona"
 msgstr "分区"
 
 #. Key:	Celulas
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(583)
-#: Source/Quadra/QuadraTools.cpp(583)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(586)
+#: Source/Quadra/QuadraTools.cpp(586)
 msgctxt "Quadra.Ferramentas,Celulas"
 msgid "{0}: {1} célula(s)"
 msgstr "{0}：{1} 格"
 
 #. Key:	ZonaNada
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(584)
-#: Source/Quadra/QuadraTools.cpp(584)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(587)
+#: Source/Quadra/QuadraTools.cpp(587)
 msgctxt "Quadra.Ferramentas,ZonaNada"
 msgid "{0}: {1}"
 msgstr "{0}：{1}"
 
 #. Key:	NadaApagar
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(585)
-#: Source/Quadra/QuadraTools.cpp(585)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(588)
+#: Source/Quadra/QuadraTools.cpp(588)
 msgctxt "Quadra.Zonas,NadaApagar"
 msgid "nada para apagar aqui"
 msgstr "这里没有可清除的"
 
 #. Key:	NadaZonear
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(585)
-#: Source/Quadra/QuadraTools.cpp(585)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(588)
+#: Source/Quadra/QuadraTools.cpp(588)
 msgctxt "Quadra.Zonas,NadaZonear"
 msgid "nenhuma célula para zonear aqui"
 msgstr "这里没有可分区的格子"
 
 #. Key:	ZonaComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(587)
-#: Source/Quadra/QuadraTools.cpp(587)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(590)
+#: Source/Quadra/QuadraTools.cpp(590)
 msgctxt "Quadra.Ferramentas,ZonaComo"
 msgid "{0}: clique e arraste sobre as células ao lado das estradas"
 msgstr "{0}：在道路旁的格子上点击并拖动"
 
 #. Key:	ApagarZona
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(625)
-#: Source/Quadra/QuadraTools.cpp(625)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(628)
+#: Source/Quadra/QuadraTools.cpp(628)
 msgctxt "Quadra.Ferramentas,ApagarZona"
 msgid "Apagar zona"
 msgstr "清除分区"
 
 #. Key:	Servicos
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(750)
-#: Source/Quadra/QuadraTools.cpp(750)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(753)
+#: Source/Quadra/QuadraTools.cpp(753)
 msgctxt "Quadra.Ferramentas,Servicos"
 msgid "Serviços"
 msgstr "服务"
 
 #. Key:	CliqueConstruir
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(761)
-#: Source/Quadra/QuadraTools.cpp(761)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(764)
+#: Source/Quadra/QuadraTools.cpp(764)
 msgctxt "Quadra.Ferramentas,CliqueConstruir"
 msgid "{0}: clique para construir"
 msgstr "{0}：点击建造"
 
 #. Key:	ApontePublico
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(764)
-#: Source/Quadra/QuadraTools.cpp(764)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(767)
+#: Source/Quadra/QuadraTools.cpp(767)
 msgctxt "Quadra.Ferramentas,ApontePublico"
 msgid "{0}: aponte para as células ao lado de uma estrada"
 msgstr "{0}：指向道路旁的格子"
 
-#. Key:	EstradaCurva
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(78)
-#: Source/Quadra/QuadraTools.cpp(78)
-msgctxt "Quadra.Ferramentas,EstradaCurva"
-msgid "{0} em curva, {1}"
-msgstr "{0}（弯道），{1}"
-
-#. Key:	EstradaReta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(79)
-#: Source/Quadra/QuadraTools.cpp(79)
-msgctxt "Quadra.Ferramentas,EstradaReta"
-msgid "{0}, {1}"
-msgstr "{0}，{1}"
-
 #. Key:	TransporteInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(806)
-#: Source/Quadra/QuadraTools.cpp(806)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(809)
+#: Source/Quadra/QuadraTools.cpp(809)
 msgctxt "Quadra.Ferramentas,TransporteInfo"
 msgid "{0}, {1}, manutenção {2}/mês, traz até {3} pessoas e {4} de carga por dia{5}"
 msgstr "{0}，{1}，维护费 {2}/月，每天最多带来 {3} 人和 {4} 货物{5}"
 
+#. Key:	EstradaCurva
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(81)
+#: Source/Quadra/QuadraTools.cpp(81)
+msgctxt "Quadra.Ferramentas,EstradaCurva"
+msgid "{0} em curva, {1}"
+msgstr "{0}（弯道），{1}"
+
 #. Key:	NaMargem
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(808)
-#: Source/Quadra/QuadraTools.cpp(808)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(811)
+#: Source/Quadra/QuadraTools.cpp(811)
 msgctxt "Quadra.Ferramentas,NaMargem"
 msgid ", na beira da água"
 msgstr "，需在水边"
 
 #. Key:	UtilidadeInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(813)
-#: Source/Quadra/QuadraTools.cpp(813)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(816)
+#: Source/Quadra/QuadraTools.cpp(816)
 msgctxt "Quadra.Ferramentas,UtilidadeInfo"
 msgid "{0}, {1}, manutenção {2}/mês, capacidade {3}"
 msgstr "{0}，{1}，维护费 {2}/月，容量 {3}"
 
 #. Key:	ServicoInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(814)
-#: Source/Quadra/QuadraTools.cpp(814)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(817)
+#: Source/Quadra/QuadraTools.cpp(817)
 msgctxt "Quadra.Ferramentas,ServicoInfo"
 msgid "{0}, {1}, manutenção {2}/mês, atende {3} prédios num raio de {4}"
 msgstr "{0}，{1}，维护费 {2}/月，覆盖半径 {4} 内 {3} 栋建筑"
 
+#. Key:	EstradaReta
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(82)
+#: Source/Quadra/QuadraTools.cpp(82)
+msgctxt "Quadra.Ferramentas,EstradaReta"
+msgid "{0}, {1}"
+msgstr "{0}，{1}"
+
 #. Key:	Terrenos
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(895)
-#: Source/Quadra/QuadraTools.cpp(895)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(898)
+#: Source/Quadra/QuadraTools.cpp(898)
 msgctxt "Quadra.Ferramentas,Terrenos"
 msgid "Terrenos"
 msgstr "土地"
 
 #. Key:	ApontaTerreno
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(904)
-#: Source/Quadra/QuadraTools.cpp(904)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(907)
+#: Source/Quadra/QuadraTools.cpp(907)
 msgctxt "Quadra.Ferramentas,ApontaTerreno"
 msgid "Terrenos: aponte para um terreno vizinho dos seus"
 msgstr "土地：指向与你的土地相邻的地块"
 
 #. Key:	TerrenoSeu
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(908)
-#: Source/Quadra/QuadraTools.cpp(908)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(911)
+#: Source/Quadra/QuadraTools.cpp(911)
 msgctxt "Quadra.Ferramentas,TerrenoSeu"
 msgid "{0}: já é seu"
 msgstr "{0}：已经是你的了"
 
 #. Key:	TerrenoComprar
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(910)
-#: Source/Quadra/QuadraTools.cpp(910)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(913)
+#: Source/Quadra/QuadraTools.cpp(913)
 msgctxt "Quadra.Ferramentas,TerrenoComprar"
 msgid "{0}: {1}, clique para comprar"
 msgstr "{0}：{1}，点击购买"
 
 #. Key:	TerrenoNaoDa
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(911)
-#: Source/Quadra/QuadraTools.cpp(911)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(914)
+#: Source/Quadra/QuadraTools.cpp(914)
 msgctxt "Quadra.Ferramentas,TerrenoNaoDa"
 msgid "{0}: não dá, {1}"
 msgstr "{0}：不行，{1}"
 
 #. Key:	TerrenoInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(937)
-#: Source/Quadra/QuadraTools.cpp(937)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(940)
+#: Source/Quadra/QuadraTools.cpp(940)
 msgctxt "Quadra.Ferramentas,TerrenoInfo"
 msgid "Terreno {0}-{1} ({2})"
 msgstr "地块 {0}-{1}（{2}）"
@@ -1801,590 +2181,646 @@ msgctxt "Quadra.Configuracoes,VolumeInterface"
 msgid "Interface"
 msgstr "界面"
 
+#. Key:	BotaoOrcamentoSo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(109)
+#: Source/Quadra/SQuadraHud.cpp(109)
+msgctxt "Quadra.Hud,BotaoOrcamentoSo"
+msgid "Orçamento"
+msgstr "预算"
+
 #. Key:	Km
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1040)
-#: Source/Quadra/SQuadraHud.cpp(1040)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1135)
+#: Source/Quadra/SQuadraHud.cpp(1135)
 msgctxt "Quadra.Hud,Km"
 msgid "{0} km"
 msgstr "{0} 公里"
 
 #. Key:	M
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1040)
-#: Source/Quadra/SQuadraHud.cpp(1040)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1135)
+#: Source/Quadra/SQuadraHud.cpp(1135)
 msgctxt "Quadra.Hud,M"
 msgid "{0} m"
 msgstr "{0} 米"
 
 #. Key:	Escala
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1053)
-#: Source/Quadra/SQuadraHud.cpp(1053)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1148)
+#: Source/Quadra/SQuadraHud.cpp(1148)
 msgctxt "Quadra.Hud,Escala"
 msgid "Escala"
 msgstr "比例尺"
 
-#. Key:	BotaoOrcamentoSo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(106)
-#: Source/Quadra/SQuadraHud.cpp(106)
-msgctxt "Quadra.Hud,BotaoOrcamentoSo"
-msgid "Orçamento"
-msgstr "预算"
-
 #. Key:	BotaoMapasSo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(114)
-#: Source/Quadra/SQuadraHud.cpp(114)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(117)
+#: Source/Quadra/SQuadraHud.cpp(117)
 msgctxt "Quadra.Hud,BotaoMapasSo"
 msgid "Mapas"
 msgstr "地图"
 
 #. Key:	Pausa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1171)
-#: Source/Quadra/SQuadraHud.cpp(1171)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1266)
+#: Source/Quadra/SQuadraHud.cpp(1266)
 msgctxt "Quadra.Hud,Pausa"
 msgid "pausa"
 msgstr "暂停"
 
-#. Key:	LegendaMapa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1230)
-#: Source/Quadra/SQuadraHud.cpp(1230)
-msgctxt "Quadra.Hud,LegendaMapa"
-msgid "Legenda do mapa"
-msgstr "地图图例"
-
 #. Key:	Demanda
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(124)
-#: Source/Quadra/SQuadraHud.cpp(124)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(127)
+#: Source/Quadra/SQuadraHud.cpp(127)
 msgctxt "Quadra.Hud,Demanda"
 msgid "Demanda"
 msgstr "需求"
 
+#. Key:	LegendaMapa
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1325)
+#: Source/Quadra/SQuadraHud.cpp(1325)
+msgctxt "Quadra.Hud,LegendaMapa"
+msgid "Legenda do mapa"
+msgstr "地图图例"
+
 #. Key:	MapasNoChao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1284)
-#: Source/Quadra/SQuadraHud.cpp(1284)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1379)
+#: Source/Quadra/SQuadraHud.cpp(1379)
 msgctxt "Quadra.Hud,MapasNoChao"
 msgid "Mapa no chão"
 msgstr "地面地图"
 
 #. Key:	Faliu
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1302)
-#: Source/Quadra/SQuadraHud.cpp(1302)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1397)
+#: Source/Quadra/SQuadraHud.cpp(1397)
 msgctxt "Quadra.Hud,Faliu"
 msgid "A cidade faliu: {0} meses seguidos no vermelho. O tempo parou; carregue um save pelo menu (Esc)."
 msgstr "城市破产了：连续 {0} 个月赤字。时间已停止，请从菜单（Esc）读取存档。"
 
 #. Key:	Populacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1323)
-#: Source/Quadra/SQuadraHud.cpp(1323)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1418)
+#: Source/Quadra/SQuadraHud.cpp(1418)
 msgctxt "Quadra.Hud,Populacao"
 msgid "População {0} · empregos {1} de {2}"
 msgstr "人口 {0} · 就业 {1}/{2}"
 
 #. Key:	TodosMarcos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1340)
-#: Source/Quadra/SQuadraHud.cpp(1340)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1435)
+#: Source/Quadra/SQuadraHud.cpp(1435)
 msgctxt "Quadra.Hud,TodosMarcos"
 msgid "{0} · todos os marcos alcançados"
 msgstr "{0} · 已达成所有里程碑"
 
 #. Key:	ProximoMarco
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1342)
-#: Source/Quadra/SQuadraHud.cpp(1342)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1437)
+#: Source/Quadra/SQuadraHud.cpp(1437)
 msgctxt "Quadra.Hud,ProximoMarco"
 msgid "{0} · próximo: {1} com {2} habitantes (libera {3})"
 msgstr "{0} · 下一个：{2} 名居民时达到{1}（解锁{3}）"
 
 #. Key:	FelicidadeAprovacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1353)
-#: Source/Quadra/SQuadraHud.cpp(1353)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1448)
+#: Source/Quadra/SQuadraHud.cpp(1448)
 msgctxt "Quadra.Hud,FelicidadeAprovacao"
 msgid "Felicidade {0} · Aprovação {1}"
 msgstr "幸福度 {0} · 支持率 {1}"
 
 #. Key:	SemConexaoGente
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1371)
-#: Source/Quadra/SQuadraHud.cpp(1371)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1471)
+#: Source/Quadra/SQuadraHud.cpp(1471)
 msgctxt "Quadra.Hud,SemConexaoGente"
 msgid "Ninguém chega: ligue as casas na rodovia de fora ou construa uma conexão externa."
 msgstr "没人来：把住宅连到对外公路，或建一个对外交通。"
 
 #. Key:	MigracaoLivre
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1375)
-#: Source/Quadra/SQuadraHud.cpp(1375)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1475)
+#: Source/Quadra/SQuadraHud.cpp(1475)
 msgctxt "Quadra.Hud,MigracaoLivre"
 msgid "Hoje chegaram {0} e saíram {1}."
 msgstr "今天来了 {0} 人，走了 {1} 人。"
 
 #. Key:	Migracao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1377)
-#: Source/Quadra/SQuadraHud.cpp(1377)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1477)
+#: Source/Quadra/SQuadraHud.cpp(1477)
 msgctxt "Quadra.Hud,Migracao"
 msgid "Hoje chegaram {0} e saíram {1}; as conexões levam até {2} por dia."
 msgstr "今天来了 {0} 人，走了 {1} 人；交通每天最多运 {2} 人。"
 
 #. Key:	AvisoGreveAmanha
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1393)
-#: Source/Quadra/SQuadraHud.cpp(1393)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1493)
+#: Source/Quadra/SQuadraHud.cpp(1493)
 msgctxt "Quadra.Hud,AvisoGreveAmanha"
 msgid "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta amanhã."
 msgstr "大罢工：商业和工业收入减少。照现在的速度，明天爆发起义。"
 
 #. Key:	AvisoGreve
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1394)
-#: Source/Quadra/SQuadraHud.cpp(1394)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1494)
+#: Source/Quadra/SQuadraHud.cpp(1494)
 msgctxt "Quadra.Hud,AvisoGreve"
 msgid "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta em uns {0} dias."
 msgstr "大罢工：商业和工业收入减少。照现在的速度，大约 {0} 天后爆发起义。"
 
 #. Key:	AvisoGreveParada
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1395)
-#: Source/Quadra/SQuadraHud.cpp(1395)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1495)
+#: Source/Quadra/SQuadraHud.cpp(1495)
 msgctxt "Quadra.Hud,AvisoGreveParada"
 msgid "Greve geral: comércio e indústria rendem menos. A agitação parou de subir."
 msgstr "大罢工：商业和工业收入减少。动荡已不再上升。"
 
 #. Key:	AvisoProtestoAmanha
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1399)
-#: Source/Quadra/SQuadraHud.cpp(1399)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1499)
+#: Source/Quadra/SQuadraHud.cpp(1499)
 msgctxt "Quadra.Hud,AvisoProtestoAmanha"
 msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve amanhã."
 msgstr "抗议：商业收入减少。照现在的速度，明天罢工。"
 
 #. Key:	AvisoProtesto
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1400)
-#: Source/Quadra/SQuadraHud.cpp(1400)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1500)
+#: Source/Quadra/SQuadraHud.cpp(1500)
 msgctxt "Quadra.Hud,AvisoProtesto"
 msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve em uns {0} dias."
 msgstr "抗议：商业收入减少。照现在的速度，大约 {0} 天后罢工。"
 
 #. Key:	AvisoProtestoParado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1401)
-#: Source/Quadra/SQuadraHud.cpp(1401)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1501)
+#: Source/Quadra/SQuadraHud.cpp(1501)
 msgctxt "Quadra.Hud,AvisoProtestoParado"
 msgid "Protestos: o comércio rende menos. A agitação parou de subir."
 msgstr "抗议：商业收入减少。动荡已不再上升。"
 
 #. Key:	AvisoGolpe
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1405)
-#: Source/Quadra/SQuadraHud.cpp(1405)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1505)
+#: Source/Quadra/SQuadraHud.cpp(1505)
 msgctxt "Quadra.Hud,AvisoGolpe"
 msgid "O exército está insatisfeito com o pagamento: risco de golpe."
 msgstr "军队对军饷不满：有政变风险。"
 
 #. Key:	DoisAvisos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1406)
-#: Source/Quadra/SQuadraHud.cpp(1406)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1506)
+#: Source/Quadra/SQuadraHud.cpp(1506)
 msgctxt "Quadra.Hud,DoisAvisos"
 msgid "{0}\n{1}"
 msgstr "{0}\n{1}"
 
 #. Key:	NovoMarco
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1427)
-#: Source/Quadra/SQuadraHud.cpp(1427)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1527)
+#: Source/Quadra/SQuadraHud.cpp(1527)
 msgctxt "Quadra.Hud,NovoMarco"
 msgid "{0}! Liberou {1}."
 msgstr "{0}！已解锁{1}。"
 
 #. Key:	MarcoAlcancado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1430)
-#: Source/Quadra/SQuadraHud.cpp(1430)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1530)
+#: Source/Quadra/SQuadraHud.cpp(1530)
 msgctxt "Quadra.Hud,MarcoAlcancado"
 msgid "Marco alcançado"
 msgstr "达成里程碑"
 
 #. Key:	AjudaValor
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1458)
-#: Source/Quadra/SQuadraHud.cpp(1458)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1558)
+#: Source/Quadra/SQuadraHud.cpp(1558)
 msgctxt "Quadra.Hud,AjudaValor"
 msgid "Vermelho barato, verde caro. Sobe com serviço, cai com poluição."
 msgstr "红色便宜，绿色昂贵。服务使其上升，污染使其下降。"
 
 #. Key:	AjudaPoluicao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1459)
-#: Source/Quadra/SQuadraHud.cpp(1459)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1559)
+#: Source/Quadra/SQuadraHud.cpp(1559)
 msgctxt "Quadra.Hud,AjudaPoluicao"
 msgid "A indústria polui; a poluição espalha e some aos poucos."
 msgstr "工业会造成污染；污染会扩散并逐渐消散。"
 
 #. Key:	AjudaCobertura
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1463)
-#: Source/Quadra/SQuadraHud.cpp(1463)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1563)
+#: Source/Quadra/SQuadraHud.cpp(1563)
 msgctxt "Quadra.Hud,AjudaCobertura"
 msgid "Azul: aonde o serviço chega."
 msgstr "蓝色：服务覆盖范围。"
 
 #. Key:	AjudaRede
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1465)
-#: Source/Quadra/SQuadraHud.cpp(1465)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1565)
+#: Source/Quadra/SQuadraHud.cpp(1565)
 msgctxt "Quadra.Hud,AjudaRede"
 msgid "Verde: prédios atendidos. Vermelho: sem."
 msgstr "绿色：已覆盖。红色：未覆盖。"
 
 #. Key:	AjudaFelicidade
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1466)
-#: Source/Quadra/SQuadraHud.cpp(1466)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1566)
+#: Source/Quadra/SQuadraHud.cpp(1566)
 msgctxt "Quadra.Hud,AjudaFelicidade"
 msgid "Felicidade de quem mora: vermelho triste, verde feliz. Serviço, emprego e ar limpo sobem; imposto e poluição descem."
 msgstr "居民幸福度：红色不幸，绿色幸福。服务、就业和清洁空气让它上升，税收和污染让它下降。"
 
 #. Key:	AjudaAprovacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1467)
-#: Source/Quadra/SQuadraHud.cpp(1467)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1567)
+#: Source/Quadra/SQuadraHud.cpp(1567)
 msgctxt "Quadra.Hud,AjudaAprovacao"
 msgid "Aprovação do governo por bairro: segue a da cidade, mais alta onde o povo é mais feliz."
 msgstr "各街区的政府支持率：跟随全市，越幸福的地方越高。"
 
 #. Key:	AjudaTerrenos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1468)
-#: Source/Quadra/SQuadraHud.cpp(1468)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1568)
+#: Source/Quadra/SQuadraHud.cpp(1568)
 msgctxt "Quadra.Hud,AjudaTerrenos"
 msgid "Verde: seus. Amarelo: dá para comprar agora. Cinza: ainda não."
 msgstr "绿色：你的。黄色：现在可买。灰色：还不行。"
 
 #. Key:	AjudaRecurso
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1473)
-#: Source/Quadra/SQuadraHud.cpp(1473)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1573)
+#: Source/Quadra/SQuadraHud.cpp(1573)
 msgctxt "Quadra.Hud,AjudaRecurso"
 msgid "Cor forte: o solo tem muito. Sem cor: quase nada."
 msgstr "颜色深：储量多。无颜色：几乎没有。"
 
 #. Key:	AjudaTransito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1474)
-#: Source/Quadra/SQuadraHud.cpp(1474)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1574)
+#: Source/Quadra/SQuadraHud.cpp(1574)
 msgctxt "Quadra.Hud,AjudaTransito"
 msgid "Ruas pela ocupação: verde livre, vermelho cheia."
 msgstr "道路占用：绿色畅通，红色拥堵。"
 
 #. Key:	MapaNome
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1477)
-#: Source/Quadra/SQuadraHud.cpp(1477)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1577)
+#: Source/Quadra/SQuadraHud.cpp(1577)
 msgctxt "Quadra.Hud,MapaNome"
 msgid "{0}\n{1}"
 msgstr "{0}\n{1}"
 
 #. Key:	ErroDados
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1584)
-#: Source/Quadra/SQuadraHud.cpp(1584)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1684)
+#: Source/Quadra/SQuadraHud.cpp(1684)
 msgctxt "Quadra.Hud,ErroDados"
 msgid "Os dados do jogo têm erro; corrija em Data/ e rode quadra.RecarregarDados no console.{0}"
 msgstr "游戏数据有误；请在 Data/ 中修正，然后在控制台运行 quadra.RecarregarDados。{0}"
 
 #. Key:	Graficos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(181)
-#: Source/Quadra/SQuadraHud.cpp(181)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(184)
+#: Source/Quadra/SQuadraHud.cpp(184)
 msgctxt "Quadra.Hud,Graficos"
 msgid "Gráficos"
 msgstr "图形"
 
 #. Key:	Fechar
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(184)
-#: Source/Quadra/SQuadraHud.cpp(184)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(187)
+#: Source/Quadra/SQuadraHud.cpp(187)
 msgctxt "Quadra.Hud,Fechar"
 msgid "Fechar"
 msgstr "关闭"
 
 #. Key:	Data
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(266)
-#: Source/Quadra/SQuadraHud.cpp(266)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(269)
+#: Source/Quadra/SQuadraHud.cpp(269)
 msgctxt "Quadra.Hud,Data"
 msgid "Data"
 msgstr "日期"
 
 #. Key:	BotaoInfo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(280)
-#: Source/Quadra/SQuadraHud.cpp(280)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(283)
+#: Source/Quadra/SQuadraHud.cpp(283)
 msgctxt "Quadra.Hud,BotaoInfo"
 msgid "Info"
 msgstr "信息"
 
 #. Key:	BotaoFoto
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(288)
-#: Source/Quadra/SQuadraHud.cpp(288)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(291)
+#: Source/Quadra/SQuadraHud.cpp(291)
 msgctxt "Quadra.Hud,BotaoFoto"
 msgid "Foto"
 msgstr "照片"
 
 #. Key:	BotaoGraficosSo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(295)
-#: Source/Quadra/SQuadraHud.cpp(295)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(298)
+#: Source/Quadra/SQuadraHud.cpp(298)
 msgctxt "Quadra.Hud,BotaoGraficosSo"
 msgid "Gráficos"
 msgstr "图形"
 
 #. Key:	BotaoMenuSo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(302)
-#: Source/Quadra/SQuadraHud.cpp(302)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(305)
+#: Source/Quadra/SQuadraHud.cpp(305)
 msgctxt "Quadra.Hud,BotaoMenuSo"
 msgid "Menu"
 msgstr "菜单"
 
 #. Key:	LiberaCom
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(401)
-#: Source/Quadra/SQuadraHud.cpp(401)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(404)
+#: Source/Quadra/SQuadraHud.cpp(404)
 msgctxt "Quadra.Hud,LiberaCom"
 msgid "{0}, {1} hab."
 msgstr "{0}，{1} 人"
 
 #. Key:	CustoPorMetro
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(415)
-#: Source/Quadra/SQuadraHud.cpp(415)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(418)
+#: Source/Quadra/SQuadraHud.cpp(418)
 msgctxt "Quadra.Hud,CustoPorMetro"
 msgid "{0}/m"
 msgstr "{0}/米"
 
+#. Key:	BairroQuarteirao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(524)
+#: Source/Quadra/SQuadraHud.cpp(524)
+msgctxt "Quadra.Hud,BairroQuarteirao"
+msgid "Quarteirão"
+msgstr "街区大小"
+
+#. Key:	BairroMetros
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(525)
+#: Source/Quadra/SQuadraHud.cpp(525)
+msgctxt "Quadra.Hud,BairroMetros"
+msgid "{0} m"
+msgstr "{0} 米"
+
+#. Key:	BairroPrincipal
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(531)
+#: Source/Quadra/SQuadraHud.cpp(531)
+msgctxt "Quadra.Hud,BairroPrincipal"
+msgid "Via principal"
+msgstr "主路"
+
+#. Key:	BairroLocal
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(536)
+#: Source/Quadra/SQuadraHud.cpp(536)
+msgctxt "Quadra.Hud,BairroLocal"
+msgid "Via local"
+msgstr "支路"
+
+#. Key:	BairroGiro
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(541)
+#: Source/Quadra/SQuadraHud.cpp(541)
+msgctxt "Quadra.Hud,BairroGiro"
+msgid "Giro"
+msgstr "旋转"
+
+#. Key:	BairroGraus
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(542)
+#: Source/Quadra/SQuadraHud.cpp(542)
+msgctxt "Quadra.Hud,BairroGraus"
+msgid "{0}°"
+msgstr "{0}°"
+
+#. Key:	BairroZonear
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(548)
+#: Source/Quadra/SQuadraHud.cpp(548)
+msgctxt "Quadra.Hud,BairroZonear"
+msgid "Zonear junto"
+msgstr "同时划区"
+
+#. Key:	BairroDesfazer
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(554)
+#: Source/Quadra/SQuadraHud.cpp(554)
+msgctxt "Quadra.Hud,BairroDesfazer"
+msgid "Desfazer o último bairro"
+msgstr "撤销上一个街区"
+
 #. Key:	AbaImpostos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(555)
-#: Source/Quadra/SQuadraHud.cpp(555)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(649)
+#: Source/Quadra/SQuadraHud.cpp(649)
 msgctxt "Quadra.Hud,AbaImpostos"
 msgid "Impostos"
 msgstr "税收"
 
 #. Key:	AbaPoliticas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(555)
-#: Source/Quadra/SQuadraHud.cpp(555)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(649)
+#: Source/Quadra/SQuadraHud.cpp(649)
 msgctxt "Quadra.Hud,AbaPoliticas"
 msgid "Políticas"
 msgstr "政策"
 
 #. Key:	AbaResumo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(555)
-#: Source/Quadra/SQuadraHud.cpp(555)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(649)
+#: Source/Quadra/SQuadraHud.cpp(649)
 msgctxt "Quadra.Hud,AbaResumo"
 msgid "Resumo"
 msgstr "摘要"
 
 #. Key:	ProjecaoMes
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(574)
-#: Source/Quadra/SQuadraHud.cpp(574)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(668)
+#: Source/Quadra/SQuadraHud.cpp(668)
 msgctxt "Quadra.Hud,ProjecaoMes"
 msgid "Projeção do mês"
 msgstr "本月预估"
 
 #. Key:	Orcamento
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(575)
-#: Source/Quadra/SQuadraHud.cpp(575)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(669)
+#: Source/Quadra/SQuadraHud.cpp(669)
 msgctxt "Quadra.Hud,Orcamento"
 msgid "Orçamento"
 msgstr "预算"
 
 #. Key:	ReceitaImpostos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(621)
-#: Source/Quadra/SQuadraHud.cpp(621)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(715)
+#: Source/Quadra/SQuadraHud.cpp(715)
 msgctxt "Quadra.Hud,ReceitaImpostos"
 msgid "Receita de impostos"
 msgstr "税收收入"
 
 #. Key:	ManutencaoEstradas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(622)
-#: Source/Quadra/SQuadraHud.cpp(622)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(716)
+#: Source/Quadra/SQuadraHud.cpp(716)
 msgctxt "Quadra.Hud,ManutencaoEstradas"
 msgid "Manutenção das estradas"
 msgstr "道路维护费"
 
 #. Key:	ManutencaoPredios
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(623)
-#: Source/Quadra/SQuadraHud.cpp(623)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(717)
+#: Source/Quadra/SQuadraHud.cpp(717)
 msgctxt "Quadra.Hud,ManutencaoPredios"
 msgid "Manutenção dos prédios"
 msgstr "建筑维护费"
 
 #. Key:	ManutencaoServicos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(624)
-#: Source/Quadra/SQuadraHud.cpp(624)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(718)
+#: Source/Quadra/SQuadraHud.cpp(718)
 msgctxt "Quadra.Hud,ManutencaoServicos"
 msgid "Manutenção dos serviços"
 msgstr "服务维护费"
 
 #. Key:	Exportacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(625)
-#: Source/Quadra/SQuadraHud.cpp(625)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(719)
+#: Source/Quadra/SQuadraHud.cpp(719)
 msgctxt "Quadra.Hud,Exportacao"
 msgid "Exportação"
 msgstr "出口"
 
 #. Key:	PerdidoTransito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(626)
-#: Source/Quadra/SQuadraHud.cpp(626)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(720)
+#: Source/Quadra/SQuadraHud.cpp(720)
 msgctxt "Quadra.Hud,PerdidoTransito"
 msgid "Perdido no trânsito"
 msgstr "交通损失"
 
 #. Key:	PerdidoInsumo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(627)
-#: Source/Quadra/SQuadraHud.cpp(627)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(721)
+#: Source/Quadra/SQuadraHud.cpp(721)
 msgctxt "Quadra.Hud,PerdidoInsumo"
 msgid "Perdido por falta de insumo"
 msgstr "因缺原料损失"
 
 #. Key:	SaldoMes
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(629)
-#: Source/Quadra/SQuadraHud.cpp(629)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(723)
+#: Source/Quadra/SQuadraHud.cpp(723)
 msgctxt "Quadra.Hud,SaldoMes"
 msgid "Saldo do mês"
 msgstr "本月结余"
 
 #. Key:	ATempo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(641)
-#: Source/Quadra/SQuadraHud.cpp(641)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(735)
+#: Source/Quadra/SQuadraHud.cpp(735)
 msgctxt "Quadra.Hud,ATempo"
 msgid "{0} chegam ao trabalho a tempo."
 msgstr "{0} 的人准时上班。"
 
 #. Key:	Rodovia
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(646)
-#: Source/Quadra/SQuadraHud.cpp(646)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(740)
+#: Source/Quadra/SQuadraHud.cpp(740)
 msgctxt "Quadra.Hud,Rodovia"
 msgid "{0}\nRodovia no mês: entram {1}, saem {2}, ficam parados {3}."
 msgstr "{0}\n本月公路：运入 {1}，运出 {2}，滞留 {3}。"
 
 #. Key:	SemRodovia
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(648)
-#: Source/Quadra/SQuadraHud.cpp(648)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(742)
+#: Source/Quadra/SQuadraHud.cpp(742)
 msgctxt "Quadra.Hud,SemRodovia"
 msgid "{0}\nA indústria não está ligada na rodovia de fora: sem insumo de fora e sem venda."
 msgstr "{0}\n工业没有连上对外公路：没有外来原料，也卖不出去。"
 
 #. Key:	MesPassado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(654)
-#: Source/Quadra/SQuadraHud.cpp(654)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(748)
+#: Source/Quadra/SQuadraHud.cpp(748)
 msgctxt "Quadra.Hud,MesPassado"
 msgid "{0}\nMês passado ({1}): {2}"
 msgstr "{0}\n上个月（{1}）：{2}"
 
 #. Key:	NoVermelho
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(659)
-#: Source/Quadra/SQuadraHud.cpp(659)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(753)
+#: Source/Quadra/SQuadraHud.cpp(753)
 msgctxt "Quadra.Hud,NoVermelho"
 msgid "{0}\nNo vermelho há {1} mês(es); com {2} a cidade quebra."
 msgstr "{0}\n已连续赤字 {1} 个月；满 {2} 个月城市将破产。"
 
 #. Key:	ImpostoPorZona
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(675)
-#: Source/Quadra/SQuadraHud.cpp(675)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(769)
+#: Source/Quadra/SQuadraHud.cpp(769)
 msgctxt "Quadra.Hud,ImpostoPorZona"
 msgid "Imposto por zona. Mais imposto rende mais e derruba a demanda."
 msgstr "按分区征税。税率越高收入越多，需求越低。"
 
 #. Key:	RendeNoMes
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(698)
-#: Source/Quadra/SQuadraHud.cpp(698)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(792)
+#: Source/Quadra/SQuadraHud.cpp(792)
 msgctxt "Quadra.Hud,RendeNoMes"
 msgid "rende {0} no mês"
 msgstr "每月收入 {0}"
 
 #. Key:	Porcento
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(709)
-#: Source/Quadra/SQuadraHud.cpp(709)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(803)
+#: Source/Quadra/SQuadraHud.cpp(803)
 msgctxt "Quadra.Hud,Porcento"
 msgid "{0}%"
 msgstr "{0}%"
 
 #. Key:	ImpostoExtra
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(720)
-#: Source/Quadra/SQuadraHud.cpp(720)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(814)
+#: Source/Quadra/SQuadraHud.cpp(814)
 msgctxt "Quadra.Hud,ImpostoExtra"
 msgid "Faixa de renda soma pontos ao imposto residencial pelo nível da casa. Tarifa e exportação valem para o que passa pela rodovia."
 msgstr "收入档按住宅等级在住宅税上加点。关税和出口税针对经公路进出的货物。"
 
 #. Key:	FaixaBaixa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(724)
-#: Source/Quadra/SQuadraHud.cpp(724)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(818)
+#: Source/Quadra/SQuadraHud.cpp(818)
 msgctxt "Quadra.Hud,FaixaBaixa"
 msgid "Renda baixa (nível 1)"
 msgstr "低收入（1 级）"
 
 #. Key:	FaixaMedia
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(725)
-#: Source/Quadra/SQuadraHud.cpp(725)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(819)
+#: Source/Quadra/SQuadraHud.cpp(819)
 msgctxt "Quadra.Hud,FaixaMedia"
 msgid "Renda média (nível 2)"
 msgstr "中等收入（2 级）"
 
 #. Key:	FaixaAlta
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(726)
-#: Source/Quadra/SQuadraHud.cpp(726)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(820)
+#: Source/Quadra/SQuadraHud.cpp(820)
 msgctxt "Quadra.Hud,FaixaAlta"
 msgid "Renda alta (nível 3)"
 msgstr "高收入（3 级）"
 
 #. Key:	TarifaImportacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(727)
-#: Source/Quadra/SQuadraHud.cpp(727)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(821)
+#: Source/Quadra/SQuadraHud.cpp(821)
 msgctxt "Quadra.Hud,TarifaImportacao"
 msgid "Tarifa de importação"
 msgstr "进口关税"
 
 #. Key:	ImpostoExportacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(728)
-#: Source/Quadra/SQuadraHud.cpp(728)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(822)
+#: Source/Quadra/SQuadraHud.cpp(822)
 msgctxt "Quadra.Hud,ImpostoExportacao"
 msgid "Imposto de exportação"
 msgstr "出口税"
 
 #. Key:	Pontos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(744)
-#: Source/Quadra/SQuadraHud.cpp(744)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(838)
+#: Source/Quadra/SQuadraHud.cpp(838)
 msgctxt "Quadra.Hud,Pontos"
 msgid "{0} pontos"
 msgstr "{0} 点"
 
 #. Key:	SituacaoPolitica
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(777)
-#: Source/Quadra/SQuadraHud.cpp(777)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(871)
+#: Source/Quadra/SQuadraHud.cpp(871)
 msgctxt "Quadra.Hud,SituacaoPolitica"
 msgid "Felicidade {0}. Aprovação {1}, indo para {2}. Agitação {3}. Exército com {4} do que a cidade pede; risco de golpe {5}."
 msgstr "幸福度 {0}。支持率 {1}，正走向 {2}。动荡 {3}。军队达到所需的 {4}；政变风险 {5}。"
 
 #. Key:	Governo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(794)
-#: Source/Quadra/SQuadraHud.cpp(794)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(888)
+#: Source/Quadra/SQuadraHud.cpp(888)
 msgctxt "Quadra.Hud,Governo"
 msgid "Governo"
 msgstr "政府"
 
 #. Key:	TrocaGoverno
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(798)
-#: Source/Quadra/SQuadraHud.cpp(798)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(892)
+#: Source/Quadra/SQuadraHud.cpp(892)
 msgctxt "Quadra.Hud,TrocaGoverno"
 msgid "Trocar custa {0} e derruba {1} da aprovação. A república aguenta mais antes da revolta; a ditadura reprime com o exército, mas o exército mal pago dá golpe."
 msgstr "更换要花 {0}，支持率下降 {1}。共和国在起义前撑得更久；独裁靠军队镇压，但军饷不足的军队会发动政变。"
 
 #. Key:	Exercito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(806)
-#: Source/Quadra/SQuadraHud.cpp(806)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(900)
+#: Source/Quadra/SQuadraHud.cpp(900)
 msgctxt "Quadra.Hud,Exercito"
 msgid "Exército"
 msgstr "军队"
 
 #. Key:	ExercitoValor
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(816)
-#: Source/Quadra/SQuadraHud.cpp(816)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(910)
+#: Source/Quadra/SQuadraHud.cpp(910)
 msgctxt "Quadra.Hud,ExercitoValor"
 msgid "nível {0}, {1}/mês"
 msgstr "{0} 级，{1}/月"
 
 #. Key:	Politicas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(830)
-#: Source/Quadra/SQuadraHud.cpp(830)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(924)
+#: Source/Quadra/SQuadraHud.cpp(924)
 msgctxt "Quadra.Hud,Politicas"
 msgid "Políticas"
 msgstr "政策"
 
 #. Key:	PoliticaDetalhe
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(839)
-#: Source/Quadra/SQuadraHud.cpp(839)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(933)
+#: Source/Quadra/SQuadraHud.cpp(933)
 msgctxt "Quadra.Hud,PoliticaDetalhe"
 msgid "{0}/mês · {1}"
 msgstr "{0}/月 · {1}"
 
 #. Key:	Desligada
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(853)
-#: Source/Quadra/SQuadraHud.cpp(853)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(947)
+#: Source/Quadra/SQuadraHud.cpp(947)
 msgctxt "Quadra.Hud,Desligada"
 msgid "Desligada"
 msgstr "关闭"
 
 #. Key:	Ligada
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(853)
-#: Source/Quadra/SQuadraHud.cpp(853)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(947)
+#: Source/Quadra/SQuadraHud.cpp(947)
 msgctxt "Quadra.Hud,Ligada"
 msgid "Ligada"
 msgstr "开启"
@@ -2887,186 +3323,291 @@ msgid "valor zero"
 msgstr "数值为零"
 
 #. Key:	TipoEnergia
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(152)
-#: Source/QuadraSim/Private/CityData.cpp(152)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(164)
+#: Source/QuadraSim/Private/CityData.cpp(164)
 msgctxt "Quadra.Servicos,TipoEnergia"
 msgid "energia"
 msgstr "电力"
 
 #. Key:	TipoAgua
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(153)
-#: Source/QuadraSim/Private/CityData.cpp(153)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(165)
+#: Source/QuadraSim/Private/CityData.cpp(165)
 msgctxt "Quadra.Servicos,TipoAgua"
 msgid "água"
 msgstr "供水"
 
 #. Key:	TipoPolicia
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(154)
-#: Source/QuadraSim/Private/CityData.cpp(154)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(166)
+#: Source/QuadraSim/Private/CityData.cpp(166)
 msgctxt "Quadra.Servicos,TipoPolicia"
 msgid "polícia"
 msgstr "警察"
 
 #. Key:	TipoBombeiros
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(155)
-#: Source/QuadraSim/Private/CityData.cpp(155)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(167)
+#: Source/QuadraSim/Private/CityData.cpp(167)
 msgctxt "Quadra.Servicos,TipoBombeiros"
 msgid "bombeiros"
 msgstr "消防"
 
 #. Key:	TipoSaude
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(156)
-#: Source/QuadraSim/Private/CityData.cpp(156)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(168)
+#: Source/QuadraSim/Private/CityData.cpp(168)
 msgctxt "Quadra.Servicos,TipoSaude"
 msgid "saúde"
 msgstr "医疗"
 
 #. Key:	TipoTransporte
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(157)
-#: Source/QuadraSim/Private/CityData.cpp(157)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(169)
+#: Source/QuadraSim/Private/CityData.cpp(169)
 msgctxt "Quadra.Servicos,TipoTransporte"
 msgid "transporte"
 msgstr "交通"
 
 #. Key:	TipoLixo
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(158)
-#: Source/QuadraSim/Private/CityData.cpp(158)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(170)
+#: Source/QuadraSim/Private/CityData.cpp(170)
 msgctxt "Quadra.Servicos,TipoLixo"
 msgid "lixo"
 msgstr "垃圾"
 
 #. Key:	AssinaturaErrada
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(141)
-#: Source/QuadraSim/Private/CitySave.cpp(141)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(148)
+#: Source/QuadraSim/Private/CitySave.cpp(148)
 msgctxt "Quadra.Save,AssinaturaErrada"
 msgid "não é um save do Quadra (assinatura errada)"
 msgstr "不是 Quadra 存档（签名错误）"
 
 #. Key:	CabecalhoCorrompido
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(147)
-#: Source/QuadraSim/Private/CitySave.cpp(147)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(154)
+#: Source/QuadraSim/Private/CitySave.cpp(154)
 msgctxt "Quadra.Save,CabecalhoCorrompido"
 msgid "cabeçalho corrompido"
 msgstr "文件头损坏"
 
 #. Key:	FormatoNovo
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(152)
-#: Source/QuadraSim/Private/CitySave.cpp(152)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(159)
+#: Source/QuadraSim/Private/CitySave.cpp(159)
 msgctxt "Quadra.Save,FormatoNovo"
 msgid "save de formato {0}, mais novo que o deste jogo ({1})"
 msgstr "存档格式 {0} 比本游戏（{1}）新"
 
 #. Key:	CabecalhoVersao
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(157)
-#: Source/QuadraSim/Private/CitySave.cpp(157)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(164)
+#: Source/QuadraSim/Private/CitySave.cpp(164)
 msgctxt "Quadra.Save,CabecalhoVersao"
 msgid "cabeçalho corrompido (versão do jogo)"
 msgstr "文件头损坏（游戏版本）"
 
 #. Key:	VersaoSecao
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(178)
-#: Source/QuadraSim/Private/CitySave.cpp(178)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(185)
+#: Source/QuadraSim/Private/CitySave.cpp(185)
 msgctxt "Quadra.Save,VersaoSecao"
 msgid "seção {0} em versão {1} desconhecida"
 msgstr "部分 {0} 的版本 {1} 未知"
 
 #. Key:	SecaoCortada
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(277)
-#: Source/QuadraSim/Private/CitySave.cpp(277)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(295)
+#: Source/QuadraSim/Private/CitySave.cpp(295)
 msgctxt "Quadra.Save,SecaoCortada"
 msgid "seção cortada no meio"
 msgstr "部分在中途被截断"
 
 #. Key:	TiposSumiram
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(301)
-#: Source/QuadraSim/Private/CitySave.cpp(301)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(319)
+#: Source/QuadraSim/Private/CitySave.cpp(319)
 msgctxt "Quadra.Save,TiposSumiram"
 msgid "o save usa tipos de estrada, zona ou prédio que os dados de agora não têm"
 msgstr "存档使用了当前数据中没有的道路、分区或建筑类型"
 
 #. Key:	OutroMapa
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(307)
-#: Source/QuadraSim/Private/CitySave.cpp(307)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(325)
+#: Source/QuadraSim/Private/CitySave.cpp(325)
 msgctxt "Quadra.Save,OutroMapa"
 msgid "o save é de um mapa de outro tamanho"
 msgstr "存档来自不同大小的地图"
 
 #. Key:	OutrasZonas
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(317)
-#: Source/QuadraSim/Private/CitySave.cpp(317)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(335)
+#: Source/QuadraSim/Private/CitySave.cpp(335)
 msgctxt "Quadra.Save,OutrasZonas"
 msgid "o save tem outro número de zonas"
 msgstr "存档的分区数量不同"
 
 #. Key:	ArquivoCortado
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(362)
-#: Source/QuadraSim/Private/CitySave.cpp(362)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(380)
+#: Source/QuadraSim/Private/CitySave.cpp(380)
 msgctxt "Quadra.Save,ArquivoCortado"
 msgid "arquivo cortado"
 msgstr "文件不完整"
 
 #. Key:	TamanhoInvalido
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(401)
-#: Source/QuadraSim/Private/CitySave.cpp(401)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(419)
+#: Source/QuadraSim/Private/CitySave.cpp(419)
 msgctxt "Quadra.Save,TamanhoInvalido"
 msgid "seção com tamanho inválido (arquivo cortado?)"
 msgstr "部分大小无效（文件不完整？）"
 
 #. Key:	SobraDados
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(413)
-#: Source/QuadraSim/Private/CitySave.cpp(413)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(431)
+#: Source/QuadraSim/Private/CitySave.cpp(431)
 msgctxt "Quadra.Save,SobraDados"
 msgid "seção com sobra de dados"
 msgstr "部分包含多余数据"
 
 #. Key:	FaltamSecoes
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(421)
-#: Source/QuadraSim/Private/CitySave.cpp(421)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(439)
+#: Source/QuadraSim/Private/CitySave.cpp(439)
 msgctxt "Quadra.Save,FaltamSecoes"
 msgid "faltam seções obrigatórias (relógio, economia ou sorteio)"
 msgstr "缺少必要部分（时钟、经济或随机种子）"
 
 #. Key:	Juntos
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(426)
-#: Source/QuadraSim/Private/CitySave.cpp(426)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(444)
+#: Source/QuadraSim/Private/CitySave.cpp(444)
 msgctxt "Quadra.Save,Juntos"
 msgid "estradas, zonas e prédios precisam vir juntos"
 msgstr "道路、分区和建筑必须同时存在"
 
 #. Key:	NaoGravou
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(449)
-#: Source/QuadraSim/Private/CitySave.cpp(449)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(467)
+#: Source/QuadraSim/Private/CitySave.cpp(467)
 msgctxt "Quadra.Save,NaoGravou"
 msgid "não consegui gravar {0}"
 msgstr "无法写入 {0}"
 
 #. Key:	NaoTrocou
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(454)
-#: Source/QuadraSim/Private/CitySave.cpp(454)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(472)
+#: Source/QuadraSim/Private/CitySave.cpp(472)
 msgctxt "Quadra.Save,NaoTrocou"
 msgid "não consegui trocar {0}"
 msgstr "无法替换 {0}"
 
 #. Key:	NaoEncontrado
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(466)
-#: Source/QuadraSim/Private/CitySave.cpp(466)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(484)
+#: Source/QuadraSim/Private/CitySave.cpp(484)
 msgctxt "Quadra.Save,NaoEncontrado"
 msgid "save não encontrado: {0}"
 msgstr "未找到存档：{0}"
 
 #. Key:	Faliu
-#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(286)
-#: Source/QuadraSim/Private/CitySimulation.cpp(286)
+#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(290)
+#: Source/QuadraSim/Private/CitySimulation.cpp(290)
 msgctxt "Quadra.Simulacao,Faliu"
 msgid "a cidade faliu; carregue um save para continuar"
 msgstr "城市已破产；请读取存档继续"
 
 #. Key:	SemDinheiro
-#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(291)
-#: Source/QuadraSim/Private/CitySimulation.cpp(291)
+#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(295)
+#: Source/QuadraSim/Private/CitySimulation.cpp(295)
 msgctxt "Quadra.Simulacao,SemDinheiro"
 msgid "dinheiro insuficiente (custa {0}, caixa {1})"
 msgstr "资金不足（需要 {0}，现有 {1}）"
+
+#. Key:	TipoInvalido
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(237)
+#: Source/QuadraSim/Private/District.cpp(237)
+msgctxt "Quadra.Bairro,TipoInvalido"
+msgid "tipo de via que a cidade não constrói"
+msgstr "城市不建造的道路类型"
+
+#. Key:	TipoBloqueado
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(241)
+#: Source/QuadraSim/Private/District.cpp(241)
+msgctxt "Quadra.Bairro,TipoBloqueado"
+msgid "{0}: {1}"
+msgstr "{0}：{1}"
+
+#. Key:	NadaCabe
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(249)
+#: Source/QuadraSim/Private/District.cpp(249)
+msgctxt "Quadra.Bairro,NadaCabe"
+msgid "nenhuma rua cabe aqui ({0})"
+msgstr "这里放不下街道（{0}）"
+
+#. Key:	NadaCabeVazio
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(249)
+#: Source/QuadraSim/Private/District.cpp(249)
+msgctxt "Quadra.Bairro,NadaCabeVazio"
+msgid "nenhuma rua cabe aqui"
+msgstr "这里放不下街道"
+
+#. Key:	NadaDesfazer
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(296)
+#: Source/QuadraSim/Private/District.cpp(296)
+msgctxt "Quadra.Bairro,NadaDesfazer"
+msgid "não há bairro para desfazer"
+msgstr "没有可撤销的街区"
+
+#. Key:	JaTemPredio
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(307)
+#: Source/QuadraSim/Private/District.cpp(307)
+msgctxt "Quadra.Bairro,JaTemPredio"
+msgid "já tem prédio no bairro: demolir rua por rua"
+msgstr "街区里已有建筑：请逐条拆除街道"
+
+#. Key:	TrechoSumiu
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(371)
+#: Source/QuadraSim/Private/District.cpp(371)
+msgctxt "Quadra.Bairro,TrechoSumiu"
+msgid "o trecho não existe mais"
+msgstr "该路段已不存在"
+
+#. Key:	SoMaoUnica
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(375)
+#: Source/QuadraSim/Private/District.cpp(375)
+msgctxt "Quadra.Bairro,SoMaoUnica"
+msgid "só via de mão única tem sentido para inverter"
+msgstr "只有单行道才有方向可以反转"
+
+#. Key:	CruzamentoSumiu
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(407)
+#: Source/QuadraSim/Private/District.cpp(407)
+msgctxt "Quadra.Bairro,CruzamentoSumiu"
+msgid "o cruzamento não existe mais"
+msgstr "该路口已不存在"
+
+#. Key:	PrecisaCruzamento
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(411)
+#: Source/QuadraSim/Private/District.cpp(411)
+msgctxt "Quadra.Bairro,PrecisaCruzamento"
+msgid "precisa de um cruzamento de três vias ou mais"
+msgstr "需要三条或以上道路的路口"
+
+#. Key:	JaEsse
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(415)
+#: Source/QuadraSim/Private/District.cpp(415)
+msgctxt "Quadra.Bairro,JaEsse"
+msgid "o cruzamento já tem esse controle"
+msgstr "该路口已是这种管制"
+
+#. Key:	SemSinal
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(433)
+#: Source/QuadraSim/Private/District.cpp(433)
+msgctxt "Quadra.Bairro,SemSinal"
+msgid "o cruzamento não tem sinal"
+msgstr "该路口没有红绿灯"
+
+#. Key:	CicloFora
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(438)
+#: Source/QuadraSim/Private/District.cpp(438)
+msgctxt "Quadra.Bairro,CicloFora"
+msgid "o ciclo vai de {0} a {1} s (0 volta ao automático)"
+msgstr "周期为 {0} 到 {1} 秒（0 恢复自动）"
+
+#. Key:	DivisaoFora
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(443)
+#: Source/QuadraSim/Private/District.cpp(443)
+msgctxt "Quadra.Bairro,DivisaoFora"
+msgid "a divisão do verde vai de 0,25 a 0,75 (0 volta ao automático)"
+msgstr "绿灯分配为 0.25 到 0.75（0 恢复自动）"
+
+#. Key:	SemCalcada
+#. SourceLocation:	Source/QuadraSim/Private/District.cpp(462)
+#: Source/QuadraSim/Private/District.cpp(462)
+msgctxt "Quadra.Bairro,SemCalcada"
+msgid "via sem calçada não tem faixa de pedestres"
+msgstr "没有人行道的道路不能设人行横道"
 
 #. Key:	ZonaDesconhecida
 #. SourceLocation:	Source/QuadraSim/Private/EconomyCommands.cpp(24)
@@ -3355,58 +3896,65 @@ msgctxt "Quadra.Estradas,AnguloFim"
 msgid "ângulo muito fechado no fim"
 msgstr "终点夹角过小"
 
+#. Key:	SoRampa
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(378)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(378)
+msgctxt "Quadra.Estradas,SoRampa"
+msgid "rodovia só se liga a outra via por rampa (ou na ponta dela)"
+msgstr "公路只能通过匝道与其他道路相连（端点除外）"
+
 #. Key:	DuasVezes
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(363)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(363)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(400)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(400)
 msgctxt "Quadra.Estradas,DuasVezes"
 msgid "passa duas vezes pelo mesmo cruzamento"
 msgstr "两次经过同一路口"
 
 #. Key:	CruzamentosPerto
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(373)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(373)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(410)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(410)
 msgctxt "Quadra.Estradas,CruzamentosPerto"
 msgid "cruzamentos perto demais um do outro"
 msgstr "路口彼此距离太近"
 
 #. Key:	JaExiste
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(377)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(377)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(414)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(414)
 msgctxt "Quadra.Estradas,JaExiste"
 msgid "essa estrada já existe"
 msgstr "这条道路已存在"
 
 #. Key:	ForaDosTerrenos
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(389)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(389)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(426)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(426)
 msgctxt "Quadra.Estradas,ForaDosTerrenos"
 msgid "fora dos seus terrenos (compre o terreno antes)"
 msgstr "在你的土地之外（先买下这块地）"
 
 #. Key:	NoNaAgua
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(401)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(401)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(438)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(438)
 msgctxt "Quadra.Estradas,NoNaAgua"
 msgid "a ponta ou o cruzamento cairia na água"
 msgstr "端点或路口会落在水里"
 
 #. Key:	Ingreme
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(411)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(411)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(448)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(448)
 msgctxt "Quadra.Estradas,Ingreme"
 msgid "íngreme demais (rampa máxima {0}%)"
 msgstr "太陡了（最大坡度 {0}%）"
 
 #. Key:	PonteLonga
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(415)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(415)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(452)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(452)
 msgctxt "Quadra.Estradas,PonteLonga"
 msgid "ponte longa demais (máximo {0} m)"
 msgstr "桥太长了（最长 {0} 米）"
 
 #. Key:	ValeFundo
-#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(419)
-#: Source/QuadraSim/Private/RoadPlanner.cpp(419)
+#. SourceLocation:	Source/QuadraSim/Private/RoadPlanner.cpp(456)
+#: Source/QuadraSim/Private/RoadPlanner.cpp(456)
 msgctxt "Quadra.Estradas,ValeFundo"
 msgid "vale fundo demais para ponte"
 msgstr "山谷太深，无法建桥"

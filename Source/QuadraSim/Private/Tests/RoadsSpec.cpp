@@ -21,7 +21,7 @@ BEGIN_DEFINE_SPEC(FQuadraRoadsSpec, "Quadra.Sim.Roads", QUADRA_TEST_FLAGS)
 		const FRoadPlan Result = FRoadPlanner::Plan(Graph, Data, Request);
 		if (Result.bOk)
 		{
-			FRoadPlanner::Apply(Graph, Result);
+			FRoadPlanner::Apply(Graph, Data, Result);
 		}
 		return Result;
 	}
@@ -36,7 +36,7 @@ BEGIN_DEFINE_SPEC(FQuadraRoadsSpec, "Quadra.Sim.Roads", QUADRA_TEST_FLAGS)
 		const FRoadPlan Result = FRoadPlanner::Plan(Graph, Data, Request);
 		if (Result.bOk)
 		{
-			FRoadPlanner::Apply(Graph, Result);
+			FRoadPlanner::Apply(Graph, Data, Result);
 		}
 		return Result;
 	}

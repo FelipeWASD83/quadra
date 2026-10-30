@@ -16,7 +16,16 @@ Todo marco termina com, nesta ordem:
    aparecer.
 5. Versão, `CHANGELOG.md`, commit, backup e mapa da raiz, como as regras da
    pasta mandam.
-6. **Parar** até ele confirmar que funcionou. O marco seguinte não começa antes.
+6. **Do M13 ao M19 não para entre marcos** (pedido dele em 30/10/2026, "ja faz
+   tudo de uma vez"): cada marco fecha com os passos 1 a 5 e o seguinte começa
+   em seguida. O teste manual é um só, no fim do M19, com os roteiros de todos
+   os marcos juntos. Até o M12, valia parar até ele confirmar.
+
+**Exceção do M13 ao M19** (pedido dele em 30/10/2026, "já faz tudo de uma
+vez"): os marcos vão em sequência sem a parada do item 6. Cada um fecha com
+os itens 1 a 5 (compilação, testes, fotos, roteiro, versão, commit e backup) e
+o seguinte começa logo; o teste manual dele é um só, no fim do M19, com os
+roteiros de todos os marcos juntos.
 
 Nada de um marco futuro entra antes da hora. Dívida técnica que aparecer vai
 para a seção "Dívida técnica" no fim deste arquivo, com o marco de origem.
@@ -975,57 +984,105 @@ verdade 18,3x, o botão mostra "50x (real 18x)", 70,2 fps em 3440x1440.
 
 ## M13: Estradas 2
 
+**Feito em 30/10/2026 (versão 6.0.0); o teste manual fica para o fim do M19.**
 Tudo no relevo e com as pontes atuais. Desenho: `DESIGN.md` seção 23.
 
-- [ ] **Faixas e conversões:** o grafo de trechos continua sendo a fonte da
-      verdade (planejador, relevo, ponte, zona e save dependem dele), cada
-      trecho ganha sentido (duplo, só A para B, só B para A) e cada nó ganha
-      as conexões de faixa por conversão, calculadas do grafo. A rota passa a
-      andar em trechos com sentido e conversão permitida. Testes atuais de
-      grafo, relevo e ponte continuam passando sem mudar.
-- [ ] **Tipos de via em dados**, cada um com rampa máxima, faixas, largura,
-      velocidade e quem pode passar: rua local, rua de mão única (com a
-      ferramenta de inverter o sentido), avenida (2 por sentido), avenida
-      larga (3 por sentido e canteiro), rodovia (pistas separadas, só entra e
-      sai por rampa), rampa, via de serviço e rua de pedestres e serviço
-      público (carro comum não entra). A rodovia de fora vira o tipo rodovia.
-- [ ] **Faixa de pedestres:** ferramenta de pôr e tirar, em cruzamento ou no
-      meio do trecho. O carro cede a quem atravessa.
-- [ ] **Controle de cruzamento:** sinal (fases e tempos automáticos pelo fluxo,
-      ajustáveis), pare, dê a preferência, rotatória em três tamanhos e
-      cruzamento sem controle com a regra padrão (via maior primeiro; entre
-      iguais, quem vem pela direita). Controle automático razoável ao
-      construir, trocável pela ferramenta.
-- [ ] **Pedestres na simulação**, leves, em arrays como o trânsito (grupo de
-      pessoas por agente, nunca Actor por pedestre): calçada dos dois lados,
-      atravessam na faixa ou no cruzamento permitido, viagens curtas a pé
-      (casa para comércio perto). O desenho do M11 passa a ler a posição deles.
-- [ ] **Veículos de serviço público** (lixo, ambulância, bombeiro, polícia,
-      manutenção) saindo dos prédios públicos, por enquanto só como viagem e
-      carga no trânsito; o efeito do serviço continua pelo raio até o M15.
-- [ ] **Custo de rota generalizado:** tempo mais dinheiro dividido pelo valor
-      do tempo (um valor padrão agora, por classe no M14), já pronto para o
-      pedágio. Respeita sentido, tipo de via e restrição de veículo.
-- [ ] **Bairro inteiro:** o jogador desenha a área e escolhe o molde (grade,
-      quarteirões longos, radial, orgânico, com ruas sem saída), com tamanho do
-      quarteirão, tipo da via principal e da local; prévia com custo e com os
-      trechos recusados em vermelho, confirmar, desfazer o último; gera trechos
-      normais do grafo e pode zonear junto. Respeita água, rampa por tipo,
-      terreno comprado e obstáculo.
-- [ ] Assets: perfis de seção (faixas, canteiro, calçada), faixa de pedestres,
-      setas e marcações, sinal, placas de pare e preferência, rotatória,
-      cabeceira de rampa; veículos de serviço; ícones.
-- [ ] Console: `quadra.Faixas` (lista o grafo por faixa de um trecho ou nó),
-      `quadra.Pedestres <n>`, `quadra.Sentido`, `quadra.Controle`.
-- [ ] Condicional: **viaduto e trevo** (cruzar em desnível, sem nó) se o resto
-      ficar sólido e medido; se não, vira item de um marco seguinte.
+- [x] **Faixas e conversões:** o grafo de trechos continua sendo a fonte da
+      verdade; cada trecho ganhou sentido (duplo, A para B, B para A) e a rota
+      virou A* sobre trecho com sentido, com o custo da conversão (espera
+      típica do controle do nó). Meia-volta só em ponta sem saída e em
+      rotatória. Os testes antigos de grafo, relevo e ponte passam sem mudar.
+- [x] **Tipos de via em dados** (`estradas.json`): rua, rua de mão única (com
+      a ferramenta Inverter sentido), avenida, avenida larga (3 faixas e
+      canteiro), rodovia urbana (`expressa`, só por rampa), rampa, via de
+      serviço e calçadão (só pedestre e serviço público). A rodovia de fora
+      virou o tipo rodovia: liga só por rampa no meio, e na ponta dela pode
+      chegar rua comum.
+- [x] **Faixa de pedestres:** ferramenta de pôr e tirar, no braço do
+      cruzamento ou no meio do trecho. O carro para antes da faixa ocupada.
+- [x] **Controle de cruzamento:** automático pelo tipo das vias, sinal (duas
+      fases, ciclo de Webster pelo fluxo medido, amarelo de 3 s), pare, dê a
+      preferência, rotatória em três tamanhos e cruzamento sem controle com a
+      regra da direita (CTB art. 29). Trocável pela ferramenta Trânsito.
+- [x] **Pedestres na simulação**, em arrays como o trânsito (4 pessoas por
+      agente, teto em `trafego.json`): calçada da direita, atravessam na faixa,
+      no sinal ou em rua local; viagens curtas a pé. O desenho do M11 lê as
+      posições deles.
+- [x] **Veículos de serviço público** (ambulância, viatura, caminhão de lixo,
+      bombeiro) saindo dos prédios públicos, na proporção do uso, só como
+      viagem e carga no trânsito; o efeito continua pelo raio até o M15.
+- [x] **Custo de rota generalizado:** segundos + pedágio x 3600 / valor do
+      tempo (`rotas.valor_do_tempo_por_hora`), já com o pedágio por trecho no
+      trânsito (o M18 dá a ferramenta). Respeita sentido, tipo e veículo.
+- [x] **Bairro inteiro:** retângulo arrastado, cinco moldes (grade,
+      quarteirões longos, radial, orgânico, ruas sem saída), quarteirão, via
+      principal, via local e giro no painel; prévia ao vivo com custo e
+      trechos recusados em vermelho; soltar constrói; desfazer o último devolve
+      o dinheiro; zonear junto opcional.
+- [x] Assets: marcações (linha do meio, tracejado entre faixas, setas da mão
+      única, canteiro com meio-fio, faixa de pedestres), postes de sinal com
+      a luz que troca de cor, placas de pare e preferência, rotatória com ilha,
+      veículos de serviço, 21 ícones novos (`docs/ASSETS.md`).
+- [x] Console: `quadra.Faixas`, `quadra.Pedestres <n>`, `quadra.Sentido`,
+      `quadra.Controle`, `quadra.Sinal` (fixa ciclo e divisão), `quadra.Faixa`,
+      `quadra.Bairro`, `quadra.DesfazerBairro`.
+- [ ] Condicional, **não feito: viaduto e trevo.** Foi para o M19, como item
+      opcional (o resto do M13 fechou, mas o tempo foi para os acertos da
+      rotatória no relevo e da barra no monitor em pé).
 
-**Testes:** sentido único (rota não anda contra), conversão proibida, rodovia
-só por rampa, rua de pedestres recusa carro e aceita ambulância, rotatória e
-sinal (vazão, fase, ninguém fica preso), regra da direita, carro cede na
-faixa, custo generalizado escolhe a rota certa, bairro respeitando água e
-rampa, desfazer devolve o dinheiro, save com tudo isso, saves antigos abrindo
-com sentido duplo e controle automático. Fps na cidade grande com pedestres.
+**Testes (todos passando, 226 no total):** 21 na `Quadra.Sim.Estradas2`:
+mão única (rota não anda contra, inverter inverte), conversão proibida (sem
+meia-volta no cruzamento), rodovia só por rampa, calçadão recusa carro e
+aceita serviço, controle automático, sinal alternando, tempo do sinal
+fixado e de volta ao automático, regra da direita,
+ninguém preso numa grade com sinal, pare e rotatória, carro espera o
+pedestre, pedestre só atravessa avenida com faixa, pedestre bloqueia o braço,
+pedágio caro desvia, bairro em grade com desfazer, os outros quatro moldes,
+rotatória tirando as células de zona de cima do anel, braço da rotatória
+começando dentro do anel com os dados de verdade, viatura saindo do prédio de
+serviço, save com tudo isso e save de antes do M13 abrindo com sentido duplo
+e controle automático. Roteiro escondido `estradas2` (fotos `e2-*` nas duas
+telas, grafo são, sinal, rotatória, rampa, bairro, pedestres atravessando,
+viaturas na rua) e os roteiros antigos de regressão.
+
+**Fps (pendente de medir de novo):** a cena `fps` agora mede o que o plano
+novo pede, a cidade grande com trânsito, pedestres (3000 grupos), chuva e
+noite juntos, e a grade dela contorna a rodovia de fora (que no M13 deixou de
+aceitar cruzamento no meio). A medição deu 60,1 fps de média, mas com o
+Among Us aberto dividindo a GPU (40% de uso parado), e as rodadas variaram
+de 53 a 60. Sem a noite (de dia, com chuva e pedestres) deu 42,9: pode ser a
+sombra do sol nos 12 mil pedestres, pode ser a GPU dividida. **Medir de novo
+com a GPU livre** (`fotografar.ps1 -Cenas fps`, e `-Sem noite` para o dia)
+antes do M19; abaixo de 60 é defeito a corrigir.
+
+**Achados no caminho:** item de menu sem `tipo` (Sentido e Faixa) fazia os
+dados serem recusados e a partida não começar, e o roteiro ficava esperando
+para sempre (agora falha em 20 s). O disco da rotatória plano sumia debaixo
+do chão no relevo; agora acompanha o terreno. A barra com dez botões passava
+da tela no monitor em pé por causa da borda dos botões.
+
+**Roteiro de teste manual (fica para o fim do M19):**
+
+1. Cidade nova, `quadra.Populacao 100000`. Estradas: fazer uma avenida e
+   cruzar com outra avenida; o cruzamento ganha sinal sozinho (postes com
+   luz verde, amarela e vermelha trocando).
+2. Trânsito, Rotatória M, clicar num cruzamento: vira rotatória com ilha de
+   grama; as células de zona em volta somem do anel. Trânsito, Automático,
+   clicar de novo: volta ao normal.
+3. Estradas, Rua de mão única: setas na pista. Trânsito, Inverter sentido,
+   clicar nela: as setas viram.
+4. Trânsito, Faixa de pedestres, clicar no meio de uma avenida: aparece a
+   faixa, e os pedestres passam a atravessar ali.
+5. Estradas, Calçadão: pista clara, sem faixa de carro; carro comum não
+   entra, ambulância entra.
+6. Estradas, Rodovia urbana e Rampa: a rodovia só aceita ligação por rampa
+   no meio.
+7. Bairro, Orgânico, arrastar um retângulo: prévia com custo; soltar
+   constrói; "Desfazer o último bairro" devolve o dinheiro. Com "Zonear
+   junto", as principais saem comerciais e as locais residenciais (no molde
+   grade metade das vias é principal; dizer se ficou comércio demais).
+8. Abrir um save antigo (de antes desta versão): abre, tudo de mão dupla.
+9. No monitor em pé: a barra de baixo com os dez botões cabe inteira.
 
 ---
 
@@ -1205,6 +1262,13 @@ O antigo M12, com o estado de todos os marcos.
 - [ ] Limpeza da dívida técnica abaixo.
 - [ ] Adiados do M7: terraplanagem no menu Terreno, túnel e nível de detalhe
       no relevo (se a medição pedir).
+- [ ] Medir o fps do M13 com a GPU livre (anotado no M13) e corrigir se o dia
+      com chuva e pedestres ficar abaixo de 60.
+- [ ] Painel do cruzamento na tela (tempo do sinal: ciclo e divisão). No M13
+      isso existe só pelo console (`quadra.Sinal`).
+- [ ] Opcional, adiado do M13: **viaduto e trevo** (cruzar em desnível, sem
+      nó, reaproveitando o perfil da ponte; trevo como molde de rampas), se o
+      resto do M19 fechar medido.
 
 ---
 

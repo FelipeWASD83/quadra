@@ -7,6 +7,7 @@
 #include "EconomyCommands.h"
 #include "ServiceCommands.h"
 #include "TrafficCommands.h"
+#include "District.h"
 #include "LandCommands.h"
 #include "QuadraWorldVisuals.h"
 #include "QuadraTreeRenderer.h"
@@ -495,6 +496,185 @@ namespace
 		Report(true, TEXT("quadra.Veiculos: na fila"));
 	}
 
+	void Pedestrians(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		const int32 Count = Args.Num() > 0 ? FCString::Atoi(*Args[0]) : 0;
+		if (!City || !City->IsReady() || Count <= 0)
+		{
+			Report(false, TEXT("uso: quadra.Pedestres <n> (põe n grupos andando entre pontos perto uns dos outros)"));
+			return;
+		}
+		City->Enqueue(MakeUnique<FCmdSpawnPedestrians>(Count));
+		Report(true, FString::Printf(TEXT("quadra.Pedestres: na fila (andando agora: %d, chegaram %lld, atravessaram %lld)"),
+			City->GetSim().GetPedestrians().Num(), City->GetSim().GetPedestrians().GetStats().Arrived, City->GetSim().GetPedestrians().GetStats().Crossings));
+	}
+
+	/** Trecho perto de x y (até 20 m) e a posição nele. */
+	FRoadEdgeId EdgeNear(const UQuadraCitySubsystem& City, const TArray<double>& N, double& OutAlong)
+	{
+		return City.GetSim().GetRoads().FindNearestEdge(FVector2D(N[0], N[1]), 20.0, &OutAlong);
+	}
+
+	void Oneway(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.Sentido x y (inverte a mão única do trecho perto do ponto)"));
+			return;
+		}
+		double Along = 0.0;
+		const FRoadEdgeId Edge = EdgeNear(*City, N, Along);
+		const FCommandResult Check = Edge.IsSet() ? City->GetSim().Preview(FCmdFlipOneway(Edge)) : FCommandResult::Fail(FText::AsCultureInvariant(TEXT("nenhum trecho perto")));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdFlipOneway>(Edge));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Sentido: trecho %d na fila"), Edge.Index) : FString::Printf(TEXT("quadra.Sentido: %s"), *Check.Reason.ToString()));
+	}
+
+	void Control(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		const int32 Control = Args.Num() > 2 ? FindNodeControl(Args[2]) : INDEX_NONE;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 2, N) || Control == INDEX_NONE)
+		{
+			Report(false, TEXT("uso: quadra.Controle x y <auto|nenhum|sinal|pare|preferencia|rotatoria_p|rotatoria_m|rotatoria_g>"));
+			return;
+		}
+		const FRoadNodeId Node = City->GetSim().GetRoads().FindNearestNode(FVector2D(N[0], N[1]), 20.0);
+		const FCommandResult Check = Node.IsSet() ? City->GetSim().Preview(FCmdSetNodeControl(Node, static_cast<ENodeControl>(Control))) : FCommandResult::Fail(FText::AsCultureInvariant(TEXT("nenhum cruzamento perto")));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdSetNodeControl>(Node, static_cast<ENodeControl>(Control)));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Controle: cruzamento %d, custa %lld; na fila"), Node.Index, Check.Cost) : FString::Printf(TEXT("quadra.Controle: %s"), *Check.Reason.ToString()));
+	}
+
+	void SignalTiming(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 4, N))
+		{
+			Report(false, TEXT("uso: quadra.Sinal x y ciclo_s divisao (ciclo 0 e divisão 0 voltam ao automático; divisão = parte do verde da primeira fase, 0,25 a 0,75)"));
+			return;
+		}
+		const FRoadNodeId Node = City->GetSim().GetRoads().FindNearestNode(FVector2D(N[0], N[1]), 20.0);
+		const FCmdSetSignalTiming Command(Node, static_cast<float>(N[2]), static_cast<float>(N[3]));
+		const FCommandResult Check = Node.IsSet() ? City->GetSim().Preview(Command) : FCommandResult::Fail(FText::AsCultureInvariant(TEXT("nenhum cruzamento perto")));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdSetSignalTiming>(Node, static_cast<float>(N[2]), static_cast<float>(N[3])));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Sinal: cruzamento %d, custa %lld; na fila"), Node.Index, Check.Cost) : FString::Printf(TEXT("quadra.Sinal: %s"), *Check.Reason.ToString()));
+	}
+
+	void Crossing(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.Faixa x y (põe ou tira a faixa de pedestres no ponto; perto do cruzamento vai no braço)"));
+			return;
+		}
+		double Along = 0.0;
+		const FRoadEdgeId Edge = EdgeNear(*City, N, Along);
+		const FCommandResult Check = Edge.IsSet() ? City->GetSim().Preview(FCmdToggleCrossing(Edge, Along)) : FCommandResult::Fail(FText::AsCultureInvariant(TEXT("nenhum trecho perto")));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdToggleCrossing>(Edge, Along));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Faixa: trecho %d a %.0f m; na fila"), Edge.Index, Along) : FString::Printf(TEXT("quadra.Faixa: %s"), *Check.Reason.ToString()));
+	}
+
+	void Lanes(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.Faixas x y (o trecho perto: sentido, faixas, faixas de pedestres; e o cruzamento perto: controle e braços)"));
+			return;
+		}
+		const FCitySimulation& Sim = City->GetSim();
+		const FRoadGraph& Roads = Sim.GetRoads();
+		double Along = 0.0;
+		const FRoadEdgeId Edge = EdgeNear(*City, N, Along);
+		if (Edge.IsSet())
+		{
+			const FRoadEdge& E = Roads.GetEdge(Edge);
+			const FRoadType& Type = Sim.GetData().Roads.Types[E.Type];
+			const TCHAR* Way = E.Oneway == ERoadOneway::Both ? TEXT("mão dupla") : (E.Oneway == ERoadOneway::AtoB ? TEXT("só de A para B") : TEXT("só de B para A"));
+			Report(true, FString::Printf(TEXT("quadra.Faixas: trecho %d (%s), %s, %d faixa(s) por sentido%s, %.0f m; faixa de pedestres: A %s, B %s, meio %d"),
+				Edge.Index, *Type.Id, Way, E.Oneway == ERoadOneway::Both ? Type.LanesPerDirection : Type.LanesPerDirection, Type.MedianM > 0.0 ? TEXT(", com canteiro") : TEXT(""),
+				E.Length, E.bCrossA ? TEXT("sim") : TEXT("não"), E.bCrossB ? TEXT("sim") : TEXT("não"), E.MidCrossings.Num()));
+		}
+		const FRoadNodeId Node = Roads.FindNearestNode(FVector2D(N[0], N[1]), 30.0);
+		if (Node.IsSet())
+		{
+			const FRoadNode& Nd = Roads.GetNode(Node);
+			TArray<FString> Arms;
+			for (const FRoadEdgeId Arm : Nd.Edges)
+			{
+				Arms.Add(FString::Printf(TEXT("%d(%s, fase %d, %s)"), Arm.Index, *Sim.GetData().Roads.Types[Roads.GetEdge(Arm).Type].Id, FTrafficSystem::SignalPhaseOf(Roads, Node, Arm),
+					Sim.GetTraffic().IsArmGreen(Roads, Sim.GetData(), Node, Arm) ? TEXT("verde") : TEXT("fechado")));
+			}
+			Report(true, FString::Printf(TEXT("quadra.Faixas: cruzamento %d, controle %s (valendo %s), braços: %s"), Node.Index, NodeControlId(Nd.Control),
+				NodeControlId(FTrafficSystem::EffectiveControl(Roads, Sim.GetData(), Node)), *FString::Join(Arms, TEXT(", "))));
+		}
+		if (!Edge.IsSet() && !Node.IsSet())
+		{
+			Report(false, TEXT("quadra.Faixas: nada perto desse ponto"));
+		}
+	}
+
+	void District(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		const int32 Layout = Args.Num() > 4 ? FindDistrictLayout(Args[4]) : static_cast<int32>(EDistrictLayout::Grid);
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 4, N) || Layout == INDEX_NONE)
+		{
+			Report(false, TEXT("uso: quadra.Bairro x1 y1 x2 y2 [grade|quarteiroes_longos|radial|organico|sem_saida] [quarteirao_m] [zonear 0/1]; quadra.Bairro desfazer"));
+			return;
+		}
+		const FCityData& Data = City->GetSim().GetData();
+		FDistrictRequest Request;
+		Request.Center = FVector2D((N[0] + N[2]) * 0.5, (N[1] + N[3]) * 0.5);
+		Request.HalfSize = FVector2D(FMath::Abs(N[2] - N[0]) * 0.5, FMath::Abs(N[3] - N[1]) * 0.5);
+		Request.Layout = static_cast<EDistrictLayout>(Layout);
+		Request.BlockM = Args.Num() > 5 ? FCString::Atod(*Args[5]) : 80.0;
+		Request.bZone = Args.Num() > 6 && Args[6] == TEXT("1");
+		Request.MainType = FMath::Max(0, Data.Roads.FindType(TEXT("avenida")));
+		Request.LocalType = FMath::Max(0, Data.Roads.FindType(TEXT("rua")));
+		const FCommandResult Check = City->GetSim().Preview(FCmdBuildDistrict(Request));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdBuildDistrict>(Request));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Bairro: %s, custa %lld; na fila"), DistrictLayoutId(Request.Layout), Check.Cost) : FString::Printf(TEXT("quadra.Bairro: %s"), *Check.Reason.ToString()));
+	}
+
+	void UndoDistrict(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		const FCommandResult Check = City->GetSim().Preview(FCmdUndoDistrict());
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdUndoDistrict>());
+		}
+		Report(Check.bOk, Check.bOk ? TEXT("quadra.DesfazerBairro: na fila") : *FString::Printf(TEXT("quadra.DesfazerBairro: %s"), *Check.Reason.ToString()));
+	}
+
 	void Route(const TArray<FString>& Args, UWorld* World)
 	{
 		UQuadraCitySubsystem* City = CityOf(World);
@@ -755,6 +935,30 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdVehicles(TEXT("quadra.Veiculos"),
 		TEXT("quadra.Veiculos <n>: põe n viagens de teste entre pontos sorteados da malha (não contam para a economia)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Vehicles));
+	FAutoConsoleCommandWithWorldAndArgs CmdPedestrians(TEXT("quadra.Pedestres"),
+		TEXT("quadra.Pedestres <n>: põe n grupos de pedestres andando entre pontos perto uns dos outros (M13)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Pedestrians));
+	FAutoConsoleCommandWithWorldAndArgs CmdOneway(TEXT("quadra.Sentido"),
+		TEXT("quadra.Sentido x y: inverte a mão única do trecho perto do ponto (M13)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Oneway));
+	FAutoConsoleCommandWithWorldAndArgs CmdControl(TEXT("quadra.Controle"),
+		TEXT("quadra.Controle x y <auto|nenhum|sinal|pare|preferencia|rotatoria_p|rotatoria_m|rotatoria_g>: troca o controle do cruzamento perto (M13)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Control));
+	FAutoConsoleCommandWithWorldAndArgs CmdSignalTiming(TEXT("quadra.Sinal"),
+		TEXT("quadra.Sinal x y ciclo_s divisao: fixa o tempo do sinal perto; 0 e 0 voltam ao automático pelo fluxo (M13)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&SignalTiming));
+	FAutoConsoleCommandWithWorldAndArgs CmdCrossing(TEXT("quadra.Faixa"),
+		TEXT("quadra.Faixa x y: põe ou tira a faixa de pedestres no ponto (M13)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Crossing));
+	FAutoConsoleCommandWithWorldAndArgs CmdLanes(TEXT("quadra.Faixas"),
+		TEXT("quadra.Faixas x y: lista o trecho perto (sentido, faixas, faixas de pedestres) e o cruzamento perto (controle, braços, fase, sinal) (M13)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Lanes));
+	FAutoConsoleCommandWithWorldAndArgs CmdDistrict(TEXT("quadra.Bairro"),
+		TEXT("quadra.Bairro x1 y1 x2 y2 [molde] [quarteirao_m] [zonear 0/1]: constrói um bairro inteiro (M13)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&District));
+	FAutoConsoleCommandWithWorldAndArgs CmdUndoDistrict(TEXT("quadra.DesfazerBairro"),
+		TEXT("quadra.DesfazerBairro: desfaz o último bairro, se nada foi construído nele (M13)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&UndoDistrict));
 	FAutoConsoleCommandWithWorldAndArgs CmdRoute(TEXT("quadra.Rota"),
 		TEXT("quadra.Rota x1 y1 x2 y2: calcula a rota pelo A* com o trânsito de agora, imprime e desenha por 10 s."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Route));

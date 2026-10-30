@@ -43,6 +43,27 @@ struct FGeneralConfig
 };
 
 /** Um tipo de estrada do estradas.json. */
+/** Quem anda num veículo (M13): a via diz quais classes entram. */
+enum class EVehicleClass : uint8
+{
+	Car,
+	Truck,
+	Bus,
+	/** Lixo, ambulância, bombeiro, polícia, manutenção: entra até no calçadão. */
+	Service,
+	Count
+};
+constexpr int32 VehicleClassCount = static_cast<int32>(EVehicleClass::Count);
+constexpr uint8 AllVehicleClasses = (1u << VehicleClassCount) - 1;
+
+/** Acesso da via (M13): livre, só por rampa (rodovia) ou rampa (liga qualquer uma). */
+enum class ERoadAccess : uint8
+{
+	Free,
+	RampOnly,
+	Ramp
+};
+
 struct FRoadType
 {
 	FString Id;
@@ -58,7 +79,21 @@ struct FRoadType
 	bool bPlayerBuildable = true;
 	/** Falso na rodovia: não ganha faixa de zona dos lados. */
 	bool bZoneable = true;
+	/** Mão única (M13): o trecho nasce no sentido em que foi desenhado e todas as faixas vão para lá. */
+	bool bOneway = false;
+	/** Canteiro central (M13), já dentro da largura. */
+	double MedianM = 0.0;
+	ERoadAccess Access = ERoadAccess::Free;
+	/** Classes de veículo que entram (bit por EVehicleClass). */
+	uint8 VehicleMask = AllVehicleClasses;
+	/** Calçada dos dois lados (pedestres andam nela); zero na rodovia. */
+	bool bSidewalk = true;
+
+	bool Allows(EVehicleClass Class) const { return (VehicleMask & (1u << static_cast<uint8>(Class))) != 0; }
 };
+
+/** Id da classe nos JSON ("carro", "caminhao", "onibus", "servico"). */
+QUADRASIM_API const TCHAR* VehicleClassId(EVehicleClass Class);
 
 /** Regras de colocação do estradas.json. */
 struct FRoadRules
@@ -74,6 +109,8 @@ struct FRoadRules
 	double DemolishRefund = 0.5;
 	double CurveSampleM = 4.0;
 	double IndexCellM = 64.0;
+	/** Raio da ilha da rotatória pequena, média e grande (M13). */
+	double RoundaboutIslandM[3] = { 4.0, 7.0, 11.0 };
 
 	/** Estrada no relevo (estradas.json, "relevo"). */
 	double ProfileSampleM = 4.0;
@@ -264,6 +301,36 @@ struct FTrafficConfig
 	int32 MaxVehicles = 4000;
 
 	double NodeThroughputPerS = 3.0;
+	/** M13: vazão de cada controle em relação à de cima, e a rotatória por tamanho (P, M, G). */
+	double SignalThroughput = 1.5;
+	double StopThroughput = 0.8;
+	double RoundaboutThroughput[3] = { 0.9, 1.3, 1.7 };
+	/** Quanto custa pôr cada controle e uma faixa de pedestres (M13); tirar e voltar ao automático é de graça. */
+	double SignalCost = 2000.0;
+	double StopCost = 150.0;
+	double YieldCost = 100.0;
+	double RoundaboutCost[3] = { 3000.0, 6000.0, 10000.0 };
+	double CrossingCost = 300.0;
+	/** Ajustar o tempo de um sinal (ciclo e divisão fixos). */
+	double SignalTimingCost = 50.0;
+	/** Sinal: amarelo, limites do ciclo automático (Webster) e a perda por fase. */
+	double YellowS = 3.0;
+	double SignalCycleMinS = 30.0;
+	double SignalCycleMaxS = 120.0;
+	double SignalLostPerPhaseS = 4.0;
+	/** Pare: quanto o carro fica parado na faixa antes de entrar. */
+	double StopWaitS = 2.0;
+	/** Custo generalizado: quanto vale uma hora de viagem, na moeda do jogo (dinheiro / valor = segundos). */
+	double ValueOfTimePerHour = 30.0;
+	/** Veículos de serviço público: viagens por segundo de um prédio público usando toda a capacidade. */
+	double ServiceTripsPerS = 0.02;
+
+	/** Pedestres (M13): pessoas por agente, velocidade, quanto anda a pé e o teto de agentes. */
+	double PedestrianGroup = 4.0;
+	double WalkSpeedMs = 1.3;
+	double MaxWalkM = 600.0;
+	double WalkShare = 0.25;
+	int32 MaxPedestrians = 6000;
 
 	double CongestionWeight = 3.0;
 	double CongestionRefreshS = 4.0;

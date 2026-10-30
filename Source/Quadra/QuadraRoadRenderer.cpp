@@ -8,6 +8,7 @@
 #include "Materials/MaterialInterface.h"
 #include "ProceduralMeshComponent.h"
 #include "RoadGeometry.h"
+#include "RoadJunction.h"
 #include "Terrain.h"
 #include "QuadraWorldVisuals.h"
 #include "RoadProfile.h"
@@ -58,6 +59,12 @@ void AQuadraRoadRenderer::BeginPlay()
 	PoleMaterial = LoadObject<UMaterialInterface>(nullptr, AQuadraWorldVisuals::SolidMaterialPath);
 	HeadMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Quadra/Materiais/M_Lampada.M_Lampada"));
 	PoolMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Quadra/Materiais/M_PocaDeLuz.M_PocaDeLuz"));
+	// M13: sem o material novo (Content antigo), a luz do sinal usa o sólido (não brilha, mas a cor aparece).
+	SignalMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Quadra/Materiais/M_Sinal.M_Sinal"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (!SignalMaterial)
+	{
+		SignalMaterial = PoleMaterial;
+	}
 	PreviewMesh = MakeMeshComponent(TEXT("Previa"));
 	PreviewMesh->SetRelativeLocation(FVector(0.0, 0.0, PreviewLiftM * QuadraUnitsPerMeter));
 }
@@ -86,6 +93,7 @@ void AQuadraRoadRenderer::Tick(float DeltaSeconds)
 		return;
 	}
 	Sync(*City);
+	UpdateSignalLights(*City);
 	UpdateTrafficColors(*City, DeltaSeconds);
 	if (City->IsGraphDrawn())
 	{
@@ -131,7 +139,8 @@ void AQuadraRoadRenderer::Sync(const UQuadraCitySubsystem& City)
 			Pair.Value->DestroyComponent();
 		}
 		Chunks.Reset();
-		for (TMap<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>>* Lamps : { &LampPoles, &LampHeads, &LampPools })
+		SignalLightRefs.Reset();
+		for (TMap<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>>* Lamps : { &LampPoles, &LampHeads, &LampPools, &SignalPoles, &SignalLights })
 		{
 			for (const TPair<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>>& Pair : *Lamps)
 			{
@@ -154,6 +163,7 @@ void AQuadraRoadRenderer::Sync(const UQuadraCitySubsystem& City)
 		const double ChunkStart = FPlatformTime::Seconds();
 		RebuildChunk(City, Chunk);
 		RebuildLamps(City, Chunk);
+		RebuildSignals(City, Chunk);
 		WorstChunkMs = FMath::Max(WorstChunkMs, (FPlatformTime::Seconds() - ChunkStart) * 1000.0);
 	}
 	LastRebuiltChunks = Dirty.Num();
@@ -200,6 +210,11 @@ void AQuadraRoadRenderer::RebuildLamps(const UQuadraCitySubsystem& City, const F
 		}
 		const double Half = Data.Roads.Types[Edge.Type].WidthM * 0.5;
 		const FRoadProfile* Profile = City.GetRoadProfile(EdgeId);
+		// O disco da rotatória (M13) passa da largura do trecho: poste ali ficaria no asfalto.
+		const double DiscA = RoadJunction::RoundaboutOuterM(Graph, Data.Roads, Edge.A);
+		const double DiscB = RoadJunction::RoundaboutOuterM(Graph, Data.Roads, Edge.B);
+		const FVector2D PosA = Graph.GetNode(Edge.A).Position;
+		const FVector2D PosB = Graph.GetNode(Edge.B).Position;
 		// Um poste a cada tanto, um lado e o outro, longe das pontas (o cruzamento fica livre).
 		int32 Index = 0;
 		for (double S = V.LampEveryM * 0.5; S < Edge.Length - V.LampEveryM * 0.25; S += V.LampEveryM, ++Index)
@@ -208,6 +223,10 @@ void AQuadraRoadRenderer::RebuildLamps(const UQuadraCitySubsystem& City, const F
 			const double Side = (Index % 2 == 0) ? 1.0 : -1.0;
 			const FVector2D Normal = FVector2D(-P.Tangent.Y, P.Tangent.X) * Side;
 			const FVector2D Base = P.Point + Normal * (Half + 0.6);
+			if ((DiscA > 0.0 && FVector2D::Distance(Base, PosA) < DiscA + 1.0) || (DiscB > 0.0 && FVector2D::Distance(Base, PosB) < DiscB + 1.0))
+			{
+				continue;
+			}
 			const double Ground = Profile ? Profile->DeckAt(S) : City.GroundM(Base);
 			const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(-Normal.Y, -Normal.X));
 			Poles.Add(FTransform(FRotator(0.0, Yaw, 0.0), FVector(Base.X, Base.Y, Ground + V.LampHeightM * 0.5) * QuadraUnitsPerMeter, FVector(0.18, 0.18, V.LampHeightM) * U));
@@ -244,6 +263,155 @@ void AQuadraRoadRenderer::RebuildLamps(const UQuadraCitySubsystem& City, const F
 	Fill(LampPoles, Poles, Cube, PoleMaterial, true);
 	Fill(LampHeads, Heads, Cube, HeadMaterial, false);
 	Fill(LampPools, Pools, Plane, PoolMaterial, false);
+}
+
+void AQuadraRoadRenderer::RebuildSignals(const UQuadraCitySubsystem& City, const FIntPoint& Chunk)
+{
+	const FRoadGraph& Graph = City.GetSim().GetRoads();
+	const FCityData& Data = City.GetSim().GetData();
+	const FQuadraVisualConfig& V = City.GetPresentation().Visual;
+	const double ChunkM = V.RoadChunkM;
+	const double U = QuadraUnitsPerMeter / QuadraBasicShapeSizeUU;
+	TArray<FRoadNodeId> Nodes;
+	Graph.QueryNodes(QuadraRoadMesh::ChunkBounds(Chunk, ChunkM), Nodes);
+	TArray<FTransform> Poles, Lights;
+	TArray<float> PoleColors, LightColors;
+	TArray<FSignalLight> Refs;
+	const FLinearColor PoleGray(0.06f, 0.06f, 0.065f);
+	const FLinearColor StopRed(0.55f, 0.03f, 0.02f);
+	const FLinearColor White(0.8f, 0.8f, 0.78f);
+	auto AddPole = [&](const FTransform& T, const FLinearColor& C) { Poles.Add(T); PoleColors.Append({ C.R, C.G, C.B }); };
+	for (const FRoadNodeId NodeId : Nodes)
+	{
+		const FRoadNode& Node = Graph.GetNode(NodeId);
+		if (QuadraRoadMesh::ChunkOf(Node.Position, ChunkM) != Chunk || Node.Edges.Num() < 3)
+		{
+			continue;
+		}
+		const ENodeControl Control = FTrafficSystem::EffectiveControl(Graph, Data, NodeId);
+		if (Control != ENodeControl::Signal && Control != ENodeControl::Stop && Control != ENodeControl::Yield)
+		{
+			continue;
+		}
+		double MaxSpeed = 0.0;
+		for (const FRoadEdgeId EdgeId : Node.Edges)
+		{
+			MaxSpeed = FMath::Max(MaxSpeed, Data.Roads.Types.IsValidIndex(Graph.GetEdge(EdgeId).Type) ? Data.Roads.Types[Graph.GetEdge(EdgeId).Type].SpeedKmh : 0.0);
+		}
+		const double Trim = QuadraRoadMesh::TrimAt(Graph, Data.Roads, NodeId);
+		for (const FRoadEdgeId EdgeId : Node.Edges)
+		{
+			const FRoadEdge& Edge = Graph.GetEdge(EdgeId);
+			if (!Data.Roads.Types.IsValidIndex(Edge.Type))
+			{
+				continue;
+			}
+			const bool bMinor = Data.Roads.Types[Edge.Type].SpeedKmh < MaxSpeed - 0.1;
+			if (Control != ENodeControl::Signal && !bMinor)
+			{
+				continue;
+			}
+			const bool bFromA = Edge.A == NodeId;
+			const double S = bFromA ? Trim : Edge.Length - Trim;
+			const RoadGeometry::FPolylinePoint P = RoadGeometry::PointAt(Edge.Points, S);
+			const FVector2D Away = bFromA ? P.Tangent : -P.Tangent;
+			// Quem chega anda contra o Away: a direita dele é a calçada onde o poste fica.
+			const FVector2D Approach = -Away;
+			const FVector2D Right(-Approach.Y, Approach.X);
+			const double Half = Data.Roads.Types[Edge.Type].WidthM * 0.5;
+			const FVector2D Base = P.Point + Away * 1.0 + Right * (Half + 0.8);
+			const FRoadProfile* Profile = City.GetRoadProfile(EdgeId);
+			const double Ground = Profile ? Profile->DeckAt(S) : City.GroundM(Base);
+			const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Away.Y, Away.X));
+			if (Control == ENodeControl::Signal)
+			{
+				AddPole(FTransform(FRotator(0.0, Yaw, 0.0), FVector(Base.X, Base.Y, Ground + 2.4) * QuadraUnitsPerMeter, FVector(0.16, 0.16, 4.8) * U), PoleGray);
+				// Caixa do semáforo e a luz na frente dela, virada para quem chega.
+				const FVector2D Head = Base - Right * 0.2;
+				AddPole(FTransform(FRotator(0.0, Yaw, 0.0), FVector(Head.X, Head.Y, Ground + 4.3) * QuadraUnitsPerMeter, FVector(0.35, 0.4, 1.0) * U), PoleGray);
+				const FVector2D Lamp = Head + Away * 0.2;
+				Lights.Add(FTransform(FRotator(0.0, Yaw, 0.0), FVector(Lamp.X, Lamp.Y, Ground + 4.3) * QuadraUnitsPerMeter, FVector(0.08, 0.28, 0.28) * U));
+				LightColors.Append({ 0.f, 0.f, 0.f });
+				Refs.Add({ NodeId, EdgeId, -1 });
+			}
+			else
+			{
+				AddPole(FTransform(FRotator(0.0, Yaw, 0.0), FVector(Base.X, Base.Y, Ground + 1.1) * QuadraUnitsPerMeter, FVector(0.08, 0.08, 2.2) * U), PoleGray);
+				// Pare: placa vermelha; preferência: branca com borda vermelha (duas placas, a branca menor na frente).
+				AddPole(FTransform(FRotator(0.0, Yaw, 0.0), FVector(Base.X, Base.Y, Ground + 2.3) * QuadraUnitsPerMeter, FVector(0.04, 0.75, 0.75) * U), StopRed);
+				if (Control == ENodeControl::Yield)
+				{
+					const FVector2D Front = Base + Away * 0.03;
+					AddPole(FTransform(FRotator(0.0, Yaw, 0.0), FVector(Front.X, Front.Y, Ground + 2.3) * QuadraUnitsPerMeter, FVector(0.04, 0.55, 0.55) * U), White);
+				}
+			}
+		}
+	}
+	auto Fill = [&](TMap<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>>& Map, const TArray<FTransform>& Transforms, const TArray<float>& Colors, UMaterialInterface* InMaterial)
+	{
+		TObjectPtr<UInstancedStaticMeshComponent>* Found = Map.Find(Chunk);
+		if (Transforms.Num() == 0)
+		{
+			if (Found)
+			{
+				(*Found)->DestroyComponent();
+				Map.Remove(Chunk);
+			}
+			return;
+		}
+		UInstancedStaticMeshComponent* Instances = Found ? Found->Get() : Map.Add(Chunk, MakeLampComponent(Cube, InMaterial, false)).Get();
+		Instances->ClearInstances();
+		Instances->AddInstances(Transforms, false, true, false);
+		Instances->SetCustomData(0, Transforms.Num() - 1, Colors, true);
+	};
+	Fill(SignalPoles, Poles, PoleColors, PoleMaterial);
+	Fill(SignalLights, Lights, LightColors, SignalMaterial);
+	if (Refs.Num() > 0)
+	{
+		SignalLightRefs.Add(Chunk, MoveTemp(Refs));
+	}
+	else
+	{
+		SignalLightRefs.Remove(Chunk);
+	}
+}
+
+void AQuadraRoadRenderer::UpdateSignalLights(const UQuadraCitySubsystem& City)
+{
+	const FRoadGraph& Graph = City.GetSim().GetRoads();
+	const FCityData& Data = City.GetSim().GetData();
+	const FTrafficSystem& Traffic = City.GetSim().GetTraffic();
+	static const FLinearColor Colors[3] = { FLinearColor(1.f, 0.05f, 0.03f), FLinearColor(1.f, 0.6f, 0.02f), FLinearColor(0.1f, 1.f, 0.25f) };
+	for (TPair<FIntPoint, TArray<FSignalLight>>& Pair : SignalLightRefs)
+	{
+		TObjectPtr<UInstancedStaticMeshComponent>* Found = SignalLights.Find(Pair.Key);
+		if (!Found || !*Found)
+		{
+			continue;
+		}
+		bool bChanged = false;
+		for (int32 i = 0; i < Pair.Value.Num(); ++i)
+		{
+			FSignalLight& Light = Pair.Value[i];
+			if (!Graph.IsAlive(Light.Node) || !Graph.IsAlive(Light.Arm))
+			{
+				continue;
+			}
+			const int32 State = Traffic.GetArmLight(Graph, Data, Light.Node, Light.Arm);
+			if (State != Light.Shown)
+			{
+				Light.Shown = State;
+				(*Found)->SetCustomDataValue(i, 0, Colors[State].R, false);
+				(*Found)->SetCustomDataValue(i, 1, Colors[State].G, false);
+				(*Found)->SetCustomDataValue(i, 2, Colors[State].B, false);
+				bChanged = true;
+			}
+		}
+		if (bChanged)
+		{
+			(*Found)->MarkRenderStateDirty();
+		}
+	}
 }
 
 void AQuadraRoadRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const FIntPoint& Chunk)

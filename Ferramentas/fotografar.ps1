@@ -3,6 +3,7 @@
 # Uso: powershell -ExecutionPolicy Bypass -File .\Ferramentas\fotografar.ps1 [-Cenas hud,camera,fps] [-Resolucoes 3440x1440,1080x1920] [-Comandos "r.X 0,r.Y 1"]
 #   -Comandos  comandos de console rodados ao abrir (para testar uma hipotese sem recompilar)
 #   -PerfilGPU na cena fps, grava um ProfileGPU no log no meio da medicao
+#   -Sem pedestres,chuva,noite na cena fps, mede sem eles (para ver quanto cada um custa)
 #   -Velocidade na cena fps, mede em outra velocidade (padrao 4x; ex.: 50x)
 param(
 	[string[]]$Cenas = @("hud", "camera", "fps"),
@@ -10,7 +11,8 @@ param(
 	[string]$Engine = "C:\Program Files\Epic Games\UE_5.8",
 	[string]$Comandos = "",
 	[switch]$PerfilGPU,
-	[string]$Velocidade = ""
+	[string]$Velocidade = "",
+	[string]$Sem = ""
 )
 
 $Cenas = $Cenas | ForEach-Object { $_ -split "," } | Where-Object { $_ }
@@ -32,6 +34,7 @@ foreach ($resolucao in $Resolucoes) {
 		if ($Comandos) { $argumentos += "-ExecCmds=`"$Comandos`"" }
 		if ($PerfilGPU) { $argumentos += "-QuadraPerfilGPU" }
 		if ($Velocidade) { $argumentos += "-QuadraVelocidade=$Velocidade" }
+		if ($Sem) { $argumentos += "-QuadraFpsSem=$Sem" }
 		$proc = Start-Process $editor -ArgumentList $argumentos -PassThru -Wait
 		Write-Host "== $cena ($resolucao): saiu com $($proc.ExitCode)"
 		$linhas = Select-String -Path (Join-Path $projeto "Saved\Logs\$log") -Pattern "QUADRA:|Fatal error|Ensure condition|LogCity: Error|LogCity: Warning"

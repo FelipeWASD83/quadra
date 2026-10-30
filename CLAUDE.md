@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 5.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 6.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -15,7 +15,13 @@ PC"): cada marco fecha com commit, backup e roteiro de teste manual anotado
 no `ROADMAP.md`, e os testes manuais ficam para quando ele voltar. **M6 a M10
 feitos e verificados na tela** (em 30/10/2026, com ele no PC e liberando as
 cenas pesadas). **M11 (visual e áudio) feito em 30/10/2026**, esperando o
-teste manual dele (roteiro no `ROADMAP.md`); depois vem o M12.
+teste manual dele (roteiro no `ROADMAP.md`). Em 30/10/2026 ele aprovou o
+plano novo do M12 ao M19 (ajustes, estradas 2, classes e níveis, comércio e
+serviços, ônibus, educação, prédios públicos com pedágio e condomínio,
+fechamento) e mandou fazer **tudo de uma vez**: do M13 ao M19 sem parar
+entre marcos, cada um fechando com compilação, testes, fotos, versão,
+changelog, commit e backup, e **um teste manual só no fim do M19**, com os
+roteiros de todos juntos. **M12 (5.2.0) e M13 (6.0.0) feitos.**
 Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 `docs/DESIGN.md`; o que é gerado por código em `docs/ASSETS.md`.
 
@@ -24,8 +30,9 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 - **Fluxo por marco:** cada marco do `docs/ROADMAP.md` é uma tarefa. Não
   adiantar feature de marco futuro. No fim de cada marco: compilar sem erro e
   sem warning novo (`compilar.ps1 -Limpo`), rodar os testes de automação,
-  entregar um roteiro curto de teste manual no editor e **parar até ele
-  confirmar que funcionou**.
+  entregar um roteiro curto de teste manual no editor. Até o M12 parava até
+  ele confirmar; **do M13 ao M19 não para** (pedido dele, "ja faz tudo de uma
+  vez"), e o teste manual é um só no fim do M19.
 - **C++ em tudo.** Blueprint só no mínimo inevitável. Asset necessário é gerado
   pelo `Ferramentas\criar_conteudo.py`, nunca editado à mão.
 - **Data-driven:** número de jogo vem dos JSON em `Data/`. Nada de número
@@ -192,6 +199,15 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   todo clique e só o teclado funciona. Os outros roteiros chamam as funções
   direto e não pegam isso; quem pega é o roteiro `clique`, que manda
   movimento, apertar e soltar pelo Slate na posição do botão.
+- **Item de menu sem `tipo` só nas ferramentas Sentido e Faixa** (M13). Nas
+  outras, o leitor do `menus.json` recusa, e com dado recusado a partida não
+  começa. Roteiro que espera a cidade pronta falha sozinho em 20 s (antes
+  ficava esperando para sempre e a foto passava de 10 minutos).
+- **Cruzamento e rotatória (M13):** recuo, anel e raio da ilha moram no
+  `RoadJunction` (QuadraSim). A malha da estrada, as faixas de zona e os
+  postes usam essa mesma conta; mudar uma sem a outra põe célula de zona ou
+  poste em cima do asfalto. O disco da rotatória é feito em anéis que seguem
+  o chão: plano na altura do centro, o relevo cobria um lado dele.
 - **Prédio público tem `Zone = INDEX_NONE`** e `Type` sem sentido: quem
   desenha prédio confere os dois (o crash do M11 foi indexar a zona dele).
 - **Hora da luz não é o dia da simulação** (o dia tem 3 s): segue
@@ -236,7 +252,11 @@ dados de verdade, de `Data/`).
 salvar), `FQuadraUi` (o sistema visual azul-marinho arredondado que os dois dividem, desde a 5.1.0),
 `FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
 (sons), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique|estradas2`), testes em `Tests/`.
+Estradas 2 (M13), na simulação: `RoadJunction` (recuo do cruzamento e anel da
+rotatória, a mesma conta para a malha, a zona e os postes), `Pedestrians`
+(pedestres em arrays), `District` (bairro inteiro e os comandos de sentido,
+controle, tempo do sinal e faixa de pedestres).
 Visual e áudio (M11): `FQuadraMeshBuilder` (malha por código), `QuadraTreeMesh`
 e `AQuadraTreeRenderer` (árvores), `QuadraAgentMeshes` (veículos, pedestres e
 a textura de animação), `AQuadraPedestrianRenderer`, `AQuadraWeatherRenderer`

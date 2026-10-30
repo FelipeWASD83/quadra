@@ -58,6 +58,9 @@ private:
 	/** Por vaga do tráfego (SoA): a malha, a instância dentro dela, as cores, a fase das rodas e onde foi desenhada. */
 	TArray<int32> SlotMesh;
 	TArray<int32> SlotIndex;
+	/** M13: a mesma vaga também tem uma instância de veículo de serviço; aparece a que a classe pedir. */
+	TArray<int32> SlotServiceMesh;
+	TArray<int32> SlotServiceIndex;
 	TArray<FLinearColor> SlotColor;
 	TArray<FLinearColor> SlotColor2;
 	TArray<double> SlotPhase;

@@ -140,6 +140,18 @@ namespace
 	}
 }
 
+const TCHAR* VehicleClassId(EVehicleClass Class)
+{
+	switch (Class)
+	{
+	case EVehicleClass::Car: return TEXT("carro");
+	case EVehicleClass::Truck: return TEXT("caminhao");
+	case EVehicleClass::Bus: return TEXT("onibus");
+	case EVehicleClass::Service: return TEXT("servico");
+	default: return TEXT("");
+	}
+}
+
 const TCHAR* ServiceKindId(EServiceKind Kind)
 {
 	return ServiceIds[FMath::Clamp(static_cast<int32>(Kind), 0, ServiceKindCount - 1)];
@@ -281,7 +293,7 @@ bool FCityData::ParseRoads(const FString& Text, const FGeneralConfig& General, F
 		const FString P = TEXT("regras");
 		R.OnlyFields(Rules, P, { TEXT("raio_encaixe_no_m"), TEXT("raio_encaixe_estrada_m"), TEXT("angulo_minimo_graus"),
 			TEXT("angulo_encaixe_graus"), TEXT("comprimento_minimo_m"), TEXT("comprimento_maximo_m"), TEXT("arredondar_comprimento"),
-			TEXT("reembolso_demolicao"), TEXT("amostra_curva_m"), TEXT("celula_de_busca_m") });
+			TEXT("reembolso_demolicao"), TEXT("amostra_curva_m"), TEXT("celula_de_busca_m"), TEXT("raio_rotatoria_m") });
 		FRoadRules& Rr = Config.Rules;
 		R.Number(Rules, P, TEXT("raio_encaixe_no_m"), 0.5, 100.0, Rr.NodeSnapM);
 		R.Number(Rules, P, TEXT("raio_encaixe_estrada_m"), 0.5, 100.0, Rr.EdgeSnapM);
@@ -293,6 +305,23 @@ bool FCityData::ParseRoads(const FString& Text, const FGeneralConfig& General, F
 		R.Number(Rules, P, TEXT("reembolso_demolicao"), 0.0, 1.0, Rr.DemolishRefund);
 		R.Number(Rules, P, TEXT("amostra_curva_m"), 0.5, 50.0, Rr.CurveSampleM);
 		R.Number(Rules, P, TEXT("celula_de_busca_m"), 8.0, 1024.0, Rr.IndexCellM);
+		if (Rules->HasField(TEXT("raio_rotatoria_m")))
+		{
+			TArray<TSharedPtr<FJsonValue>> Sizes;
+			if (R.Array(Rules, P, TEXT("raio_rotatoria_m"), 3, 3, Sizes))
+			{
+				for (int32 i = 0; i < 3; ++i)
+				{
+					double V = 0.0;
+					if (!Sizes[i].IsValid() || !Sizes[i]->TryGetNumber(V) || V < 2.0 || V > 40.0 || (i > 0 && V < Rr.RoundaboutIslandM[i - 1]))
+					{
+						R.Error(FString::Printf(TEXT("regras.raio_rotatoria_m[%d]"), i), TEXT("esperado número de 2 a 40, crescendo da pequena para a grande"));
+						continue;
+					}
+					Rr.RoundaboutIslandM[i] = V;
+				}
+			}
+		}
 	}
 	TSharedPtr<FJsonObject> Relief;
 	if (R.Object(Root, TEXT(""), TEXT("relevo"), Relief))
@@ -333,7 +362,8 @@ bool FCityData::ParseRoads(const FString& Text, const FGeneralConfig& General, F
 				continue;
 			}
 			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("largura_m"), TEXT("faixas_por_sentido"), TEXT("rampa_max"),
-				TEXT("velocidade_kmh"), TEXT("custo_por_m"), TEXT("manutencao_por_m_mes"), TEXT("do_jogador"), TEXT("zoneavel") });
+				TEXT("velocidade_kmh"), TEXT("custo_por_m"), TEXT("manutencao_por_m_mes"), TEXT("do_jogador"), TEXT("zoneavel"),
+				TEXT("sentido"), TEXT("canteiro_m"), TEXT("acesso"), TEXT("veiculos"), TEXT("calcada") });
 			FRoadType Type;
 			R.String(Item, ItemPath, TEXT("id"), Type.Id);
 			R.String(Item, ItemPath, TEXT("nome"), Type.Name);
@@ -350,6 +380,58 @@ bool FCityData::ParseRoads(const FString& Text, const FGeneralConfig& General, F
 			if (Item->HasField(TEXT("zoneavel")))
 			{
 				R.Bool(Item, ItemPath, TEXT("zoneavel"), Type.bZoneable);
+			}
+			// M13: sentido, canteiro, acesso, quem entra e calçada; sem o campo, o de antes.
+			if (Item->HasField(TEXT("sentido")))
+			{
+				FString Way;
+				R.String(Item, ItemPath, TEXT("sentido"), Way);
+				if (Way != TEXT("duplo") && Way != TEXT("unico"))
+				{
+					R.Error(FDataReader::Join(ItemPath, TEXT("sentido")), TEXT("esperado \"duplo\" ou \"unico\""));
+				}
+				Type.bOneway = Way == TEXT("unico");
+			}
+			if (Item->HasField(TEXT("canteiro_m")))
+			{
+				R.Number(Item, ItemPath, TEXT("canteiro_m"), 0.0, 20.0, Type.MedianM);
+			}
+			if (Item->HasField(TEXT("acesso")))
+			{
+				FString Access;
+				R.String(Item, ItemPath, TEXT("acesso"), Access);
+				if (Access == TEXT("livre")) { Type.Access = ERoadAccess::Free; }
+				else if (Access == TEXT("so_rampa")) { Type.Access = ERoadAccess::RampOnly; }
+				else if (Access == TEXT("rampa")) { Type.Access = ERoadAccess::Ramp; }
+				else { R.Error(FDataReader::Join(ItemPath, TEXT("acesso")), TEXT("esperado \"livre\", \"so_rampa\" ou \"rampa\"")); }
+			}
+			if (Item->HasField(TEXT("veiculos")))
+			{
+				TArray<FString> Classes;
+				R.StringList(Item, ItemPath, TEXT("veiculos"), 1, Classes);
+				Type.VehicleMask = 0;
+				for (const FString& Class : Classes)
+				{
+					int32 Found = INDEX_NONE;
+					for (int32 c = 0; c < VehicleClassCount; ++c)
+					{
+						Found = Class == VehicleClassId(static_cast<EVehicleClass>(c)) ? c : Found;
+					}
+					if (Found == INDEX_NONE)
+					{
+						R.Error(FDataReader::Join(ItemPath, TEXT("veiculos")), FString::Printf(TEXT("classe \"%s\" não existe (carro, caminhao, onibus, servico)"), *Class));
+						continue;
+					}
+					Type.VehicleMask |= static_cast<uint8>(1u << Found);
+				}
+			}
+			if (Item->HasField(TEXT("calcada")))
+			{
+				R.Bool(Item, ItemPath, TEXT("calcada"), Type.bSidewalk);
+			}
+			if (Type.MedianM >= Type.WidthM * 0.5)
+			{
+				R.Error(FDataReader::Join(ItemPath, TEXT("canteiro_m")), TEXT("canteiro maior que metade da largura"));
 			}
 			if (!Type.Id.IsEmpty() && Config.FindType(Type.Id) != INDEX_NONE)
 			{
@@ -697,7 +779,8 @@ bool FCityData::ParseTraffic(const FString& Text, FTrafficConfig& Out, TArray<FS
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("veiculo"), TEXT("viagens"), TEXT("cruzamento"), TEXT("rotas"), TEXT("efeito"), TEXT("por_hora") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("veiculo"), TEXT("viagens"), TEXT("cruzamento"), TEXT("rotas"), TEXT("efeito"), TEXT("por_hora"),
+		TEXT("pedestres"), TEXT("servico_publico") });
 	FTrafficConfig C;
 	if (Root->HasField(TEXT("por_hora")))
 	{
@@ -743,16 +826,104 @@ bool FCityData::ParseTraffic(const FString& Text, FTrafficConfig& Out, TArray<FS
 	TSharedPtr<FJsonObject> Node;
 	if (R.Object(Root, TEXT(""), TEXT("cruzamento"), Node))
 	{
-		R.OnlyFields(Node, TEXT("cruzamento"), { TEXT("vazao_por_segundo") });
+		R.OnlyFields(Node, TEXT("cruzamento"), { TEXT("vazao_por_segundo"), TEXT("vazao_sinal"), TEXT("vazao_pare"), TEXT("vazao_rotatoria"),
+			TEXT("amarelo_s"), TEXT("ciclo_min_s"), TEXT("ciclo_max_s"), TEXT("perda_por_fase_s"), TEXT("espera_pare_s"),
+			TEXT("custo_sinal"), TEXT("custo_pare"), TEXT("custo_preferencia"), TEXT("custo_rotatoria"), TEXT("custo_faixa_pedestre"),
+			TEXT("custo_ajuste_sinal") });
 		R.Number(Node, TEXT("cruzamento"), TEXT("vazao_por_segundo"), 0.1, 1000.0, C.NodeThroughputPerS);
+		// M13: controles do cruzamento; cada campo é opcional, o padrão está no FTrafficConfig.
+		const TPair<const TCHAR*, double*> Optional[] = { { TEXT("vazao_sinal"), &C.SignalThroughput }, { TEXT("vazao_pare"), &C.StopThroughput },
+			{ TEXT("amarelo_s"), &C.YellowS }, { TEXT("ciclo_min_s"), &C.SignalCycleMinS }, { TEXT("ciclo_max_s"), &C.SignalCycleMaxS },
+			{ TEXT("perda_por_fase_s"), &C.SignalLostPerPhaseS }, { TEXT("espera_pare_s"), &C.StopWaitS } };
+		for (const TPair<const TCHAR*, double*>& Field : Optional)
+		{
+			if (Node->HasField(Field.Key))
+			{
+				R.Number(Node, TEXT("cruzamento"), Field.Key, 0.0, 600.0, *Field.Value);
+			}
+		}
+		const TPair<const TCHAR*, double*> Costs[] = { { TEXT("custo_sinal"), &C.SignalCost }, { TEXT("custo_pare"), &C.StopCost },
+			{ TEXT("custo_preferencia"), &C.YieldCost }, { TEXT("custo_faixa_pedestre"), &C.CrossingCost }, { TEXT("custo_ajuste_sinal"), &C.SignalTimingCost } };
+		for (const TPair<const TCHAR*, double*>& Field : Costs)
+		{
+			if (Node->HasField(Field.Key))
+			{
+				R.Number(Node, TEXT("cruzamento"), Field.Key, 0.0, 1000000.0, *Field.Value);
+			}
+		}
+		if (Node->HasField(TEXT("custo_rotatoria")))
+		{
+			TArray<TSharedPtr<FJsonValue>> Sizes;
+			if (R.Array(Node, TEXT("cruzamento"), TEXT("custo_rotatoria"), 3, 3, Sizes))
+			{
+				for (int32 i = 0; i < 3; ++i)
+				{
+					double V = 0.0;
+					if (!Sizes[i].IsValid() || !Sizes[i]->TryGetNumber(V) || V < 0.0 || V > 1000000.0)
+					{
+						R.Error(FString::Printf(TEXT("cruzamento.custo_rotatoria[%d]"), i), TEXT("esperado número de 0 a 1000000"));
+						continue;
+					}
+					C.RoundaboutCost[i] = V;
+				}
+			}
+		}
+		if (Node->HasField(TEXT("vazao_rotatoria")))
+		{
+			TArray<TSharedPtr<FJsonValue>> Sizes;
+			if (R.Array(Node, TEXT("cruzamento"), TEXT("vazao_rotatoria"), 3, 3, Sizes))
+			{
+				for (int32 i = 0; i < 3; ++i)
+				{
+					double V = 1.0;
+					if (!Sizes[i].IsValid() || !Sizes[i]->TryGetNumber(V) || V <= 0.0 || V > 10.0)
+					{
+						R.Error(FString::Printf(TEXT("cruzamento.vazao_rotatoria[%d]"), i), TEXT("esperado número de 0 a 10"));
+						continue;
+					}
+					C.RoundaboutThroughput[i] = V;
+				}
+			}
+		}
+		if (C.SignalCycleMinS < 10.0 || C.SignalCycleMaxS < C.SignalCycleMinS)
+		{
+			R.Error(TEXT("cruzamento.ciclo_min_s"), TEXT("ciclo mínimo de 10 s e o máximo acima do mínimo"));
+		}
 	}
 
 	TSharedPtr<FJsonObject> Routes;
 	if (R.Object(Root, TEXT(""), TEXT("rotas"), Routes))
 	{
-		R.OnlyFields(Routes, TEXT("rotas"), { TEXT("peso_congestionamento"), TEXT("recalcular_congestionamento_s") });
+		R.OnlyFields(Routes, TEXT("rotas"), { TEXT("peso_congestionamento"), TEXT("recalcular_congestionamento_s"), TEXT("valor_do_tempo_por_hora") });
+		if (Routes->HasField(TEXT("valor_do_tempo_por_hora")))
+		{
+			R.Number(Routes, TEXT("rotas"), TEXT("valor_do_tempo_por_hora"), 0.01, 1000000.0, C.ValueOfTimePerHour);
+		}
 		R.Number(Routes, TEXT("rotas"), TEXT("peso_congestionamento"), 0.0, 100.0, C.CongestionWeight);
 		R.Number(Routes, TEXT("rotas"), TEXT("recalcular_congestionamento_s"), 0.05, 3600.0, C.CongestionRefreshS);
+	}
+
+	if (Root->HasField(TEXT("pedestres")))
+	{
+		TSharedPtr<FJsonObject> Walk;
+		if (R.Object(Root, TEXT(""), TEXT("pedestres"), Walk))
+		{
+			R.OnlyFields(Walk, TEXT("pedestres"), { TEXT("pessoas_por_agente"), TEXT("velocidade_ms"), TEXT("distancia_max_m"), TEXT("fracao_a_pe"), TEXT("limite_agentes") });
+			R.Number(Walk, TEXT("pedestres"), TEXT("pessoas_por_agente"), 1.0, 100.0, C.PedestrianGroup);
+			R.Number(Walk, TEXT("pedestres"), TEXT("velocidade_ms"), 0.3, 5.0, C.WalkSpeedMs);
+			R.Number(Walk, TEXT("pedestres"), TEXT("distancia_max_m"), 50.0, 5000.0, C.MaxWalkM);
+			R.Number(Walk, TEXT("pedestres"), TEXT("fracao_a_pe"), 0.0, 1.0, C.WalkShare);
+			R.Integer32(Walk, TEXT("pedestres"), TEXT("limite_agentes"), 0, 200000, C.MaxPedestrians);
+		}
+	}
+	if (Root->HasField(TEXT("servico_publico")))
+	{
+		TSharedPtr<FJsonObject> Service;
+		if (R.Object(Root, TEXT(""), TEXT("servico_publico"), Service))
+		{
+			R.OnlyFields(Service, TEXT("servico_publico"), { TEXT("viagens_por_segundo") });
+			R.Number(Service, TEXT("servico_publico"), TEXT("viagens_por_segundo"), 0.0, 10.0, C.ServiceTripsPerS);
+		}
 	}
 
 	TSharedPtr<FJsonObject> Effect;

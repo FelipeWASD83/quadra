@@ -2,6 +2,7 @@
 #include "CityData.h"
 #include "QuadraConfig.h"
 #include "RoadGeometry.h"
+#include "RoadJunction.h"
 #include "RoadProfile.h"
 #include "Terrain.h"
 
@@ -9,8 +10,6 @@ namespace
 {
 	/** A faixa central fica um pouco acima do asfalto para não brigar com ele no z-buffer. */
 	constexpr double LineLiftM = 0.02;
-	/** Degrau de dois trechos alinhados: sem polígono de cruzamento. */
-	constexpr double StraightThroughDeg = 170.0;
 	/** Na quina, a faixa engorda para manter a largura, até este limite. */
 	constexpr double MaxMiter = 2.0;
 
@@ -66,6 +65,71 @@ namespace
 		return Roads.Types.IsValidIndex(Type) ? Roads.Types[Type].WidthM * 0.5 : 4.0;
 	}
 
+	/** Polilinha deslocada para o lado (positivo = à direita de quem vai de A para B, como no trânsito). */
+	TArray<FVector2D> OffsetLine(const TArray<FVector2D>& Points, double Offset)
+	{
+		TArray<FVector2D> Out;
+		Out.Reserve(Points.Num());
+		for (int32 i = 0; i < Points.Num(); ++i)
+		{
+			const FVector2D In = i > 0 ? (Points[i] - Points[i - 1]).GetSafeNormal() : (Points[1] - Points[0]).GetSafeNormal();
+			const FVector2D OutDir = i + 1 < Points.Num() ? (Points[i + 1] - Points[i]).GetSafeNormal() : In;
+			const FVector2D Average = (In + OutDir).GetSafeNormal();
+			const double Cos = FMath::Max(0.5, FVector2D::DotProduct(Average, In));
+			Out.Add(Points[i] + FVector2D(-Average.Y, Average.X) * Offset / Cos);
+		}
+		return Out;
+	}
+
+	/** Triângulo no chão, na ordem dos da malha (anti-horária vista de cima). */
+	void AddFlatTriangle(FQuadraMeshData& Out, FVector2D A, FVector2D B, FVector2D C, double Z, const FLinearColor& Color)
+	{
+		if (FVector2D::CrossProduct(B - A, C - A) > 0.0)
+		{
+			Swap(B, C);
+		}
+		const int32 First = Out.Vertices.Num();
+		AddVertex(Out, A, Z, Color);
+		AddVertex(Out, B, Z, Color);
+		AddVertex(Out, C, Z, Color);
+		Out.Triangles.Append({ First, First + 1, First + 2 });
+	}
+
+	/**
+	 * Disco em anéis que acompanha o chão (rotatória no relevo): cada vértice fica na altura que Height dá
+	 * para aquele ponto. Plano na altura do centro, o chão que sobe uns centímetros cobria o anel.
+	 */
+	void AddDiscOn(FQuadraMeshData& Out, const FVector2D& Center, double Radius, TFunctionRef<double(const FVector2D&)> Height, const FLinearColor& Color,
+		int32 Segments, int32 Rings)
+	{
+		const int32 First = Out.Vertices.Num();
+		AddVertex(Out, Center, Height(Center), Color);
+		for (int32 Ring = 1; Ring <= Rings; ++Ring)
+		{
+			const double R = Radius * Ring / Rings;
+			for (int32 i = 0; i < Segments; ++i)
+			{
+				const double A = 2.0 * PI * i / Segments;
+				const FVector2D P = Center + FVector2D(FMath::Cos(A), FMath::Sin(A)) * R;
+				AddVertex(Out, P, Height(P), Color);
+			}
+		}
+		// Mesma ordem de cantos de AddFlatTriangle (produto vetorial negativo no plano): centro, seguinte, atual.
+		auto Vertex = [First, Segments](int32 Ring, int32 i) { return First + 1 + (Ring - 1) * Segments + (i % Segments); };
+		for (int32 i = 0; i < Segments; ++i)
+		{
+			Out.Triangles.Append({ First, Vertex(1, i + 1), Vertex(1, i) });
+		}
+		for (int32 Ring = 2; Ring <= Rings; ++Ring)
+		{
+			for (int32 i = 0; i < Segments; ++i)
+			{
+				Out.Triangles.Append({ Vertex(Ring - 1, i), Vertex(Ring - 1, i + 1), Vertex(Ring, i + 1) });
+				Out.Triangles.Append({ Vertex(Ring - 1, i), Vertex(Ring, i + 1), Vertex(Ring, i) });
+			}
+		}
+	}
+
 	void AppendJunction(FQuadraMeshData& Out, const FRoadGraph& Graph, const FRoadsConfig& Roads, const FQuadraVisualConfig& Visual, FRoadNodeId NodeId,
 		const FQuadraRoadRelief* Relief)
 	{
@@ -110,6 +174,18 @@ namespace
 		});
 
 		const FLinearColor& Color = ColorOf(Roads, Visual, WidestType);
+		// Rotatória (M13): o asfalto é um disco (o anel) e a ilha de grama com meio-fio fica no meio.
+		const double Island = RoadJunction::IslandRadiusM(Roads.Rules, Node.Control);
+		if (Island > 0.0)
+		{
+			const double CenterZ = bRelief ? Relief->Terrain->SurfaceAt(Center) : 0.0;
+			auto Ground = [bRelief, Relief, CenterZ](const FVector2D& P) { return bRelief ? FMath::Max(CenterZ, Relief->Terrain->SurfaceAt(P)) : 0.0; };
+			const double Lift = Visual.RoadHeightM;
+			AddDiscOn(Out, Center, RoadJunction::RoundaboutOuterM(Graph, Roads, NodeId), [&](const FVector2D& P) { return Ground(P) + Lift; }, Color, 40, 6);
+			AddDiscOn(Out, Center, Island + 0.4, [&](const FVector2D& P) { return Ground(P) + Lift + 0.03; }, Visual.CurbColor, 28, 2);
+			AddDiscOn(Out, Center, Island, [&](const FVector2D& P) { return Ground(P) + Lift + 0.06; }, Visual.MedianColor, 28, 2);
+			return;
+		}
 		const int32 First = Out.Vertices.Num();
 		AddVertex(Out, Center, (bRelief ? Relief->Terrain->SurfaceAt(Center) : 0.0) + Visual.RoadHeightM, Color);
 		for (const FVector& Corner : Corners)
@@ -121,6 +197,111 @@ namespace
 			Out.Triangles.Add(First);
 			Out.Triangles.Add(First + 1 + (i + 1) % Corners.Num());
 			Out.Triangles.Add(First + 1 + i);
+		}
+	}
+
+	/**
+	 * Marcações do trecho (M13): linha do meio (ou canteiro), divisão de faixas tracejada, setas na mão
+	 * única e faixas de pedestres nas pontas e no meio. Height dá a altura do asfalto pela distância S.
+	 */
+	void AppendMarkings(FQuadraMeshData& Out, const FRoadEdge& Edge, const FRoadsConfig& Roads, const FQuadraVisualConfig& Visual, double From, double To,
+		QuadraRoadMesh::FHeightAlong Height, double StepM)
+	{
+		if (!Roads.Types.IsValidIndex(Edge.Type))
+		{
+			return;
+		}
+		const FRoadType& Type = Roads.Types[Edge.Type];
+		const double Width = Type.WidthM;
+		const double Lift = Visual.RoadHeightM + LineLiftM;
+		const double Line = Visual.RoadLineWidthM;
+		const int32 Lanes = FMath::Max(1, Type.LanesPerDirection);
+		const bool bOneway = Edge.Oneway != ERoadOneway::Both;
+		// Calçadão (só veículo de serviço): sem faixa de rolamento pintada, só as faixas de pedestre.
+		const bool bLanes = Type.Allows(EVehicleClass::Car);
+		auto Ribbon = [&](const TArray<FVector2D>& Points, double A, double B, double W, double ExtraLift, const FLinearColor& Color)
+		{
+			QuadraRoadMesh::AppendRibbonOn(Out, Points, A, B, W, Lift + ExtraLift, Color, Height, StepM);
+		};
+		auto Dashed = [&](const TArray<FVector2D>& Points)
+		{
+			for (double S = From + 2.0; S < To - 2.0; S += 9.0)
+			{
+				Ribbon(Points, S, FMath::Min(S + 3.0, To - 2.0), Line * 0.8, 0.0, Visual.RoadLine);
+			}
+		};
+		if (bLanes && !bOneway)
+		{
+			if (Type.MedianM > 0.0)
+			{
+				Ribbon(Edge.Points, From, To, Type.MedianM + 0.3, 0.0, Visual.CurbColor);
+				Ribbon(Edge.Points, From, To, Type.MedianM, 0.03, Visual.MedianColor);
+			}
+			else
+			{
+				Ribbon(Edge.Points, From, To, Line, 0.0, Visual.RoadLine);
+			}
+			// Entre as faixas de cada sentido: tracejado.
+			const double LaneW = (Width - Type.MedianM) / (2.0 * Lanes);
+			for (int32 k = 1; k < Lanes; ++k)
+			{
+				for (const double Side : { 1.0, -1.0 })
+				{
+					Dashed(OffsetLine(Edge.Points, Side * (Type.MedianM * 0.5 + k * LaneW)));
+				}
+			}
+		}
+		else if (bLanes)
+		{
+			const double LaneW = Width / Lanes;
+			for (int32 k = 1; k < Lanes; ++k)
+			{
+				Dashed(OffsetLine(Edge.Points, -Width * 0.5 + k * LaneW));
+			}
+			// Setas no sentido da mão, a cada 40 m, no meio de cada faixa.
+			const bool bForward = Edge.Oneway == ERoadOneway::AtoB;
+			for (double S = From + 12.0; S < To - 8.0; S += 40.0)
+			{
+				const RoadGeometry::FPolylinePoint P = RoadGeometry::PointAt(Edge.Points, S);
+				const FVector2D Dir = bForward ? P.Tangent : -P.Tangent;
+				const FVector2D Side(-P.Tangent.Y, P.Tangent.X);
+				const double Z = Height(P.Point, S) + Lift + 0.005;
+				for (int32 k = 0; k < Lanes; ++k)
+				{
+					const FVector2D Mid = P.Point + Side * (-Width * 0.5 + (k + 0.5) * LaneW);
+					const FVector2D Across(-Dir.Y, Dir.X);
+					// Haste e ponta.
+					AddFlatTriangle(Out, Mid - Dir * 2.0 + Across * 0.15, Mid + Dir * 0.6 + Across * 0.15, Mid - Dir * 2.0 - Across * 0.15, Z, Visual.RoadLine);
+					AddFlatTriangle(Out, Mid + Dir * 0.6 + Across * 0.15, Mid + Dir * 0.6 - Across * 0.15, Mid - Dir * 2.0 - Across * 0.15, Z, Visual.RoadLine);
+					AddFlatTriangle(Out, Mid + Dir * 2.0, Mid + Dir * 0.6 + Across * 0.6, Mid + Dir * 0.6 - Across * 0.6, Z, Visual.RoadLine);
+				}
+			}
+		}
+		// Faixa de pedestres: listras ao longo da via, atravessando a largura toda.
+		auto Zebra = [&](double At)
+		{
+			const double Start = FMath::Clamp(At - 1.5, From, To);
+			const double End = FMath::Clamp(At + 1.5, From, To);
+			if (End - Start < 0.5)
+			{
+				return;
+			}
+			for (double Off = -Width * 0.5 + 0.6; Off < Width * 0.5 - 0.3; Off += 1.1)
+			{
+				Ribbon(OffsetLine(Edge.Points, Off), Start, End, 0.55, 0.01, Visual.CrossingColor);
+			}
+		};
+		if (Edge.bCrossA)
+		{
+			Zebra(From + 2.0);
+		}
+		if (Edge.bCrossB)
+		{
+			Zebra(To - 2.0);
+		}
+		for (const double Along : Edge.MidCrossings)
+		{
+			Zebra(Along);
 		}
 	}
 }
@@ -291,36 +472,7 @@ namespace QuadraRoadMesh
 
 	double TrimAt(const FRoadGraph& Graph, const FRoadsConfig& Roads, FRoadNodeId NodeId)
 	{
-		const FRoadNode& Node = Graph.GetNode(NodeId);
-		if (Node.Edges.Num() < 2)
-		{
-			return 0.0;
-		}
-		double Half = 0.0;
-		double ShortestEdge = TNumericLimits<double>::Max();
-		TArray<double> Angles;
-		for (const FRoadEdgeId EdgeId : Node.Edges)
-		{
-			const FRoadEdge& Edge = Graph.GetEdge(EdgeId);
-			Half = FMath::Max(Half, HalfWidthOf(Roads, Edge.Type));
-			ShortestEdge = FMath::Min(ShortestEdge, Edge.Length);
-			const FVector2D Direction = Graph.DirectionFrom(EdgeId, NodeId);
-			Angles.Add(FMath::Atan2(Direction.Y, Direction.X));
-		}
-		Angles.Sort();
-		double SmallestGap = UE_DOUBLE_TWO_PI;
-		for (int32 i = 0; i < Angles.Num(); ++i)
-		{
-			const double Next = i + 1 < Angles.Num() ? Angles[i + 1] : Angles[0] + UE_DOUBLE_TWO_PI;
-			SmallestGap = FMath::Min(SmallestGap, Next - Angles[i]);
-		}
-		if (Node.Edges.Num() == 2 && FMath::RadiansToDegrees(SmallestGap) >= StraightThroughDeg)
-		{
-			return 0.0;
-		}
-		// Recuo para as bordas de dois trechos vizinhos não se cruzarem antes do polígono.
-		const double Trim = Half / FMath::Tan(FMath::Max(SmallestGap, 0.1) * 0.5);
-		return FMath::Min(FMath::Clamp(Trim, Half * 0.75, Half * 4.0), ShortestEdge * 0.45);
+		return RoadJunction::TrimAt(Graph, Roads, NodeId);
 	}
 
 	FIntPoint ChunkOf(const FVector2D& PointM, double ChunkM)
@@ -365,13 +517,13 @@ namespace QuadraRoadMesh
 			if (!Profile)
 			{
 				AppendRibbon(Out, Edge.Points, From, To, HalfWidthOf(Roads, Edge.Type) * 2.0, Visual.RoadHeightM, Color);
-				AppendRibbon(Out, Edge.Points, From, To, Visual.RoadLineWidthM, Visual.RoadHeightM + LineLiftM, Visual.RoadLine);
+				AppendMarkings(Out, Edge, Roads, Visual, From, To, [](const FVector2D&, double) { return 0.0; }, 0.0);
 				continue;
 			}
 			const double Step = Roads.Rules.ProfileSampleM;
 			auto Deck = [Profile](const FVector2D&, double S) { return Profile->DeckAt(S); };
 			AppendRibbonOn(Out, Edge.Points, From, To, HalfWidthOf(Roads, Edge.Type) * 2.0, Visual.RoadHeightM, Color, Deck, Step);
-			AppendRibbonOn(Out, Edge.Points, From, To, Visual.RoadLineWidthM, Visual.RoadHeightM + LineLiftM, Visual.RoadLine, Deck, Step);
+			AppendMarkings(Out, Edge, Roads, Visual, From, To, Deck, Step);
 			AppendRelief(Out, Edge, From, To, HalfWidthOf(Roads, Edge.Type), *Profile, *Relief->Terrain, Visual);
 		}
 

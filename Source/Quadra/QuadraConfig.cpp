@@ -207,7 +207,7 @@ const TCHAR* QuadraActionId(EQuadraAction Action)
 		TEXT("mover_frente"), TEXT("mover_tras"), TEXT("mover_esquerda"), TEXT("mover_direita"),
 		TEXT("girar_esquerda"), TEXT("girar_direita"), TEXT("aproximar"), TEXT("afastar"),
 		TEXT("girar_com_mouse"), TEXT("confirmar"), TEXT("cancelar"),
-		TEXT("barra_1"), TEXT("barra_2"), TEXT("barra_3"), TEXT("barra_4"), TEXT("barra_5"), TEXT("barra_6"), TEXT("barra_7"), TEXT("barra_8"),
+		TEXT("barra_1"), TEXT("barra_2"), TEXT("barra_3"), TEXT("barra_4"), TEXT("barra_5"), TEXT("barra_6"), TEXT("barra_7"), TEXT("barra_8"), TEXT("barra_9"), TEXT("barra_10"),
 		TEXT("proximo_tipo"), TEXT("alternar_curva"),
 		TEXT("pausar"), TEXT("acelerar"), TEXT("desacelerar"), TEXT("overlay"), TEXT("orcamento"), TEXT("graficos"), TEXT("mapa"),
 		TEXT("inclinar_cima"), TEXT("inclinar_baixo"), TEXT("menu"), TEXT("foto_ultra")
@@ -284,7 +284,8 @@ int32 QuadraFindTool(const FString& Id)
 
 const TCHAR* QuadraToolId(EQuadraTool Tool)
 {
-	static const TCHAR* Ids[QuadraToolCount] = { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("terreno") };
+	static const TCHAR* Ids[QuadraToolCount] = { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("terreno"),
+		TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro") };
 	return Ids[static_cast<int32>(Tool)];
 }
 
@@ -449,7 +450,16 @@ namespace
 			const FString P = TEXT("estradas");
 			R.OnlyFields(Roads, P, { TEXT("tipos"), TEXT("linha"), TEXT("largura_linha_m"), TEXT("previa_ok"), TEXT("previa_erro"),
 				TEXT("demolir"), TEXT("altura_m"), TEXT("pedaco_m"), TEXT("ponte"), TEXT("aterro"), TEXT("ponte_espessura_m"), TEXT("pilar_cada_m"), TEXT("pilar_largura_m"),
-				TEXT("poste_cada_m"), TEXT("poste_altura_m"), TEXT("cor_poste") });
+				TEXT("poste_cada_m"), TEXT("poste_altura_m"), TEXT("cor_poste"), TEXT("canteiro"), TEXT("faixa_pedestre"), TEXT("meio_fio") });
+			// M13, opcionais: sem o campo fica a cor do código.
+			const TPair<const TCHAR*, FLinearColor*> Extras[] = { { TEXT("canteiro"), &C.MedianColor }, { TEXT("faixa_pedestre"), &C.CrossingColor }, { TEXT("meio_fio"), &C.CurbColor } };
+			for (const TPair<const TCHAR*, FLinearColor*>& Extra : Extras)
+			{
+				if (Roads->HasField(Extra.Key))
+				{
+					R.Color(Roads, P, Extra.Key, *Extra.Value);
+				}
+			}
 			TSharedPtr<FJsonObject> Types;
 			if (R.Object(Roads, P, TEXT("tipos"), Types))
 			{
@@ -711,9 +721,13 @@ namespace
 						R.Error(ItemPath, TEXT("esperado objeto"));
 						continue;
 					}
-					R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("forma"), TEXT("peso"), TEXT("comprimento_m"), TEXT("largura_m"), TEXT("altura_m"), TEXT("variacoes"), TEXT("cores"), TEXT("cores2") });
+					R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("forma"), TEXT("peso"), TEXT("comprimento_m"), TEXT("largura_m"), TEXT("altura_m"), TEXT("variacoes"), TEXT("cores"), TEXT("cores2"), TEXT("servico") });
 					FQuadraVehicleKind Kind;
 					R.String(Item, ItemPath, TEXT("id"), Kind.Id);
+					if (Item->HasField(TEXT("servico")))
+					{
+						R.Bool(Item, ItemPath, TEXT("servico"), Kind.bService);
+					}
 					FString Shape;
 					if (R.String(Item, ItemPath, TEXT("forma"), Shape) && !QuadraAgentMeshes::ParseVehicleShape(Shape, Kind.Spec.Shape))
 					{
@@ -845,7 +859,8 @@ namespace
 		TSharedPtr<FJsonObject> Cursor;
 		if (R.Object(Root, TEXT(""), TEXT("cursor"), Cursor))
 		{
-			R.OnlyFields(Cursor, TEXT("cursor"), { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("terreno"), TEXT("altura_m") });
+			R.OnlyFields(Cursor, TEXT("cursor"), { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("terreno"),
+				TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro"), TEXT("altura_m") });
 			for (int32 i = 0; i < QuadraToolCount; ++i)
 			{
 				R.Color(Cursor, TEXT("cursor"), QuadraToolId(static_cast<EQuadraTool>(i)), C.CursorColors[i]);
@@ -989,7 +1004,20 @@ namespace
 					}
 					const bool bType = ItemObject->HasField(TEXT("tipo"));
 					const bool bToggle = ItemObject->HasField(TEXT("alterna"));
-					if (bType == bToggle)
+					// Sentido e faixa de pedestres (M13) não têm tipo: o item só escolhe a ferramenta.
+					const bool bUntyped = Item.Tool == EQuadraTool::Oneway || Item.Tool == EQuadraTool::Crossing;
+					if (bUntyped)
+					{
+						if (bType || bToggle)
+						{
+							R.Error(ItemPath, FString::Printf(TEXT("a ferramenta \"%s\" não leva \"tipo\" nem \"alterna\""), QuadraToolId(Item.Tool)));
+						}
+						else if (Item.Name.IsEmpty())
+						{
+							R.Error(ItemPath, TEXT("item sem tipo precisa de \"nome\""));
+						}
+					}
+					else if (bType == bToggle)
 					{
 						R.Error(ItemPath, TEXT("precisa de \"tipo\" ou de \"alterna\", um dos dois"));
 					}

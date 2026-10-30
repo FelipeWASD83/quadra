@@ -82,6 +82,6 @@ public:
 	/** Plots nulo ou com tudo seu: estrada em qualquer lugar do mapa. */
 	static FRoadPlan Plan(const FRoadGraph& Graph, const FCityData& Data, const FRoadRequest& Request, const FTerrain* Terrain = nullptr, const FLandPlots* Plots = nullptr);
 	/** Aplica um plano válido feito sobre o mesmo estado do grafo. */
-	static void Apply(FRoadGraph& Graph, const FRoadPlan& ToApply);
+	static void Apply(FRoadGraph& Graph, const FCityData& Data, const FRoadPlan& ToApply);
 	static int64 CostOf(const FRoadType& Type, double LengthM);
 };

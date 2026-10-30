@@ -281,8 +281,187 @@ def comprar_terreno(d):
     cheio(d, [(48, 12), (72, 19), (48, 26)])
 
 
+# ---------------------------------------------------------------- M13: vias, trânsito e bairro
+
+def seta(d, x, y0, y1, largura=T):
+    """Seta vertical de y0 para y1 (y1 é a ponta)."""
+    linha(d, [(x, y0), (x, y1)], largura)
+    s = 1 if y1 > y0 else -1
+    cheio(d, [(x - 9, y1 - s * 10), (x + 9, y1 - s * 10), (x, y1 + s * 4)])
+
+
+def rua_mao_unica(d):
+    linha(d, [(26, 84), (26, 12)])
+    linha(d, [(70, 84), (70, 12)])
+    seta(d, 48, 76, 22)
+
+
+def avenida_larga(d):
+    linha(d, [(10, 84), (10, 12)])
+    linha(d, [(86, 84), (86, 12)])
+    caixa(d, 42, 12, 54, 84, T // 2)
+    tracejado(d, (26, 84), (26, 12), 4)
+    tracejado(d, (70, 84), (70, 12), 4)
+
+
+def rodovia_urbana(d):
+    linha(d, [(8, 84), (8, 12)])
+    linha(d, [(88, 84), (88, 12)])
+    linha(d, [(42, 84), (42, 12)], T // 2)
+    linha(d, [(54, 84), (54, 12)], T // 2)
+    seta(d, 25, 76, 26, T // 2)
+    seta(d, 71, 20, 70, T // 2)
+
+
+def rampa(d):
+    linha(d, [(22, 84), (22, 12)])
+    linha(d, [(40, 84), (40, 12)])
+    arco(d, 84, 84, 44, 180, 270)
+    arco(d, 84, 84, 26, 180, 270)
+
+
+def via_servico(d):
+    linha(d, [(34, 84), (34, 12)])
+    linha(d, [(62, 84), (62, 12)])
+    # chave de boca no meio
+    circulo(d, 48, 36, 8)
+    linha(d, [(48, 44), (48, 70)])
+
+
+def calcadao(d):
+    linha(d, [(24, 84), (24, 12)])
+    linha(d, [(72, 84), (72, 12)])
+    # pessoa andando
+    circulo(d, 48, 28, 6, preenchido=True)
+    linha(d, [(48, 36), (48, 58)])
+    linha(d, [(48, 58), (40, 76)])
+    linha(d, [(48, 58), (56, 76)])
+    linha(d, [(40, 46), (56, 46)])
+
+
+def transito(d):
+    # semáforo
+    caixa(d, 34, 10, 62, 74)
+    circulo(d, 48, 24, 7, preenchido=True)
+    circulo(d, 48, 42, 7)
+    circulo(d, 48, 60, 7)
+    linha(d, [(48, 74), (48, 88)])
+
+
+def sentido(d):
+    seta(d, 34, 80, 18)
+    seta(d, 62, 18, 80)
+
+
+def faixa_pedestre(d):
+    for x in (18, 34, 50, 66, 82):
+        cheio(d, [(x - 5, 20), (x + 5, 20), (x + 5, 76), (x - 5, 76)])
+
+
+def sinal(d):
+    transito(d)
+
+
+def pare(d):
+    pontos = []
+    for i in range(8):
+        a = math.radians(22.5 + 45 * i)
+        pontos.append((48 + 34 * math.cos(a), 48 + 34 * math.sin(a)))
+    linha(d, pontos + [pontos[0]])
+    linha(d, [(36, 48), (60, 48)])
+
+
+def preferencia(d):
+    linha(d, [(14, 18), (82, 18), (48, 80), (14, 18)])
+    linha(d, [(32, 30), (64, 30), (48, 58), (32, 30)], T // 2)
+
+
+def rotatoria(d):
+    circulo(d, 48, 48, 30)
+    circulo(d, 48, 48, 12, preenchido=True)
+    for ang in (0, 90, 180, 270):
+        a = math.radians(ang)
+        linha(d, [(48 + 30 * math.cos(a), 48 + 30 * math.sin(a)), (48 + 46 * math.cos(a), 48 + 46 * math.sin(a))])
+
+
+def rotatoria_p(d):
+    circulo(d, 48, 48, 22)
+    circulo(d, 48, 48, 6, preenchido=True)
+    for ang in (0, 90, 180, 270):
+        a = math.radians(ang)
+        linha(d, [(48 + 22 * math.cos(a), 48 + 22 * math.sin(a)), (48 + 44 * math.cos(a), 48 + 44 * math.sin(a))])
+
+
+def rotatoria_g(d):
+    circulo(d, 48, 48, 36)
+    circulo(d, 48, 48, 20, preenchido=True)
+    for ang in (0, 90, 180, 270):
+        a = math.radians(ang)
+        linha(d, [(48 + 36 * math.cos(a), 48 + 36 * math.sin(a)), (48 + 46 * math.cos(a), 48 + 46 * math.sin(a))])
+
+
+def sem_controle(d):
+    linha(d, [(48, 10), (48, 86)])
+    linha(d, [(10, 48), (86, 48)])
+    circulo(d, 48, 48, 14)
+
+
+def controle_auto(d):
+    linha(d, [(48, 10), (48, 86)])
+    linha(d, [(10, 48), (86, 48)])
+    # faísca de "automático"
+    cheio(d, [(66, 14), (58, 32), (68, 32), (60, 50), (80, 26), (70, 26), (78, 14)])
+
+
+def bairro(d):
+    for x in (14, 48, 82):
+        linha(d, [(x, 12), (x, 84)])
+    for y in (12, 48, 84):
+        linha(d, [(14, y), (82, y)])
+
+
+def grade(d):
+    bairro(d)
+
+
+def quarteiroes_longos(d):
+    for x in (14, 82):
+        linha(d, [(x, 12), (x, 84)])
+    for y in (12, 36, 60, 84):
+        linha(d, [(14, y), (82, y)])
+
+
+def radial(d):
+    circulo(d, 48, 48, 34)
+    circulo(d, 48, 48, 16)
+    for i in range(8):
+        a = math.radians(45 * i)
+        linha(d, [(48, 48), (48 + 40 * math.cos(a), 48 + 40 * math.sin(a))], T // 2)
+
+
+def organico(d):
+    arco(d, 20, 48, 40, 300, 60)
+    arco(d, 76, 48, 40, 120, 240)
+    linha(d, [(10, 30), (40, 40), (60, 30), (86, 40)])
+    linha(d, [(10, 66), (36, 58), (62, 68), (86, 60)])
+
+
+def sem_saida(d):
+    linha(d, [(10, 48), (86, 48)])
+    for x in (28, 68):
+        linha(d, [(x, 48), (x, 20)])
+        circulo(d, x, 16, 7)
+        linha(d, [(x, 48), (x, 76)])
+        circulo(d, x, 80, 7)
+
+
 ICONES = {
     "selecionar": selecionar, "demolir": demolir,
+    "rua_mao_unica": rua_mao_unica, "avenida_larga": avenida_larga, "rodovia_urbana": rodovia_urbana, "rampa": rampa,
+    "via_servico": via_servico, "calcadao": calcadao,
+    "transito": transito, "sentido": sentido, "faixa_pedestre": faixa_pedestre, "sinal": sinal, "pare": pare, "preferencia": preferencia,
+    "rotatoria_p": rotatoria_p, "rotatoria": rotatoria, "rotatoria_g": rotatoria_g, "sem_controle": sem_controle, "controle_auto": controle_auto,
+    "bairro": bairro, "grade": grade, "quarteiroes_longos": quarteiroes_longos, "radial": radial, "organico": organico, "sem_saida": sem_saida,
     "estradas": estradas, "rua": rua, "avenida": avenida, "curva": curva,
     "zoneamento": zoneamento, "residencial": residencial, "comercial": comercial, "industrial": industrial, "apagar_zona": apagar_zona,
     "utilidades": utilidades, "usina": usina, "estacao_agua": estacao_agua,

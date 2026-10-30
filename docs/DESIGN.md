@@ -1337,6 +1337,39 @@ perfil dele fica pelo menos 5,5 m acima (reaproveita o perfil da ponte). O
 trevo é um molde de rampas. Entra só se o resto do marco fechar medido; se
 não, vai para um marco seguinte.
 
+**Como ficou no M13 (30/10/2026), onde mudou do desenho acima:**
+
+- **Sem `FLaneNetwork` separado.** As faixas moram no próprio trânsito, por
+  trecho com sentido (`LaneKey`), e o veículo escolhe a faixa ao entrar no
+  trecho. A conversão proibida é a meia-volta: só em ponta sem saída e em
+  rotatória. A conexão faixa a faixa por conversão fica para quando um
+  sistema precisar dela (o ônibus do M16 é o candidato).
+- **Rodovia urbana** é o id `expressa` (a `rodovia` continua sendo a de fora,
+  que o jogador não constrói). As duas só ligam por rampa no meio; na ponta
+  da rodovia de fora pode chegar qualquer via (é por ali que a cidade nasce
+  ligada).
+- **Sinal:** duas fases, pelo alinhamento com o braço de menor índice (no
+  cruzamento de três braços também são duas). Defasagem entre sinais vizinhos
+  pelo índice do nó, para não abrirem todos juntos. O jogador fixa ciclo e
+  divisão por `quadra.Sinal` (e o comando `FCmdSetSignalTiming`); a
+  ferramenta na tela para isso fica para o painel de cruzamento do M19.
+- **Rotatória:** o raio da ilha é dado (`estradas.json`,
+  `regras.raio_rotatoria_m`); o anel tem a largura de um sentido da via mais
+  larga que chega, mais um metro. Asfalto, zona e postes usam a mesma conta
+  (`RoadJunction`): célula de zona não nasce no anel, poste não fica nele, e
+  o disco acompanha o chão (plano, sumia debaixo do relevo).
+- **Pedestres** andam na calçada da direita de quem vai (cada grupo numa
+  calçada só, não nos dois lados). Atravessam em rua local (até
+  40 km/h), na faixa ou no sinal; enquanto atravessam, bloqueiam o braço.
+- **Veículos de serviço:** quatro tipos com desenho (ambulância, viatura,
+  caminhão de lixo, bombeiro); "manutenção" não ganhou veículo. A taxa é
+  `servico_publico.viagens_por_segundo` vezes o uso do prédio.
+- **Bairro:** só retângulo (sem polígono); o giro é pelo painel, de 15 em 15
+  graus, não pelo Q e E (que continuam girando a câmera). Soltar o mouse
+  constrói, sem um clique a mais de confirmar.
+- **Custos** de controle, rotatória, faixa de pedestres e ajuste do sinal
+  ficam em `trafego.json` (`cruzamento.custo_*`).
+
 ## 24. Classes, níveis e lotes (M14)
 
 **Classes.** Três: baixa, média e alta. Cada prédio residencial é de **uma**

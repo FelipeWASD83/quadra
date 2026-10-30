@@ -34,6 +34,7 @@ void FCitySimulation::StartNewWithSeed(const FCityData& InData, int32 Seed)
 	Economy.Reset(Data, Clock.GetDate());
 	Services.Reset();
 	Traffic.Reset(Data.General.Seed);
+	Pedestrians.Reset(Data.General.Seed);
 	LandValue.Reset(Data);
 	Progression.Reset();
 	Trade.Reset(Data, Terrain);
@@ -166,7 +167,7 @@ void FCitySimulation::BuildConnection()
 					bOk = Plan.bOk;
 					if (bOk)
 					{
-						FRoadPlanner::Apply(Trial, Plan);
+						FRoadPlanner::Apply(Trial, Data, Plan);
 					}
 				}
 				if (bOk)
@@ -191,6 +192,9 @@ void FCitySimulation::Step()
 	Traffic.SetHourOfDay(Clock.GetHourOfDay());
 	Weather.Step(Data.Weather, Clock.GetDate().GetMonth());
 	Traffic.SetWeatherSpeed(Weather.GetMix(Data.Weather).TrafficSpeed);
+	// Pedestres antes: quem está na faixa agora segura os carros neste mesmo passo.
+	Pedestrians.Step(Clock.GetStepSeconds(), Roads, Buildings, Zones, Data, Traffic, Stats.Residents, Clock.GetHourOfDay());
+	Traffic.SetCrossingBlocks(Pedestrians.GetBlockedArms(), Pedestrians.GetBlockedMid());
 	Traffic.Step(Clock.GetStepSeconds(), Roads, Buildings, Zones, Data, Stats.Employed, Stats.Residents);
 	if (bNewDay)
 	{
@@ -535,6 +539,7 @@ uint32 FCitySimulation::ComputeStateHash() const
 	Buildings.WriteState(Writer);
 	Economy.WriteState(Writer);
 	Traffic.WriteState(Writer);
+	Pedestrians.WriteState(Writer);
 	LandValue.WriteState(Writer);
 	Progression.WriteState(Writer);
 	return HashCombine(QuadraSave::HashState(*this), FCrc::MemCrc32(RoadBytes.GetData(), RoadBytes.Num()));
@@ -552,6 +557,8 @@ void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 	Out.Buildings.Reset();
 	Out.Economy.Reset(Data, Clock.GetDate());
 	Out.Traffic.Reset(Data.General.Seed);
+	Out.Pedestrians.Reset(Data.General.Seed);
+	Out.bPedestrians = false;
 	Out.LandValue.Reset(Data);
 	Out.Progression.Reset();
 	Out.bEconomy = false;
@@ -566,6 +573,14 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	Zones = MoveTemp(City.Zones);
 	Buildings = MoveTemp(City.Buildings);
 	Traffic = MoveTemp(City.Traffic);
+	if (City.bPedestrians)
+	{
+		Pedestrians = MoveTemp(City.Pedestrians);
+	}
+	else
+	{
+		Pedestrians.Reset(Data.General.Seed);
+	}
 	LandValue = MoveTemp(City.LandValue);
 	Progression = MoveTemp(City.Progression);
 	if (City.bPlots)

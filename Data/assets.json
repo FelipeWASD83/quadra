@@ -23,6 +23,30 @@
 			"materiais": [],
 			"lods_tela": [],
 			"variacoes": 0
+		},
+		"ambulancia": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"viatura": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"caminhao_lixo": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"bombeiro": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
 		}
 	},
 	"pedestre": {
@@ -210,13 +234,29 @@
 		}
 	},
 	"musica": {
-		"M_Manha": { "som": "" },
-		"M_Dia": { "som": "" },
-		"M_Tarde": { "som": "" },
-		"M_Noite": { "som": "" },
-		"M_Madrugada": { "som": "" },
-		"M_Chuva": { "som": "" },
-		"M_Neve": { "som": "" },
-		"M_Tempestade": { "som": "" }
+		"M_Manha": {
+			"som": ""
+		},
+		"M_Dia": {
+			"som": ""
+		},
+		"M_Tarde": {
+			"som": ""
+		},
+		"M_Noite": {
+			"som": ""
+		},
+		"M_Madrugada": {
+			"som": ""
+		},
+		"M_Chuva": {
+			"som": ""
+		},
+		"M_Neve": {
+			"som": ""
+		},
+		"M_Tempestade": {
+			"som": ""
+		}
 	}
 }

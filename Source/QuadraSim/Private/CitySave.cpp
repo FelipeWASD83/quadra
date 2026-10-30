@@ -27,12 +27,16 @@ namespace QuadraSave
 		constexpr uint32 TagTrade = Tag('T', 'R', 'A', 'D');
 		constexpr uint32 TagPolitics = Tag('P', 'O', 'L', 'I');
 		constexpr uint32 TagWeather = Tag('C', 'L', 'I', 'M');
+		constexpr uint32 TagRoadExtras = Tag('R', 'D', 'X', '1');
+		constexpr uint32 TagPedestrians = Tag('P', 'E', 'D', 'S');
 		/** Relevo: 2 (M8) com as regiões dos terrenos. Prédios: 2 (M8) com os dias sem recurso. */
 		constexpr int32 TerrainVersion = 2;
 		constexpr int32 BuildingsVersion = 2;
 		constexpr int32 MaxVersionLength = 64;
 		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia; 3 (M8) com o comércio; 4 (M9) com impostos novos e política. */
 		constexpr int32 EconomyVersion = 4;
+		/** Trânsito: 2 (M13) com a classe do veículo. */
+		constexpr int32 TrafficVersion = 2;
 
 		void WriteSection(FArchive& Ar, uint32 SectionTag, int32 Version, const TArray<uint8>& Payload)
 		{
@@ -85,9 +89,11 @@ namespace QuadraSave
 			// Gravar não muda nada; o const_cast é porque a mesma rotina grava e lê.
 			WriteBasics(Sim, Ar, EconomyVersion);
 			Section(Ar, TagRoads, 1, [&Sim](FArchive& W) { const_cast<FRoadGraph&>(Sim.GetRoads()).SerializeSave(W); });
+			// M13: sentido, faixas de pedestres e controles numa seção própria, logo depois do grafo (save antigo não tem: fica o padrão).
+			Section(Ar, TagRoadExtras, 1, [&Sim](FArchive& W) { const_cast<FRoadGraph&>(Sim.GetRoads()).SerializeExtras(W); });
 			Section(Ar, TagZones, 1, [&Sim](FArchive& W) { const_cast<FZoneGrid&>(Sim.GetZones()).SerializeSave(W); });
 			Section(Ar, TagBuildings, BuildingsVersion, [&Sim](FArchive& W) { const_cast<FBuildingSet&>(Sim.GetBuildings()).SerializeSave(W, BuildingsVersion); });
-			Section(Ar, TagTraffic, 1, [&Sim](FArchive& W) { const_cast<FTrafficSystem&>(Sim.GetTraffic()).SerializeSave(W); });
+			Section(Ar, TagTraffic, TrafficVersion, [&Sim](FArchive& W) { const_cast<FTrafficSystem&>(Sim.GetTraffic()).SerializeSave(W, TrafficVersion); });
 			Section(Ar, TagLand, 1, [&Sim](FArchive& W) { const_cast<FLandValueGrid&>(Sim.GetLandValue()).SerializeSave(W); });
 			Section(Ar, TagProgress, 1, [&Sim](FArchive& W) { const_cast<FProgression&>(Sim.GetProgression()).SerializeSave(W); });
 			Section(Ar, TagTerrain, TerrainVersion, [&Sim](FArchive& W) { const_cast<FTerrain&>(Sim.GetTerrain()).SerializeSave(W, TerrainVersion); });
@@ -95,6 +101,7 @@ namespace QuadraSave
 			Section(Ar, TagTrade, 1, [&Sim](FArchive& W) { const_cast<FTrade&>(Sim.GetTrade()).SerializeSave(W); });
 			Section(Ar, TagPolitics, 1, [&Sim](FArchive& W) { const_cast<FPolitics&>(Sim.GetPolitics()).SerializeSave(W); });
 			Section(Ar, TagWeather, 1, [&Sim](FArchive& W) { const_cast<FWeather&>(Sim.GetWeather()).SerializeSave(W); });
+			Section(Ar, TagPedestrians, 1, [&Sim](FArchive& W) { const_cast<FPedestrianSystem&>(Sim.GetPedestrians()).SerializeSave(W); });
 		}
 
 		void WriteShortString(FArchive& Ar, const FString& Text)
@@ -211,6 +218,11 @@ namespace QuadraSave
 				City.Roads.SerializeSave(Ar);
 				++Seen.CitySections;
 			}
+			else if (SectionTag == TagRoadExtras)
+			{
+				if (!Expect(1, TEXT("estradas (M13)"))) { return false; }
+				City.Roads.SerializeExtras(Ar);
+			}
 			else if (SectionTag == TagZones)
 			{
 				if (!Expect(1, TEXT("zonas"))) { return false; }
@@ -225,8 +237,8 @@ namespace QuadraSave
 			}
 			else if (SectionTag == TagTraffic)
 			{
-				if (!Expect(1, TEXT("trânsito"))) { return false; }
-				City.Traffic.SerializeSave(Ar);
+				if (!Expect(TrafficVersion, TEXT("trânsito"))) { return false; }
+				City.Traffic.SerializeSave(Ar, Version);
 			}
 			else if (SectionTag == TagLand)
 			{
@@ -261,6 +273,12 @@ namespace QuadraSave
 				if (!Expect(1, TEXT("política"))) { return false; }
 				City.Politics.SerializeSave(Ar);
 				City.bPolitics = !Ar.IsError();
+			}
+			else if (SectionTag == TagPedestrians)
+			{
+				if (!Expect(1, TEXT("pedestres"))) { return false; }
+				City.Pedestrians.SerializeSave(Ar);
+				City.bPedestrians = !Ar.IsError();
 			}
 			else if (SectionTag == TagWeather)
 			{

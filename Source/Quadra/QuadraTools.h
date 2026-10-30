@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "QuadraConfig.h"
+#include "District.h"
 
 class FCitySimulation;
 class UQuadraCitySubsystem;
@@ -61,6 +62,8 @@ public:
 	virtual bool OnCancel() { return false; }
 	virtual void OnToolKey(EQuadraAction Action) {}
 	virtual void GetPreview(FQuadraToolPreview& Out) const {}
+	/** Só a ferramenta Bairro: as opções que o painel dela mexe (molde, quarteirão, vias, zonear, giro). */
+	virtual FDistrictRequest* DistrictOptions() { return nullptr; }
 };
 
 TUniquePtr<FQuadraTool> MakeQuadraTool(EQuadraTool Kind);

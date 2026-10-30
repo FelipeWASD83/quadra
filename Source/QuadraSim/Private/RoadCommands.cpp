@@ -29,7 +29,7 @@ FCommandResult FCmdBuildRoad::Validate(const FCitySimulation& Sim) const
 void FCmdBuildRoad::Apply(FCitySimulation& Sim) const
 {
 	const FRoadPlan Plan = FRoadPlanner::Plan(Sim.GetRoads(), Sim.GetData(), Request, &Sim.GetTerrain(), &Sim.GetPlots());
-	FRoadPlanner::Apply(Sim.GetRoadsMutable(), Plan);
+	FRoadPlanner::Apply(Sim.GetRoadsMutable(), Sim.GetData(), Plan);
 	UE_LOG(LogRoads, Log, TEXT("Estrada: %.0f m em %d trecho(s), %d cruzamento(s) no caminho"),
 		Plan.Length, Plan.Waypoints.Num() - 1, FMath::Max(0, Plan.Waypoints.Num() - 2));
 }

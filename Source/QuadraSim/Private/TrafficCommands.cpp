@@ -28,4 +28,19 @@ void FCmdSpawnVehicles::Apply(FCitySimulation& Sim) const
 	UE_LOG(LogTraffic, Log, TEXT("%d de %d veículo(s) de teste na rua (os outros não tinham caminho ou espaço)"), Spawned, Count);
 }
 
+FCommandResult FCmdSpawnPedestrians::Validate(const FCitySimulation& Sim) const
+{
+	if (Count <= 0)
+	{
+		return FCommandResult::Fail(LOCTEXT("QuantidadeZero", "quantidade precisa ser maior que zero"));
+	}
+	return Sim.GetRoads().NumEdges() == 0 ? FCommandResult::Fail(LOCTEXT("SemEstrada", "não há estrada")) : FCommandResult::Ok();
+}
+
+void FCmdSpawnPedestrians::Apply(FCitySimulation& Sim) const
+{
+	const int32 Spawned = Sim.GetPedestriansMutable().SpawnRandom(Count, Sim.GetRoads(), Sim.GetData(), &Sim.GetTraffic());
+	UE_LOG(LogTraffic, Log, TEXT("%d de %d grupo(s) de pedestres de teste andando"), Spawned, Count);
+}
+
 #undef LOCTEXT_NAMESPACE

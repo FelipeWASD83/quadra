@@ -56,11 +56,14 @@ private:
 	void TickArt();
 	/** Clique de mouse de verdade (evento do Slate na posição do botão) nos botões do HUD. */
 	void TickClicks();
+	/** Estradas 2 (M13): sinal, pare, rotatória, mão única, canteiro, calçadão, rodovia com rampa, faixas, bairro e pedestres. */
+	void TickRoads2();
 	/**
 	 * Clica no meio do texto visível Label como o mouse faria: o Slate acha o widget de cima naquele ponto
 	 * e manda descer e subir o botão. Devolve o que estava por cima (vazio se não achou o texto).
 	 */
-	FString ClickText(const FString& Label);
+	/** Clica no texto visível; na barra só de ícones, BarKey (o selo da tecla) acha o botão quando o rótulo não aparece. */
+	FString ClickText(const FString& Label, const TCHAR* BarKey = nullptr);
 	double ArtPhotoStarted = 0.0;
 	int32 LightningBefore = 0;
 	double LightningAt = 0.0;

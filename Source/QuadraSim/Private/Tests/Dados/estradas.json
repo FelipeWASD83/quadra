@@ -54,6 +54,58 @@
 			"rampa_max": 0.07,
 			"do_jogador": false,
 			"zoneavel": false
+		},
+		{
+			"id": "rua_mao_unica",
+			"nome": "Rua de mão única",
+			"largura_m": 8,
+			"faixas_por_sentido": 2,
+			"velocidade_kmh": 40,
+			"custo_por_m": 12,
+			"manutencao_por_m_mes": 0.1,
+			"rampa_max": 0.1,
+			"sentido": "unico"
+		},
+		{
+			"id": "expressa",
+			"nome": "Rodovia urbana",
+			"largura_m": 32,
+			"faixas_por_sentido": 3,
+			"velocidade_kmh": 100,
+			"custo_por_m": 50,
+			"manutencao_por_m_mes": 0.5,
+			"rampa_max": 0.05,
+			"canteiro_m": 4,
+			"acesso": "so_rampa",
+			"zoneavel": false,
+			"calcada": false
+		},
+		{
+			"id": "rampa",
+			"nome": "Rampa",
+			"largura_m": 7,
+			"faixas_por_sentido": 1,
+			"velocidade_kmh": 60,
+			"custo_por_m": 20,
+			"manutencao_por_m_mes": 0.2,
+			"rampa_max": 0.06,
+			"sentido": "unico",
+			"acesso": "rampa",
+			"zoneavel": false,
+			"calcada": false
+		},
+		{
+			"id": "calcadao",
+			"nome": "Calçadão",
+			"largura_m": 8,
+			"faixas_por_sentido": 1,
+			"velocidade_kmh": 20,
+			"custo_por_m": 12,
+			"manutencao_por_m_mes": 0.1,
+			"rampa_max": 0.12,
+			"veiculos": [
+				"servico"
+			]
 		}
 	],
 	"tipo_inicial": "rua"

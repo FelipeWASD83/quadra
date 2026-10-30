@@ -596,6 +596,26 @@ def criar_material_poca_de_luz():
     unreal.log("QUADRA: material M_PocaDeLuz criado")
 
 
+def criar_material_sinal():
+    material, caminho = material_novo("M_Sinal")
+    # Luz de semáforo (M13): a cor vem por instância (vermelho, amarelo, verde) e brilha de dia e de noite.
+    material.set_editor_property("used_with_instanced_static_meshes", True)
+    por_instancia = mel.create_material_expression(material, unreal.MaterialExpressionPerInstanceCustomData3Vector, -500, 0)
+    por_instancia.set_editor_property("data_index", 0)
+    mel.connect_material_property(por_instancia, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    forca = mel.create_material_expression(material, unreal.MaterialExpressionScalarParameter, -500, 200)
+    forca.set_editor_property("parameter_name", "ForcaLuz")
+    forca.set_editor_property("default_value", 12.0)
+    m = mel.create_material_expression(material, unreal.MaterialExpressionMultiply, -250, 150)
+    mel.connect_material_expressions(por_instancia, "", m, "A")
+    mel.connect_material_expressions(forca, "", m, "B")
+    mel.connect_material_property(m, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    aspereza(material, 0.4, -250, 350)
+    mel.recompile_material(material)
+    biblioteca.save_asset(caminho)
+    unreal.log("QUADRA: material M_Sinal criado")
+
+
 def criar_material_solido():
     material, caminho = material_novo("M_Solido")
     # Prédios e props (M2 em diante) usam a cor por instância; mesh comum usa o parâmetro Cor.
@@ -920,6 +940,7 @@ criar_material_chao()
 criar_material_solido()
 criar_material_predio()
 criar_material_lampada()
+criar_material_sinal()
 criar_material_poca_de_luz()
 criar_material_vertice()
 criar_material_folha()

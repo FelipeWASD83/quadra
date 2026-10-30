@@ -3,6 +3,7 @@
 #include "LandPlots.h"
 #include "CityData.h"
 #include "RoadGeometry.h"
+#include "RoadJunction.h"
 #include "QuadraSimLog.h"
 #include "Serialization/Archive.h"
 
@@ -79,6 +80,14 @@ namespace
 			}
 		}
 		return Best;
+	}
+
+	double PointSquareDistance(const FVector2D& P, const FSquare& S)
+	{
+		const FVector2D D = P - S.Center;
+		const double A = FMath::Max(0.0, FMath::Abs(FVector2D::DotProduct(D, S.AxisA)) - S.Half);
+		const double B = FMath::Max(0.0, FMath::Abs(FVector2D::DotProduct(D, S.AxisB)) - S.Half);
+		return FMath::Sqrt(A * A + B * B);
 	}
 
 	FSquare SquareOf(const FZoneCell& Cell, double CellSizeM)
@@ -348,6 +357,15 @@ bool FZoneGrid::OverlapsRoad(const FZoneCell& Cell, const FRoadGraph& Roads, con
 		if (PolylineSquareDistance(Edge.Points, Square) < HalfWidthOf(Data, Edge.Type) - 0.01)
 		{
 			return true;
+		}
+		// O anel da rotatória (M13) é mais largo que os trechos que chegam nela.
+		for (const FRoadNodeId Node : { Edge.A, Edge.B })
+		{
+			const double Outer = RoadJunction::RoundaboutOuterM(Roads, Data.Roads, Node);
+			if (Outer > 0.0 && PointSquareDistance(Roads.GetNode(Node).Position, Square) < Outer - 0.01)
+			{
+				return true;
+			}
 		}
 	}
 	return false;

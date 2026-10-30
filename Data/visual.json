@@ -40,8 +40,21 @@
 		"noite_exposicao": -3
 	},
 	"estradas": {
-		"tipos": { "rua": "#4B5058", "avenida": "#3F434A", "rodovia": "#55595F" },
+		"tipos": {
+			"rua": "#4B5058",
+			"avenida": "#3F434A",
+			"rodovia": "#55595F",
+			"rua_mao_unica": "#4B5058",
+			"avenida_larga": "#3D4148",
+			"expressa": "#52565C",
+			"rampa": "#52565C",
+			"via_servico": "#5A5E64",
+			"calcadao": "#B8B0A0"
+		},
 		"linha": "#E6DFC8",
+		"canteiro": "#5F7E46",
+		"faixa_pedestre": "#ECE8DE",
+		"meio_fio": "#B9B6AE",
 		"largura_linha_m": 0.25,
 		"previa_ok": "#5FA8E8",
 		"previa_erro": "#E5534B",
@@ -59,9 +72,18 @@
 	},
 	"zonas": {
 		"tipos": {
-			"residencial": { "celula": "#7FB069", "predio": "#E8D9B5" },
-			"comercial": { "celula": "#6A9FD4", "predio": "#9EC2E6" },
-			"industrial": { "celula": "#D9A441", "predio": "#8F8A84" }
+			"residencial": {
+				"celula": "#7FB069",
+				"predio": "#E8D9B5"
+			},
+			"comercial": {
+				"celula": "#6A9FD4",
+				"predio": "#9EC2E6"
+			},
+			"industrial": {
+				"celula": "#D9A441",
+				"predio": "#8F8A84"
+			}
 		},
 		"sem_zona": "#A9B48F",
 		"altura_celula_m": 0.04,
@@ -108,7 +130,9 @@
 				"largura_m": 1.8,
 				"altura_m": 1.45,
 				"variacoes": 6,
-				"cores2": ["#2B2D31"]
+				"cores2": [
+					"#2B2D31"
+				]
 			},
 			{
 				"id": "moto",
@@ -118,8 +142,17 @@
 				"largura_m": 0.7,
 				"altura_m": 1.5,
 				"variacoes": 2,
-				"cores": ["#B4372F", "#24262A", "#2F5E9E", "#E9E7E1"],
-				"cores2": ["#2B2D31", "#3D4A5C", "#5A3B2A"]
+				"cores": [
+					"#B4372F",
+					"#24262A",
+					"#2F5E9E",
+					"#E9E7E1"
+				],
+				"cores2": [
+					"#2B2D31",
+					"#3D4A5C",
+					"#5A3B2A"
+				]
 			},
 			{
 				"id": "caminhao",
@@ -129,8 +162,18 @@
 				"largura_m": 2.3,
 				"altura_m": 3.1,
 				"variacoes": 3,
-				"cores": ["#E9E7E1", "#2F5E9E", "#B4372F", "#4E7A4A"],
-				"cores2": ["#D8D6D0", "#B8BCC2", "#C9A13A", "#9A3B2E"]
+				"cores": [
+					"#E9E7E1",
+					"#2F5E9E",
+					"#B4372F",
+					"#4E7A4A"
+				],
+				"cores2": [
+					"#D8D6D0",
+					"#B8BCC2",
+					"#C9A13A",
+					"#9A3B2E"
+				]
 			},
 			{
 				"id": "onibus",
@@ -140,21 +183,118 @@
 				"largura_m": 2.5,
 				"altura_m": 3.0,
 				"variacoes": 1,
-				"cores": ["#E0A53A", "#2F7F6D", "#3D6FB5", "#E9E7E1"],
-				"cores2": ["#D8D6D0"]
+				"cores": [
+					"#E0A53A",
+					"#2F7F6D",
+					"#3D6FB5",
+					"#E9E7E1"
+				],
+				"cores2": [
+					"#D8D6D0"
+				]
+			},
+			{
+				"id": "ambulancia",
+				"forma": "caminhao",
+				"peso": 0,
+				"servico": true,
+				"comprimento_m": 5.4,
+				"largura_m": 2.1,
+				"altura_m": 2.7,
+				"variacoes": 1,
+				"cores": [
+					"#ECEAE4"
+				],
+				"cores2": [
+					"#C23A2E"
+				]
+			},
+			{
+				"id": "viatura",
+				"forma": "carro",
+				"peso": 0,
+				"servico": true,
+				"comprimento_m": 4.6,
+				"largura_m": 1.85,
+				"altura_m": 1.5,
+				"variacoes": 1,
+				"cores": [
+					"#ECEAE4"
+				],
+				"cores2": [
+					"#1E2A44"
+				]
+			},
+			{
+				"id": "caminhao_lixo",
+				"forma": "caminhao",
+				"peso": 0,
+				"servico": true,
+				"comprimento_m": 7.2,
+				"largura_m": 2.4,
+				"altura_m": 3.2,
+				"variacoes": 1,
+				"cores": [
+					"#3E6E3A"
+				],
+				"cores2": [
+					"#8A8F95"
+				]
+			},
+			{
+				"id": "bombeiro",
+				"forma": "caminhao",
+				"peso": 0,
+				"servico": true,
+				"comprimento_m": 7.6,
+				"largura_m": 2.4,
+				"altura_m": 3.1,
+				"variacoes": 1,
+				"cores": [
+					"#B4231B"
+				],
+				"cores2": [
+					"#DADAD4"
+				]
 			}
 		]
 	},
 	"mapas": {
 		"forca": 0.8,
-		"valor": { "baixo": "#B0413E", "medio": "#E9C46A", "alto": "#2A9D5C" },
-		"poluicao": { "baixo": "#D8B45A", "medio": "#9C5B28", "alto": "#4B2440" },
+		"valor": {
+			"baixo": "#B0413E",
+			"medio": "#E9C46A",
+			"alto": "#2A9D5C"
+		},
+		"poluicao": {
+			"baixo": "#D8B45A",
+			"medio": "#9C5B28",
+			"alto": "#4B2440"
+		},
 		"poluicao_maxima": 6,
 		"cobertura": "#3B8ED9",
-		"energia_agua": { "baixo": "#C0392B", "medio": "#E9C46A", "alto": "#2E9E5B" },
-		"trafego": { "baixo": "#3FAE5A", "medio": "#E9C230", "alto": "#D63A2F" },
-		"terrenos": { "seu": "#3FA45B", "compravel": "#E2B53C", "outro": "#6E6A62" },
-		"recursos": { "fertilidade": "#7DBA3C", "madeira": "#1F6B3A", "minerio": "#A0522D", "petroleo": "#26222E", "agua_subterranea": "#2F7FD0" }
+		"energia_agua": {
+			"baixo": "#C0392B",
+			"medio": "#E9C46A",
+			"alto": "#2E9E5B"
+		},
+		"trafego": {
+			"baixo": "#3FAE5A",
+			"medio": "#E9C230",
+			"alto": "#D63A2F"
+		},
+		"terrenos": {
+			"seu": "#3FA45B",
+			"compravel": "#E2B53C",
+			"outro": "#6E6A62"
+		},
+		"recursos": {
+			"fertilidade": "#7DBA3C",
+			"madeira": "#1F6B3A",
+			"minerio": "#A0522D",
+			"petroleo": "#26222E",
+			"agua_subterranea": "#2F7FD0"
+		}
 	},
 	"cursor": {
 		"selecionar": "#F4F1E8",
@@ -163,6 +303,10 @@
 		"demolir": "#D9534F",
 		"servico": "#C98A3D",
 		"terreno": "#E2B53C",
+		"sentido": "#7DB4FF",
+		"controle": "#E5C04A",
+		"faixa": "#ECE8DE",
+		"bairro": "#5FA8E8",
 		"altura_m": 0.4
 	},
 	"hud": {
@@ -216,13 +360,57 @@
 		},
 		"estilo_publico": "publico",
 		"paredes": {
-			"residencial": ["#E8D9B5", "#EADFC8", "#D9B99B", "#C98F6B", "#E3C9A6", "#F0E6D2", "#B9C4A8", "#D6A88B"],
-			"comercial": ["#9EC2E6", "#C9D6E3", "#E6E9ED", "#A9B8C8", "#D4DDE6", "#B7CBD9", "#EDEFF2"],
-			"industrial": ["#8F8A84", "#A39D94", "#7E7A75", "#B0A898", "#9A8F80", "#8B5A47"]
+			"residencial": [
+				"#E8D9B5",
+				"#EADFC8",
+				"#D9B99B",
+				"#C98F6B",
+				"#E3C9A6",
+				"#F0E6D2",
+				"#B9C4A8",
+				"#D6A88B"
+			],
+			"comercial": [
+				"#9EC2E6",
+				"#C9D6E3",
+				"#E6E9ED",
+				"#A9B8C8",
+				"#D4DDE6",
+				"#B7CBD9",
+				"#EDEFF2"
+			],
+			"industrial": [
+				"#8F8A84",
+				"#A39D94",
+				"#7E7A75",
+				"#B0A898",
+				"#9A8F80",
+				"#8B5A47"
+			]
 		},
-		"telhados": ["#8C3B2A", "#9E4B32", "#6E4A3A", "#4E535B", "#7A6555", "#5C3A30"],
-		"toldos": ["#C8443A", "#2F7F6D", "#E0A53A", "#3D6FB5", "#7A4FA0", "#D96A2B"],
-		"plantacao": ["#7FA04A", "#9DB35A", "#C9B05A", "#6E8F3E", "#A88F4E"],
+		"telhados": [
+			"#8C3B2A",
+			"#9E4B32",
+			"#6E4A3A",
+			"#4E535B",
+			"#7A6555",
+			"#5C3A30"
+		],
+		"toldos": [
+			"#C8443A",
+			"#2F7F6D",
+			"#E0A53A",
+			"#3D6FB5",
+			"#7A4FA0",
+			"#D96A2B"
+		],
+		"plantacao": [
+			"#7FA04A",
+			"#9DB35A",
+			"#C9B05A",
+			"#6E8F3E",
+			"#A88F4E"
+		],
 		"acabamento": "#E8E4DA",
 		"escuro": "#2E3034",
 		"vidro": "#3E5A73",
@@ -256,7 +444,12 @@
 				"folha_m": 1.8,
 				"folhas_por_ponta": 2,
 				"sobe": 0.35,
-				"folhas": ["#4E7A34", "#5E8C3A", "#6B8F2F", "#C9A13A"],
+				"folhas": [
+					"#4E7A34",
+					"#5E8C3A",
+					"#6B8F2F",
+					"#C9A13A"
+				],
 				"peso": 1.0,
 				"terreno_min": 0.0,
 				"terreno_max": 0.75
@@ -273,7 +466,11 @@
 				"folha_m": 2.0,
 				"folhas_por_ponta": 2,
 				"sobe": 0.12,
-				"folhas": ["#2F5E2A", "#3B6B2E", "#476F34"],
+				"folhas": [
+					"#2F5E2A",
+					"#3B6B2E",
+					"#476F34"
+				],
 				"peso": 1.2,
 				"terreno_min": 0.0,
 				"terreno_max": 0.6
@@ -290,7 +487,11 @@
 				"folha_m": 1.6,
 				"folhas_por_ponta": 1,
 				"sobe": 0.0,
-				"folhas": ["#2A4A2E", "#30553A", "#263F2A"],
+				"folhas": [
+					"#2A4A2E",
+					"#30553A",
+					"#263F2A"
+				],
 				"peso": 1.0,
 				"terreno_min": 0.4,
 				"terreno_max": 1.0
@@ -307,7 +508,11 @@
 				"folha_m": 4.2,
 				"folhas_por_ponta": 1,
 				"sobe": 0.0,
-				"folhas": ["#5C8A3A", "#6E9440", "#4F7A33"],
+				"folhas": [
+					"#5C8A3A",
+					"#6E9440",
+					"#4F7A33"
+				],
 				"peso": 0.35,
 				"terreno_min": 0.0,
 				"terreno_max": 0.3
@@ -323,14 +528,52 @@
 		"passada_m": 1.5,
 		"variacoes": 8,
 		"quadros_vat": 16,
-		"camisas": ["#C8443A", "#2F5E9E", "#E9E7E1", "#2B2D31", "#E0A53A", "#4E7A4A", "#7A4FA0", "#D96A2B", "#8EA6B8"],
-		"calcas": ["#2B3A55", "#24262A", "#5C4A3A", "#6B6F75", "#3C4A3A", "#C9B48A"],
-		"peles": ["#F1C9A5", "#D9A27A", "#B5774E", "#8A5634", "#5E3A22"]
+		"camisas": [
+			"#C8443A",
+			"#2F5E9E",
+			"#E9E7E1",
+			"#2B2D31",
+			"#E0A53A",
+			"#4E7A4A",
+			"#7A4FA0",
+			"#D96A2B",
+			"#8EA6B8"
+		],
+		"calcas": [
+			"#2B3A55",
+			"#24262A",
+			"#5C4A3A",
+			"#6B6F75",
+			"#3C4A3A",
+			"#C9B48A"
+		],
+		"peles": [
+			"#F1C9A5",
+			"#D9A27A",
+			"#B5774E",
+			"#8A5634",
+			"#5E3A22"
+		]
 	},
 	"clima": {
 		"caixa_m": 24,
-		"chuva": { "gotas": 450, "velocidade_ms": 9, "comprimento_m": 0.7, "largura_m": 0.02, "opacidade": 0.35, "inclinacao": 0.15, "cor": "#C9D4E0" },
-		"neve": { "flocos": 500, "velocidade_ms": 1.2, "tamanho_m": 0.07, "opacidade": 0.9, "balanco_m": 0.4, "cor": "#F4F7FA" },
+		"chuva": {
+			"gotas": 450,
+			"velocidade_ms": 9,
+			"comprimento_m": 0.7,
+			"largura_m": 0.02,
+			"opacidade": 0.35,
+			"inclinacao": 0.15,
+			"cor": "#C9D4E0"
+		},
+		"neve": {
+			"flocos": 500,
+			"velocidade_ms": 1.2,
+			"tamanho_m": 0.07,
+			"opacidade": 0.9,
+			"balanco_m": 0.4,
+			"cor": "#F4F7FA"
+		},
 		"molha_s": 25,
 		"seca_s": 150,
 		"neve_cobre_s": 60,

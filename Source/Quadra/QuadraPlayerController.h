@@ -35,6 +35,8 @@ public:
 	EQuadraTool GetActiveTool() const { return ActiveTool; }
 	void SetActiveTool(EQuadraTool Tool);
 	const FQuadraTool& GetTool(EQuadraTool Tool) const { return *Tools[static_cast<int32>(Tool)]; }
+	/** O painel do Bairro (M13) mexe nas opções da ferramenta. */
+	FQuadraTool& GetToolMutable(EQuadraTool Tool) { return *Tools[static_cast<int32>(Tool)]; }
 	FText GetToolStatus() const;
 	/** Item do submenu de construção: escolhe ferramenta e tipo, ou liga e desliga a curva. */
 	void ChooseMenuItem(const FQuadraMenuItem& Item);

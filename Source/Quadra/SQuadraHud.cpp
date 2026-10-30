@@ -8,6 +8,7 @@
 #include "QuadraText.h"
 #include "QuadraUi.h"
 #include "QuadraPhotoMode.h"
+#include "District.h"
 #include "EconomyCommands.h"
 #include "Misc/App.h"
 #include "Internationalization/Culture.h"
@@ -38,6 +39,8 @@ namespace
 	constexpr float CategoryWidth = 112.f;
 	/** Abaixo disto por botão o rótulo não cabe nem em duas linhas: a barra fica só com ícones. */
 	constexpr float IconOnlyWidth = 84.f;
+	/** Quanto o botão da barra passa da largura pedida (borda e arredondamento), medido na foto em 1080 de largura. */
+	constexpr float BarButtonChrome = 4.f;
 	constexpr float BarDividerPadding = FQuadraUi::S3;
 	constexpr float ItemWidth = 132.f;
 	constexpr float BudgetWidth = 460.f;
@@ -434,11 +437,14 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 {
 	const FQuadraUi& U = *Ui;
 	const FQuadraMenuCategory& Cat = City->GetPresentation().Menus.Categories[Category];
-	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+	// Quebra linha quando não cabe (Estradas tem nove vias; o monitor em pé tem 1080 de largura).
+	TSharedRef<SWrapBox> Row = SNew(SWrapBox)
+		.PreferredSize_Lambda([this]() { return FMath::Max(400.f, ViewWidth - ScreenMargin * 2.f - FQuadraUi::S3 * 2.f - 8.f); })
+		.InnerSlotPadding(FVector2D(FQuadraUi::S1, FQuadraUi::S1));
 	for (int32 i = 0; i < Cat.Items.Num(); ++i)
 	{
 		const FQuadraMenuItem Item = Cat.Items[i];
-		Row->AddSlot().AutoWidth().Padding(i > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
+		Row->AddSlot()
 		[
 			U.IconButton(Item.Icon,
 				TAttribute<FText>::CreateLambda([this, Category, Item]() { return ItemName(Category, Item); }),
@@ -449,6 +455,7 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 				ItemWidth)
 		];
 	}
+	const bool bDistrict = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::District; });
 	return U.Panel(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
 		[
@@ -462,7 +469,94 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 				U.Button(LOCTEXT("Fechar", "Fechar"), [this]() { OpenCategory = INDEX_NONE; }, nullptr, EQuadraButton::Quiet)
 			]
 		]
-		+ SVerticalBox::Slot().AutoHeight()[Row], FMargin(FQuadraUi::S3, FQuadraUi::S3));
+		+ SVerticalBox::Slot().AutoHeight()[Row]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
+		[
+			bDistrict ? MakeDistrictOptions() : SNullWidget::NullWidget
+		], FMargin(FQuadraUi::S3, FQuadraUi::S3));
+}
+
+FDistrictRequest* SQuadraHud::DistrictOptions() const
+{
+	return Controller.IsValid() ? Controller->GetToolMutable(EQuadraTool::District).DistrictOptions() : nullptr;
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeDistrictOptions()
+{
+	const FQuadraUi& U = *Ui;
+	// Tipos de via que a cidade constrói, para escolher a principal e a local do bairro.
+	auto StepType = [this](int32 FDistrictRequest::* Field, int32 Delta)
+	{
+		FDistrictRequest* Options = DistrictOptions();
+		if (!Options || !City.IsValid() || !City->IsReady())
+		{
+			return;
+		}
+		const TArray<FRoadType>& Types = City->GetSim().GetData().Roads.Types;
+		int32 Type = Options->*Field;
+		for (int32 Tries = 0; Tries < Types.Num(); ++Tries)
+		{
+			Type = (Type + Delta + Types.Num()) % Types.Num();
+			if (Types[Type].bPlayerBuildable && Types[Type].Access == ERoadAccess::Free)
+			{
+				break;
+			}
+		}
+		Options->*Field = Type;
+	};
+	auto TypeText = [this](int32 FDistrictRequest::* Field)
+	{
+		const FDistrictRequest* Options = DistrictOptions();
+		if (!Options || !City.IsValid() || !City->IsReady() || !City->GetSim().GetData().Roads.Types.IsValidIndex(Options->*Field))
+		{
+			return FText::GetEmpty();
+		}
+		const FRoadType& Type = City->GetSim().GetData().Roads.Types[Options->*Field];
+		return QuadraText::Name(TEXT("estradas"), Type.Id, Type.Name);
+	};
+	const float LabelW = 120.f;
+	const float ValueW = 130.f;
+	TSharedRef<SWrapBox> Row = SNew(SWrapBox)
+		.PreferredSize_Lambda([this]() { return FMath::Max(400.f, ViewWidth - ScreenMargin * 2.f - FQuadraUi::S3 * 2.f - 8.f); })
+		.InnerSlotPadding(FVector2D(FQuadraUi::S4, FQuadraUi::S1));
+	Row->AddSlot()
+	[
+		U.StepperRow(LOCTEXT("BairroQuarteirao", "Quarteirão"),
+			[this]() { const FDistrictRequest* O = DistrictOptions(); return O ? FText::Format(LOCTEXT("BairroMetros", "{0} m"), FText::AsNumber(FMath::RoundToInt32(O->BlockM))) : FText::GetEmpty(); },
+			[this](int32 Delta) { if (FDistrictRequest* O = DistrictOptions()) { O->BlockM = FMath::Clamp(O->BlockM + Delta * 16.0, 48.0, 240.0); } },
+			nullptr, LabelW, ValueW)
+	];
+	Row->AddSlot()
+	[
+		U.StepperRow(LOCTEXT("BairroPrincipal", "Via principal"), [TypeText]() { return TypeText(&FDistrictRequest::MainType); },
+			[StepType](int32 Delta) { StepType(&FDistrictRequest::MainType, Delta); }, nullptr, LabelW, ValueW)
+	];
+	Row->AddSlot()
+	[
+		U.StepperRow(LOCTEXT("BairroLocal", "Via local"), [TypeText]() { return TypeText(&FDistrictRequest::LocalType); },
+			[StepType](int32 Delta) { StepType(&FDistrictRequest::LocalType, Delta); }, nullptr, LabelW, ValueW)
+	];
+	Row->AddSlot()
+	[
+		U.StepperRow(LOCTEXT("BairroGiro", "Giro"),
+			[this]() { const FDistrictRequest* O = DistrictOptions(); return O ? FText::Format(LOCTEXT("BairroGraus", "{0}°"), FText::AsNumber(FMath::RoundToInt32(O->AngleDeg))) : FText::GetEmpty(); },
+			[this](int32 Delta) { if (FDistrictRequest* O = DistrictOptions()) { O->AngleDeg = FMath::Fmod(O->AngleDeg + Delta * 15.0 + 360.0, 360.0); } },
+			nullptr, LabelW, ValueW)
+	];
+	Row->AddSlot()
+	[
+		U.Button(LOCTEXT("BairroZonear", "Zonear junto"),
+			[this]() { if (FDistrictRequest* O = DistrictOptions()) { O->bZone = !O->bZone; } },
+			[this]() { const FDistrictRequest* O = DistrictOptions(); return O && O->bZone; })
+	];
+	Row->AddSlot()
+	[
+		U.Button(LOCTEXT("BairroDesfazer", "Desfazer o último bairro"),
+			[this]() { if (City.IsValid()) { City->Enqueue(MakeUnique<FCmdUndoDistrict>()); } },
+			nullptr, EQuadraButton::Normal,
+			TAttribute<bool>::CreateLambda([this]() { return City.IsValid() && City->IsReady() && City->GetSim().GetLastDistrict().bValid; }))
+	];
+	return Row;
 }
 
 TSharedRef<SWidget> SQuadraHud::MakeBuildBar()
@@ -937,7 +1031,8 @@ void SQuadraHud::FitBuildBar()
 	// O que sobra para os botões: tela menos margens, folga do painel, divisória e os vãos entre eles.
 	const float Room = ViewWidth - ScreenMargin * 2.f - FQuadraUi::S3 * 2.f - (BarDividerPadding * 2.f + 1.f) - FQuadraUi::S1 * (Buttons - 1) - 8.f;
 	// O rótulo só pode crescer 1,6x se a fileira inteira couber assim; senão todos dividem o espaço por igual.
-	float Width = Room / FMath::Max(1, Buttons);
+	// Cada botão sai um pouco mais largo que a largura pedida (a borda); com dez botões isso estourava o monitor em pé.
+	float Width = Room / FMath::Max(1, Buttons) - BarButtonChrome;
 	Width = Width >= CategoryWidth * 1.6f ? CategoryWidth * 2.f : FMath::FloorToFloat(Width);
 	if (FMath::IsNearlyEqual(Width, BarButtonWidth, 1.f) && FittedOnce)
 	{
@@ -1351,6 +1446,11 @@ FText SQuadraHud::PoliticsText() const
 	}
 	const FPolitics& P = City->GetSim().GetPolitics();
 	return FText::Format(LOCTEXT("FelicidadeAprovacao", "Felicidade {0} · Aprovação {1}"), QuadraFormat::Percent(P.GetHappiness()), QuadraFormat::Percent(P.GetApproval()));
+}
+
+TSharedPtr<SWidget> SQuadraHud::GetBuildBar() const
+{
+	return BuildBarBox;
 }
 
 float SQuadraHud::NarrowLift() const

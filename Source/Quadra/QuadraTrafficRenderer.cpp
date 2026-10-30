@@ -112,12 +112,21 @@ void AQuadraTrafficRenderer::AssignSlot(const UQuadraCitySubsystem& City, int32 
 	double Total = 0.0;
 	for (const FQuadraVehicleKind& K : Visual.VehicleKinds)
 	{
-		Total += K.Weight;
+		Total += K.bService ? 0.0 : K.Weight;
 	}
 	double Pick = (SlotHash(Slot, 0x6A09E667u) & 0xFFFFFF) / double(0x1000000) * Total;
 	int32 Kind = 0;
-	for (; Kind < Visual.VehicleKinds.Num() - 1; ++Kind)
+	int32 LastNormal = 0;
+	for (int32 k = 0; k < Visual.VehicleKinds.Num(); ++k)
 	{
+		LastNormal = Visual.VehicleKinds[k].bService ? LastNormal : k;
+	}
+	for (; Kind < LastNormal; ++Kind)
+	{
+		if (Visual.VehicleKinds[Kind].bService)
+		{
+			continue;
+		}
 		Pick -= Visual.VehicleKinds[Kind].Weight;
 		if (Pick < 0.0)
 		{
@@ -143,6 +152,24 @@ void AQuadraTrafficRenderer::AssignSlot(const UQuadraCitySubsystem& City, int32 
 	SlotLastXY[Slot] = FVector2D(TNumericLimits<double>::Max());
 	Transforms[Mesh].SetNum(Components[Mesh]->GetInstanceCount());
 	CustomData[Mesh].SetNumZeroed(Components[Mesh]->GetInstanceCount() * AgentFloats);
+	// A instância de serviço (ambulância, viatura, lixo, bombeiro): sorteada entre os tipos de serviço.
+	TArray<int32> ServiceMeshes;
+	for (int32 m = 0; m < MeshKind.Num(); ++m)
+	{
+		if (Visual.VehicleKinds[MeshKind[m]].bService)
+		{
+			ServiceMeshes.Add(m);
+		}
+	}
+	SlotServiceMesh[Slot] = INDEX_NONE;
+	if (ServiceMeshes.Num() > 0)
+	{
+		const int32 ServiceMesh = ServiceMeshes[SlotHash(Slot, 0x1F83D9ABu) % ServiceMeshes.Num()];
+		SlotServiceMesh[Slot] = ServiceMesh;
+		SlotServiceIndex[Slot] = Components[ServiceMesh]->AddInstance(FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector), false);
+		Transforms[ServiceMesh].SetNum(Components[ServiceMesh]->GetInstanceCount());
+		CustomData[ServiceMesh].SetNumZeroed(Components[ServiceMesh]->GetInstanceCount() * AgentFloats);
+	}
 }
 
 TArray<int32> AQuadraTrafficRenderer::CountByKind() const
@@ -190,6 +217,8 @@ void AQuadraTrafficRenderer::Tick(float DeltaSeconds)
 	{
 		SlotMesh.Add(0);
 		SlotIndex.Add(0);
+		SlotServiceMesh.Add(INDEX_NONE);
+		SlotServiceIndex.Add(0);
 		SlotColor.Add(FLinearColor::White);
 		SlotColor2.Add(FLinearColor::White);
 		SlotPhase.Add(0.0);
@@ -213,8 +242,16 @@ void AQuadraTrafficRenderer::Tick(float DeltaSeconds)
 	VisibleVehicles = 0;
 	for (int32 Slot = 0; Slot < SlotMesh.Num(); ++Slot)
 	{
-		const int32 Mesh = SlotMesh[Slot];
-		const int32 Index = SlotIndex[Slot];
+		// Das duas instâncias da vaga, uma aparece e a outra fica escondida (escala zero).
+		const bool bService = Traffic.IsAlive(Slot) && Traffic.GetView(Slot).Class == EVehicleClass::Service && SlotServiceMesh[Slot] != INDEX_NONE;
+		const int32 Hidden = bService ? SlotMesh[Slot] : SlotServiceMesh[Slot];
+		const int32 HiddenIndex = bService ? SlotIndex[Slot] : SlotServiceIndex[Slot];
+		if (Transforms.IsValidIndex(Hidden) && Transforms[Hidden].IsValidIndex(HiddenIndex))
+		{
+			Transforms[Hidden][HiddenIndex] = FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
+		}
+		const int32 Mesh = bService ? SlotServiceMesh[Slot] : SlotMesh[Slot];
+		const int32 Index = bService ? SlotServiceIndex[Slot] : SlotIndex[Slot];
 		if (!Transforms.IsValidIndex(Mesh) || !Transforms[Mesh].IsValidIndex(Index))
 		{
 			continue;
@@ -244,8 +281,10 @@ void AQuadraTrafficRenderer::Tick(float DeltaSeconds)
 			DeckM = Profile ? Profile->DeckAt(Traffic.GetDrawnAlongA(Roads, Sim.GetData(), Slot)) : City->GroundM(XY);
 		}
 		Transforms[Mesh][Index] = FTransform(FRotator(0.0, Yaw, 0.0), FVector(XY.X, XY.Y, DeckM + Lift) * QuadraUnitsPerMeter);
-		const FLinearColor& C1 = SlotColor[Slot];
-		const FLinearColor& C2 = SlotColor2[Slot];
+		// Serviço: a pintura do próprio tipo (branca e vermelha na ambulância, verde no lixo...).
+		const FQuadraVehicleKind* ServiceKind = bService && MeshKind.IsValidIndex(Mesh) ? &Visual.VehicleKinds[MeshKind[Mesh]] : nullptr;
+		const FLinearColor& C1 = ServiceKind && ServiceKind->Colors.Num() ? ServiceKind->Colors[0] : SlotColor[Slot];
+		const FLinearColor& C2 = ServiceKind && ServiceKind->Colors2.Num() ? ServiceKind->Colors2[0] : SlotColor2[Slot];
 		Data[0] = C1.R; Data[1] = C1.G; Data[2] = C1.B;
 		Data[3] = static_cast<float>(SlotPhase[Slot]);
 		Data[4] = C2.R; Data[5] = C2.G; Data[6] = C2.B;

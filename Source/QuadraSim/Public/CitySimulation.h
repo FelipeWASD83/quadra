@@ -14,6 +14,8 @@
 #include "Economy.h"
 #include "Services.h"
 #include "Traffic.h"
+#include "Pedestrians.h"
+#include "District.h"
 #include "LandValue.h"
 #include "Progression.h"
 #include "Math/RandomStream.h"
@@ -36,6 +38,9 @@ struct FLoadedCity
 	FZoneGrid Zones;
 	FBuildingSet Buildings;
 	FTrafficSystem Traffic;
+	/** Falso em save de antes do M13: ninguém andando a pé. */
+	bool bPedestrians = false;
+	FPedestrianSystem Pedestrians;
 	FLandValueGrid LandValue;
 	/** Falso em save de antes do M7: o relevo sai da semente. */
 	bool bTerrain = false;
@@ -107,6 +112,15 @@ public:
 
 	int64 GetMoney() const { return Money; }
 	void AddMoney(int64 Amount);
+	/** O último bairro construído (M13), para o desfazer; não vai no save. */
+	struct FDistrictRecord
+	{
+		TArray<FDistrictPiece> Pieces;
+		int64 Paid = 0;
+		bool bValid = false;
+	};
+	const FDistrictRecord& GetLastDistrict() const { return LastDistrict; }
+	void SetLastDistrict(FDistrictRecord&& Record) { LastDistrict = MoveTemp(Record); }
 	int64 GetPopulation() const { return Economy.GetStats().Residents; }
 	const FEconomy& GetEconomy() const { return Economy; }
 	FEconomy& GetEconomyMutable() { return Economy; }
@@ -114,6 +128,8 @@ public:
 	const FTrafficSystem& GetTraffic() const { return Traffic; }
 	/** Comandos, console e testes (rota e veículos de teste). */
 	FTrafficSystem& GetTrafficMutable() { return Traffic; }
+	const FPedestrianSystem& GetPedestrians() const { return Pedestrians; }
+	FPedestrianSystem& GetPedestriansMutable() { return Pedestrians; }
 	const FLandValueGrid& GetLandValue() const { return LandValue; }
 	const FTerrain& GetTerrain() const { return Terrain; }
 	const FLandPlots& GetPlots() const { return Plots; }
@@ -176,6 +192,8 @@ private:
 	FEconomy Economy;
 	FCityServices Services;
 	FTrafficSystem Traffic;
+	FPedestrianSystem Pedestrians;
+	FDistrictRecord LastDistrict;
 	FLandValueGrid LandValue;
 	FTerrain Terrain;
 	FLandPlots Plots;

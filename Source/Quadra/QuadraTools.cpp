@@ -7,6 +7,9 @@
 #include "RoadPlanner.h"
 #include "ServiceCommands.h"
 #include "ZoneCommands.h"
+#include "District.h"
+#include "Traffic.h"
+#include "RoadGeometry.h"
 #include "QuadraText.h"
 
 #define LOCTEXT_NAMESPACE "Quadra.Ferramentas"
@@ -975,6 +978,409 @@ namespace
 	};
 }
 
+namespace
+{
+	/** Círculo de prévia em volta de um ponto (cruzamento escolhido). */
+	FQuadraPreviewShape Ring(const FVector2D& Center, double Radius, double Width, const FLinearColor& Color)
+	{
+		FQuadraPreviewShape Shape;
+		Shape.WidthM = Width;
+		Shape.Color = Color;
+		for (int32 i = 0; i <= 24; ++i)
+		{
+			const double A = 2.0 * PI * i / 24;
+			Shape.Points.Add(Center + FVector2D(FMath::Cos(A), FMath::Sin(A)) * Radius);
+		}
+		return Shape;
+	}
+
+	FText ControlName(ENodeControl Control)
+	{
+		switch (Control)
+		{
+		case ENodeControl::Auto: return LOCTEXT("ControleAuto", "Automático");
+		case ENodeControl::None: return LOCTEXT("ControleNenhum", "Sem controle");
+		case ENodeControl::Signal: return LOCTEXT("ControleSinal", "Sinal");
+		case ENodeControl::Stop: return LOCTEXT("ControlePare", "Pare");
+		case ENodeControl::Yield: return LOCTEXT("ControlePreferencia", "Dê a preferência");
+		case ENodeControl::RoundaboutS: return LOCTEXT("ControleRotP", "Rotatória pequena");
+		case ENodeControl::RoundaboutM: return LOCTEXT("ControleRotM", "Rotatória média");
+		case ENodeControl::RoundaboutL: return LOCTEXT("ControleRotG", "Rotatória grande");
+		default: return FText::GetEmpty();
+		}
+	}
+
+	FText LayoutName(EDistrictLayout Layout)
+	{
+		switch (Layout)
+		{
+		case EDistrictLayout::Grid: return LOCTEXT("MoldeGrade", "grade");
+		case EDistrictLayout::LongBlocks: return LOCTEXT("MoldeLongos", "quarteirões longos");
+		case EDistrictLayout::Radial: return LOCTEXT("MoldeRadial", "radial");
+		case EDistrictLayout::Organic: return LOCTEXT("MoldeOrganico", "orgânico");
+		case EDistrictLayout::CulDeSac: return LOCTEXT("MoldeSemSaida", "ruas sem saída");
+		default: return FText::GetEmpty();
+		}
+	}
+
+	/** Inverter o sentido de uma via de mão única: aponta e clica. */
+	class FOnewayTool final : public FQuadraTool
+	{
+	public:
+		virtual EQuadraTool GetKind() const override { return EQuadraTool::Oneway; }
+		virtual FText GetName() const override { return LOCTEXT("Sentido", "Inverter sentido"); }
+		virtual bool UsesCellCursor() const override { return false; }
+
+		virtual FText GetStatus(const FQuadraCursor& Cursor) const override
+		{
+			if (!Hovered.IsSet())
+			{
+				return LOCTEXT("SentidoComo", "Inverter sentido: aponte para uma via de mão única e clique");
+			}
+			return bOneway ? LOCTEXT("SentidoClique", "Inverter sentido: clique para a mão única ir para o outro lado")
+				: LOCTEXT("SentidoDupla", "Inverter sentido: esta via é de mão dupla");
+		}
+
+		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			Shapes.Reset();
+			Hovered = City.IsReady() ? PickRoad(City, Cursor) : FRoadEdgeId();
+			if (!Hovered.IsSet())
+			{
+				return;
+			}
+			const FCitySimulation& Sim = City.GetSim();
+			const FRoadEdge& Edge = Sim.GetRoads().GetEdge(Hovered);
+			bOneway = Edge.Oneway != ERoadOneway::Both;
+			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+			const FLinearColor Color = bOneway ? Visual.CursorColors[static_cast<int32>(EQuadraTool::Oneway)] : Visual.PreviewBad;
+			const double Width = Sim.GetData().Roads.Types.IsValidIndex(Edge.Type) ? Sim.GetData().Roads.Types[Edge.Type].WidthM : 8.0;
+			Shapes.Add({ Edge.Points, Width + 1.0, Color.CopyWithNewOpacity(0.5f) });
+			// Setas do sentido que vai ficar depois do clique.
+			const bool bForwardAfter = Edge.Oneway == ERoadOneway::BtoA;
+			for (double S = 10.0; bOneway && S < Edge.Length - 6.0; S += 25.0)
+			{
+				const RoadGeometry::FPolylinePoint P = RoadGeometry::PointAt(Edge.Points, S);
+				const FVector2D Dir = bForwardAfter ? P.Tangent : -P.Tangent;
+				const FVector2D Side(-Dir.Y, Dir.X);
+				Shapes.Add({ { P.Point - Dir * 3.0 + Side * 2.0, P.Point + Dir * 1.5, P.Point - Dir * 3.0 - Side * 2.0 }, 0.8, Color });
+			}
+		}
+
+		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (!Hovered.IsSet())
+			{
+				return;
+			}
+			if (!bOneway)
+			{
+				City.PlaySound(EQuadraSound::Refused);
+				return;
+			}
+			City.Enqueue(MakeUnique<FCmdFlipOneway>(Hovered));
+		}
+
+		virtual void GetPreview(FQuadraToolPreview& Out) const override { Out.Shapes.Append(Shapes); }
+
+	private:
+		FRoadEdgeId Hovered;
+		bool bOneway = false;
+		TArray<FQuadraPreviewShape> Shapes;
+	};
+
+	/** Controle de cruzamento: escolhe o tipo no submenu, aponta para o cruzamento e clica. */
+	class FControlTool final : public FQuadraTool
+	{
+	public:
+		virtual EQuadraTool GetKind() const override { return EQuadraTool::Control; }
+		virtual FText GetName() const override { return LOCTEXT("Controle", "Controle de cruzamento"); }
+		virtual bool UsesCellCursor() const override { return false; }
+
+		virtual bool SelectType(const FString& Id, const FCitySimulation& Sim) override
+		{
+			const int32 Found = FindNodeControl(Id);
+			if (Found == INDEX_NONE)
+			{
+				return false;
+			}
+			Control = static_cast<ENodeControl>(Found);
+			return true;
+		}
+		virtual FString GetTypeId(const FCitySimulation& Sim) const override { return NodeControlId(Control); }
+
+		virtual void OnToolKey(EQuadraAction Action) override
+		{
+			if (Action == EQuadraAction::NextType)
+			{
+				Control = static_cast<ENodeControl>((static_cast<int32>(Control) + 1) % NodeControlCount);
+			}
+		}
+
+		virtual FText GetStatus(const FQuadraCursor& Cursor) const override
+		{
+			if (!Node.IsSet())
+			{
+				return FText::Format(LOCTEXT("ControleComo", "{0}: aponte para um cruzamento e clique (agora: {1})"), ControlName(Control), NowText);
+			}
+			return Check.bOk ? FText::Format(LOCTEXT("ControleCusto", "{0} aqui (agora: {1}), {2}"), ControlName(Control), NowText, CostText)
+				: FText::Format(LOCTEXT("ControleNao", "{0}: {1}"), ControlName(Control), Check.Reason);
+		}
+
+		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			Shapes.Reset();
+			Node = FRoadNodeId();
+			NowText = FText::GetEmpty();
+			if (!City.IsReady() || !Cursor.bOnGround)
+			{
+				return;
+			}
+			const FCitySimulation& Sim = City.GetSim();
+			Node = Sim.GetRoads().FindNearestNode(Cursor.WorldM, 14.0);
+			if (!Node.IsSet())
+			{
+				return;
+			}
+			NowText = ControlName(FTrafficSystem::EffectiveControl(Sim.GetRoads(), Sim.GetData(), Node));
+			Check = Sim.Preview(FCmdSetNodeControl(Node, Control));
+			CostText = MoneyText(City, Check.Cost);
+			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+			Shapes.Add(Ring(Sim.GetRoads().GetNode(Node).Position, 10.0, 1.2, Check.bOk ? Visual.CursorColors[static_cast<int32>(EQuadraTool::Control)] : Visual.PreviewBad));
+		}
+
+		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (!Node.IsSet())
+			{
+				return;
+			}
+			if (!Check.bOk)
+			{
+				City.PlaySound(EQuadraSound::Refused);
+				return;
+			}
+			City.Enqueue(MakeUnique<FCmdSetNodeControl>(Node, Control));
+		}
+
+		virtual void GetPreview(FQuadraToolPreview& Out) const override { Out.Shapes.Append(Shapes); }
+
+	private:
+		ENodeControl Control = ENodeControl::Signal;
+		FRoadNodeId Node;
+		FCommandResult Check;
+		FText NowText;
+		FText CostText;
+		TArray<FQuadraPreviewShape> Shapes;
+	};
+
+	/** Faixa de pedestres: perto do cruzamento vai no braço dele, no meio do trecho vai ali; clicar de novo tira. */
+	class FCrossingTool final : public FQuadraTool
+	{
+	public:
+		virtual EQuadraTool GetKind() const override { return EQuadraTool::Crossing; }
+		virtual FText GetName() const override { return LOCTEXT("Faixa", "Faixa de pedestres"); }
+		virtual bool UsesCellCursor() const override { return false; }
+
+		virtual FText GetStatus(const FQuadraCursor& Cursor) const override
+		{
+			if (!Edge.IsSet())
+			{
+				return LOCTEXT("FaixaComo", "Faixa de pedestres: aponte para a rua (perto do cruzamento ou no meio) e clique; clicar onde já tem tira");
+			}
+			return Check.bOk ? FText::Format(bAtNode ? LOCTEXT("FaixaCruzamento", "Faixa no cruzamento, {0}") : LOCTEXT("FaixaMeio", "Faixa no meio da rua, {0}"), CostText)
+				: Check.Reason;
+		}
+
+		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			Shapes.Reset();
+			Edge = City.IsReady() ? PickRoad(City, Cursor) : FRoadEdgeId();
+			if (!Edge.IsSet())
+			{
+				return;
+			}
+			const FCitySimulation& Sim = City.GetSim();
+			const FRoadEdge& E = Sim.GetRoads().GetEdge(Edge);
+			Along = RoadGeometry::Closest(E.Points, Cursor.WorldM).Along;
+			bAtNode = Along < FCmdToggleCrossing::NodeReachM || Along > E.Length - FCmdToggleCrossing::NodeReachM;
+			Check = Sim.Preview(FCmdToggleCrossing(Edge, Along));
+			CostText = MoneyText(City, Check.Cost);
+			const RoadGeometry::FPolylinePoint P = RoadGeometry::PointAt(E.Points, bAtNode ? (Along < E.Length * 0.5 ? FMath::Min(8.0, E.Length * 0.3) : FMath::Max(E.Length - 8.0, E.Length * 0.7)) : Along);
+			const FVector2D Across(-P.Tangent.Y, P.Tangent.X);
+			const double Half = Sim.GetData().Roads.Types.IsValidIndex(E.Type) ? Sim.GetData().Roads.Types[E.Type].WidthM * 0.5 : 4.0;
+			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+			Shapes.Add({ { P.Point - Across * Half, P.Point + Across * Half }, 3.0, Check.bOk ? Visual.CursorColors[static_cast<int32>(EQuadraTool::Crossing)] : Visual.PreviewBad });
+		}
+
+		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (!Edge.IsSet())
+			{
+				return;
+			}
+			if (!Check.bOk)
+			{
+				City.PlaySound(EQuadraSound::Refused);
+				return;
+			}
+			City.Enqueue(MakeUnique<FCmdToggleCrossing>(Edge, Along));
+		}
+
+		virtual void GetPreview(FQuadraToolPreview& Out) const override { Out.Shapes.Append(Shapes); }
+
+	private:
+		FRoadEdgeId Edge;
+		double Along = 0.0;
+		bool bAtNode = false;
+		FCommandResult Check;
+		FText CostText;
+		TArray<FQuadraPreviewShape> Shapes;
+	};
+
+	/** Bairro inteiro: escolhe o molde, arrasta a área, vê as ruas e o custo, e solta para construir. */
+	class FDistrictTool final : public FQuadraTool
+	{
+	public:
+		virtual EQuadraTool GetKind() const override { return EQuadraTool::District; }
+		virtual FText GetName() const override { return LOCTEXT("Bairro", "Bairro"); }
+		virtual bool UsesCellCursor() const override { return !bDragging; }
+		virtual FDistrictRequest* DistrictOptions() override { return &Options; }
+
+		virtual bool SelectType(const FString& Id, const FCitySimulation& Sim) override
+		{
+			const int32 Found = FindDistrictLayout(Id);
+			if (Found == INDEX_NONE)
+			{
+				return false;
+			}
+			Options.Layout = static_cast<EDistrictLayout>(Found);
+			bDirty = true;
+			return true;
+		}
+		virtual FString GetTypeId(const FCitySimulation& Sim) const override { return DistrictLayoutId(Options.Layout); }
+
+		virtual void OnToolKey(EQuadraAction Action) override
+		{
+			if (Action == EQuadraAction::NextType)
+			{
+				Options.Layout = static_cast<EDistrictLayout>((static_cast<int32>(Options.Layout) + 1) % DistrictLayoutCount);
+				bDirty = true;
+			}
+		}
+
+		virtual FText GetStatus(const FQuadraCursor& Cursor) const override
+		{
+			if (!bDragging)
+			{
+				return FText::Format(LOCTEXT("BairroComo", "Bairro ({0}): clique e arraste a área; o painel ao lado muda quarteirão, vias e giro"), LayoutName(Options.Layout));
+			}
+			return FText::Format(LOCTEXT("BairroPrevia", "Bairro ({0}): {1} ruas, {2}; {3} recusadas (em vermelho). Solte para construir"),
+				LayoutName(Options.Layout), Plan.Accepted, MoneyText(*CityForText, Plan.Cost), Plan.Pieces.Num() - Plan.Accepted);
+		}
+
+		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			CityForText = &City;
+			if (!City.IsReady())
+			{
+				return;
+			}
+			const FCityData& Data = City.GetSim().GetData();
+			if (!Data.Roads.Types.IsValidIndex(Options.MainType) || !Data.Roads.Types.IsValidIndex(Options.LocalType))
+			{
+				// Padrão: avenida nas principais, rua nas locais.
+				Options.MainType = FMath::Max(0, Data.Roads.FindType(TEXT("avenida")));
+				Options.LocalType = FMath::Max(0, Data.Roads.FindType(TEXT("rua")));
+			}
+			if (!bDragging || !Cursor.bOnGround)
+			{
+				return;
+			}
+			const FVector2D Min(FMath::Min(Start.X, Cursor.WorldM.X), FMath::Min(Start.Y, Cursor.WorldM.Y));
+			const FVector2D Max(FMath::Max(Start.X, Cursor.WorldM.X), FMath::Max(Start.Y, Cursor.WorldM.Y));
+			const FVector2D Center = (Min + Max) * 0.5;
+			const FVector2D Half = (Max - Min) * 0.5;
+			// A prévia planeja todas as ruas: só refaz quando a área mudou de verdade.
+			if (!bDirty && FVector2D::Distance(Center, Options.Center) < 4.0 && FVector2D::Distance(Half, Options.HalfSize) < 4.0)
+			{
+				return;
+			}
+			Options.Center = Center;
+			Options.HalfSize = Half;
+			Options.Seed = static_cast<int32>(GetTypeHash(FIntPoint(FMath::RoundToInt32(Center.X), FMath::RoundToInt32(Center.Y))));
+			bDirty = false;
+			Plan = Half.X >= Options.BlockM * 0.5 && Half.Y >= Options.BlockM * 0.5 ? FDistrictGenerator::Plan(City.GetSim(), Options) : FDistrictPlan();
+			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+			Shapes.Reset();
+			for (const FDistrictPiece& Piece : Plan.Pieces)
+			{
+				const int32 Type = Piece.Request.Type;
+				const double Width = Data.Roads.Types.IsValidIndex(Type) ? Data.Roads.Types[Type].WidthM : 8.0;
+				TArray<FVector2D> Points = Piece.Plan.Points.Num() >= 2 ? Piece.Plan.Points : TArray<FVector2D>{ Piece.Request.From, Piece.Request.To };
+				Shapes.Add({ MoveTemp(Points), Width, Piece.Plan.bOk ? Visual.PreviewOk : Visual.PreviewBad });
+			}
+			// Contorno da área no giro escolhido (o molde gira em volta do meio).
+			const double A = FMath::DegreesToRadians(Options.AngleDeg);
+			auto Corner = [&](double X, double Y) { return Center + FVector2D(X * FMath::Cos(A) - Y * FMath::Sin(A), X * FMath::Sin(A) + Y * FMath::Cos(A)); };
+			Shapes.Add({ { Corner(-Half.X, -Half.Y), Corner(Half.X, -Half.Y), Corner(Half.X, Half.Y), Corner(-Half.X, Half.Y), Corner(-Half.X, -Half.Y) }, 1.0,
+				Visual.CursorColors[static_cast<int32>(EQuadraTool::District)] });
+		}
+
+		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (!Cursor.bOnGround)
+			{
+				return;
+			}
+			bDragging = true;
+			bDirty = true;
+			Start = Cursor.WorldM;
+			Plan = FDistrictPlan();
+			Shapes.Reset();
+		}
+
+		virtual void OnRelease(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (!bDragging)
+			{
+				return;
+			}
+			bDragging = false;
+			if (Plan.Accepted == 0)
+			{
+				City.PlaySound(EQuadraSound::Refused);
+			}
+			else
+			{
+				City.Enqueue(MakeUnique<FCmdBuildDistrict>(Options));
+			}
+			Shapes.Reset();
+			Plan = FDistrictPlan();
+		}
+
+		virtual bool OnCancel() override
+		{
+			const bool bWas = bDragging;
+			bDragging = false;
+			Shapes.Reset();
+			Plan = FDistrictPlan();
+			return bWas;
+		}
+
+		virtual void GetPreview(FQuadraToolPreview& Out) const override { Out.Shapes.Append(Shapes); }
+
+	private:
+		FDistrictRequest Options;
+		FDistrictPlan Plan;
+		FVector2D Start = FVector2D::ZeroVector;
+		bool bDragging = false;
+		bool bDirty = true;
+		const UQuadraCitySubsystem* CityForText = nullptr;
+		TArray<FQuadraPreviewShape> Shapes;
+	};
+}
+
 TUniquePtr<FQuadraTool> MakeQuadraTool(EQuadraTool Kind)
 {
 	switch (Kind)
@@ -989,6 +1395,14 @@ TUniquePtr<FQuadraTool> MakeQuadraTool(EQuadraTool Kind)
 		return MakeUnique<FServiceTool>();
 	case EQuadraTool::Land:
 		return MakeUnique<FLandTool>();
+	case EQuadraTool::Oneway:
+		return MakeUnique<FOnewayTool>();
+	case EQuadraTool::Control:
+		return MakeUnique<FControlTool>();
+	case EQuadraTool::Crossing:
+		return MakeUnique<FCrossingTool>();
+	case EQuadraTool::District:
+		return MakeUnique<FDistrictTool>();
 	default:
 		return MakeUnique<FSelectTool>();
 	}

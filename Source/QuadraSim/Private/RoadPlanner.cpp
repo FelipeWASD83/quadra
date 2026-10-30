@@ -348,6 +348,43 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 		}
 	}
 
+	// Acesso controlado (M13): rodovia só se liga a outra via por rampa, salvo onde ela termina (a ponta
+	// da rodovia vira rua, como a rodovia de fora chegando na cidade). Rampa liga qualquer uma.
+	auto CanJoin = [&Data](int32 NewType, bool bNewEnds, int32 OldType, bool bOldEnds)
+	{
+		const FRoadType& N = Data.Roads.Types[NewType];
+		const FRoadType& O = Data.Roads.Types[OldType];
+		if (NewType == OldType || N.Access == ERoadAccess::Ramp || O.Access == ERoadAccess::Ramp)
+		{
+			return true;
+		}
+		const bool bNewNeedsRamp = N.Access == ERoadAccess::RampOnly && !bNewEnds;
+		const bool bOldNeedsRamp = O.Access == ERoadAccess::RampOnly && !bOldEnds;
+		return !bNewNeedsRamp && !bOldNeedsRamp;
+	};
+	for (int32 i = 0; i < Result.Waypoints.Num(); ++i)
+	{
+		const FRoadWaypoint& W = Result.Waypoints[i];
+		const bool bNewEnds = i == 0 || i == Result.Waypoints.Num() - 1;
+		if (W.Node.IsSet())
+		{
+			const FRoadNode& Node = Graph.GetNode(W.Node);
+			for (const FRoadEdgeId EdgeId : Node.Edges)
+			{
+				const int32 OldType = Graph.GetEdge(EdgeId).Type;
+				const int32 SameType = Node.Edges.FilterByPredicate([&Graph, OldType](const FRoadEdgeId& Other) { return Graph.GetEdge(Other).Type == OldType; }).Num();
+				if (!CanJoin(Request.Type, bNewEnds, OldType, SameType == 1))
+				{
+					return Fail(Result, LOCTEXT("SoRampa", "rodovia só se liga a outra via por rampa (ou na ponta dela)"));
+				}
+			}
+		}
+		else if (W.SplitEdge.IsSet() && !CanJoin(Request.Type, bNewEnds, Graph.GetEdge(W.SplitEdge).Type, false))
+		{
+			return Fail(Result, LOCTEXT("SoRampa", "rodovia só se liga a outra via por rampa (ou na ponta dela)"));
+		}
+	}
+
 	// Trechos entre cruzamentos e repetições.
 	TSet<FRoadNodeId> UsedNodes;
 	for (int32 i = 0; i < Result.Waypoints.Num(); ++i)
@@ -426,7 +463,7 @@ FRoadPlan FRoadPlanner::Plan(const FRoadGraph& Graph, const FCityData& Data, con
 	return Result;
 }
 
-void FRoadPlanner::Apply(FRoadGraph& Graph, const FRoadPlan& ToApply)
+void FRoadPlanner::Apply(FRoadGraph& Graph, const FCityData& Data, const FRoadPlan& ToApply)
 {
 	if (!ToApply.bOk)
 	{
@@ -469,16 +506,18 @@ void FRoadPlanner::Apply(FRoadGraph& Graph, const FRoadPlan& ToApply)
 
 	const FVector2D A = ToApply.Points[0];
 	const FVector2D B = ToApply.Points.Last();
+	// Mão única (M13): nasce no sentido em que foi desenhada, do começo para o fim.
+	const ERoadOneway Oneway = Data.Roads.Types.IsValidIndex(ToApply.Type) && Data.Roads.Types[ToApply.Type].bOneway ? ERoadOneway::AtoB : ERoadOneway::Both;
 	for (int32 i = 1; i < Path.Num(); ++i)
 	{
 		if (ToApply.bCurved)
 		{
 			const FVector2D Control = RoadGeometry::QuadraticSubControl(A, ToApply.Control, B, ToApply.Waypoints[i - 1].T, ToApply.Waypoints[i].T);
-			Graph.AddEdge(Path[i - 1], Path[i], ToApply.Type, &Control);
+			Graph.AddEdge(Path[i - 1], Path[i], ToApply.Type, &Control, Oneway);
 		}
 		else
 		{
-			Graph.AddEdge(Path[i - 1], Path[i], ToApply.Type);
+			Graph.AddEdge(Path[i - 1], Path[i], ToApply.Type, nullptr, Oneway);
 		}
 	}
 }

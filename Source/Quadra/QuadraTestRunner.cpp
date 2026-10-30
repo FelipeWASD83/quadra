@@ -83,6 +83,18 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		PC->SetEdgeScrollAllowed(false);
 	}
+	// Dados com erro deixam a partida parada e o roteiro esperando para sempre: falha e sai.
+	if (Phase == 0 && Clock > 20.0)
+	{
+		const UQuadraCitySubsystem* CitySubsystem = City();
+		if (!CitySubsystem || !CitySubsystem->IsReady())
+		{
+			Check(false, TEXT("a simulação não ficou pronta em 20 s (dados com erro? veja o LogCity)"));
+			Quit();
+			Phase = 999;
+			return;
+		}
+	}
 
 	if (Scene == TEXT("hud"))
 	{
@@ -164,9 +176,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickClicks();
 	}
+	else if (Scene == TEXT("estradas2"))
+	{
+		TickRoads2();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -265,19 +281,19 @@ void AQuadraTestRunner::TickHud()
 	{
 		// Teclas 1 a 8 na ordem da barra: 1 Selecionar, 2 Demolir, 3 Estradas, 4 Zoneamento...
 		const FQuadraInputConfig Input = CitySubsystem->GetInputConfig();
-		const FKey Expected[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight };
+		const FKey Expected[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine, EKeys::Zero };
 		bool bKeysInOrder = true;
 		for (int32 Slot = 0; Slot < QuadraBarSlotCount; ++Slot)
 		{
 			const TArray<FKey>& Keys = Input.Keys[static_cast<int32>(QuadraBarAction(Slot))];
 			bKeysInOrder &= Keys.Num() > 0 && Keys[0] == Expected[Slot];
 		}
-		Check(bKeysInOrder, TEXT("teclas 1 a 8 nas posições da barra"));
+		Check(bKeysInOrder, TEXT("teclas 1 a 0 nas posições da barra"));
 		CitySubsystem->SetGraphicsPanelVisible(false);
 		CitySubsystem->SetOverlayVisible(false);
 		if (AQuadraPlayerController* PC = Controller())
 		{
-			PC->ChooseBarSlot(3);
+			PC->ChooseBarSlot(5);
 		}
 		++Phase;
 	}
@@ -286,8 +302,8 @@ void AQuadraTestRunner::TickHud()
 		const AQuadraHUD* HudActor = Controller() ? Cast<AQuadraHUD>(Controller()->GetHUD()) : nullptr;
 		const TSharedPtr<SQuadraHud> Widget = HudActor ? HudActor->GetHudWidget() : nullptr;
 		AQuadraPlayerController* PC = Controller();
-		Check(PC && PC->GetActiveTool() == EQuadraTool::Zone && Widget.IsValid() && Widget->GetOpenCategory() == 1,
-			FString::Printf(TEXT("botão 4 da barra pega o zoneamento e abre o submenu dele (ferramenta %d, submenu %d)"),
+		Check(PC && PC->GetActiveTool() == EQuadraTool::Zone && Widget.IsValid() && Widget->GetOpenCategory() == 3,
+			FString::Printf(TEXT("botão 6 da barra pega o zoneamento e abre o submenu dele (ferramenta %d, submenu %d)"),
 				PC ? static_cast<int32>(PC->GetActiveTool()) : -1, Widget.IsValid() ? Widget->GetOpenCategory() : -2));
 		if (PC)
 		{
@@ -499,7 +515,7 @@ namespace
 	}
 }
 
-FString AQuadraTestRunner::ClickText(const FString& Label)
+FString AQuadraTestRunner::ClickText(const FString& Label, const TCHAR* BarKey)
 {
 	AQuadraPlayerController* PC = Controller();
 	const AQuadraHUD* HudActor = PC ? Cast<AQuadraHUD>(PC->GetHUD()) : nullptr;
@@ -511,6 +527,10 @@ FString AQuadraTestRunner::ClickText(const FString& Label)
 	if (!Target.IsValid())
 	{
 		Target = FindVisibleText(HudActor->GetMenusWidget(), Label);
+	}
+	if (!Target.IsValid() && BarKey && HudActor->GetHudWidget().IsValid())
+	{
+		Target = FindVisibleText(HudActor->GetHudWidget()->GetBuildBar(), BarKey);
 	}
 	if (!Target.IsValid())
 	{
@@ -546,14 +566,18 @@ void AQuadraTestRunner::TickClicks()
 	}
 	auto Click = [this](const TCHAR* Label)
 	{
-		const FString Top = ClickText(Label);
+		// No monitor em pé a barra fica só com ícones: o botão se acha pelo selo da tecla.
+		static const TMap<FString, const TCHAR*> BarKeys = { { TEXT("Selecionar"), TEXT("1") }, { TEXT("Demolir"), TEXT("2") }, { TEXT("Estradas"), TEXT("3") },
+			{ TEXT("Zoneamento"), TEXT("6") } };
+		const TCHAR* const* Key = BarKeys.Find(Label);
+		const FString Top = ClickText(Label, Key ? *Key : nullptr);
 		UE_LOG(LogCity, Display, TEXT("QUADRA: clique em \"%s\": por cima estava %s"), Label, Top.IsEmpty() ? TEXT("(texto não achado)") : *Top);
 	};
 	if (At(0, 1.0)) { Click(TEXT("Zoneamento")); ++Phase; }
 	if (At(1, 1.4))
 	{
-		Check(Widget->GetOpenCategory() == 1, FString::Printf(TEXT("clicar em Zoneamento abre o submenu (aberto: %d)"), Widget->GetOpenCategory()));
-		Check(PC->GetActiveTool() == EQuadraTool::Zone, FString::Printf(TEXT("clicar em Zoneamento já pega a zona, como a tecla 4 (ferramenta %d)"), static_cast<int32>(PC->GetActiveTool())));
+		Check(Widget->GetOpenCategory() == 3, FString::Printf(TEXT("clicar em Zoneamento abre o submenu (aberto: %d)"), Widget->GetOpenCategory()));
+		Check(PC->GetActiveTool() == EQuadraTool::Zone, FString::Printf(TEXT("clicar em Zoneamento já pega a zona, como a tecla 6 (ferramenta %d)"), static_cast<int32>(PC->GetActiveTool())));
 		Check(Widget->GetBarButtonWidth() > 0.f, FString::Printf(TEXT("barra numa fileira: botão de %.0f, %s"), Widget->GetBarButtonWidth(), Widget->IsBarIconsOnly() ? TEXT("só ícone") : TEXT("com rótulo")));
 		Click(TEXT("Industrial"));
 		++Phase;
@@ -580,12 +604,12 @@ void AQuadraTestRunner::TickClicks()
 	if (At(5, 2.2))
 	{
 		Check(Widget->GetOpenCategory() == INDEX_NONE && PC->GetActiveTool() == EQuadraTool::Zone, TEXT("clicar na categoria aberta fecha o submenu sem trocar a ferramenta"));
-		PC->ChooseBarSlot(3);
+		PC->ChooseBarSlot(5);
 		++Phase;
 	}
 	if (At(6, 2.4))
 	{
-		Check(Widget->GetOpenCategory() == 1, TEXT("a tecla 4 abre o mesmo submenu"));
+		Check(Widget->GetOpenCategory() == 3, TEXT("a tecla 6 abre o mesmo submenu"));
 		Click(TEXT("Residencial"));
 		++Phase;
 	}
@@ -650,6 +674,126 @@ void AQuadraTestRunner::TickClicks()
 		Quit();
 		++Phase;
 	}
+}
+
+void AQuadraTestRunner::TickRoads2()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraCameraPawn* Pawn = Camera();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || !Pawn)
+	{
+		return;
+	}
+	FCitySimulation& Sim = CitySubsystem->GetSim();
+	auto Look = [Pawn](double X, double Y, double Yaw, double Distance, double Pitch)
+	{
+		Pawn->SetView(FVector2D(X, Y), Yaw, Distance);
+		Pawn->SetPitch(Pitch);
+	};
+	if (At(0, 1.0))
+	{
+		Sim.AddMoney(100000000);
+		Sim.ReachPopulation(TNumericLimits<int32>::Max());
+		CitySubsystem->Enqueue(MakeUnique<FCmdGrantPlots>(INDEX_NONE));
+		Console(TEXT("quadra.Estrada -300 0 300 0 avenida"));
+		Console(TEXT("quadra.Estrada 0 -300 0 300 avenida"));
+		Console(TEXT("quadra.Estrada -300 160 300 160 avenida_larga"));
+		Console(TEXT("quadra.Estrada -300 -160 300 -160 rua_mao_unica"));
+		Console(TEXT("quadra.Estrada 160 -300 160 300"));
+		Console(TEXT("quadra.Estrada -160 -300 -160 300 calcadao"));
+		Console(TEXT("quadra.Estrada -300 -440 300 -440 expressa"));
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		// A rampa liga a ponta da avenida no meio da rodovia; uma rua direto ali seria recusada.
+		Console(TEXT("quadra.Estrada 0 -300 0 -440 rampa"));
+		Console(TEXT("quadra.Controle 160 160 rotatoria_m"));
+		for (const TCHAR* Arm : { TEXT("quadra.Faixa 10 0"), TEXT("quadra.Faixa -10 0"), TEXT("quadra.Faixa 0 10"), TEXT("quadra.Faixa 0 -10"), TEXT("quadra.Faixa 80 -160") })
+		{
+			Console(Arm);
+		}
+		Console(TEXT("quadra.Servico usina -260 28"));
+		Console(TEXT("quadra.Servico estacao_agua -230 28"));
+		Console(TEXT("quadra.Servico delegacia 60 28"));
+		Console(TEXT("quadra.Servico posto_saude 100 -28"));
+		Console(TEXT("quadra.Servico coleta_lixo -60 -28"));
+		++Phase;
+	}
+	if (At(2, 1.6))
+	{
+		Console(TEXT("quadra.Zona residencial -300 -300 300 300"));
+		Console(TEXT("quadra.Zona comercial -300 130 300 200"));
+		Console(TEXT("quadra.Bairro 360 -300 760 300 organico 80 1"));
+		++Phase;
+	}
+	if (At(3, 2.0))
+	{
+		Console(TEXT("quadra.CrescerPredios 3000"));
+		CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("1x")));
+		++Phase;
+	}
+	if (At(4, 2.4))
+	{
+		// A economia só recalcula no fim do lote: os moradores vão no quadro seguinte ao dos prédios.
+		Console(TEXT("quadra.Cidadaos 100000"));
+		Console(TEXT("quadra.Veiculos 300"));
+		Console(TEXT("quadra.Pedestres 400"));
+		// A 10x até as fotos, para os prédios de serviço terem mandado viatura (a taxa é por segundo de jogo).
+		CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("10x")));
+		++Phase;
+	}
+	// A foto pega o quadro seguinte: a câmera muda numa fase e a foto sai na outra.
+	struct FShot { const TCHAR* Name; double X, Y, Yaw, Distance, Pitch; };
+	static const FShot Shots[] = {
+		{ TEXT("e2-sinal"), 0.0, 0.0, 45.0, 75.0, 68.0 },
+		{ TEXT("e2-rotatoria"), 160.0, 160.0, 30.0, 110.0, 85.0 },
+		{ TEXT("e2-faixa-mao-unica"), 80.0, -160.0, 100.0, 50.0, 62.0 },
+		{ TEXT("e2-calcadao"), -160.0, 80.0, 0.0, 70.0, 82.0 },
+		{ TEXT("e2-rampa"), 0.0, -400.0, 200.0, 120.0, 45.0 },
+		{ TEXT("e2-bairro"), 560.0, 0.0, 30.0, 520.0, 55.0 },
+	};
+	for (int32 Shot = 0; Shot < UE_ARRAY_COUNT(Shots); ++Shot)
+	{
+		const FShot& S = Shots[Shot];
+		const int32 LookPhase = 5 + Shot * 2;
+		if (At(LookPhase, 12.0 + Shot * 1.5))
+		{
+			CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("1x")));
+			Look(S.X, S.Y, S.Yaw, S.Distance, S.Pitch);
+			++Phase;
+		}
+		if (At(LookPhase + 1, 12.8 + Shot * 1.5)) { Photo(S.Name); ++Phase; }
+	}
+	if (At(17, 21.0))
+	{
+		const FRoadGraph& Roads = Sim.GetRoads();
+		const TArray<FString> Problems = Roads.Validate(Sim.GetData().Roads.Rules.MinLengthM);
+		Check(Problems.Num() == 0, FString::Printf(TEXT("grafo são (%s)"), *FString::Join(Problems, TEXT(" | "))));
+		int32 Oneway = 0, Crossings = 0;
+		Roads.ForEachEdge([&](FRoadEdgeId, const FRoadEdge& E)
+		{
+			Oneway += E.Oneway != ERoadOneway::Both ? 1 : 0;
+			Crossings += (E.bCrossA ? 1 : 0) + (E.bCrossB ? 1 : 0) + E.MidCrossings.Num();
+		});
+		Check(Oneway > 0 && Crossings >= 5, FString::Printf(TEXT("mão única (%d trechos) e faixas de pedestres (%d)"), Oneway, Crossings));
+		const FRoadNodeId Center = Roads.FindNearestNode(FVector2D(0.0, 0.0), 8.0);
+		Check(Center.IsSet() && FTrafficSystem::EffectiveControl(Roads, Sim.GetData(), Center) == ENodeControl::Signal, TEXT("avenida com avenida ganhou sinal"));
+		const FRoadNodeId Round = Roads.FindNearestNode(FVector2D(160.0, 160.0), 8.0);
+		Check(Round.IsSet() && Roads.GetNode(Round).Control == ENodeControl::RoundaboutM, TEXT("rotatória posta"));
+		Check(Roads.FindNearestEdge(FVector2D(0.0, -380.0), 4.0).IsSet(), TEXT("rampa ligou a avenida na rodovia"));
+		Check(Roads.FindNearestEdge(FVector2D(560.0, 0.0), 120.0).IsSet() && Sim.GetLastDistrict().bValid, TEXT("bairro orgânico construído"));
+		const FPedestrianStats& Walk = Sim.GetPedestrians().GetStats();
+		Check(Walk.Spawned > 0 && Walk.Crossings > 0, FString::Printf(TEXT("pedestres: %lld saíram, %lld atravessaram, %lld chegaram, %d andando"), Walk.Spawned, Walk.Crossings, Walk.Arrived, Walk.Agents));
+		int32 Service = 0;
+		for (int32 Slot = 0; Slot < Sim.GetTraffic().GetSlotCount(); ++Slot)
+		{
+			Service += Sim.GetTraffic().IsAlive(Slot) && Sim.GetTraffic().GetView(Slot).Class == EVehicleClass::Service ? 1 : 0;
+		}
+		UE_LOG(LogCity, Display, TEXT("QUADRA: veículos de serviço na rua agora: %d de %d"), Service, Sim.GetTraffic().Num());
+		++Phase;
+	}
+	if (At(18, 21.3)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickLanguages()
@@ -1126,6 +1270,8 @@ void AQuadraTestRunner::TickPeople()
 	{
 		Console(TEXT("quadra.Cidadaos 100000"));
 		Console(TEXT("quadra.Veiculos 400"));
+		// Desde o M13 quem anda na calçada é o pedestre da simulação: as viagens a pé demoram a juntar, então solta um lote.
+		Console(TEXT("quadra.Pedestres 400"));
 		Pawn->SetView(FVector2D(-20.0, 0.0), 35.0, 38.0);
 		Pawn->SetPitch(28.0);
 		++Phase;
@@ -2298,17 +2444,31 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 			CitySubsystem->GetSim().ReachPopulation(TNumericLimits<int32>::Max());
 			// A grade passa da divisa do terreno do meio (M8): todos os terrenos antes.
 			CitySubsystem->Enqueue(MakeUnique<FCmdGrantPlots>(INDEX_NONE));
-			for (int32 Axis = 0; Axis < 2; ++Axis)
+			// Desde o M13 a rodovia de fora (de (0, 520) para o norte) só aceita ligação por rampa no meio: a coluna
+			// do meio para na ponta dela, e as linhas do norte param dos dois lados, sem cruzar.
+			const double HighwayStartY = 520.0;
+			auto Build = [CitySubsystem](const FVector2D& From, const FVector2D& To, int32 i)
 			{
-				for (int32 i = -10; i <= 10; ++i)
+				FRoadRequest Request;
+				Request.From = From;
+				Request.To = To;
+				Request.Type = (i % 5 == 0) ? CitySubsystem->GetSim().GetData().Roads.FindType(TEXT("avenida")) : 0;
+				Request.Type = FMath::Max(0, Request.Type);
+				CitySubsystem->Enqueue(MakeUnique<FCmdBuildRoad>(Request));
+			};
+			for (int32 i = -10; i <= 10; ++i)
+			{
+				const double Y = i * 80.0;
+				if (Y > HighwayStartY)
 				{
-					FRoadRequest Request;
-					Request.From = Axis == 0 ? FVector2D(-800.0, i * 80.0) : FVector2D(i * 80.0, -800.0);
-					Request.To = Axis == 0 ? FVector2D(800.0, i * 80.0) : FVector2D(i * 80.0, 800.0);
-					Request.Type = (i % 5 == 0) ? CitySubsystem->GetSim().GetData().Roads.FindType(TEXT("avenida")) : 0;
-					Request.Type = FMath::Max(0, Request.Type);
-					CitySubsystem->Enqueue(MakeUnique<FCmdBuildRoad>(Request));
+					Build(FVector2D(-800.0, Y), FVector2D(-24.0, Y), i);
+					Build(FVector2D(24.0, Y), FVector2D(800.0, Y), i);
 				}
+				else
+				{
+					Build(FVector2D(-800.0, Y), FVector2D(800.0, Y), i);
+				}
+				Build(FVector2D(i * 80.0, -800.0), FVector2D(i * 80.0, i == 0 ? HighwayStartY : 800.0), i);
 			}
 		}
 		++Phase;
@@ -2351,9 +2511,25 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 			Check(CitySubsystem->GetSim().GetBuildings().Num() > 2000, FString::Printf(TEXT("grade zoneada: %d células, %d prédios, %d instâncias de prédio, pior pedaço %.2f ms"),
 				CitySubsystem->GetSim().GetZones().NumCells(), CitySubsystem->GetSim().GetBuildings().Num(), Zones->GetBuildingInstances(), Zones->GetWorstChunkMs()));
 		}
-		// A meta do M5: 2.000 veículos na tela durante a medição.
+		// A meta do M5: 2.000 veículos na tela durante a medição. Desde o M13 a medição é a do plano novo:
+		// cidade grande com trânsito, pedestres, chuva e noite, tudo junto.
 		Console(TEXT("quadra.Veiculos 2000"));
 		Console(TEXT("quadra.Cidadaos 100000"));
+		// -QuadraFpsSem=pedestres,chuva,noite tira um deles, para saber quanto cada um custa.
+		FString Without;
+		FParse::Value(FCommandLine::Get(), TEXT("QuadraFpsSem="), Without);
+		if (!Without.Contains(TEXT("pedestres")))
+		{
+			Console(TEXT("quadra.Pedestres 3000"));
+		}
+		if (!Without.Contains(TEXT("chuva")))
+		{
+			Console(TEXT("quadra.Clima chuva"));
+		}
+		if (!Without.Contains(TEXT("noite")))
+		{
+			Console(TEXT("quadra.Hora 21"));
+		}
 		++Phase;
 	}
 

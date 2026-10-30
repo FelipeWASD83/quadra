@@ -1,5 +1,24 @@
 # Changelog
 
+## 6.0.0 (30/10/2026)
+
+**Novo**
+- Vias novas no menu Estradas: rua de mão única, avenida larga (três faixas e canteiro), rodovia urbana, rampa, via de serviço e calçadão (só pedestre e serviço público). A rodovia, a de fora e a urbana, só aceita ligação por rampa no meio.
+- Categoria Trânsito: inverter o sentido da mão única, faixa de pedestres (no cruzamento ou no meio da quadra) e o controle do cruzamento: sinal, pare, dê a preferência, rotatória pequena, média ou grande, nenhum ou automático.
+- O cruzamento ganha controle sozinho pelo tipo das vias: avenida com avenida vira sinal, rua chegando em avenida ganha pare, rampa ganha dê a preferência. Sem controle, vale a regra da direita.
+- Semáforo de verdade: poste com a luz trocando de verde para amarelo e vermelho, tempo calculado pelo movimento de cada lado. Pelo console dá para fixar o tempo (`quadra.Sinal`).
+- Pedestres de verdade na simulação: saem de casa, andam na calçada, atravessam na faixa, no sinal ou em rua calma, e o carro espera quem está atravessando.
+- Ambulância, viatura, caminhão de lixo e caminhão de bombeiro saem dos prédios de serviço e andam no trânsito.
+- Categoria Bairro: arraste um retângulo e o jogo desenha o bairro inteiro em grade, quarteirões longos, radial, orgânico ou com ruas sem saída. No painel: tamanho do quarteirão, via principal, via local, giro e zonear junto. A prévia mostra o custo e o que não dá para construir em vermelho; "Desfazer o último bairro" devolve o dinheiro.
+- Pista com marcações: linha do meio, tracejado entre faixas, setas na mão única, canteiro com meio-fio e faixa de pedestres.
+
+**Mudou**
+- A rota dos carros respeita o sentido das vias, quem pode passar em cada uma, a espera em cada cruzamento e o pedágio (que chega no M18). Não tem mais meia-volta no meio do cruzamento.
+- A barra de construção tem dez botões (teclas 1 a 9 e 0): Selecionar, Demolir, Estradas, Trânsito, Bairro, Zoneamento, Utilidades, Transporte externo, Terrenos e Serviços.
+
+**Corrigido**
+- No monitor em pé a barra com os dez botões cabe inteira.
+
 ## 5.2.0 (30/10/2026)
 
 **Novo**

@@ -35,6 +35,8 @@ enum class EQuadraAction : uint8
 	Bar6,
 	Bar7,
 	Bar8,
+	Bar9,
+	Bar10,
 	/** Próximo tipo da ferramenta: tipo de estrada, tipo de zona, prédio público. */
 	NextType,
 	ToggleCurve,
@@ -67,6 +69,11 @@ enum class EQuadraTool : uint8
 	Service,
 	/** Comprar terreno (M8). */
 	Land,
+	/** M13: inverter o sentido da mão única, controle de cruzamento, faixa de pedestres e bairro inteiro. */
+	Oneway,
+	Control,
+	Crossing,
+	District,
 	Count
 };
 
@@ -121,7 +128,7 @@ constexpr double QuadraUnitsPerMeter = 100.0;
 constexpr double QuadraBasicShapeSizeUU = 100.0;
 
 constexpr int32 QuadraActionCount = static_cast<int32>(EQuadraAction::Count);
-constexpr int32 QuadraBarSlotCount = 8;
+constexpr int32 QuadraBarSlotCount = 10;
 /** Botões fixos no começo da barra, antes das categorias: Selecionar e Demolir. */
 constexpr int32 QuadraBarFixedSlots = 2;
 /** Posição na barra (0 a 7) da ação; INDEX_NONE se não é tecla da barra. */
@@ -194,6 +201,8 @@ struct FQuadraVehicleKind
 	TArray<FLinearColor> Colors;
 	/** Cor 2 (carga, faixa do ônibus, jaqueta do motoqueiro). */
 	TArray<FLinearColor> Colors2;
+	/** Veículo de serviço público (M13): só aparece nas viagens de serviço, nunca no sorteio dos outros. */
+	bool bService = false;
 };
 
 struct FQuadraVisualConfig
@@ -227,6 +236,10 @@ struct FQuadraVisualConfig
 	TMap<FString, FLinearColor> RoadColors;
 	FLinearColor RoadLine;
 	double RoadLineWidthM = 0.25;
+	/** M13: canteiro central, faixa de pedestres e borda (meio-fio) da ilha da rotatória. */
+	FLinearColor MedianColor = FLinearColor(0.16f, 0.25f, 0.09f);
+	FLinearColor CrossingColor = FLinearColor(0.85f, 0.83f, 0.78f);
+	FLinearColor CurbColor = FLinearColor(0.6f, 0.6f, 0.58f);
 	FLinearColor PreviewOk;
 	FLinearColor PreviewBad;
 	FLinearColor DemolishHighlight;

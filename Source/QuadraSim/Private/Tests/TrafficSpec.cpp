@@ -112,7 +112,9 @@ void FQuadraPathfindingSpec::Define()
 		// Numa grade só de ruas o menor tempo é o menor caminho: 160 m de lado e 320 m de subida.
 		TestEqual(TEXT("comprimento de Manhattan"), Route.LengthM, 480.0, 0.5);
 		const double Speed = City.Data.Roads.Types[0].SpeedKmh / 3.6;
-		TestEqual(TEXT("tempo de estrada livre"), Route.FreeSeconds, 480.0 / Speed, 0.05);
+		// M13: o tempo livre soma a espera típica de cada cruzamento de rua sem controle (0,8 s) no caminho.
+		TestTrue(FString::Printf(TEXT("tempo de estrada livre (%.2f s) entre o de andar e o de andar mais as esperas"), Route.FreeSeconds),
+			Route.FreeSeconds >= 480.0 / Speed - 0.05 && Route.FreeSeconds <= 480.0 / Speed + 6 * 0.8 + 0.05);
 		TestEqual(TEXT("sem congestionamento, os dois tempos batem"), Route.Seconds, Route.FreeSeconds, 0.05);
 	});
 

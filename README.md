@@ -10,7 +10,12 @@ terrenos compráveis com indústria extrativa e comércio pela rodovia de fora
 (M9), o transporte externo com migração (M10) e o visual e o áudio gerados
 por código (M11): dia e noite, clima, prédios por gramática de formas,
 árvores, carros e pedestres animados, ambiente em camadas e música composta
-pelo próprio jogo. Vem aí o fechamento (M12). O plano inteiro fica em
+pelo próprio jogo, e os ajustes da barra e do atalho (M12), e as estradas 2
+(M13): mão única, avenida larga, rodovia com rampa, calçadão, sinal, pare,
+rotatória, faixa de pedestres, pedestres de verdade, veículos de serviço e o
+bairro inteiro de uma vez. Vêm aí classes e níveis (M14), comércio e
+serviços (M15), ônibus (M16), educação (M17), prédios públicos, pedágio e
+condomínio (M18) e o fechamento (M19). O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 Idiomas: português do Brasil, inglês, espanhol, francês, alemão, italiano,
@@ -34,8 +39,8 @@ configurações, sair). Para o editor, abra `Quadra.uproject` e aperte Play.
 | Q / E, ou botão do meio arrastando na horizontal | gira |
 | Page Up / Page Down, ou botão do meio arrastando na vertical | inclina |
 | roda do mouse | zoom |
-| barra de baixo | Selecionar, Demolir e as categorias (Estradas, Zoneamento, Utilidades, Transporte externo, Terrenos, Serviços), cada uma com o submenu dos tipos |
-| 1 a 8 | os botões da barra, na ordem da tela (o número aparece no canto de cada botão); numa categoria, pega o último tipo usado nela e abre o submenu. Clicar na categoria faz o mesmo; clicar na categoria aberta fecha o submenu |
+| barra de baixo | Selecionar, Demolir e as categorias (Estradas, Trânsito, Bairro, Zoneamento, Utilidades, Transporte externo, Terrenos, Serviços), cada uma com o submenu dos tipos |
+| 1 a 9 e 0 | os botões da barra, na ordem da tela (o número aparece no canto de cada botão); numa categoria, pega o último tipo usado nela e abre o submenu. Clicar na categoria faz o mesmo; clicar na categoria aberta fecha o submenu |
 | botão esquerdo | estrada: clique e arraste, ou clique no começo e no fim (continua dali); demolir: clique ou segure e arraste |
 | botão esquerdo (zona) | clique e arraste pinta um retângulo de células; um clique pinta uma célula |
 | botão esquerdo (serviços) | constrói o prédio público na célula ao lado da rua (a prévia diz se dá) |
@@ -148,6 +153,14 @@ por hardware ligado no Windows.
 | `quadra.Imposto residencial 12` | muda o imposto de uma zona |
 | `quadra.Servico usina -200 6` | constrói um prédio público (`usina`, `estacao_agua`, `delegacia`, `bombeiros`, `posto_saude`, `coleta_lixo`) numa célula ao lado da rua |
 | `quadra.Veiculos 500` | solta 500 carros de teste entre pontos sorteados da malha (não contam para a economia) |
+| `quadra.Pedestres 300` | solta 300 grupos de pedestres de teste e mostra quantos andam, chegaram e atravessaram |
+| `quadra.Sentido 100 0` | inverte o sentido da rua de mão única perto do ponto |
+| `quadra.Controle 0 0 sinal` | troca o controle do cruzamento perto (`auto`, `nenhum`, `sinal`, `pare`, `preferencia`, `rotatoria_p`, `rotatoria_m`, `rotatoria_g`) |
+| `quadra.Sinal 0 0 90 0.6` | fixa o ciclo (s) e a parte do verde da primeira fase do sinal perto; `0 0` volta ao automático |
+| `quadra.Faixa 80 0` | põe ou tira a faixa de pedestres no ponto (perto do cruzamento, vai no braço) |
+| `quadra.Faixas 80 0` | mostra o trecho perto (sentido, faixas, faixas de pedestres) e o cruzamento perto (controle, braços, tempo do sinal) |
+| `quadra.Bairro 300 -300 700 300 organico 80 1` | constrói um bairro inteiro (`grade`, `quarteiroes_longos`, `radial`, `organico`, `sem_saida`), com quarteirão em metros e zonear junto (1) |
+| `quadra.DesfazerBairro` | desfaz o último bairro e devolve o dinheiro, se nada foi construído nele |
 | `quadra.Rota -150 -160 150 160` | calcula a rota entre dois pontos com o trânsito de agora e desenha por 10 s |
 | `quadra.Graficos` / `quadra.Graficos suavizacao` | mostra o que está aplicado; com uma opção, passa para o próximo valor (`-` no fim volta) |
 | `quadra.Cobertura` / `quadra.Cobertura energia` | capacidade, uso e prédios atendidos de cada serviço, redes de estrada e abandonados |

@@ -24,6 +24,8 @@ enum class ETripKind : uint8
 	Shopping,
 	/** quadra.Veiculos e testes: não conta para a economia. */
 	Test,
+	/** Veículo de serviço público (M13): lixo, ambulância, bombeiro, polícia; só carga no trânsito. */
+	Service,
 	Count
 };
 
@@ -89,9 +91,30 @@ public:
 	 * Melhor rota de um ponto de um trecho até um ponto de outro (posições
 	 * medidas de A para B). Sai em qualquer sentido. Usa o cache.
 	 */
-	FTrafficRoute FindRoute(const FRoadGraph& Roads, const FCityData& Data, FRoadEdgeId From, double FromAlongA, FRoadEdgeId To, double ToAlongA, int32 ForcedDir = INDEX_NONE);
+	FTrafficRoute FindRoute(const FRoadGraph& Roads, const FCityData& Data, FRoadEdgeId From, double FromAlongA, FRoadEdgeId To, double ToAlongA, int32 ForcedDir = INDEX_NONE,
+		EVehicleClass Class = EVehicleClass::Car);
 	/** Põe um veículo na estrada já com a rota; INDEX_NONE se não há caminho ou não há espaço. */
-	int32 Spawn(const FRoadGraph& Roads, const FCityData& Data, FRoadEdgeId From, double FromAlongA, FRoadEdgeId To, double ToAlongA, ETripKind Kind);
+	int32 Spawn(const FRoadGraph& Roads, const FCityData& Data, FRoadEdgeId From, double FromAlongA, FRoadEdgeId To, double ToAlongA, ETripKind Kind,
+		EVehicleClass Class = EVehicleClass::Car);
+
+	/** Controle que vale no nó: o escolhido, ou o automático pelo tipo das vias (DESIGN.md, seção 23). */
+	static ENodeControl EffectiveControl(const FRoadGraph& Roads, const FCityData& Data, FRoadNodeId Node);
+	/** Fase do sinal do braço (0 ou 1): braços alinhados com o de menor índice abrem juntos. */
+	static int32 SignalPhaseOf(const FRoadGraph& Roads, FRoadNodeId Node, FRoadEdgeId Arm);
+	/** O braço tem verde agora (fora de sinal, sempre). Pedestre atravessa um braço quando ele está fechado. */
+	bool IsArmGreen(const FRoadGraph& Roads, const FCityData& Data, FRoadNodeId Node, FRoadEdgeId Arm) const;
+	/** Luz do sinal para o braço (desenho): 0 vermelho, 1 amarelo, 2 verde; fora de sinal, verde. */
+	int32 GetArmLight(const FRoadGraph& Roads, const FCityData& Data, FRoadNodeId Node, FRoadEdgeId Arm) const;
+	/** Ciclo e verde da fase 0 do sinal agora (automático pelo fluxo, ou o que o jogador fixou). */
+	void GetSignalTiming(const FRoadGraph& Roads, const FCityData& Data, FRoadNodeId Node, double& OutCycle, double& OutGreen0) const;
+	/** Braço de cruzamento (trecho e ponta) e a chave dele nos bloqueios de pedestre. */
+	static uint64 ArmKey(int32 EdgeIndex, bool bAtA) { return (static_cast<uint64>(EdgeIndex) << 1) | (bAtA ? 0u : 1u); }
+	/** Pedestres atravessando agora (M13): o carro não entra nem sai do cruzamento por esses braços e para antes da faixa do meio. */
+	void SetCrossingBlocks(TSet<uint64>&& Arms, TMap<int32, TArray<double>>&& Mid) { BlockedArms = MoveTemp(Arms); BlockedMid = MoveTemp(Mid); }
+	/** Dinheiro para passar no trecho (pedágio, M18); entra no custo generalizado da rota. Zero tira. */
+	void SetEdgeToll(int32 EdgeIndex, double Money);
+	double GetEdgeToll(int32 EdgeIndex) const { const double* Found = EdgeToll.Find(EdgeIndex); return Found ? *Found : 0.0; }
+	double GetNow() const { return Now; }
 	/** quadra.Veiculos: viagens de teste entre pontos sorteados da malha. Devolve quantas saíram. */
 	int32 SpawnRandom(int32 Count, const FRoadGraph& Roads, const FCityData& Data);
 	/** Lê a ocupação de cada trecho agora; o A* passa a desviar dela (e o cache zera). */
@@ -112,6 +135,7 @@ public:
 		float YawDeg;
 		double SpeedMs;
 		ETripKind Kind;
+		EVehicleClass Class;
 	};
 	int32 GetSlotCount() const { return Alive.Num(); }
 	bool IsAlive(int32 Slot) const { return Alive.IsValidIndex(Slot) && Alive[Slot]; }
@@ -129,8 +153,8 @@ public:
 	/** Ordem e distância em cada faixa, faixa coerente com o veículo, trecho vivo. Vazio = são. */
 	TArray<FString> Validate(const FRoadGraph& Roads, const FCityData& Data) const;
 	void WriteState(FArchive& Ar) const;
-	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. */
-	void SerializeSave(FArchive& Ar);
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. 2 (M13) com a classe do veículo. */
+	void SerializeSave(FArchive& Ar, int32 Version = 2);
 	/** Depois de ler um save: rotas e faixas já valem para o grafo lido. */
 	void MarkSyncedWith(const FRoadGraph& Roads);
 
@@ -146,7 +170,11 @@ private:
 	static uint64 OccupancyKey(int32 Edge, uint8 Dir) { return (static_cast<uint64>(Edge) << 1) | Dir; }
 
 	double EdgeSeconds(const FRoadGraph& Roads, const FCityData& Data, FRoadEdgeId Edge, uint8 Dir, double LengthM, bool bWithCongestion) const;
-	FPathResult FindPath(const FRoadGraph& Roads, const FCityData& Data, FRoadNodeId Start, FRoadNodeId Target);
+	/** Rota entre dois trechos com sentido (estado = índice x 2 + sentido), já com os dois nas pontas. */
+	FPathResult FindPath(const FRoadGraph& Roads, const FCityData& Data, int32 StartState, int32 TargetState, EVehicleClass Class);
+	/** Espera típica para passar o nó vindo de In (custo da conversão na rota). */
+	double TurnSeconds(const FRoadGraph& Roads, const FCityData& Data, int32 NodeIndex, FRoadEdgeId In) const;
+	void SpawnServiceTrips(double Dt, const FRoadGraph& Roads, const FBuildingSet& Buildings, const FZoneGrid& Zones, const FCityData& Data);
 	FRoadNodeId EndNode(const FRoadGraph& Roads, const FDirectedEdge& Step) const;
 	/** Zera o cache e mede o grafo quando a versão dele muda. */
 	void EnsureGraph(const FRoadGraph& Roads);
@@ -176,6 +204,7 @@ private:
 	TArray<uint8> VDir;
 	TArray<uint8> VLane;
 	TArray<ETripKind> VKind;
+	TArray<EVehicleClass> VClass;
 	TArray<double> VPos;
 	TArray<double> VSpeed;
 	TArray<double> VWait;
@@ -200,6 +229,15 @@ private:
 	TMap<int32, int64> NodePasses;
 
 	TMap<uint64, double> Occupancy;
+	/** M13: pedestres na faixa, pedágios, passagens por braço (fluxo do sinal) e o que cada nó vale no cálculo de rota. */
+	TSet<uint64> BlockedArms;
+	TMap<int32, TArray<double>> BlockedMid;
+	TMap<int32, double> EdgeToll;
+	TMap<uint64, int32> ArmCount;
+	TMap<uint64, double> ArmFlow;
+	TArray<uint8> NodeControlCache;
+	TArray<double> NodeMaxSpeed;
+	TMap<int32, double> ServiceCarry;
 	double CongestionClock = 0.0;
 	TMap<uint64, FPathResult> PathCache;
 
@@ -233,8 +271,8 @@ private:
 	// Rascunho do A*, reaproveitado entre buscas.
 	TArray<double> SearchCost;
 	TArray<int32> SearchStamp;
-	TArray<FRoadEdgeId> SearchEdge;
 	TArray<int32> SearchPrev;
+	int32 StateSlots = 0;
 	int32 SearchCounter = 0;
 	double HourOfDay = 12.0;
 	double WeatherSpeed = 1.0;

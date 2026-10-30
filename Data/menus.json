@@ -5,9 +5,178 @@
 			"nome": "Estradas",
 			"icone": "estradas",
 			"itens": [
-				{ "id": "rua", "ferramenta": "estrada", "tipo": "rua", "icone": "rua" },
-				{ "id": "avenida", "ferramenta": "estrada", "tipo": "avenida", "icone": "avenida" },
-				{ "id": "curva", "nome": "Curva", "ferramenta": "estrada", "alterna": "curva", "icone": "curva" }
+				{
+					"id": "rua",
+					"ferramenta": "estrada",
+					"tipo": "rua",
+					"icone": "rua"
+				},
+				{
+					"id": "rua_mao_unica",
+					"ferramenta": "estrada",
+					"tipo": "rua_mao_unica",
+					"icone": "rua_mao_unica"
+				},
+				{
+					"id": "avenida",
+					"ferramenta": "estrada",
+					"tipo": "avenida",
+					"icone": "avenida"
+				},
+				{
+					"id": "avenida_larga",
+					"ferramenta": "estrada",
+					"tipo": "avenida_larga",
+					"icone": "avenida_larga"
+				},
+				{
+					"id": "expressa",
+					"ferramenta": "estrada",
+					"tipo": "expressa",
+					"icone": "rodovia_urbana"
+				},
+				{
+					"id": "rampa",
+					"ferramenta": "estrada",
+					"tipo": "rampa",
+					"icone": "rampa"
+				},
+				{
+					"id": "via_servico",
+					"ferramenta": "estrada",
+					"tipo": "via_servico",
+					"icone": "via_servico"
+				},
+				{
+					"id": "calcadao",
+					"ferramenta": "estrada",
+					"tipo": "calcadao",
+					"icone": "calcadao"
+				},
+				{
+					"id": "curva",
+					"nome": "Curva",
+					"ferramenta": "estrada",
+					"alterna": "curva",
+					"icone": "curva"
+				}
+			]
+		},
+		{
+			"id": "transito",
+			"nome": "Trânsito",
+			"icone": "transito",
+			"itens": [
+				{
+					"id": "sentido",
+					"nome": "Inverter sentido",
+					"ferramenta": "sentido",
+					"icone": "sentido"
+				},
+				{
+					"id": "faixa",
+					"nome": "Faixa de pedestres",
+					"ferramenta": "faixa",
+					"icone": "faixa_pedestre"
+				},
+				{
+					"id": "sinal",
+					"nome": "Sinal",
+					"ferramenta": "controle",
+					"tipo": "sinal",
+					"icone": "sinal"
+				},
+				{
+					"id": "pare",
+					"nome": "Pare",
+					"ferramenta": "controle",
+					"tipo": "pare",
+					"icone": "pare"
+				},
+				{
+					"id": "preferencia",
+					"nome": "Dê a preferência",
+					"ferramenta": "controle",
+					"tipo": "preferencia",
+					"icone": "preferencia"
+				},
+				{
+					"id": "rotatoria_p",
+					"nome": "Rotatória pequena",
+					"ferramenta": "controle",
+					"tipo": "rotatoria_p",
+					"icone": "rotatoria_p"
+				},
+				{
+					"id": "rotatoria_m",
+					"nome": "Rotatória média",
+					"ferramenta": "controle",
+					"tipo": "rotatoria_m",
+					"icone": "rotatoria"
+				},
+				{
+					"id": "rotatoria_g",
+					"nome": "Rotatória grande",
+					"ferramenta": "controle",
+					"tipo": "rotatoria_g",
+					"icone": "rotatoria_g"
+				},
+				{
+					"id": "nenhum",
+					"nome": "Sem controle",
+					"ferramenta": "controle",
+					"tipo": "nenhum",
+					"icone": "sem_controle"
+				},
+				{
+					"id": "auto",
+					"nome": "Automático",
+					"ferramenta": "controle",
+					"tipo": "auto",
+					"icone": "controle_auto"
+				}
+			]
+		},
+		{
+			"id": "bairro",
+			"nome": "Bairro",
+			"icone": "bairro",
+			"itens": [
+				{
+					"id": "grade",
+					"nome": "Grade",
+					"ferramenta": "bairro",
+					"tipo": "grade",
+					"icone": "grade"
+				},
+				{
+					"id": "quarteiroes_longos",
+					"nome": "Quarteirões longos",
+					"ferramenta": "bairro",
+					"tipo": "quarteiroes_longos",
+					"icone": "quarteiroes_longos"
+				},
+				{
+					"id": "radial",
+					"nome": "Radial",
+					"ferramenta": "bairro",
+					"tipo": "radial",
+					"icone": "radial"
+				},
+				{
+					"id": "organico",
+					"nome": "Orgânico",
+					"ferramenta": "bairro",
+					"tipo": "organico",
+					"icone": "organico"
+				},
+				{
+					"id": "sem_saida",
+					"nome": "Ruas sem saída",
+					"ferramenta": "bairro",
+					"tipo": "sem_saida",
+					"icone": "sem_saida"
+				}
 			]
 		},
 		{
@@ -15,10 +184,31 @@
 			"nome": "Zoneamento",
 			"icone": "zoneamento",
 			"itens": [
-				{ "id": "residencial", "ferramenta": "zona", "tipo": "residencial", "icone": "residencial" },
-				{ "id": "comercial", "ferramenta": "zona", "tipo": "comercial", "icone": "comercial" },
-				{ "id": "industrial", "ferramenta": "zona", "tipo": "industrial", "icone": "industrial" },
-				{ "id": "apagar", "nome": "Apagar zona", "ferramenta": "zona", "tipo": "apagar", "icone": "apagar_zona" }
+				{
+					"id": "residencial",
+					"ferramenta": "zona",
+					"tipo": "residencial",
+					"icone": "residencial"
+				},
+				{
+					"id": "comercial",
+					"ferramenta": "zona",
+					"tipo": "comercial",
+					"icone": "comercial"
+				},
+				{
+					"id": "industrial",
+					"ferramenta": "zona",
+					"tipo": "industrial",
+					"icone": "industrial"
+				},
+				{
+					"id": "apagar",
+					"nome": "Apagar zona",
+					"ferramenta": "zona",
+					"tipo": "apagar",
+					"icone": "apagar_zona"
+				}
 			]
 		},
 		{
@@ -26,8 +216,18 @@
 			"nome": "Utilidades",
 			"icone": "utilidades",
 			"itens": [
-				{ "id": "usina", "ferramenta": "servico", "tipo": "usina", "icone": "usina" },
-				{ "id": "estacao_agua", "ferramenta": "servico", "tipo": "estacao_agua", "icone": "estacao_agua" }
+				{
+					"id": "usina",
+					"ferramenta": "servico",
+					"tipo": "usina",
+					"icone": "usina"
+				},
+				{
+					"id": "estacao_agua",
+					"ferramenta": "servico",
+					"tipo": "estacao_agua",
+					"icone": "estacao_agua"
+				}
 			]
 		},
 		{
@@ -35,10 +235,30 @@
 			"nome": "Transporte externo",
 			"icone": "transporte",
 			"itens": [
-				{ "id": "heliporto", "ferramenta": "servico", "tipo": "heliporto", "icone": "heliporto" },
-				{ "id": "estacao_trem", "ferramenta": "servico", "tipo": "estacao_trem", "icone": "estacao_trem" },
-				{ "id": "porto", "ferramenta": "servico", "tipo": "porto", "icone": "porto" },
-				{ "id": "aeroporto", "ferramenta": "servico", "tipo": "aeroporto", "icone": "aeroporto" }
+				{
+					"id": "heliporto",
+					"ferramenta": "servico",
+					"tipo": "heliporto",
+					"icone": "heliporto"
+				},
+				{
+					"id": "estacao_trem",
+					"ferramenta": "servico",
+					"tipo": "estacao_trem",
+					"icone": "estacao_trem"
+				},
+				{
+					"id": "porto",
+					"ferramenta": "servico",
+					"tipo": "porto",
+					"icone": "porto"
+				},
+				{
+					"id": "aeroporto",
+					"ferramenta": "servico",
+					"tipo": "aeroporto",
+					"icone": "aeroporto"
+				}
 			]
 		},
 		{
@@ -46,7 +266,13 @@
 			"nome": "Terrenos",
 			"icone": "terrenos",
 			"itens": [
-				{ "id": "comprar", "nome": "Comprar terreno", "ferramenta": "terreno", "tipo": "comprar", "icone": "comprar_terreno" }
+				{
+					"id": "comprar",
+					"nome": "Comprar terreno",
+					"ferramenta": "terreno",
+					"tipo": "comprar",
+					"icone": "comprar_terreno"
+				}
 			]
 		},
 		{
@@ -54,10 +280,30 @@
 			"nome": "Serviços",
 			"icone": "servicos",
 			"itens": [
-				{ "id": "delegacia", "ferramenta": "servico", "tipo": "delegacia", "icone": "delegacia" },
-				{ "id": "bombeiros", "ferramenta": "servico", "tipo": "bombeiros", "icone": "bombeiros" },
-				{ "id": "posto_saude", "ferramenta": "servico", "tipo": "posto_saude", "icone": "posto_saude" },
-				{ "id": "coleta_lixo", "ferramenta": "servico", "tipo": "coleta_lixo", "icone": "coleta_lixo" }
+				{
+					"id": "delegacia",
+					"ferramenta": "servico",
+					"tipo": "delegacia",
+					"icone": "delegacia"
+				},
+				{
+					"id": "bombeiros",
+					"ferramenta": "servico",
+					"tipo": "bombeiros",
+					"icone": "bombeiros"
+				},
+				{
+					"id": "posto_saude",
+					"ferramenta": "servico",
+					"tipo": "posto_saude",
+					"icone": "posto_saude"
+				},
+				{
+					"id": "coleta_lixo",
+					"ferramenta": "servico",
+					"tipo": "coleta_lixo",
+					"icone": "coleta_lixo"
+				}
 			]
 		}
 	]

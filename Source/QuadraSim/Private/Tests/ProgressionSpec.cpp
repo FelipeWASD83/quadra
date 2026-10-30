@@ -75,7 +75,7 @@ namespace
 
 	const TCHAR* TwoMilestones = TEXT(R"({
 		"marcos": [
-			{ "id": "vila", "nome": "Vila", "populacao": 0, "libera": ["rua", "usina", "estacao_agua", "bombeiros", "posto_saude", "coleta_lixo", "heliporto", "estacao_trem", "porto", "aeroporto"] },
+			{ "id": "vila", "nome": "Vila", "populacao": 0, "libera": ["rua", "rua_mao_unica", "expressa", "rampa", "calcadao", "usina", "estacao_agua", "bombeiros", "posto_saude", "coleta_lixo", "heliporto", "estacao_trem", "porto", "aeroporto"] },
 			{ "id": "bairro", "nome": "Bairro", "populacao": 500, "libera": ["avenida", "delegacia"] }
 		]
 	})");

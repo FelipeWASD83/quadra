@@ -544,6 +544,8 @@ void UQuadraCitySubsystem::CrossCheck(const FCityData& Data, const FQuadraPresen
 			const bool bFound = Item.Tool == EQuadraTool::Road ? Data.Roads.FindType(Item.Type) != INDEX_NONE
 				: Item.Tool == EQuadraTool::Zone ? (Item.Type == TEXT("apagar") || Data.Zones.FindType(Item.Type) != INDEX_NONE)
 				: Item.Tool == EQuadraTool::Land ? Item.Type == TEXT("comprar")
+				: Item.Tool == EQuadraTool::Control ? FindNodeControl(Item.Type) != INDEX_NONE
+				: Item.Tool == EQuadraTool::District ? FindDistrictLayout(Item.Type) != INDEX_NONE
 				: Data.Services.FindType(Item.Type) != INDEX_NONE;
 			if (!bFound)
 			{

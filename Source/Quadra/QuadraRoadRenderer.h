@@ -41,6 +41,9 @@ private:
 	void Sync(const UQuadraCitySubsystem& City);
 	void RebuildChunk(const UQuadraCitySubsystem& City, const FIntPoint& Chunk);
 	void RebuildLamps(const UQuadraCitySubsystem& City, const FIntPoint& Chunk);
+	/** Sinais e placas dos cruzamentos do pedaço (M13); as luzes trocam de cor no Tick. */
+	void RebuildSignals(const UQuadraCitySubsystem& City, const FIntPoint& Chunk);
+	void UpdateSignalLights(const UQuadraCitySubsystem& City);
 	UInstancedStaticMeshComponent* MakeLampComponent(UStaticMesh* InMesh, UMaterialInterface* InMaterial, bool bCastShadow);
 	UProceduralMeshComponent* MakeMeshComponent(const TCHAR* Prefix);
 	void DrawGraph(const UQuadraCitySubsystem& City) const;
@@ -50,6 +53,25 @@ private:
 
 	UPROPERTY()
 	TMap<FIntPoint, TObjectPtr<UProceduralMeshComponent>> Chunks;
+
+	/** Sinais e placas por pedaço (M13): postes e placas, e as luzes (cor por instância). */
+	UPROPERTY()
+	TMap<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>> SignalPoles;
+
+	UPROPERTY()
+	TMap<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>> SignalLights;
+
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> SignalMaterial;
+
+	/** Cada luz de sinal: o nó, o braço que ela comanda e a última cor mostrada. */
+	struct FSignalLight
+	{
+		FRoadNodeId Node;
+		FRoadEdgeId Arm;
+		int32 Shown = -1;
+	};
+	TMap<FIntPoint, TArray<FSignalLight>> SignalLightRefs;
 
 	/** Postes de luz por pedaço (M11): corpo e cabeça em instâncias. */
 	UPROPERTY()
