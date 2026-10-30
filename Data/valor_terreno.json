@@ -1,13 +1,23 @@
 {
 	"grade_m": 64,
 	"poluicao": {
-		"emissao_por_vaga": { "moradia": 0, "comercio": 0.003, "industria": 0.03, "escritorio": 0.001 },
+		"emissao_por_vaga": {
+			"moradia": 0,
+			"comercio": 0.003,
+			"industria": 0.03,
+			"escritorio": 0.001
+		},
 		"decaimento_dia": 0.15,
 		"espalhamento_dia": 0.25
 	},
 	"ruido": {
 		"por_veiculo": 0.05,
-		"por_vaga": { "moradia": 0, "comercio": 0.002, "industria": 0.01, "escritorio": 0.001 },
+		"por_vaga": {
+			"moradia": 0,
+			"comercio": 0.002,
+			"industria": 0.01,
+			"escritorio": 0.001
+		},
 		"decaimento_dia": 0.5,
 		"espalhamento_dia": 0.25
 	},
@@ -18,13 +28,33 @@
 	},
 	"valor": {
 		"base": 30,
-		"por_servico": { "policia": 12, "bombeiro": 8, "saude": 12, "lixo": 10 },
+		"por_servico": {
+			"policia": 12,
+			"bombeiro": 8,
+			"saude": 12,
+			"lixo": 10,
+			"lazer": 8,
+			"correio": 2,
+			"biblioteca": 4
+		},
 		"por_poluicao": 1.5,
 		"maximo": 80
 	},
 	"niveis": {
-		"valor_minimo": [0, 50, 66, 69, 71],
-		"servicos_minimos": [0, 0, 1, 2, 3],
+		"valor_minimo": [
+			0,
+			50,
+			66,
+			69,
+			71
+		],
+		"servicos_minimos": [
+			0,
+			0,
+			1,
+			2,
+			3
+		],
 		"dias_para_subir": 10,
 		"dias_para_descer": 20,
 		"folga_para_descer": 5

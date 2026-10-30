@@ -664,6 +664,121 @@ namespace
 		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Classe: prédio %d vira %s; na fila"), Building, CitizenClassId(Class)) : FString::Printf(TEXT("quadra.Classe: %s"), *Check.Reason.ToString()));
 	}
 
+	void Commerce(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (City && City->IsReady() && Args.Num() == 1)
+		{
+			// Um tipo: quantos há, quem é cliente e o que ele pede.
+			const FCityData& Data = City->GetSim().GetData();
+			const int32 Type = Data.Buildings.Types.IndexOfByPredicate([&Args](const FBuildingType& T) { return T.Id == Args[0]; });
+			if (Type == INDEX_NONE)
+			{
+				Report(false, FString::Printf(TEXT("quadra.Comercio: o tipo \"%s\" não existe no predios.json"), *Args[0]));
+				return;
+			}
+			const FBuildingType& T = Data.Buildings.Types[Type];
+			int32 Count = 0;
+			City->GetSim().GetBuildings().ForEach([&](int32, const FBuilding& B) { Count += !B.IsPublic() && B.Type == Type ? 1 : 0; });
+			FString Clients;
+			for (int32 c = 0; c < CitizenClassCount; ++c)
+			{
+				Clients += (T.ClientMask & (1u << c)) ? FString::Printf(TEXT(" %s"), CitizenClassId(c)) : FString();
+			}
+			Report(true, FString::Printf(TEXT("quadra.Comercio %s: %d na cidade; nível %d, %d vagas, clientes:%s%s%s; trânsito x%.1f"), *T.Id, Count, T.Level, T.Jobs, *Clients,
+				T.bNeedsAvenue ? TEXT("; pede avenida") : TEXT(""), T.bNeedsCar ? TEXT("; cliente de carro") : TEXT(""), T.TrafficFactor));
+			return;
+		}
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.Comercio x y (o peso de cada tipo de comércio na célula de zona mais perto do ponto) ou quadra.Comercio tipo"));
+			return;
+		}
+		FCitySimulation& Sim = City->GetSim();
+		const FZoneGrid& Zones = Sim.GetZones();
+		const int32 Cell = Zones.FindCellAt(FVector2D(N[0], N[1]), Zones.GetCellSize() * 0.75);
+		if (Cell == INDEX_NONE)
+		{
+			Report(false, TEXT("quadra.Comercio: nenhuma célula de zona perto desse ponto"));
+			return;
+		}
+		const FGrowRules Rules = Sim.MakeGrowRules();
+		const FCityData& Data = Sim.GetData();
+		TArray<TPair<int32, double>> Weights;
+		double Total = 0.0;
+		for (int32 t = 0; t < Data.Buildings.Types.Num(); ++t)
+		{
+			const FBuildingType& Type = Data.Buildings.Types[t];
+			if (Data.Zones.Types.IsValidIndex(Type.Zone) && Data.Zones.Types[Type.Zone].Role == EZoneRole::Commerce)
+			{
+				const double W = Rules.TypeWeight ? Rules.TypeWeight(t, Zones.GetCell(Cell)) : 1.0;
+				Weights.Add(TPair<int32, double>(t, W));
+				Total += W;
+			}
+		}
+		FString Line;
+		for (const TPair<int32, double>& W : Weights)
+		{
+			const FBuildingType& Type = Data.Buildings.Types[W.Key];
+			Line += FString::Printf(TEXT(" %s (n%d): %.1f%s;"), *Type.Id, Type.Level, W.Value, Total > 0.0 ? *FString::Printf(TEXT(" = %.0f%%"), 100.0 * W.Value / Total) : TEXT(""));
+		}
+		Report(true, FString::Printf(TEXT("quadra.Comercio na célula %d (o nível conta à parte; o peso escolhe entre os tipos do mesmo nível):%s"), Cell, *Line));
+	}
+
+	void Reach(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		const FCitySimulation& Sim = City->GetSim();
+		const FCityServices& Services = Sim.GetServices();
+		TArray<double> N;
+		if (Args.Num() == 1 && Args[0].IsNumeric())
+		{
+			N = { 0.0, 0.0 };
+		}
+		else if (!ParseNumbers(Args, 0, 2, N))
+		{
+			const FGarbageDay& G = Services.GetGarbage();
+			Report(true, FString::Printf(TEXT("quadra.Alcance (sem ponto, o lixo de ontem): coletado %.0f, reciclado %.0f, no aterro %.0f, levado para fora %.0f; aterros com %.0f de %.0f. Uso: quadra.Alcance x y para o prédio público perto."),
+				G.Collected, G.Recycled, G.Landfilled, G.Exported, G.LandfillStored, G.LandfillCapacity));
+			return;
+		}
+		const FVector2D Point(N[0], N[1]);
+		int32 Best = INDEX_NONE;
+		double BestDist = FMath::Square(60.0);
+		if (Args.Num() == 1 && Args[0].IsNumeric())
+		{
+			// Um número só: o índice do prédio (o mesmo que o F3 e o log mostram).
+			const int32 Index = FCString::Atoi(*Args[0]);
+			Best = Sim.GetBuildings().IsAlive(Index) && Sim.GetBuildings().Get(Index).IsPublic() ? Index : INDEX_NONE;
+			BestDist = -1.0;
+		}
+		Sim.GetBuildings().ForEach([&](int32 Id, const FBuilding& B)
+		{
+			const double D = FVector2D::DistSquared(B.Center, Point);
+			if (B.IsPublic() && D < BestDist)
+			{
+				Best = Id;
+				BestDist = D;
+			}
+		});
+		if (Best == INDEX_NONE)
+		{
+			Report(false, TEXT("quadra.Alcance: nenhum prédio público a até 60 m desse ponto (ou com esse índice)"));
+			return;
+		}
+		const FBuilding& B = Sim.GetBuildings().Get(Best);
+		const FPublicBuildingType& Type = Sim.GetData().Services.Types[B.PublicType];
+		const TPair<int32, int32> R = Services.GetReach(Best);
+		Report(true, FString::Printf(TEXT("quadra.Alcance: %s (prédio %d, %s): alcança %d prédio(s) pela rede até %.0f m, atende %d de capacidade %.0f%s"),
+			*Type.Id, Best, ServiceKindId(Type.Service), R.Key, Type.RadiusM, R.Value, Type.Capacity,
+			Type.Storage > 0.0 ? *FString::Printf(TEXT("; guarda %.0f de %.0f"), B.Stored, Type.Storage) : TEXT("")));
+	}
+
 	void LevelUp(const TArray<FString>& Args, UWorld* World)
 	{
 		UQuadraCitySubsystem* City = CityOf(World);
@@ -1048,6 +1163,12 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdPlaceBuilding(TEXT("quadra.Predio"),
 		TEXT("quadra.Predio x y tipo: põe um prédio de zona do tipo escolhido no ponto (para ver os estilos, M14)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&PlaceBuilding));
+	FAutoConsoleCommandWithWorldAndArgs CmdCommerce(TEXT("quadra.Comercio"),
+		TEXT("quadra.Comercio x y | tipo: o peso de cada tipo de comércio na célula de zona perto do ponto (clientes, avenida, concorrência), ou o resumo de um tipo (M15)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Commerce));
+	FAutoConsoleCommandWithWorldAndArgs CmdReach(TEXT("quadra.Alcance"),
+		TEXT("quadra.Alcance [x y | prédio]: quantos prédios o prédio público perto (ou de índice dado) alcança pela rede e atende; sem nada, o caminho do lixo (M15)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Reach));
 	FAutoConsoleCommandWithWorldAndArgs CmdUnlock(TEXT("quadra.Liberar"),
 		TEXT("quadra.Liberar tipo:id: libera um item à mão, sem marco, prédio nem governo (M14)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Unlock));

@@ -184,9 +184,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickClasses();
 	}
+	else if (Scene == TEXT("servicos2"))
+	{
+		TickServices2();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -844,6 +848,173 @@ void AQuadraTestRunner::TickClasses()
 		UE_LOG(LogCity, Display, TEXT("QUADRA: prédios por nível: 1 %d, 2 %d, 3 %d, 4 %d, 5 %d; subiram %lld, desceram %lld"), Levels[1], Levels[2], Levels[3], Levels[4], Levels[5],
 			Sim.GetLandValue().GetLevelUps(), Sim.GetLandValue().GetLevelDowns());
 		Check(Sim.GetLandValue().NoiseAt(FVector2D(0.0, -200.0)) > 0.0, TEXT("ruído perto da indústria"));
+		++Phase;
+	}
+	if (At(CheckPhase + 1, 5.0 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.8)) { Quit(); ++Phase; }
+}
+
+void AQuadraTestRunner::TickServices2()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraCameraPawn* Pawn = Camera();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || !Pawn)
+	{
+		return;
+	}
+	FCitySimulation& Sim = CitySubsystem->GetSim();
+	const FCityData& Data = Sim.GetData();
+	auto Look = [Pawn](double X, double Y, double Yaw, double Distance, double Pitch)
+	{
+		Pawn->SetView(FVector2D(X, Y), Yaw, Distance);
+		Pawn->SetPitch(Pitch);
+	};
+	if (At(0, 1.0))
+	{
+		Sim.AddMoney(100000000);
+		Sim.ReachPopulation(TNumericLimits<int32>::Max());
+		CitySubsystem->Enqueue(MakeUnique<FCmdGrantPlots>(INDEX_NONE));
+		Console(TEXT("quadra.Estrada -400 0 400 0 avenida"));
+		Console(TEXT("quadra.Estrada -400 160 400 160"));
+		Console(TEXT("quadra.Estrada -400 -160 400 -160"));
+		for (const int32 X : { -400, -240, -80, 80, 240, 400 })
+		{
+			Console(*FString::Printf(TEXT("quadra.Estrada %d -160 %d 160"), X, X));
+		}
+		// A avenida da vitrine, longe do resto: prédios públicos ao sul, comércio ao norte.
+		Console(TEXT("quadra.Estrada -400 480 400 480 avenida"));
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		Console(TEXT("quadra.Servico usina -360 -154"));
+		Console(TEXT("quadra.Servico estacao_agua -296 -154"));
+		Console(TEXT("quadra.Servico usina 296 -154"));
+		Console(TEXT("quadra.Servico estacao_agua 360 -154"));
+		Console(TEXT("quadra.Servico usina -56 -154"));
+		Console(TEXT("quadra.Servico estacao_agua 40 -154"));
+		Console(TEXT("quadra.Servico usina -200 -154"));
+		Console(TEXT("quadra.Servico estacao_agua 200 -154"));
+		Console(TEXT("quadra.Servico tratamento_esgoto -136 -154"));
+		Console(TEXT("quadra.Servico tratamento_esgoto 120 -154"));
+		Console(TEXT("quadra.Servico aterro -320 -166"));
+		Console(TEXT("quadra.Servico reciclagem -200 -166"));
+		Console(TEXT("quadra.Servico delegacia -200 166"));
+		Console(TEXT("quadra.Servico bombeiros -150 166"));
+		Console(TEXT("quadra.Servico posto_saude -100 166"));
+		Console(TEXT("quadra.Servico coleta_lixo -40 166"));
+		Console(TEXT("quadra.Servico parque 40 166"));
+		Console(TEXT("quadra.Servico correios 120 166"));
+		Console(TEXT("quadra.Servico praca 200 166"));
+		Console(TEXT("quadra.Servico biblioteca 280 166"));
+		Console(TEXT("quadra.Zona industrial -400 -220 400 -161"));
+		Console(TEXT("quadra.Zona comercial -400 -159 400 -0.1"));
+		Console(TEXT("quadra.Zona residencial -400 0.1 400 159"));
+		Console(TEXT("quadra.Zona residencial -400 161 400 220"));
+		++Phase;
+	}
+	if (At(2, 1.6)) { Console(TEXT("quadra.CrescerPredios 3000")); ++Phase; }
+	if (At(3, 2.0))
+	{
+		Console(TEXT("quadra.Cidadaos 100000"));
+		Console(TEXT("quadra.Veiculos 300"));
+		++Phase;
+	}
+	if (At(4, 2.4)) { Console(TEXT("quadra.AvancarDias 30")); ++Phase; }
+	if (At(5, 4.0))
+	{
+		Console(TEXT("quadra.Zona comercial -400 480.1 400 540"));
+		++Phase;
+	}
+	if (At(6, 4.3))
+	{
+		// Um de cada prédio público novo (e a usina a gás), da esquerda para a direita, com uma célula de folga.
+		const TCHAR* Public[] = { TEXT("usina"), TEXT("usina_carvao"), TEXT("usina_solar"), TEXT("usina_eolica"), TEXT("tratamento_esgoto"), TEXT("hospital"),
+			TEXT("cadeia"), TEXT("aterro"), TEXT("reciclagem"), TEXT("parque"), TEXT("praca"), TEXT("correios"), TEXT("biblioteca") };
+		double X = -392.0;
+		for (const TCHAR* Id : Public)
+		{
+			const int32 Type = Data.Services.FindType(Id);
+			if (Type != INDEX_NONE)
+			{
+				Console(*FString::Printf(TEXT("quadra.Servico %s %.0f 474"), Id, X + 4.0));
+				X += (Data.Services.Types[Type].WidthCells + 1) * 8.0;
+			}
+		}
+		const TCHAR* Shops[] = { TEXT("mercadinho"), TEXT("farmacia"), TEXT("restaurante"), TEXT("loja"), TEXT("academia"), TEXT("posto_gasolina"),
+			TEXT("mercado"), TEXT("supermercado"), TEXT("centro_comercial"), TEXT("shopping") };
+		X = -392.0;
+		for (const TCHAR* Id : Shops)
+		{
+			const int32 Type = Data.Buildings.Types.IndexOfByPredicate([Id](const FBuildingType& T) { return T.Id == Id; });
+			if (Type != INDEX_NONE)
+			{
+				Console(*FString::Printf(TEXT("quadra.Predio %.0f 486 %s"), X + 4.0, Id));
+				X += (Data.Buildings.Types[Type].WidthCells + 1) * 8.0;
+			}
+		}
+		CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("1x")));
+		++Phase;
+	}
+	struct FShot { const TCHAR* Name; double X, Y, Yaw, Distance, Pitch; EQuadraMap Map; };
+	static const FShot Shots[] = {
+		{ TEXT("s-cidade"), 0.0, 0.0, 20.0, 520.0, 50.0, EQuadraMap::None },
+		{ TEXT("s-mapa-esgoto"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::Sewage },
+		{ TEXT("s-mapa-lazer"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::Leisure },
+		{ TEXT("s-mapa-poluicao"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::Pollution },
+		{ TEXT("s-vitrine-usinas"), -310.0, 462.0, 255.0, 170.0, 30.0, EQuadraMap::None },
+		{ TEXT("s-vitrine-servicos"), -110.0, 462.0, 255.0, 190.0, 30.0, EQuadraMap::None },
+		{ TEXT("s-vitrine-comercio"), -300.0, 494.0, 75.0, 170.0, 34.0, EQuadraMap::None },
+		{ TEXT("s-vitrine-shopping"), -130.0, 494.0, 75.0, 200.0, 34.0, EQuadraMap::None },
+	};
+	for (int32 Shot = 0; Shot < UE_ARRAY_COUNT(Shots); ++Shot)
+	{
+		const FShot& S = Shots[Shot];
+		const int32 LookPhase = 7 + Shot * 2;
+		if (At(LookPhase, 5.0 + Shot * 1.5))
+		{
+			CitySubsystem->SetMapMode(S.Map);
+			Look(S.X, S.Y, S.Yaw, S.Distance, S.Pitch);
+			++Phase;
+		}
+		if (At(LookPhase + 1, 5.9 + Shot * 1.5)) { Photo(S.Name); ++Phase; }
+	}
+	const int32 CheckPhase = 7 + UE_ARRAY_COUNT(Shots) * 2;
+	if (At(CheckPhase, 5.0 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.5))
+	{
+		CitySubsystem->SetMapMode(EQuadraMap::None);
+		const FGarbageDay& G = Sim.GetServices().GetGarbage();
+		Check(G.Collected > 0.0 && G.LandfillStored > 0.0, FString::Printf(TEXT("lixo: coletado %.0f, reciclado %.0f, no aterro %.0f (guardado %.0f), para fora %.0f"),
+			G.Collected, G.Recycled, G.Landfilled, G.LandfillStored, G.Exported));
+		int32 Sewage = 0, Zoned = 0, PublicShowcase = 0, ShopShowcase = 0;
+		TSet<int32> ShopTypes;
+		Sim.GetBuildings().ForEach([&](int32, const FBuilding& B)
+		{
+			if (B.IsPublic())
+			{
+				PublicShowcase += B.Center.Y > 400.0 ? 1 : 0;
+				return;
+			}
+			if (B.Center.Y > 400.0)
+			{
+				++ShopShowcase;
+				return;
+			}
+			++Zoned;
+			Sewage += B.bSewage ? 1 : 0;
+			if (Data.Zones.Types.IsValidIndex(B.Zone) && Data.Zones.Types[B.Zone].Role == EZoneRole::Commerce)
+			{
+				ShopTypes.Add(B.Type);
+			}
+		});
+		Check(Sewage > Zoned / 2, FString::Printf(TEXT("esgoto em %d de %d prédios"), Sewage, Zoned));
+		Check(ShopTypes.Num() >= 4, FString::Printf(TEXT("%d tipos de comércio nasceram sozinhos"), ShopTypes.Num()));
+		Check(PublicShowcase >= 13, FString::Printf(TEXT("vitrine com %d prédios públicos (13)"), PublicShowcase));
+		Check(ShopShowcase >= 10, FString::Printf(TEXT("vitrine com %d prédios de comércio (10)"), ShopShowcase));
+		Check(Sim.GetServices().GetTotals(EServiceKind::Leisure).Served > 0, TEXT("o parque e a praça atendem alguém"));
+		Console(TEXT("quadra.Comercio 0 -6"));
+		Console(TEXT("quadra.Comercio shopping"));
+		Console(TEXT("quadra.Alcance"));
+		Console(TEXT("quadra.Alcance -200 166"));
 		++Phase;
 	}
 	if (At(CheckPhase + 1, 5.0 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.8)) { Quit(); ++Phase; }

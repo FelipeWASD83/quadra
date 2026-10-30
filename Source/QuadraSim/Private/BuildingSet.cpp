@@ -105,6 +105,42 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 			Types = Candidates(1, INDEX_NONE, Resource, TNumericLimits<double>::Max());
 		}
 		Shuffle(Types, Random);
+		if (Rules && Rules->TypeWeight)
+		{
+			// Sorteio pelo peso de cada tipo no lugar; o que não cabe sai do sorteio e a vez passa ao próximo.
+			TArray<double> Weights;
+			for (const int32 Type : Types)
+			{
+				Weights.Add(FMath::Max(0.0, Rules->TypeWeight(Type, Cell)));
+			}
+			while (Types.Num() > 0)
+			{
+				double Total = 0.0;
+				for (const double W : Weights)
+				{
+					Total += W;
+				}
+				if (Total <= 0.0)
+				{
+					break;
+				}
+				double Roll = Random.GetFraction() * Total;
+				int32 Pick = 0;
+				while (Pick < Types.Num() - 1 && Roll >= Weights[Pick])
+				{
+					Roll -= Weights[Pick];
+					++Pick;
+				}
+				if (TryPlace(Zones, Data, Front, Types[Pick]))
+				{
+					++Placed;
+					break;
+				}
+				Types.RemoveAt(Pick);
+				Weights.RemoveAt(Pick);
+			}
+			continue;
+		}
 		for (const int32 Type : Types)
 		{
 			if (TryPlace(Zones, Data, Front, Type))
@@ -300,7 +336,7 @@ int32 FBuildingSet::AddPublic(FZoneGrid& Zones, const FCityData& Data, int32 Pub
 	return Insert(MoveTemp(Building), Zones);
 }
 
-void FBuildingSet::SetServiceState(int32 Index, bool bPower, bool bWater, uint8 Coverage, double UsedCapacity)
+void FBuildingSet::SetServiceState(int32 Index, bool bPower, bool bWater, uint16 Coverage, double UsedCapacity)
 {
 	if (!IsAlive(Index))
 	{
@@ -514,26 +550,42 @@ void FBuildingSet::WriteState(FArchive& Ar) const
 		int32 PublicType = Building.PublicType;
 		bool bPower = Building.bPower;
 		bool bWater = Building.bWater;
-		uint8 Coverage = Building.Coverage;
+		uint16 Coverage = Building.Coverage;
+		bool bSewage = Building.bSewage;
+		double Stored = Building.Stored;
 		int32 DaysUnserved = Building.DaysUnserved;
 		bool bAbandoned = Building.bAbandoned;
 		int32 DaysAbandoned = Building.DaysAbandoned;
 		int32 DaysUp = Building.DaysToLevelUp;
 		int32 DaysDown = Building.DaysToLevelDown;
-		Ar << I << Type << Occupants << Cells << PublicType << bPower << bWater << Coverage << DaysUnserved << bAbandoned << DaysAbandoned << DaysUp << DaysDown;
+		Ar << I << Type << Occupants << Cells << PublicType << bPower << bWater << Coverage << bSewage << Stored << DaysUnserved << bAbandoned << DaysAbandoned << DaysUp << DaysDown;
 	});
 }
 
 namespace
 {
 	/** Versão da seção que está sendo lida ou gravada (o FBuilding não sabe dela sozinho). */
-	int32 GBuildingVersion = 3;
+	int32 GBuildingVersion = 4;
 }
 
 static FArchive& operator<<(FArchive& Ar, FBuilding& B)
 {
 	Ar << B.Type << B.Zone << B.Cells << B.CellCenters << B.Center << B.Forward << B.Right << B.WidthM << B.DepthM << B.HeightM << B.Occupants << B.bAlive;
-	Ar << B.PublicType << B.bPower << B.bWater << B.Coverage << B.UsedCapacity << B.DaysUnserved << B.bAbandoned << B.DaysAbandoned;
+	Ar << B.PublicType << B.bPower << B.bWater;
+	if (GBuildingVersion >= 4)
+	{
+		Ar << B.Coverage << B.bSewage << B.Stored;
+	}
+	else
+	{
+		// Até o M14 a cobertura tinha 8 bits; esgoto e lixo guardado começam zerados.
+		uint8 Narrow = static_cast<uint8>(B.Coverage);
+		Ar << Narrow;
+		B.Coverage = Narrow;
+		B.bSewage = false;
+		B.Stored = 0.0;
+	}
+	Ar << B.UsedCapacity << B.DaysUnserved << B.bAbandoned << B.DaysAbandoned;
 	Ar << B.LandValue << B.DaysToLevelUp << B.DaysToLevelDown;
 	if (GBuildingVersion >= 2)
 	{
@@ -554,7 +606,7 @@ void FBuildingSet::SerializeSave(FArchive& Ar, int32 Version)
 {
 	GBuildingVersion = Version;
 	Ar << Buildings << FreeSlots << AliveCount << ZoneCounts;
-	GBuildingVersion = 3;
+	GBuildingVersion = 4;
 	if (Ar.IsLoading())
 	{
 		Changes.Reset();

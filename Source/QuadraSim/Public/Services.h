@@ -22,13 +22,27 @@ struct FServiceTotals
 	int32 Unserved = 0;
 };
 
+/** O caminho do lixo de um dia (M15). */
+struct FGarbageDay
+{
+	double Collected = 0.0;
+	double Recycled = 0.0;
+	double Landfilled = 0.0;
+	/** Sem aterro com espaço nem reciclagem: vai para fora, e a cidade paga. */
+	double Exported = 0.0;
+	double LandfillStored = 0.0;
+	double LandfillCapacity = 0.0;
+};
+
 /**
- * Energia, água e serviços de raio. Energia e água correm pela rede de
- * estradas: cada usina ou estação atende os prédios do mesmo componente
- * conexo, do mais perto (distância pela estrada) para o mais longe, até a
- * capacidade. Polícia, bombeiro, saúde e lixo cobrem por raio em linha reta,
- * também do mais perto para o mais longe, até a capacidade. O resultado fica
- * gravado em cada prédio (FBuilding::bPower, bWater, Coverage).
+ * Energia, água, esgoto e serviços de alcance. Energia, água e esgoto correm
+ * pela rede de estradas: cada usina ou estação atende os prédios do mesmo
+ * componente conexo, do mais perto (distância pela estrada) para o mais longe,
+ * até a capacidade. Polícia, bombeiro, saúde, lixo, lazer, correio e biblioteca
+ * cobrem até o alcance andando pela rede (M15; antes era linha reta), também do
+ * mais perto para o mais longe, até a capacidade; a cadeia soma capacidade às
+ * delegacias em volta. O resultado fica gravado em cada prédio (FBuilding::bPower,
+ * bWater, bSewage, Coverage) e em cada célula de zona (GetLotCoverage).
  */
 class QUADRASIM_API FCityServices
 {
@@ -43,6 +57,14 @@ public:
 	 * quantos sumiram.
 	 */
 	int32 DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FCityData& Data);
+
+	/** Cobertura (bits de EServiceKind) de cada célula de zona pelo alcance pela rede, do último cálculo. */
+	uint16 GetLotCoverage(int32 Cell) const { return LotCoverage.IsValidIndex(Cell) ? LotCoverage[Cell] : 0; }
+	const TArray<uint16>& GetLotCoverageArray() const { return LotCoverage; }
+	/** O lixo do último dia (M15). */
+	const FGarbageDay& GetGarbage() const { return Garbage; }
+	/** quadra.Alcance: quantos prédios um prédio público alcança pela rede e quantos atende, do último cálculo. */
+	TPair<int32, int32> GetReach(int32 Building) const { const TPair<int32, int32>* Found = Reach.Find(Building); return Found ? *Found : TPair<int32, int32>(0, 0); }
 
 	/** Prédio novo só cresce onde a rede da estrada tem energia e água sobrando. */
 	bool CanGrowAt(const FZoneCell& Front) const;
@@ -63,6 +85,9 @@ private:
 	void BuildComponents(const FRoadGraph& Roads);
 
 	TMap<FRoadEdgeId, int32> EdgeComponent;
+	TArray<uint16> LotCoverage;
+	TMap<int32, TPair<int32, int32>> Reach;
+	FGarbageDay Garbage;
 	TArray<double> SparePower;
 	TArray<double> SpareWater;
 	FServiceTotals Totals[ServiceKindCount];

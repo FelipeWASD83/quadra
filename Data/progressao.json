@@ -1,10 +1,10 @@
 {
 	"marcos": [
-		{ "id": "vila", "nome": "Vila", "populacao": 0, "libera": ["rua", "rua_mao_unica", "via_servico", "calcadao", "usina", "estacao_agua"], "terrenos": 1, "nivel_maximo": 2 },
-		{ "id": "povoado", "nome": "Povoado", "populacao": 300, "libera": ["coleta_lixo", "posto_saude"], "terrenos": 2 },
-		{ "id": "bairro", "nome": "Bairro", "populacao": 800, "libera": ["delegacia", "bombeiros", "heliporto"], "terrenos": 3, "nivel_maximo": 3 },
-		{ "id": "cidade", "nome": "Cidade", "populacao": 2000, "libera": ["avenida", "rampa", "estacao_trem"], "terrenos": 4 },
-		{ "id": "cidade_media", "nome": "Cidade média", "populacao": 5000, "libera": ["avenida_larga", "expressa", "porto"], "terrenos": 6, "nivel_maximo": 4 },
+		{ "id": "vila", "nome": "Vila", "populacao": 0, "libera": ["rua", "rua_mao_unica", "via_servico", "calcadao", "usina", "estacao_agua", "tratamento_esgoto", "praca"], "terrenos": 1, "nivel_maximo": 2 },
+		{ "id": "povoado", "nome": "Povoado", "populacao": 300, "libera": ["coleta_lixo", "posto_saude", "aterro", "parque"], "terrenos": 2 },
+		{ "id": "bairro", "nome": "Bairro", "populacao": 800, "libera": ["delegacia", "bombeiros", "heliporto", "correios", "biblioteca", "usina_carvao"], "terrenos": 3, "nivel_maximo": 3 },
+		{ "id": "cidade", "nome": "Cidade", "populacao": 2000, "libera": ["avenida", "rampa", "estacao_trem", "hospital", "cadeia", "reciclagem", "usina_eolica"], "terrenos": 4 },
+		{ "id": "cidade_media", "nome": "Cidade média", "populacao": 5000, "libera": ["avenida_larga", "expressa", "porto", "usina_solar"], "terrenos": 6, "nivel_maximo": 4 },
 		{ "id": "cidade_grande", "nome": "Cidade grande", "populacao": 12000, "libera": ["aeroporto"], "terrenos": 9, "nivel_maximo": 5 },
 		{ "id": "metropole", "nome": "Metrópole", "populacao": 30000, "libera": [], "terrenos": 15 },
 		{ "id": "capital", "nome": "Capital", "populacao": 60000, "libera": [], "terrenos": 25 }

@@ -78,9 +78,18 @@ public:
 	/** Vagas de indústria e de comércio e escritório na célula (do último cálculo). */
 	int32 GetIndustryJobs(int32 Cell) const { return IndustryJobs.IsValidIndex(Cell) ? IndustryJobs[Cell] : 0; }
 	int32 GetCommerceJobs(int32 Cell) const { return CommerceJobs.IsValidIndex(Cell) ? CommerceJobs[Cell] : 0; }
+	/** Moradores de cada classe na célula (M15, para o comércio achar o cliente). */
+	int32 GetResidents(int32 Cell, int32 Class) const { return Residents.IsValidIndex(Cell * CitizenClassCount + Class) ? Residents[Cell * CitizenClassCount + Class] : 0; }
+	/** Moradores de cada classe num raio (soma das células da grade em volta). */
+	void ResidentsNear(const FVector2D& PointM, double RadiusM, double OutByClass[CitizenClassCount]) const;
 	double GetValue(int32 Cell) const { return Value.IsValidIndex(Cell) ? Value[Cell] : 0.0; }
 	/** Um bit por serviço de raio cujo alcance chega ao centro da célula. */
-	uint8 GetCoverage(int32 Cell) const { return Coverage.IsValidIndex(Cell) ? Coverage[Cell] : 0; }
+	uint16 GetCoverage(int32 Cell) const { return Coverage.IsValidIndex(Cell) ? Coverage[Cell] : 0; }
+	/**
+	 * M15: a cobertura da grade sai do alcance pela rede de cada célula de zona (FCityServices), não mais do raio
+	 * em linha reta. Sem isso (testes antigos que montam a grade sozinha), continua a linha reta.
+	 */
+	void SetLotCoverage(const FZoneGrid* InZones, const TArray<uint16>* InLots) { LotZones = InZones; Lots = InLots; }
 	/** Fração dos prédios da célula com energia (ou água); negativo = célula sem prédio. */
 	float GetPowerShare(int32 Cell) const { return PowerShare.IsValidIndex(Cell) ? PowerShare[Cell] : -1.f; }
 	float GetWaterShare(int32 Cell) const { return WaterShare.IsValidIndex(Cell) ? WaterShare[Cell] : -1.f; }
@@ -107,8 +116,11 @@ private:
 	TArray<double> Noise;
 	TArray<int32> IndustryJobs;
 	TArray<int32> CommerceJobs;
+	TArray<int32> Residents;
 	TArray<double> Value;
-	TArray<uint8> Coverage;
+	TArray<uint16> Coverage;
+	const FZoneGrid* LotZones = nullptr;
+	const TArray<uint16>* Lots = nullptr;
 	TArray<float> PowerShare;
 	TArray<float> WaterShare;
 	int64 LevelUps = 0;

@@ -167,6 +167,8 @@ por hardware ligado no Windows.
 | `quadra.Classe 0 40` / `quadra.Classe 0 40 alta` | sem classe, mostra a nota de cada classe e o ruído no ponto; com classe, troca a classe da casa ali |
 | `quadra.SubirNivel 0 40` | sobe agora o prédio no ponto, juntando os lotes do lado se o nível de cima for maior |
 | `quadra.Predio 0 40 arranha_ceu` | põe um prédio do tipo escolhido (id do `predios.json`) na zona dele, para ver os estilos |
+| `quadra.Comercio 0 -6` / `quadra.Comercio shopping` | o peso de cada tipo de comércio na célula comercial perto do ponto, ou o resumo de um tipo (clientes, avenida, quantos há) |
+| `quadra.Alcance -200 166` / `quadra.Alcance` | quantos prédios o prédio público perto do ponto (ou de índice dado) alcança pela rede e atende; sem nada, o caminho do lixo de ontem |
 | `quadra.Liberar zona:escritorio` | libera à mão uma zona, estrada (`estrada:avenida`), prédio público (`predio:aeroporto`) ou política (`politica:propaganda`) |
 | `quadra.Rota -150 -160 150 160` | calcula a rota entre dois pontos com o trânsito de agora e desenha por 10 s |
 | `quadra.Graficos` / `quadra.Graficos suavizacao` | mostra o que está aplicado; com uma opção, passa para o próximo valor (`-` no fim volta) |

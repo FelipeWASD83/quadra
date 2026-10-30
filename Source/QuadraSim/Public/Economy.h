@@ -100,6 +100,8 @@ struct FMonthReport
 	int64 PolicyCost = 0;
 	int64 ArmyCost = 0;
 	int64 UnrestLoss = 0;
+	/** Lixo (M15): o que custou levar para fora o que não coube em aterro nem reciclagem. */
+	int64 GarbageCost = 0;
 
 	int64 Income() const
 	{
@@ -110,7 +112,7 @@ struct FMonthReport
 		}
 		return Total;
 	}
-	int64 Expenses() const { return RoadUpkeep + BuildingUpkeep + ServiceUpkeep + PolicyCost + ArmyCost; }
+	int64 Expenses() const { return RoadUpkeep + BuildingUpkeep + ServiceUpkeep + PolicyCost + ArmyCost + GarbageCost; }
 	int64 Balance() const { return Income() - Expenses(); }
 };
 
@@ -163,6 +165,8 @@ public:
 	void SetTrafficEfficiency(double Commute, double Shopping) { CommuteEfficiency = FMath::Clamp(Commute, 0.0, 1.0); ShoppingEfficiency = FMath::Clamp(Shopping, 0.0, 1.0); }
 	/** O comércio do dia (M8): entra no mês do jeito que o trânsito entra. */
 	void SetTrade(const FTradeFigures& Figures) { Trade = Figures; }
+	/** Lixo levado para fora por dia (M15): entra no mês como despesa. */
+	void SetGarbageExport(double UnitsPerDay) { GarbageExportPerDay = UnitsPerDay; }
 	/** Migração do dia (M10): sem chamar, a casa enche como antes (dados de teste). */
 	void SetMigration(const FMigrationDay& Day) { Migration = Day; }
 	const FMigrationDay& GetMigration() const { return Migration; }
@@ -188,8 +192,8 @@ public:
 	/** Depois de carregar um save: a contagem de meses no vermelho recomeça. */
 	void ResetAfterLoad(const FDateTime& Today);
 	void WriteState(FArchive& Ar) const;
-	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 3 (M8) com o comércio. */
-	void SerializeSave(FArchive& Ar, int32 Version = 4);
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 3 (M8) com o comércio, 5 (M15) com o lixo. */
+	void SerializeSave(FArchive& Ar, int32 Version = 5);
 
 private:
 	void CloseMonth(int64& Money, const FDateTime& Today, int32 BankruptMonths);
@@ -209,6 +213,7 @@ private:
 	FTradeFigures Trade;
 	FEconomyExtras Extras;
 	FMigrationDay Migration;
+	double GarbageExportPerDay = 0.0;
 	int32 CurrentMonth = 0;
 	int32 CurrentYear = 0;
 };

@@ -32,11 +32,11 @@ namespace QuadraSave
 		constexpr uint32 TagUnlocks = Tag('U', 'N', 'L', 'K');
 		/** Relevo: 2 (M8) com as regiões dos terrenos. Prédios: 2 (M8) com os dias sem recurso. */
 		constexpr int32 TerrainVersion = 2;
-		constexpr int32 BuildingsVersion = 3;
+		constexpr int32 BuildingsVersion = 4;
 		constexpr int32 LandVersion = 2;
 		constexpr int32 MaxVersionLength = 64;
 		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia; 3 (M8) com o comércio; 4 (M9) com impostos novos e política. */
-		constexpr int32 EconomyVersion = 4;
+		constexpr int32 EconomyVersion = 5;
 		/** Trânsito: 2 (M13) com a classe do veículo. */
 		constexpr int32 TrafficVersion = 2;
 

@@ -1076,6 +1076,8 @@ void FTrafficSystem::RebuildTripWeights(const FBuildingSet& Buildings, const FZo
 			Jobs.Add(Point);
 			if (Data.Zones.Types.IsValidIndex(Building.Zone) && Data.Zones.Types[Building.Zone].Role == EZoneRole::Commerce)
 			{
+				// O shopping atrai mais compras que a farmácia (M15).
+				Point.Weight = Type.Jobs * Type.TrafficFactor;
 				Shops.Add(Point);
 			}
 		}
@@ -1144,7 +1146,8 @@ void FTrafficSystem::SpawnServiceTrips(double Dt, const FRoadGraph& Roads, const
 			return;
 		}
 		const FPublicBuildingType& Type = Data.Services.Types[Building.PublicType];
-		if (Type.RadiusM <= 0.0 || IsUtility(Type.Service) || Type.Service == EServiceKind::Transport)
+		if (Type.RadiusM <= 0.0 || !IsReachService(Type.Service) || Type.Service == EServiceKind::Leisure || Type.Service == EServiceKind::Library
+			|| Type.GarbageRole != EGarbageRole::None || Type.BoostCapacity > 0.0)
 		{
 			return;
 		}

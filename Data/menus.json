@@ -233,6 +233,30 @@
 					"ferramenta": "servico",
 					"tipo": "estacao_agua",
 					"icone": "estacao_agua"
+				},
+				{
+					"id": "usina_carvao",
+					"ferramenta": "servico",
+					"tipo": "usina_carvao",
+					"icone": "usina_carvao"
+				},
+				{
+					"id": "usina_solar",
+					"ferramenta": "servico",
+					"tipo": "usina_solar",
+					"icone": "usina_solar"
+				},
+				{
+					"id": "usina_eolica",
+					"ferramenta": "servico",
+					"tipo": "usina_eolica",
+					"icone": "usina_eolica"
+				},
+				{
+					"id": "tratamento_esgoto",
+					"ferramenta": "servico",
+					"tipo": "tratamento_esgoto",
+					"icone": "tratamento_esgoto"
 				}
 			]
 		},
@@ -309,6 +333,54 @@
 					"ferramenta": "servico",
 					"tipo": "coleta_lixo",
 					"icone": "coleta_lixo"
+				},
+				{
+					"id": "hospital",
+					"ferramenta": "servico",
+					"tipo": "hospital",
+					"icone": "hospital"
+				},
+				{
+					"id": "cadeia",
+					"ferramenta": "servico",
+					"tipo": "cadeia",
+					"icone": "cadeia"
+				},
+				{
+					"id": "aterro",
+					"ferramenta": "servico",
+					"tipo": "aterro",
+					"icone": "aterro"
+				},
+				{
+					"id": "reciclagem",
+					"ferramenta": "servico",
+					"tipo": "reciclagem",
+					"icone": "reciclagem"
+				},
+				{
+					"id": "parque",
+					"ferramenta": "servico",
+					"tipo": "parque",
+					"icone": "parque"
+				},
+				{
+					"id": "praca",
+					"ferramenta": "servico",
+					"tipo": "praca",
+					"icone": "praca"
+				},
+				{
+					"id": "correios",
+					"ferramenta": "servico",
+					"tipo": "correios",
+					"icone": "correios"
+				},
+				{
+					"id": "biblioteca",
+					"ferramenta": "servico",
+					"tipo": "biblioteca",
+					"icone": "biblioteca"
 				}
 			]
 		}

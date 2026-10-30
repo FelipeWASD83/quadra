@@ -736,6 +736,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetSummary()
 	Line(LOCTEXT("ManutencaoEstradas", "Manutenção das estradas"), Money([](const FMonthReport& R) { return -R.RoadUpkeep; }), false);
 	Line(LOCTEXT("ManutencaoPredios", "Manutenção dos prédios"), Money([](const FMonthReport& R) { return -R.BuildingUpkeep; }), false);
 	Line(LOCTEXT("ManutencaoServicos", "Manutenção dos serviços"), Money([](const FMonthReport& R) { return -R.ServiceUpkeep; }), false);
+	Line(LOCTEXT("LixoParaFora", "Lixo levado para fora"), Money([](const FMonthReport& R) { return -R.GarbageCost; }), false);
 	Line(LOCTEXT("Exportacao", "Exportação"), Money([](const FMonthReport& R) { return R.ExportIncome; }), false);
 	Line(LOCTEXT("PerdidoTransito", "Perdido no trânsito"), Money([](const FMonthReport& R) { return -R.TrafficLoss; }), false);
 	Line(LOCTEXT("PerdidoInsumo", "Perdido por falta de insumo"), Money([](const FMonthReport& R) { return -R.IndustryLoss; }), false);
@@ -1316,7 +1317,8 @@ TSharedRef<SWidget> SQuadraHud::MakeMapLegend()
 		case EQuadraMap::Pollution: return &Visual.PollutionRamp;
 		case EQuadraMap::Noise: return &Visual.NoiseRamp;
 		case EQuadraMap::Power:
-		case EQuadraMap::Water: return &Visual.UtilityRamp;
+		case EQuadraMap::Water:
+		case EQuadraMap::Sewage: return &Visual.UtilityRamp;
 		case EQuadraMap::Traffic: return &Visual.TrafficRamp;
 		default: return nullptr;
 		}
@@ -1601,7 +1603,11 @@ FText SQuadraHud::MapLegendText() const
 	case EQuadraMap::Police:
 	case EQuadraMap::Fire:
 	case EQuadraMap::Health:
-	case EQuadraMap::Garbage: Help = LOCTEXT("AjudaCobertura", "Azul: aonde o serviço chega."); break;
+	case EQuadraMap::Garbage:
+	case EQuadraMap::Leisure:
+	case EQuadraMap::Post:
+	case EQuadraMap::Library: Help = LOCTEXT("AjudaCobertura", "Azul: aonde o serviço chega."); break;
+	case EQuadraMap::Sewage: Help = LOCTEXT("AjudaEsgoto", "Verde: prédios com esgoto. Vermelho: sem, poluindo e menos felizes."); break;
 	case EQuadraMap::Power:
 	case EQuadraMap::Water: Help = LOCTEXT("AjudaRede", "Verde: prédios atendidos. Vermelho: sem."); break;
 	case EQuadraMap::Happiness: Help = LOCTEXT("AjudaFelicidade", "Felicidade de quem mora: vermelho triste, verde feliz. Serviço, emprego e ar limpo sobem; imposto e poluição descem."); break;

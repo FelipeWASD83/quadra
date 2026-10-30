@@ -10,12 +10,12 @@
 		{ "id": "torre_pequena", "nome": "Torre pequena", "zona": "residencial", "nivel": 3, "largura_celulas": 2, "profundidade_celulas": 2, "altura_m": 34, "domicilios": 18, "vagas": 0, "manutencao_mes": 0 },
 		{ "id": "torre", "nome": "Torre", "zona": "residencial", "nivel": 3, "largura_celulas": 2, "profundidade_celulas": 3, "altura_m": 52, "domicilios": 40, "vagas": 0, "manutencao_mes": 0 },
 
-		{ "id": "loja", "nome": "Loja", "zona": "comercial", "nivel": 1, "largura_celulas": 1, "profundidade_celulas": 2, "altura_m": 5, "domicilios": 0, "vagas": 4, "manutencao_mes": 0 },
-		{ "id": "mercado", "nome": "Mercado", "zona": "comercial", "nivel": 1, "largura_celulas": 3, "profundidade_celulas": 3, "altura_m": 7, "domicilios": 0, "vagas": 15, "manutencao_mes": 0 },
+		{ "id": "loja", "nome": "Loja", "zona": "comercial", "nivel": 1, "largura_celulas": 1, "profundidade_celulas": 2, "altura_m": 5, "domicilios": 0, "vagas": 4, "manutencao_mes": 0 , "clientes": ["baixa", "media", "alta"] },
+		{ "id": "mercado", "nome": "Mercado", "zona": "comercial", "nivel": 1, "largura_celulas": 3, "profundidade_celulas": 3, "altura_m": 7, "domicilios": 0, "vagas": 15, "manutencao_mes": 0 , "clientes": ["baixa", "media", "alta"] },
 		{ "id": "loja_dupla", "nome": "Loja de dois andares", "zona": "comercial", "nivel": 2, "largura_celulas": 1, "profundidade_celulas": 2, "altura_m": 9, "domicilios": 0, "vagas": 8, "manutencao_mes": 0 },
-		{ "id": "supermercado", "nome": "Supermercado", "zona": "comercial", "nivel": 2, "largura_celulas": 3, "profundidade_celulas": 3, "altura_m": 11, "domicilios": 0, "vagas": 35, "manutencao_mes": 0 },
+		{ "id": "supermercado", "nome": "Supermercado", "zona": "comercial", "nivel": 2, "largura_celulas": 3, "profundidade_celulas": 3, "altura_m": 11, "domicilios": 0, "vagas": 35, "manutencao_mes": 0 , "clientes": ["media"], "precisa_avenida": true, "trafego": 1.6 },
 		{ "id": "galeria", "nome": "Galeria", "zona": "comercial", "nivel": 3, "largura_celulas": 1, "profundidade_celulas": 2, "altura_m": 16, "domicilios": 0, "vagas": 14, "manutencao_mes": 0 , "classe": "media" },
-		{ "id": "centro_comercial", "nome": "Centro comercial", "zona": "comercial", "nivel": 3, "largura_celulas": 3, "profundidade_celulas": 3, "altura_m": 24, "domicilios": 0, "vagas": 70, "manutencao_mes": 0 , "classe": "media" },
+		{ "id": "centro_comercial", "nome": "Centro comercial", "zona": "comercial", "nivel": 3, "largura_celulas": 3, "profundidade_celulas": 3, "altura_m": 24, "domicilios": 0, "vagas": 70, "manutencao_mes": 0 , "classe": "media" , "clientes": ["media", "alta"], "trafego": 1.8 },
 
 		{ "id": "oficina", "nome": "Oficina", "zona": "industrial", "nivel": 1, "largura_celulas": 2, "profundidade_celulas": 2, "altura_m": 7, "domicilios": 0, "vagas": 8, "manutencao_mes": 0 },
 		{ "id": "galpao", "nome": "Galpão", "zona": "industrial", "nivel": 1, "largura_celulas": 3, "profundidade_celulas": 4, "altura_m": 10, "domicilios": 0, "vagas": 20, "manutencao_mes": 0 },
@@ -45,7 +45,13 @@
 		{ "id": "predio_escritorios", "nome": "Prédio de escritórios", "zona": "escritorio", "nivel": 2, "largura_celulas": 2, "profundidade_celulas": 3, "altura_m": 20, "domicilios": 0, "vagas": 45, "manutencao_mes": 0, "classe": "media" },
 		{ "id": "predio_escritorios_alto", "nome": "Prédio de escritórios alto", "zona": "escritorio", "nivel": 3, "largura_celulas": 2, "profundidade_celulas": 3, "altura_m": 32, "domicilios": 0, "vagas": 80, "manutencao_mes": 0, "classe": "media" },
 		{ "id": "torre_corporativa", "nome": "Torre corporativa", "zona": "escritorio", "nivel": 4, "largura_celulas": 3, "profundidade_celulas": 4, "altura_m": 70, "domicilios": 0, "vagas": 220, "manutencao_mes": 0, "classe": "alta" },
-		{ "id": "torre_corporativa_alta", "nome": "Torre corporativa alta", "zona": "escritorio", "nivel": 5, "largura_celulas": 4, "profundidade_celulas": 4, "altura_m": 120, "domicilios": 0, "vagas": 420, "manutencao_mes": 0, "classe": "alta" }
+		{ "id": "torre_corporativa_alta", "nome": "Torre corporativa alta", "zona": "escritorio", "nivel": 5, "largura_celulas": 4, "profundidade_celulas": 4, "altura_m": 120, "domicilios": 0, "vagas": 420, "manutencao_mes": 0, "classe": "alta" },
+		{ "id": "mercadinho", "nome": "Mercadinho", "zona": "comercial", "nivel": 1, "largura_celulas": 1, "profundidade_celulas": 2, "altura_m": 5, "domicilios": 0, "vagas": 5, "manutencao_mes": 0, "clientes": ["baixa", "media"] },
+		{ "id": "farmacia", "nome": "Farmácia", "zona": "comercial", "nivel": 1, "largura_celulas": 1, "profundidade_celulas": 2, "altura_m": 5, "domicilios": 0, "vagas": 6, "manutencao_mes": 0, "clientes": ["baixa", "media", "alta"] },
+		{ "id": "restaurante", "nome": "Restaurante", "zona": "comercial", "nivel": 1, "largura_celulas": 1, "profundidade_celulas": 2, "altura_m": 6, "domicilios": 0, "vagas": 8, "manutencao_mes": 0, "clientes": ["media", "alta"], "trafego": 1.2 },
+		{ "id": "academia", "nome": "Academia", "zona": "comercial", "nivel": 2, "largura_celulas": 2, "profundidade_celulas": 2, "altura_m": 8, "domicilios": 0, "vagas": 12, "manutencao_mes": 0, "clientes": ["media", "alta"] },
+		{ "id": "posto_gasolina", "nome": "Posto de gasolina", "zona": "comercial", "nivel": 1, "largura_celulas": 2, "profundidade_celulas": 2, "altura_m": 6, "domicilios": 0, "vagas": 6, "manutencao_mes": 0, "clientes": ["baixa", "media", "alta"], "precisa_avenida": true, "de_carro": true, "trafego": 1.5 },
+		{ "id": "shopping", "nome": "Shopping", "zona": "comercial", "nivel": 3, "largura_celulas": 4, "profundidade_celulas": 4, "altura_m": 22, "domicilios": 0, "vagas": 160, "manutencao_mes": 0, "clientes": ["media", "alta"], "precisa_avenida": true, "trafego": 2.5 }
 	],
 	"nivel_de_nascer": [
 		{ "marco": "cidade_media", "zona": "residencial", "classe": "media", "nivel": 2 },

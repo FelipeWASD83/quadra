@@ -32,8 +32,12 @@ struct FBuilding
 	int32 PublicType = INDEX_NONE;
 	bool bPower = false;
 	bool bWater = false;
-	/** Um bit por serviço de raio (EServiceKind), ligado quando algum prédio público cobre este. */
-	uint8 Coverage = 0;
+	/** Um bit por serviço de alcance (EServiceKind), ligado quando algum prédio público cobre este (16 bits desde o M15). */
+	uint16 Coverage = 0;
+	/** Esgoto (M15): a rede tem tratamento para este prédio. */
+	bool bSewage = false;
+	/** Aterro (M15): quanto lixo já guarda. */
+	double Stored = 0.0;
 	/** Quanto da capacidade o prédio público usou no último cálculo. */
 	double UsedCapacity = 0.0;
 	int32 DaysUnserved = 0;
@@ -61,6 +65,8 @@ struct FGrowRules
 	TFunction<int32(int32 Zone, int32 Class)> BirthLevel;
 	/** Valor do terreno no ponto: tipo com valor mínimo (arranha-céu) só nasce acima dele. */
 	TFunction<double(const FVector2D& Point)> ValueAt;
+	/** Peso de um tipo nesse lugar (M15: comércio pelo cliente em volta); 0 não nasce ali. Sem a função, todos iguais. */
+	TFunction<double(int32 Type, const FZoneCell& Front)> TypeWeight;
 };
 
 /**
@@ -108,7 +114,9 @@ public:
 	int32 AddPublic(FZoneGrid& Zones, const FCityData& Data, int32 PublicType, const TArray<int32>& Footprint);
 
 	/** Energia, água e cobertura de um cálculo de serviços; marca mudança só quando muda o que aparece na tela. */
-	void SetServiceState(int32 Building, bool bPower, bool bWater, uint8 Coverage, double UsedCapacity);
+	void SetServiceState(int32 Building, bool bPower, bool bWater, uint16 Coverage, double UsedCapacity);
+	void SetSewage(int32 Building, bool bOn) { if (IsAlive(Building)) { Buildings[Building].bSewage = bOn; } }
+	void SetStored(int32 Building, double Amount) { if (IsAlive(Building)) { Buildings[Building].Stored = Amount; } }
 	/** Conta um dia sem energia ou água (ou zera); devolve true se o prédio acabou de ser abandonado. */
 	bool CountUnservedDay(int32 Building, bool bUnserved, int32 DaysToAbandon);
 	/** Extrativa: conta um dia sem recurso (ou zera); devolve true se ela acabou de ser abandonada. */
@@ -161,8 +169,8 @@ public:
 	const FAreaChangeLog& GetChanges() const { return Changes; }
 	TArray<FString> Validate(const FZoneGrid& Zones) const;
 	void WriteState(FArchive& Ar) const;
-	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 2 (M8) com os dias sem recurso, 3 (M14) com a classe. */
-	void SerializeSave(FArchive& Ar, int32 Version = 3);
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 2 (M8) com os dias sem recurso, 3 (M14) com a classe, 4 (M15) com esgoto, lixo guardado e cobertura de 16 bits. */
+	void SerializeSave(FArchive& Ar, int32 Version = 4);
 
 private:
 	bool TryPlace(FZoneGrid& Zones, const FCityData& Data, int32 FrontCell, int32 TypeIndex);

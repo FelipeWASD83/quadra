@@ -116,6 +116,23 @@ void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Ma
 			++LevelCount[Cell];
 		});
 	}
+	// Esgoto (M15): a parte dos prédios de zona de cada pedaço que tem a rede.
+	TArray<int32> SewageServed;
+	TArray<int32> SewageCount;
+	if (Map == EQuadraMap::Sewage)
+	{
+		SewageServed.Init(0, Size * Size);
+		SewageCount.Init(0, Size * Size);
+		City.GetSim().GetBuildings().ForEach([&](int32, const FBuilding& B)
+		{
+			const int32 Cell = Grid.CellOf(B.Center);
+			if (Cell != INDEX_NONE && !B.IsPublic() && !B.bAbandoned)
+			{
+				SewageServed[Cell] += B.bSewage ? 1 : 0;
+				++SewageCount[Cell];
+			}
+		});
+	}
 	// Onde há lote (célula de zona, pintada ou não): o valor só pinta ali, não no mapa vazio.
 	TArray<bool> HasLots;
 	HasLots.Init(false, Size * Size);
@@ -176,6 +193,22 @@ void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Ma
 			const EServiceKind Kind = Kinds[static_cast<int32>(Map) - static_cast<int32>(EQuadraMap::Police)];
 			Color = Visual.CoverageColor;
 			Color.A = (Grid.GetCoverage(Cell) & (1u << static_cast<int32>(Kind))) ? 1.f : 0.f;
+			break;
+		}
+		case EQuadraMap::Leisure:
+		case EQuadraMap::Post:
+		case EQuadraMap::Library:
+		{
+			static const EServiceKind Kinds[] = { EServiceKind::Leisure, EServiceKind::Post, EServiceKind::Library };
+			const EServiceKind Kind = Kinds[static_cast<int32>(Map) - static_cast<int32>(EQuadraMap::Leisure)];
+			Color = Visual.CoverageColor;
+			Color.A = (Grid.GetCoverage(Cell) & (1u << static_cast<int32>(Kind))) ? 1.f : 0.f;
+			break;
+		}
+		case EQuadraMap::Sewage:
+		{
+			Color = Visual.UtilityRamp.Eval(SewageCount[Cell] > 0 ? static_cast<double>(SewageServed[Cell]) / SewageCount[Cell] : 0.0);
+			Color.A = SewageCount[Cell] > 0 ? 1.f : 0.f;
 			break;
 		}
 		case EQuadraMap::Power:

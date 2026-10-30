@@ -317,7 +317,8 @@ void AQuadraZoneRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 		const FBuildingType* Type = !B.IsPublic() && Sim.GetData().Buildings.Types.IsValidIndex(B.Type) ? &Sim.GetData().Buildings.Types[B.Type] : nullptr;
 		FShapeInput Input;
 		const FString* Style = Type ? Visual.BuildingStyles.Find(Type->Id) : nullptr;
-		Input.Style = B.IsPublic() ? Visual.PublicStyle : (Style ? *Style : FString(TEXT("caixa")));
+		const FString* PublicStyle = B.IsPublic() && Sim.GetData().Services.Types.IsValidIndex(B.PublicType) ? Visual.PublicStyles.Find(Sim.GetData().Services.Types[B.PublicType].Id) : nullptr;
+		Input.Style = B.IsPublic() ? (PublicStyle ? *PublicStyle : Visual.PublicStyle) : (Style ? *Style : FString(TEXT("caixa")));
 		Input.Level = Type ? Type->Level : 1;
 		Input.WidthM = Length;
 		Input.DepthM = Width;

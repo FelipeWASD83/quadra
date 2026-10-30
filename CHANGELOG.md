@@ -1,5 +1,22 @@
 # Changelog
 
+## 8.0.0 (30/10/2026)
+
+**Novo**
+- Comércio por tipo: mercadinho, farmácia, restaurante, academia, posto de gasolina e shopping, além da loja, do mercado, do supermercado e do centro comercial. Cada tipo nasce onde moram os clientes dele (o restaurante perto da classe média e da alta, o mercadinho perto da baixa), e menos onde já tem outro igual. Posto, supermercado e shopping só nascem na avenida.
+- Hospital, para atender longe e muita gente (o posto de saúde continua).
+- Cadeia: aumenta quanto as delegacias em volta atendem.
+- Usinas a carvão (barata e suja), solar (cara e limpa) e eólica (limpa, mas barulhenta). A usina de antes é a usina a gás.
+- Tratamento de esgoto, uma rede como a da água. Sem esgoto, o prédio polui e quem mora fica menos feliz.
+- Aterro sanitário e centro de reciclagem: o lixo da coleta vai para a reciclagem e depois para o aterro, que enche. Lixo sem destino vai para fora e custa todo mês.
+- Parque e praça (felicidade e valor do terreno), correios (escritório só passa do nível 2 com correio perto) e biblioteca.
+- Mapas novos: esgoto, parques e praças, correio e biblioteca.
+- Desenho próprio para as usinas, o esgoto, o hospital, o aterro, o parque, a praça e o posto de gasolina, e ícones para todos os prédios novos.
+
+**Mudou**
+- Os serviços atendem pelo caminho das ruas, não mais em linha reta: um bairro sem ligação (do outro lado do rio, por exemplo) não é atendido, mesmo colado.
+- A usina a gás polui um pouco e faz um pouco de barulho.
+
 ## 7.0.0 (30/10/2026)
 
 **Novo**

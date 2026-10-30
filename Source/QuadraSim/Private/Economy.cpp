@@ -287,6 +287,7 @@ void FEconomy::Refresh(const FBuildingSet& Buildings, const FRoadGraph& Roads, c
 	Stats = ComputeStats(Buildings, Data);
 	ComputeDemand(Stats, Data, Taxes, Demand, &Extras, ClassDemand);
 	Projection = ComputeMonth(Stats, Roads, Buildings, Data, Taxes, CommuteEfficiency, ShoppingEfficiency, &Trade, &Extras);
+	Projection.GarbageCost = FMath::RoundToInt64(GarbageExportPerDay * Data.Services.GarbageExportCostPerUnit * 30.0);
 	Projection.Year = CurrentYear;
 	Projection.Month = CurrentMonth;
 }
@@ -483,6 +484,10 @@ static void SerializeMonth(FArchive& Ar, FMonthReport& R, int32 Version)
 	{
 		Ar << R.TariffIncome << R.PolicyCost << R.ArmyCost << R.UnrestLoss;
 	}
+	if (Version >= 5)
+	{
+		Ar << R.GarbageCost;
+	}
 }
 
 void FEconomy::SerializeSave(FArchive& Ar, int32 Version)
@@ -506,5 +511,13 @@ void FEconomy::SerializeSave(FArchive& Ar, int32 Version)
 	else if (Ar.IsLoading())
 	{
 		Extras = FEconomyExtras();
+	}
+	if (Version >= 5)
+	{
+		Ar << GarbageExportPerDay;
+	}
+	else if (Ar.IsLoading())
+	{
+		GarbageExportPerDay = 0.0;
 	}
 }

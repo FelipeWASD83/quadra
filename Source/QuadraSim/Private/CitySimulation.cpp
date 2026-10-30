@@ -108,6 +108,7 @@ void FCitySimulation::LinkParts()
 	Zones.SetPlots(&Plots);
 	Trade.SetSources(&Terrain, &LandValue);
 	Buildings.SetTrade(&Trade);
+	LandValue.SetLotCoverage(&Zones, &Services.GetLotCoverageArray());
 }
 
 void FCitySimulation::RefreshPolitics()
@@ -244,6 +245,8 @@ void FCitySimulation::OnNewDay()
 	const FCityStats& Stats = Economy.GetStats();
 	Trade.DailyUpdate(Buildings, Zones, Roads, Data, Stats.Jobs > 0 ? static_cast<double>(Stats.Employed) / Stats.Jobs : 0.0, ExtraTrade);
 	Economy.SetTrade(Trade.GetFigures());
+	// Lixo sem aterro nem reciclagem (M15): a cidade paga para levar embora.
+	Economy.SetGarbageExport(Services.GetGarbage().Exported);
 	// Política do dia (M9): felicidade, aprovação, agitação; os efeitos valem para o crescimento e o mês.
 	Politics.DailyUpdate(Buildings, LandValue, Stats, Economy.GetTaxes(), Economy.GetExtras().Brackets, Economy.GetMonthsInRed(), Data);
 	Economy.SetPolicyEffects(Politics.GetEffects());
@@ -330,6 +333,56 @@ FGrowRules FCitySimulation::MakeGrowRules()
 	Rules.PickClass = [this](int32 Zone, const FZoneCell& Front) { return PickClassAt(Zone, Front.Center); };
 	Rules.BirthLevel = [this](int32 Zone, int32 Class) { return Data.Buildings.BirthLevel(Zone, Class, Progression.GetReached()); };
 	Rules.ValueAt = [this](const FVector2D& Point) { return LandValue.ValueAt(Point); };
+	// Comércio (M15): o tipo pesa pelos clientes das classes dele a até o alcance do comércio, cai com o mesmo tipo
+	// já perto e só nasce na avenida se pedir. Os tipos já perto são contados uma vez, para o dia todo.
+	const double ClientRadius = Data.Economy.CommerceClientRadiusM;
+	TSharedRef<TMap<int32, TArray<FVector2D>>> SameType = MakeShared<TMap<int32, TArray<FVector2D>>>();
+	Buildings.ForEach([this, &SameType](int32, const FBuilding& B)
+	{
+		if (!B.IsPublic() && Data.Zones.Types.IsValidIndex(B.Zone) && Data.Zones.Types[B.Zone].Role == EZoneRole::Commerce)
+		{
+			SameType->FindOrAdd(B.Type).Add(B.Center);
+		}
+	});
+	Rules.TypeWeight = [this, ClientRadius, SameType](int32 TypeIndex, const FZoneCell& Front) -> double
+	{
+		const FBuildingType& Type = Data.Buildings.Types[TypeIndex];
+		if (!Data.Zones.Types.IsValidIndex(Type.Zone) || Data.Zones.Types[Type.Zone].Role != EZoneRole::Commerce)
+		{
+			return 1.0;
+		}
+		if (Type.bNeedsAvenue)
+		{
+			const int32 RoadType = Roads.IsAlive(Front.Edge) ? Roads.GetEdge(Front.Edge).Type : INDEX_NONE;
+			if (!Data.Roads.Types.IsValidIndex(RoadType) || Data.Roads.Types[RoadType].SpeedKmh < Data.Economy.CommerceAvenueKmh)
+			{
+				return 0.0;
+			}
+		}
+		double ByClass[CitizenClassCount];
+		LandValue.ResidentsNear(Front.Center, ClientRadius, ByClass);
+		double Clients = 0.0, People = 0.0, Cars = 0.0;
+		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+		{
+			Clients += (Type.ClientMask & (1u << Class)) ? ByClass[Class] : 0.0;
+			People += ByClass[Class];
+			Cars += ByClass[Class] * Data.Economy.Classes[Class].CarShare;
+		}
+		if (Type.bNeedsCar)
+		{
+			Clients = Cars;
+		}
+		int32 Near = 0;
+		if (const TArray<FVector2D>* Same = SameType->Find(TypeIndex))
+		{
+			for (const FVector2D& Other : *Same)
+			{
+				Near += FVector2D::DistSquared(Other, Front.Center) < FMath::Square(ClientRadius * 0.5) ? 1 : 0;
+			}
+		}
+		// Um pouco de peso mesmo sem cliente, para a primeira loja de uma zona nova nascer.
+		return (Clients + 1.0) / (1.0 + Near * Data.Economy.CommerceSameTypePenalty);
+	};
 	return Rules;
 }
 

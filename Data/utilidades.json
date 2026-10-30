@@ -6,14 +6,16 @@
 	"predios": [
 		{
 			"id": "usina",
-			"nome": "Usina",
+			"nome": "Usina a gás",
 			"servico": "energia",
 			"largura_celulas": 3,
 			"profundidade_celulas": 3,
 			"altura_m": 18,
 			"custo": 20000,
 			"manutencao_mes": 900,
-			"capacidade": 800
+			"capacidade": 800,
+			"poluicao_dia": 3,
+			"ruido_dia": 1
 		},
 		{
 			"id": "estacao_agua",
@@ -25,6 +27,65 @@
 			"custo": 12000,
 			"manutencao_mes": 600,
 			"capacidade": 800
+		},
+		{
+			"id": "usina_carvao",
+			"nome": "Usina a carvão",
+			"servico": "energia",
+			"largura_celulas": 3,
+			"profundidade_celulas": 4,
+			"altura_m": 24,
+			"custo": 15000,
+			"manutencao_mes": 700,
+			"capacidade": 1400,
+			"poluicao_dia": 14,
+			"ruido_dia": 3
+		},
+		{
+			"id": "usina_solar",
+			"nome": "Usina solar",
+			"servico": "energia",
+			"largura_celulas": 4,
+			"profundidade_celulas": 4,
+			"altura_m": 4,
+			"custo": 30000,
+			"manutencao_mes": 400,
+			"capacidade": 350
+		},
+		{
+			"id": "usina_eolica",
+			"nome": "Usina eólica",
+			"servico": "energia",
+			"largura_celulas": 2,
+			"profundidade_celulas": 2,
+			"altura_m": 40,
+			"custo": 25000,
+			"manutencao_mes": 500,
+			"capacidade": 450,
+			"ruido_dia": 3
+		},
+		{
+			"id": "tratamento_esgoto",
+			"nome": "Tratamento de esgoto",
+			"servico": "esgoto",
+			"largura_celulas": 3,
+			"profundidade_celulas": 3,
+			"altura_m": 8,
+			"custo": 15000,
+			"manutencao_mes": 600,
+			"capacidade": 800,
+			"poluicao_dia": 1
 		}
-	]
+	],
+	"esgoto": {
+		"poluicao_por_consumo": 0.01,
+		"felicidade_sem": 0.04
+	},
+	"lixo": {
+		"por_predio_dia": 0.5,
+		"custo_sem_destino": 4
+	},
+	"correio": {
+		"escritorio_a_partir_do_nivel": 3
+	}
 }

@@ -60,6 +60,8 @@ private:
 	void TickRoads2();
 	/** Classes, níveis e lotes (M14): mapas de classe, nível e ruído, vitrine dos prédios novos e o desbloqueio do escritório. */
 	void TickClasses();
+	/** Comércio e serviços (M15): esgoto, lixo, lazer, mapas novos e a vitrine dos prédios públicos e do comércio. */
+	void TickServices2();
 	/**
 	 * Clica no meio do texto visível Label como o mouse faria: o Slate acha o widget de cima naquele ponto
 	 * e manda descer e subir o botão. Devolve o que estava por cima (vazio se não achou o texto).

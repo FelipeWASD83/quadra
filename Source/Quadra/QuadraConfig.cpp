@@ -15,7 +15,8 @@ const TCHAR* QuadraMapId(EQuadraMap Map)
 {
 	static const TCHAR* Ids[QuadraMapCount] = { TEXT("nenhum"), TEXT("valor"), TEXT("poluicao"), TEXT("ruido"), TEXT("policia"), TEXT("bombeiro"),
 		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("felicidade"), TEXT("aprovacao"), TEXT("classe"), TEXT("nivel"), TEXT("terrenos"), TEXT("fertilidade"),
-		TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"), TEXT("agua_subterranea"), TEXT("trafego") };
+		TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"), TEXT("agua_subterranea"), TEXT("trafego"),
+		TEXT("esgoto"), TEXT("lazer"), TEXT("correio"), TEXT("biblioteca") };
 	return Ids[static_cast<int32>(Map)];
 }
 
@@ -43,6 +44,10 @@ FText QuadraMapName(EQuadraMap Map)
 	case EQuadraMap::Oil: return LOCTEXT("MapaPetroleo", "Petróleo");
 	case EQuadraMap::Groundwater: return LOCTEXT("MapaAguaSubterranea", "Água subterrânea");
 	case EQuadraMap::Traffic: return LOCTEXT("MapaTransito", "Trânsito");
+	case EQuadraMap::Sewage: return LOCTEXT("MapaEsgoto", "Esgoto");
+	case EQuadraMap::Leisure: return LOCTEXT("MapaLazer", "Parques e praças");
+	case EQuadraMap::Post: return LOCTEXT("MapaCorreio", "Correio");
+	case EQuadraMap::Library: return LOCTEXT("MapaBiblioteca", "Biblioteca");
 	default: return LOCTEXT("MapaNenhum", "Nenhum");
 	}
 }
@@ -580,7 +585,7 @@ namespace
 		if (R.Object(Root, TEXT(""), TEXT("formas"), Shapes))
 		{
 			const FString P = TEXT("formas");
-			R.OnlyFields(Shapes, P, { TEXT("estilos"), TEXT("estilo_publico"), TEXT("paredes"), TEXT("telhados"), TEXT("toldos"), TEXT("plantacao"),
+			R.OnlyFields(Shapes, P, { TEXT("estilos"), TEXT("estilo_publico"), TEXT("estilos_publicos"), TEXT("paredes"), TEXT("telhados"), TEXT("toldos"), TEXT("plantacao"),
 				TEXT("acabamento"), TEXT("escuro"), TEXT("vidro"), TEXT("piso"), TEXT("madeira"), TEXT("metal") });
 			const FString KnownStyles = FString::Join(FBuildingGrammar::Styles(), TEXT(", "));
 			TSharedPtr<FJsonObject> Styles;
@@ -599,6 +604,25 @@ namespace
 						else
 						{
 							R.Error(FDataReader::Join(TEXT("formas.estilos"), *Pair.Key), FString::Printf(TEXT("estilo \"%s\" não existe (tem %s)"), *Style, *KnownStyles));
+						}
+					}
+				}
+			}
+			TSharedPtr<FJsonObject> PublicStyles;
+			if (Shapes->HasField(TEXT("estilos_publicos")) && R.Object(Shapes, P, TEXT("estilos_publicos"), PublicStyles))
+			{
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : PublicStyles->Values)
+				{
+					FString Style;
+					if (R.String(PublicStyles, TEXT("formas.estilos_publicos"), *Pair.Key, Style))
+					{
+						if (FBuildingGrammar::IsStyle(Style))
+						{
+							C.PublicStyles.Add(Pair.Key, Style);
+						}
+						else
+						{
+							R.Error(FDataReader::Join(TEXT("formas.estilos_publicos"), *Pair.Key), FString::Printf(TEXT("estilo \"%s\" não existe (tem %s)"), *Style, *KnownStyles));
 						}
 					}
 				}

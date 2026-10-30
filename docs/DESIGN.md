@@ -1517,6 +1517,55 @@ valor do terreno em volta); correios (necessário para escritório acima do
 nível 2); biblioteca (felicidade e, no M17, um pouco mais de vontade de
 estudar em volta). Cemitério vai para o M17, com a morte.
 
+**Como ficou (8.0.0).**
+
+- **Tipo de comércio:** quando a célula comercial cresce, o nível sai como
+  antes e o tipo dentro do nível é sorteado pelo peso `1 + clientes`, onde
+  clientes são os moradores das classes do tipo (`clientes` no
+  `predios.json`) a até 800 m; o posto conta só quem tem carro
+  (`fracao_com_carro` da classe). O peso é dividido por 1 mais o número de
+  prédios do mesmo tipo a menos de 400 m (vezes `peso_do_mesmo_tipo_perto`), e o tipo que pede
+  avenida pesa zero em rua abaixo de 60 km/h. Os moradores por pedaço moram
+  no `FLandValueGrid` (o mesmo grid da poluição), e os 800 m são **em linha
+  reta**, não pela rede: contar clientes andando para cada célula a cada
+  crescimento custaria um Dijkstra por célula. O alcance dos serviços (abaixo)
+  é que anda pela rede. O mercado e o centro comercial que já existiam
+  ganharam clientes; os lotes seguem os do `predios.json` (o mercado é 3x3,
+  não 2x2 como a tabela acima), e o fator de tráfego (`trafego`) pesa a
+  escolha do destino de compras no trânsito, sem diferença por hora.
+- **Alcance pela rede:** cada prédio público de serviço roda um Dijkstra
+  limitado ao próprio alcance a partir do trecho da frente; o prédio é
+  atendido se a distância pela rede até o trecho dele cabe no alcance. O
+  mesmo cálculo cobre as células de zona para o mapa e o valor do terreno
+  (`LotCoverage`, 16 bits por célula desde a 8.0.0). Rede sem ligação (rio
+  sem ponte, rua solta) não é atendida, mesmo colada em linha reta. Roda no
+  recálculo dos serviços, não em fatias: com as cidades medidas não passou
+  de alguns milissegundos.
+- **Cadeia:** não atende ninguém; soma `reforco_capacidade` a cada delegacia
+  até `reforco_raio_m` pela rede.
+- **Usinas:** a de antes virou "Usina a gás"; carvão (muita capacidade,
+  poluição 14 por dia, barulho), solar (pouca capacidade, cara, limpa),
+  eólica (sem poluição, barulho). A poluição e o ruído de prédio público
+  entram nos mesmos grids da indústria.
+- **Esgoto:** é uma utilidade como a água (capacidade em pontos de consumo,
+  pela rede). O prédio de zona sem esgoto polui no pedaço dele pelo próprio
+  consumo (`poluicao_por_consumo`) e quem mora perde `felicidade_sem` de
+  felicidade. A "saúde pior" do desenho é essa felicidade e a poluição (a
+  saúde do jogo é a cobertura do posto e do hospital). Com os dados de
+  verdade a cobrança vale desde o começo; nos dados de teste, sem estação e
+  sem taxa, ninguém é cobrado.
+- **Lixo:** a coleta junta `por_predio_dia` de cada prédio que ela cobre; a
+  reciclagem tira até `recicla_dia`; o resto enche os aterros, do mais vazio
+  ao mais cheio; o que não cabe vai para fora e custa `custo_sem_destino` por
+  unidade, uma despesa nova do mês ("Lixo levado para fora"). O que cada
+  aterro guarda vai no save.
+- **Parque, praça, correio e biblioteca** são serviços de alcance como a
+  polícia: entram na cobertura (e na felicidade, que conta serviços) e no
+  valor do terreno (`por_servico` no `valor_terreno.json`). O escritório só
+  passa do nível 2 com correio no alcance (`escritorio_a_partir_do_nivel`).
+- **Mapas novos:** esgoto (parte dos prédios com rede em cada pedaço),
+  parques e praças, correio e biblioteca.
+
 ## 26. Transporte público (M16)
 
 **Linhas.** O jogador põe pontos (na calçada de um trecho) e desenha a linha

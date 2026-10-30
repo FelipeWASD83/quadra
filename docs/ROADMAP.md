@@ -1172,31 +1172,81 @@ nível ganhou essa nota).
 
 ---
 
-## M15: Comércio e serviços
+## M15: Comércio e serviços (feito, 8.0.0)
 
-Desenho: `DESIGN.md` seção 25.
+Desenho: `DESIGN.md` seção 25 (com o "como ficou").
 
-- [ ] **Tipos de comércio** que a zona comercial faz nascer pela demanda das
+- [x] **Tipos de comércio** que a zona comercial faz nascer pela demanda das
       classes em volta: mercadinho, mercado, farmácia, restaurante, academia,
       posto de gasolina, supermercado, shopping. Cada um com classe de
       cliente, lotação, empregos e tráfego; shopping e supermercado pedem
       frente para avenida.
-- [ ] **Alcance por caminho:** serviço atende quem está até a distância dele
+- [x] **Alcance por caminho:** serviço atende quem está até a distância dele
       andando pela rede (não mais em linha reta), o mesmo cálculo que a escola
       usa no M17.
-- [ ] **Serviços novos:** hospital (o posto fica), cadeia (aumenta a
+- [x] **Serviços novos:** hospital (o posto fica), cadeia (aumenta a
       capacidade da polícia), usinas de tipos diferentes (carvão, gás, solar,
       eólica) com poluição e custo diferentes, tratamento de esgoto (rede como
       a água; sem ele, poluição e saúde pior), aterro e reciclagem (o lixo
       tem para onde ir; aterro enche), parques e praças (felicidade e valor
       do terreno), correios, biblioteca. Cemitério vai para o M17, com a
       idade e a morte.
-- [ ] Assets: comércio novo, serviços novos, ícones.
-- [ ] Console: `quadra.Comercio <tipo>`, `quadra.Alcance <prédio>`.
+- [x] Assets: comércio novo, serviços novos, ícones. Dez estilos novos na
+      gramática (usina a gás e a carvão, solar, eólica, tratamento de esgoto,
+      hospital, aterro, parque, praça e posto de gasolina), estilos do
+      comércio novo e 12 ícones (62 no total).
+- [x] Console: `quadra.Comercio x y` (o peso de cada tipo na célula) e
+      `quadra.Comercio tipo` (resumo), `quadra.Alcance x y` ou
+      `quadra.Alcance prédio` (quantos alcança e atende) e `quadra.Alcance`
+      sozinho (o caminho do lixo de ontem).
+- [x] Mapas novos: esgoto, parques e praças, correio e biblioteca.
 
 **Testes:** comércio nasce pelo cliente certo; alcance por caminho (rio sem
 ponte corta o atendimento); cada serviço novo faz o que promete; aterro enche;
 save; sonda de balanço.
+
+**Feito (todos passando, 244 no total):** `Quadra.Sim.Services2` (10): o
+alcance anda pela rede (rua sem ligação não é atendida a 80 m em linha reta,
+e é depois de ligar, só até 400 m pela rede), a cadeia soma o reforço às
+delegacias, carvão polui e faz barulho e solar não, sem esgoto a casa polui e
+com tratamento para, o lixo vai para fora e custa, o aterro enche e a
+reciclagem tira uma parte (e o save guarda o aterro), parque cobre e
+valoriza, escritório só passa do nível 2 com correio, biblioteca e correio
+cobrem, o peso de cada tipo de comércio pelas classes em volta, a avenida e a
+concorrência, e o save de antes do M15 (prédios v3, economia v4). A sonda de
+balanço de dois anos continua no azul com o esgoto cobrado desde o começo.
+Roteiro escondido `servicos2` (mapas de esgoto, lazer e poluição; vitrine
+com os 13 prédios públicos e os 10 tipos de comércio; o lixo chegando ao
+aterro; pelo menos quatro tipos de comércio nascendo sozinhos).
+
+**Pendente:** as fotos da cena `servicos2`, a regressão das cenas e o fps
+nas duas resoluções. Na hora de fechar o marco ele estava jogando (GPU em
+98%), e cena pesada com ele no PC é proibida; rodam quando a GPU liberar.
+
+**Achado no caminho:** a rotina antiga dos serviços tratava o transporte
+(estação, porto) como serviço de alcance; agora ele fica fora do cálculo de
+alcance, como já era no trânsito.
+
+**Roteiro de teste manual (fica para o fim do M19):**
+
+1. `quadra.Populacao 100000` e um bairro com casas e comércio: o comércio
+   novo aparece sozinho (mercadinho, farmácia, restaurante, academia) e o
+   posto e o shopping só na avenida.
+2. `quadra.Comercio x y` numa célula comercial: o peso de cada tipo.
+3. Serviços, Saúde: Hospital; Polícia: Cadeia. Ponha uma delegacia numa rua
+   sem ligação com o bairro: Mapas, Polícia não pinta o bairro. Ligue as
+   ruas: pinta até onde dá pelo caminho.
+4. Utilidades: as quatro usinas. Mapas, Poluição: a de carvão suja tudo em
+   volta, a solar não.
+5. Mapas, Esgoto: vermelho. Ponha um Tratamento de esgoto: fica verde e a
+   poluição das casas some aos poucos.
+6. Ponha a coleta de lixo sem aterro: o orçamento mostra "Lixo levado para
+   fora". Ponha um Aterro: a despesa some, e `quadra.Alcance` mostra o aterro
+   enchendo; uma Reciclagem diminui o que entra nele.
+7. Parque e praça: Mapas, Parques e praças pinta em volta, e o valor do
+   terreno sobe.
+8. Escritório parado no nível 2 até ter Correios perto.
+9. Abrir um save da 7.0.0: abre, e o esgoto e o lixo começam do zero.
 
 ---
 

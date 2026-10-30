@@ -20,7 +20,8 @@ namespace
 	const TCHAR* TradeFile = TEXT("comercio.json");
 	const TCHAR* PoliticsFile = TEXT("politica.json");
 	const TCHAR* WeatherFile = TEXT("clima.json");
-	const TCHAR* ServiceIds[ServiceKindCount] = { TEXT("energia"), TEXT("agua"), TEXT("policia"), TEXT("bombeiro"), TEXT("saude"), TEXT("lixo"), TEXT("transporte") };
+	const TCHAR* ServiceIds[ServiceKindCount] = { TEXT("energia"), TEXT("agua"), TEXT("policia"), TEXT("bombeiro"), TEXT("saude"), TEXT("lixo"), TEXT("transporte"),
+		TEXT("esgoto"), TEXT("lazer"), TEXT("correio"), TEXT("biblioteca") };
 
 	/** Lê a lista "predios" de um dos dois arquivos de prédio público. */
 	void ReadPublicBuildings(FDataReader& R, const TSharedPtr<FJsonObject>& Root, bool bUtilities, FServicesConfig& Out)
@@ -42,12 +43,13 @@ namespace
 			if (bUtilities)
 			{
 				R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("servico"), TEXT("largura_celulas"), TEXT("profundidade_celulas"),
-					TEXT("altura_m"), TEXT("custo"), TEXT("manutencao_mes"), TEXT("capacidade") });
+					TEXT("altura_m"), TEXT("custo"), TEXT("manutencao_mes"), TEXT("capacidade"), TEXT("poluicao_dia"), TEXT("ruido_dia") });
 			}
 			else
 			{
 				R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("servico"), TEXT("largura_celulas"), TEXT("profundidade_celulas"),
-					TEXT("altura_m"), TEXT("custo"), TEXT("manutencao_mes"), TEXT("capacidade"), TEXT("raio_m"), TEXT("comercio_dia"), TEXT("migracao_dia"), TEXT("na_margem") });
+					TEXT("altura_m"), TEXT("custo"), TEXT("manutencao_mes"), TEXT("capacidade"), TEXT("raio_m"), TEXT("comercio_dia"), TEXT("migracao_dia"), TEXT("na_margem"),
+					TEXT("poluicao_dia"), TEXT("ruido_dia"), TEXT("reforco_raio_m"), TEXT("reforco_capacidade"), TEXT("lixo"), TEXT("armazena"), TEXT("recicla_dia") });
 			}
 			FPublicBuildingType Type;
 			R.String(Item, ItemPath, TEXT("id"), Type.Id);
@@ -74,6 +76,27 @@ namespace
 			{
 				R.Bool(Item, ItemPath, TEXT("na_margem"), Type.bNeedsWater);
 			}
+			// M15: todos opcionais.
+			const TPair<const TCHAR*, double*> Optional[] = { { TEXT("poluicao_dia"), &Type.PollutionPerDay }, { TEXT("ruido_dia"), &Type.NoisePerDay },
+				{ TEXT("reforco_raio_m"), &Type.BoostRadiusM }, { TEXT("reforco_capacidade"), &Type.BoostCapacity }, { TEXT("armazena"), &Type.Storage },
+				{ TEXT("recicla_dia"), &Type.RecyclePerDay } };
+			for (const TPair<const TCHAR*, double*>& Field : Optional)
+			{
+				if (Item->HasField(Field.Key))
+				{
+					R.Number(Item, ItemPath, Field.Key, 0.0, 1e9, *Field.Value);
+				}
+			}
+			if (Item->HasField(TEXT("lixo")))
+			{
+				FString Role;
+				R.String(Item, ItemPath, TEXT("lixo"), Role);
+				Type.GarbageRole = Role == TEXT("aterro") ? EGarbageRole::Landfill : (Role == TEXT("reciclagem") ? EGarbageRole::Recycling : EGarbageRole::None);
+				if (Type.GarbageRole == EGarbageRole::None)
+				{
+					R.Error(FDataReader::Join(ItemPath, TEXT("lixo")), FString::Printf(TEXT("\"%s\" não é aterro nem reciclagem"), *Role));
+				}
+			}
 			FString Kind;
 			if (R.String(Item, ItemPath, TEXT("servico"), Kind))
 			{
@@ -81,8 +104,8 @@ namespace
 				if (Found == INDEX_NONE || IsUtility(static_cast<EServiceKind>(Found)) != bUtilities)
 				{
 					R.Error(FDataReader::Join(ItemPath, TEXT("servico")), bUtilities
-						? FString::Printf(TEXT("\"%s\" não é energia nem agua"), *Kind)
-						: FString::Printf(TEXT("\"%s\" não é policia, bombeiro, saude nem lixo"), *Kind));
+						? FString::Printf(TEXT("\"%s\" não é energia, agua nem esgoto"), *Kind)
+						: FString::Printf(TEXT("\"%s\" não é policia, bombeiro, saude, lixo, transporte, lazer, correio nem biblioteca"), *Kind));
 				}
 				else
 				{
@@ -199,6 +222,10 @@ FText ServiceKindName(EServiceKind Kind)
 	case EServiceKind::Fire: return NSLOCTEXT("Quadra.Servicos", "TipoBombeiros", "bombeiros");
 	case EServiceKind::Health: return NSLOCTEXT("Quadra.Servicos", "TipoSaude", "saúde");
 	case EServiceKind::Transport: return NSLOCTEXT("Quadra.Servicos", "TipoTransporte", "transporte");
+	case EServiceKind::Sewage: return NSLOCTEXT("Quadra.Servicos", "TipoEsgoto", "esgoto");
+	case EServiceKind::Leisure: return NSLOCTEXT("Quadra.Servicos", "TipoLazer", "lazer");
+	case EServiceKind::Post: return NSLOCTEXT("Quadra.Servicos", "TipoCorreio", "correio");
+	case EServiceKind::Library: return NSLOCTEXT("Quadra.Servicos", "TipoBiblioteca", "biblioteca");
 	default: return NSLOCTEXT("Quadra.Servicos", "TipoLixo", "lixo");
 	}
 }
@@ -592,7 +619,7 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 			}
 			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("zona"), TEXT("nivel"), TEXT("largura_celulas"),
 				TEXT("profundidade_celulas"), TEXT("altura_m"), TEXT("domicilios"), TEXT("vagas"), TEXT("manutencao_mes"), TEXT("recurso"), TEXT("producao_dia"),
-				TEXT("classe"), TEXT("valor_minimo") });
+				TEXT("classe"), TEXT("valor_minimo"), TEXT("clientes"), TEXT("precisa_avenida"), TEXT("de_carro"), TEXT("trafego") });
 			FBuildingType Type;
 			FString ZoneId;
 			R.String(Item, ItemPath, TEXT("id"), Type.Id);
@@ -646,6 +673,35 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 			if (Item->HasField(TEXT("valor_minimo")))
 			{
 				R.Number(Item, ItemPath, TEXT("valor_minimo"), 0.0, 10000.0, Type.ValueMinimum);
+			}
+			// Comércio por tipo (M15).
+			if (Item->HasField(TEXT("clientes")))
+			{
+				TArray<FString> Clients;
+				R.StringList(Item, ItemPath, TEXT("clientes"), 1, Clients);
+				Type.ClientMask = 0;
+				for (const FString& Client : Clients)
+				{
+					const int32 Class = FindCitizenClass(Client);
+					if (Class == INDEX_NONE)
+					{
+						R.Error(FDataReader::Join(ItemPath, TEXT("clientes")), FString::Printf(TEXT("\"%s\" não é baixa, media nem alta"), *Client));
+						continue;
+					}
+					Type.ClientMask |= static_cast<uint8>(1u << Class);
+				}
+			}
+			if (Item->HasField(TEXT("precisa_avenida")))
+			{
+				R.Bool(Item, ItemPath, TEXT("precisa_avenida"), Type.bNeedsAvenue);
+			}
+			if (Item->HasField(TEXT("de_carro")))
+			{
+				R.Bool(Item, ItemPath, TEXT("de_carro"), Type.bNeedsCar);
+			}
+			if (Item->HasField(TEXT("trafego")))
+			{
+				R.Number(Item, ItemPath, TEXT("trafego"), 0.0, 100.0, Type.TrafficFactor);
 			}
 			if (Type.DepthCells > Zones.MaxDepthCells)
 			{
@@ -792,7 +848,18 @@ bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FS
 	{
 		const FString P = TEXT("demanda");
 		R.OnlyFields(Demand, P, { TEXT("base"), TEXT("peso_vagas_livres"), TEXT("peso_desemprego"), TEXT("moradores_por_vaga_comercial"),
-			TEXT("fracao_das_vagas_na_industria"), TEXT("fracao_das_vagas_no_escritorio"), TEXT("escala_minima"), TEXT("predios_por_dia_com_demanda_cheia") });
+			TEXT("fracao_das_vagas_na_industria"), TEXT("fracao_das_vagas_no_escritorio"), TEXT("escala_minima"), TEXT("predios_por_dia_com_demanda_cheia"),
+			TEXT("comercio") });
+		// Comércio por tipo (M15), opcional.
+		TSharedPtr<FJsonObject> Commerce;
+		if (Demand->HasField(TEXT("comercio")) && R.Object(Demand, P, TEXT("comercio"), Commerce))
+		{
+			const FString CP = TEXT("demanda.comercio");
+			R.OnlyFields(Commerce, CP, { TEXT("raio_dos_clientes_m"), TEXT("peso_do_mesmo_tipo_perto"), TEXT("avenida_kmh") });
+			R.Number(Commerce, CP, TEXT("raio_dos_clientes_m"), 64.0, 10000.0, C.CommerceClientRadiusM);
+			R.Number(Commerce, CP, TEXT("peso_do_mesmo_tipo_perto"), 0.0, 100.0, C.CommerceSameTypePenalty);
+			R.Number(Commerce, CP, TEXT("avenida_kmh"), 10.0, 200.0, C.CommerceAvenueKmh);
+		}
 		TSharedPtr<FJsonObject> Base;
 		if (R.Object(Demand, P, TEXT("base"), Base))
 		{
@@ -895,7 +962,28 @@ bool FCityData::ParseServices(const FString& UtilitiesText, const FString& Servi
 		if (Root.IsValid())
 		{
 			R.OnlyFields(Root, TEXT(""), { TEXT("consumo_por_domicilio"), TEXT("consumo_por_vaga"), TEXT("dias_ate_abandonar"),
-				TEXT("dias_abandonado_ate_sumir"), TEXT("predios") });
+				TEXT("dias_abandonado_ate_sumir"), TEXT("predios"), TEXT("esgoto"), TEXT("lixo"), TEXT("correio") });
+			// M15: esgoto, lixo e correio, opcionais (os dados de teste não têm).
+			TSharedPtr<FJsonObject> Sewage;
+			if (Root->HasField(TEXT("esgoto")) && R.Object(Root, TEXT(""), TEXT("esgoto"), Sewage))
+			{
+				R.OnlyFields(Sewage, TEXT("esgoto"), { TEXT("poluicao_por_consumo"), TEXT("felicidade_sem") });
+				R.Number(Sewage, TEXT("esgoto"), TEXT("poluicao_por_consumo"), 0.0, 100.0, Config.SewagePollutionPerConsumption);
+				R.Number(Sewage, TEXT("esgoto"), TEXT("felicidade_sem"), 0.0, 1.0, Config.NoSewageHappiness);
+			}
+			TSharedPtr<FJsonObject> Garbage;
+			if (Root->HasField(TEXT("lixo")) && R.Object(Root, TEXT(""), TEXT("lixo"), Garbage))
+			{
+				R.OnlyFields(Garbage, TEXT("lixo"), { TEXT("por_predio_dia"), TEXT("custo_sem_destino") });
+				R.Number(Garbage, TEXT("lixo"), TEXT("por_predio_dia"), 0.0, 1000.0, Config.GarbagePerBuildingDay);
+				R.Number(Garbage, TEXT("lixo"), TEXT("custo_sem_destino"), 0.0, 100000.0, Config.GarbageExportCostPerUnit);
+			}
+			TSharedPtr<FJsonObject> Post;
+			if (Root->HasField(TEXT("correio")) && R.Object(Root, TEXT(""), TEXT("correio"), Post))
+			{
+				R.OnlyFields(Post, TEXT("correio"), { TEXT("escritorio_a_partir_do_nivel") });
+				R.Integer32(Post, TEXT("correio"), TEXT("escritorio_a_partir_do_nivel"), 1, 99, Config.OfficePostLevel);
+			}
 			R.Number(Root, TEXT(""), TEXT("consumo_por_domicilio"), 0.0, 1000.0, Config.ConsumptionPerHousehold);
 			R.Number(Root, TEXT(""), TEXT("consumo_por_vaga"), 0.0, 1000.0, Config.ConsumptionPerJob);
 			R.Integer32(Root, TEXT(""), TEXT("dias_ate_abandonar"), 1, 3650, Config.DaysToAbandon);

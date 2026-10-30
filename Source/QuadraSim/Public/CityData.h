@@ -236,6 +236,12 @@ struct FBuildingType
 	int32 Class = static_cast<int32>(ECitizenClass::Middle);
 	/** Só nasce ou sobe para este tipo com o valor do terreno a partir disto (arranha-céu contra mansão). */
 	double ValueMinimum = 0.0;
+	/** Comércio (M15): um bit por classe de cliente (ECitizenClass), se pede frente para avenida e se o cliente vem de carro. */
+	uint8 ClientMask = 0x7;
+	bool bNeedsAvenue = false;
+	bool bNeedsCar = false;
+	/** Quanto o tipo pesa nas viagens de compras (shopping atrai mais que a farmácia). */
+	double TrafficFactor = 1.0;
 };
 
 /** A partir de um marco, uma zona (e classe) nasce num nível acima do 1 (M14). */
@@ -320,10 +326,27 @@ enum class EServiceKind : uint8
 	Garbage,
 	/** Conexão externa (M10): aeroporto, trem, porto, heliporto. Soma carga e gente na rodovia de fora. */
 	Transport,
+	/** M15: esgoto (rede como a água), lazer (parque e praça), correio e biblioteca (por alcance). */
+	Sewage,
+	Leisure,
+	Post,
+	Library,
 	Count
 };
 constexpr int32 ServiceKindCount = static_cast<int32>(EServiceKind::Count);
-inline bool IsUtility(EServiceKind Kind) { return Kind == EServiceKind::Power || Kind == EServiceKind::Water; }
+inline bool IsUtility(EServiceKind Kind) { return Kind == EServiceKind::Power || Kind == EServiceKind::Water || Kind == EServiceKind::Sewage; }
+/** Serviço que atende por alcance (a cobertura do prédio); o transporte não atende ninguém. */
+inline bool IsReachService(EServiceKind Kind) { return !IsUtility(Kind) && Kind != EServiceKind::Transport; }
+
+/** O que um prédio do lixo faz com o que a coleta junta (M15). */
+enum class EGarbageRole : uint8
+{
+	None,
+	/** Aterro: guarda até encher. */
+	Landfill,
+	/** Reciclagem: tira uma parte por dia antes do aterro. */
+	Recycling
+};
 /** Id do serviço nos JSON e nos comandos (energia, agua, policia...). */
 QUADRASIM_API const TCHAR* ServiceKindId(EServiceKind Kind);
 /** Nome para a tela. */
@@ -350,6 +373,16 @@ struct FPublicBuildingType
 	double TradePerDay = 0.0;
 	double MigrationPerDay = 0.0;
 	bool bNeedsWater = false;
+	/** M15: poluição e ruído que o prédio faz por dia (usina a carvão, aterro). */
+	double PollutionPerDay = 0.0;
+	double NoisePerDay = 0.0;
+	/** M15 (cadeia): soma esta capacidade aos prédios do mesmo serviço até este alcance pela rede. */
+	double BoostRadiusM = 0.0;
+	double BoostCapacity = 0.0;
+	/** M15: aterro (guarda até Storage) e reciclagem (RecyclePerDay unidades por dia). */
+	EGarbageRole GarbageRole = EGarbageRole::None;
+	double Storage = 0.0;
+	double RecyclePerDay = 0.0;
 };
 
 /** Data/utilidades.json + Data/servicos.json */
@@ -359,6 +392,14 @@ struct FServicesConfig
 	double ConsumptionPerJob = 0.5;
 	int32 DaysToAbandon = 10;
 	int32 DaysToVanish = 20;
+	/** Esgoto (M15): sem ele, o prédio polui por ponto de consumo e quem mora fica menos feliz. */
+	double SewagePollutionPerConsumption = 0.0;
+	double NoSewageHappiness = 0.0;
+	/** Lixo (M15): unidades por prédio coberto pela coleta por dia, e o custo por unidade que não tem aterro nem reciclagem. */
+	double GarbagePerBuildingDay = 0.0;
+	double GarbageExportCostPerUnit = 0.0;
+	/** Escritório deste nível para cima precisa de correio no alcance (M15). */
+	int32 OfficePostLevel = 99;
 	TArray<FPublicBuildingType> Types;
 
 	int32 FindType(const FString& Id) const
@@ -471,7 +512,7 @@ struct FLandValueConfig
 
 	double BaseValue = 30.0;
 	/** Por serviço de raio (EServiceKind); energia e água não entram. */
-	double ServiceValue[ServiceKindCount] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+	double ServiceValue[ServiceKindCount] = {};
 	double ValuePerPollution = 4.0;
 	double MaxValue = 100.0;
 
@@ -517,6 +558,10 @@ struct FEconomyConfig
 	double DemandBase[ZoneRoleCount] = { 0.35, 0.0, 0.15, 0.0 };
 	/** Fração das vagas da cidade que o escritório quer (M14), sobre a força de trabalho de média e alta. */
 	double OfficeShareOfJobs = 0.35;
+	/** Comércio por tipo (M15): até onde vêm os clientes, quanto o mesmo tipo perto pesa contra, e a velocidade da avenida. */
+	double CommerceClientRadiusM = 800.0;
+	double CommerceSameTypePenalty = 1.0;
+	double CommerceAvenueKmh = 60.0;
 	double FreeJobsWeight = 1.0;
 	double UnemploymentWeight = 1.0;
 	double ResidentsPerCommercialJob = 5.0;

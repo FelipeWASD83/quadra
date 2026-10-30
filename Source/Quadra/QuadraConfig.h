@@ -106,6 +106,11 @@ enum class EQuadraMap : uint8
 	Oil,
 	Groundwater,
 	Traffic,
+	/** Esgoto (rede, como a água) e a cobertura de lazer, correio e biblioteca (M15). */
+	Sewage,
+	Leisure,
+	Post,
+	Library,
 	Count
 };
 constexpr int32 QuadraMapCount = static_cast<int32>(EQuadraMap::Count);
@@ -297,6 +302,8 @@ struct FQuadraVisualConfig
 	/** Formas dos prédios (M11): estilo da gramática por tipo do predios.json e a paleta de cada papel. */
 	TMap<FString, FString> BuildingStyles;
 	FString PublicStyle = TEXT("publico");
+	/** Estilo de cada prédio público pelo id (M15: usinas, esgoto, hospital, aterro, parque, praça); os outros usam o PublicStyle. */
+	TMap<FString, FString> PublicStyles;
 	/** Por id do zonas.json: os tons de parede sorteados para os prédios da zona. */
 	TMap<FString, TArray<FLinearColor>> WallPalettes;
 	TArray<FLinearColor> RoofPalette;

@@ -299,8 +299,9 @@ void FPolitics::ComputeHappiness(const FBuildingSet& Buildings, const FLandValue
 		const int32 Class = FMath::Clamp(B.Class, 0, 2);
 		const int32 Tax = (Taxes.IsValidIndex(B.Zone) ? Taxes[B.Zone] : Data.Economy.DefaultTax) + Brackets[Class];
 		const double ClassUnemployment = Stats.WorkforceByClass[Class] > 0 ? Stats.UnemploymentRateOf(Class) : Unemployment;
+		// Sem esgoto (M15), quem mora fica menos feliz.
 		const double H = HouseHappiness(B.bPower, B.bWater, FMath::CountBits(B.Coverage), Land.PollutionAt(B.Center), ClassUnemployment, Tax - Data.Economy.DefaultTax,
-			Effects.Happiness, Data);
+			Effects.Happiness - (B.bSewage ? 0.0 : Data.Services.NoSewageHappiness), Data);
 		Total += H * B.Occupants;
 		People += B.Occupants;
 		ClassTotal[Class] += H * B.Occupants;

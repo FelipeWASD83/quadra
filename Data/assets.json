@@ -345,6 +345,42 @@
 			"materiais": [],
 			"lods_tela": [],
 			"variacoes": 0
+		},
+		"mercadinho": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"farmacia": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"restaurante": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"academia": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"posto_gasolina": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"shopping": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
 		}
 	},
 	"musica": {

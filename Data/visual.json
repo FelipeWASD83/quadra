@@ -105,7 +105,19 @@
 			"heliporto": "#C9C2B4",
 			"estacao_trem": "#8A4E3B",
 			"porto": "#4D6B80",
-			"aeroporto": "#D8D4CC"
+			"aeroporto": "#D8D4CC",
+			"usina_carvao": "#5E4A3E",
+			"usina_solar": "#2F4B7A",
+			"usina_eolica": "#E8ECEF",
+			"tratamento_esgoto": "#5D7A6E",
+			"hospital": "#F4F4F0",
+			"cadeia": "#6B6F78",
+			"aterro": "#7A6A4A",
+			"reciclagem": "#3F8F5A",
+			"parque": "#4E9A45",
+			"praca": "#B8B0A0",
+			"correios": "#E2B53C",
+			"biblioteca": "#9C6B4E"
 		},
 		"sem_energia": "#F2A33A",
 		"sem_agua": "#3AA0F2",
@@ -390,7 +402,13 @@
 			"predio_escritorios": "escritorio",
 			"predio_escritorios_alto": "escritorio",
 			"torre_corporativa": "arranha_ceu",
-			"torre_corporativa_alta": "arranha_ceu"
+			"torre_corporativa_alta": "arranha_ceu",
+			"mercadinho": "loja",
+			"farmacia": "loja",
+			"restaurante": "loja",
+			"academia": "mercado",
+			"posto_gasolina": "posto",
+			"shopping": "shopping"
 		},
 		"estilo_publico": "publico",
 		"paredes": {
@@ -458,7 +476,18 @@
 		"vidro": "#3E5A73",
 		"piso": "#5C5F63",
 		"madeira": "#7B5A3C",
-		"metal": "#9AA1A8"
+		"metal": "#9AA1A8",
+		"estilos_publicos": {
+			"usina": "usina",
+			"usina_carvao": "usina_carvao",
+			"usina_solar": "solar",
+			"usina_eolica": "eolica",
+			"tratamento_esgoto": "esgoto",
+			"hospital": "hospital",
+			"aterro": "aterro",
+			"parque": "parque",
+			"praca": "praca"
+		}
 	},
 	"arvores": {
 		"pedaco_m": 1024,

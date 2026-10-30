@@ -27,8 +27,9 @@ namespace
 		}
 	};
 
-	/** Distância pela estrada de um ponto (com frente para Start) até cada nó do componente. */
-	void RoadDistances(const FRoadGraph& Roads, FRoadEdgeId Start, const FVector2D& From, int32 NodeSlots, TArray<double>& OutDistance)
+	/** Distância pela estrada de um ponto (com frente para Start) até cada nó do componente; para além de MaxDistance. */
+	void RoadDistances(const FRoadGraph& Roads, FRoadEdgeId Start, const FVector2D& From, int32 NodeSlots, TArray<double>& OutDistance,
+		double MaxDistance = TNumericLimits<double>::Max())
 	{
 		OutDistance.Init(TNumericLimits<double>::Max(), NodeSlots);
 		TArray<TPair<double, int32>> Heap;
@@ -47,7 +48,7 @@ namespace
 		{
 			TPair<double, int32> Top;
 			Heap.HeapPop(Top, Less, EAllowShrinking::No);
-			if (Top.Key > OutDistance[Top.Value])
+			if (Top.Key > OutDistance[Top.Value] || Top.Key > MaxDistance)
 			{
 				continue;
 			}
@@ -142,6 +143,9 @@ void FCityServices::Reset()
 		One = FServiceTotals();
 	}
 	Abandoned = 0;
+	LotCoverage.Reset();
+	Reach.Reset();
+	Garbage = FGarbageDay();
 }
 
 double FCityServices::ConsumptionOf(const FBuildingType& Type, const FServicesConfig& Config)
@@ -231,6 +235,8 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 	TArray<FPlace> Consumers;
 	TArray<double> Need;
 	TArray<FPlace> Providers[ServiceKindCount];
+	// M15: quem reforça os do mesmo serviço em volta (cadeia) não atende ninguém; aterro e reciclagem também não.
+	TArray<FPlace> Boosters[ServiceKindCount];
 	Buildings.ForEach([&](int32 Index, const FBuilding& Building)
 	{
 		FPlace Place;
@@ -243,6 +249,19 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 			const FPublicBuildingType& Type = Data.Services.Types[Building.PublicType];
 			Place.Capacity = Type.Capacity;
 			Place.RadiusM = Type.RadiusM;
+			if (Type.BoostCapacity > 0.0)
+			{
+				Place.Capacity = Type.BoostCapacity;
+				Place.RadiusM = Type.BoostRadiusM;
+				Boosters[static_cast<int32>(Type.Service)].Add(Place);
+				Buildings.SetServiceState(Index, true, true, 0, 0.0);
+				return;
+			}
+			if (Type.GarbageRole != EGarbageRole::None)
+			{
+				Buildings.SetServiceState(Index, true, true, 0, 0.0);
+				return;
+			}
 			Providers[static_cast<int32>(Type.Service)].Add(Place);
 			Totals[static_cast<int32>(Type.Service)].Providers += 1;
 			Totals[static_cast<int32>(Type.Service)].Capacity += Type.Capacity;
@@ -260,6 +279,44 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 	const int32 ConsumerCount = Consumers.Num();
 	TArray<double> One;
 	One.Init(1.0, ConsumerCount);
+	// Reforço (cadeia, M15): soma capacidade aos prédios do mesmo serviço até o alcance dela pela rede.
+	TArray<double> BoostDistance;
+	for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
+	{
+		for (const FPlace& Booster : Boosters[Kind])
+		{
+			if (Booster.Component == INDEX_NONE)
+			{
+				continue;
+			}
+			RoadDistances(Roads, Booster.Edge, Booster.Center, NodeSlots, BoostDistance, Booster.RadiusM);
+			for (FPlace& Provider : Providers[Kind])
+			{
+				if (Provider.Component == Booster.Component
+					&& DistanceTo(Roads, BoostDistance, Booster.Edge, Booster.Center, Provider.Edge, Provider.Center) <= Booster.RadiusM)
+				{
+					Provider.Capacity += Booster.Capacity;
+					Totals[Kind].Capacity += Booster.Capacity;
+				}
+			}
+		}
+	}
+	// Células de zona (para o valor do terreno e o mapa): a cobertura pelo alcance de cada serviço.
+	TArray<int32> LotIndex;
+	TArray<FRoadEdgeId> LotEdge;
+	TArray<FVector2D> LotCenter;
+	TArray<int32> LotComponent;
+	int32 LotSlots = 0;
+	Zones.ForEachCell([&](int32 Index, const FZoneCell& Cell)
+	{
+		LotIndex.Add(Index);
+		LotEdge.Add(Cell.Edge);
+		LotCenter.Add(Cell.Center);
+		LotComponent.Add(ComponentOf(Cell.Edge));
+		LotSlots = FMath::Max(LotSlots, Index + 1);
+	});
+	LotCoverage.Init(0, LotSlots);
+	Reach.Reset();
 
 	TArray<bool> Served[ServiceKindCount];
 	TArray<double> NodeDistance;
@@ -334,19 +391,40 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 				Allocate(Offers, Need, Remaining, Served[Kind]);
 			}
 		}
-		else
+		else if (Kind != static_cast<int32>(EServiceKind::Transport))
 		{
+			// Alcance andando pela rede (M15): rio sem ponte corta o atendimento.
 			TArray<bool> InReach;
 			InReach.Init(false, ConsumerCount);
 			for (int32 P = 0; P < Kinds.Num(); ++P)
 			{
+				if (Kinds[P].Component == INDEX_NONE)
+				{
+					continue;
+				}
+				RoadDistances(Roads, Kinds[P].Edge, Kinds[P].Center, NodeSlots, NodeDistance, Kinds[P].RadiusM);
+				int32 Reached = 0;
 				for (int32 C = 0; C < ConsumerCount; ++C)
 				{
-					const double D = FVector2D::Distance(Kinds[P].Center, Consumers[C].Center);
+					if (Consumers[C].Component != Kinds[P].Component)
+					{
+						continue;
+					}
+					const double D = DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, Consumers[C].Edge, Consumers[C].Center);
 					if (D <= Kinds[P].RadiusM)
 					{
 						Offers.Add({ D, C, P });
 						InReach[C] = true;
+						++Reached;
+					}
+				}
+				Reach.Add(Kinds[P].Building, TPair<int32, int32>(Reached, 0));
+				for (int32 L = 0; L < LotIndex.Num(); ++L)
+				{
+					if (LotComponent[L] == Kinds[P].Component && !(LotCoverage[LotIndex[L]] & (1u << Kind))
+						&& DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, LotEdge[L], LotCenter[L]) <= Kinds[P].RadiusM)
+					{
+						LotCoverage[LotIndex[L]] |= static_cast<uint16>(1u << Kind);
 					}
 				}
 			}
@@ -361,7 +439,11 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 			const double Used = Kinds[P].Capacity - Remaining[P];
 			Totals[Kind].Used += Used;
 			Buildings.SetServiceState(Kinds[P].Building, true, true, 0, Used);
-			if (Kinds[P].Component != INDEX_NONE && IsUtility(static_cast<EServiceKind>(Kind)))
+			if (TPair<int32, int32>* Pair = Reach.Find(Kinds[P].Building))
+			{
+				Pair->Value = FMath::RoundToInt32(Used);
+			}
+			if (Kinds[P].Component != INDEX_NONE && (Kind == static_cast<int32>(EServiceKind::Power) || Kind == static_cast<int32>(EServiceKind::Water)))
 			{
 				TArray<double>& Spare = Kind == static_cast<int32>(EServiceKind::Power) ? SparePower : SpareWater;
 				Spare[Kinds[P].Component] += Remaining[P];
@@ -376,22 +458,66 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 		Totals[Kind].Unserved = ConsumerCount - ServedCount;
 	}
 
+	// Sem nenhuma estação de esgoto na cidade (save antigo, dados de teste), ninguém é cobrado por isso.
+	const bool bAnySewage = Providers[static_cast<int32>(EServiceKind::Sewage)].Num() > 0 || Data.Services.SewagePollutionPerConsumption > 0.0;
 	for (int32 C = 0; C < ConsumerCount; ++C)
 	{
-		uint8 Coverage = 0;
+		uint16 Coverage = 0;
 		for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
 		{
-			if (!IsUtility(static_cast<EServiceKind>(Kind)) && Served[Kind][C])
+			if (IsReachService(static_cast<EServiceKind>(Kind)) && Served[Kind][C])
 			{
-				Coverage |= 1u << Kind;
+				Coverage |= static_cast<uint16>(1u << Kind);
 			}
 		}
 		Buildings.SetServiceState(Consumers[C].Building, Served[static_cast<int32>(EServiceKind::Power)][C], Served[static_cast<int32>(EServiceKind::Water)][C], Coverage, 0.0);
+		Buildings.SetSewage(Consumers[C].Building, Served[static_cast<int32>(EServiceKind::Sewage)][C] || !bAnySewage);
 	}
 }
 
 int32 FCityServices::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FCityData& Data)
 {
+	// O lixo do dia (M15): a coleta junta dos prédios que cobre; a reciclagem tira uma parte; o resto enche os
+	// aterros, do mais vazio para o mais cheio; o que não cabe vai para fora (custo no mês).
+	Garbage = FGarbageDay();
+	Garbage.Collected = Totals[static_cast<int32>(EServiceKind::Garbage)].Served * Data.Services.GarbagePerBuildingDay;
+	double Left = Garbage.Collected;
+	TArray<TPair<double, int32>> Landfills;
+	Buildings.ForEach([&](int32 Index, const FBuilding& B)
+	{
+		if (!B.IsPublic() || B.bAbandoned)
+		{
+			return;
+		}
+		const FPublicBuildingType& Type = Data.Services.Types[B.PublicType];
+		if (Type.GarbageRole == EGarbageRole::Recycling)
+		{
+			const double Taken = FMath::Min(Left, Type.RecyclePerDay);
+			Garbage.Recycled += Taken;
+			Left -= Taken;
+		}
+		else if (Type.GarbageRole == EGarbageRole::Landfill)
+		{
+			Landfills.Add({ B.Stored / FMath::Max(1.0, Type.Storage), Index });
+			Garbage.LandfillCapacity += Type.Storage;
+		}
+	});
+	Landfills.Sort([](const TPair<double, int32>& A, const TPair<double, int32>& B) { return A.Key != B.Key ? A.Key < B.Key : A.Value < B.Value; });
+	for (const TPair<double, int32>& Site : Landfills)
+	{
+		const FBuilding& B = Buildings.Get(Site.Value);
+		const double Room = FMath::Max(0.0, Data.Services.Types[B.PublicType].Storage - B.Stored);
+		const double Put = FMath::Min(Room, Left);
+		Buildings.SetStored(Site.Value, B.Stored + Put);
+		Garbage.Landfilled += Put;
+		Left -= Put;
+	}
+	Garbage.Exported = Left;
+	for (const TPair<double, int32>& Site : Landfills)
+	{
+		Garbage.LandfillStored += Buildings.Get(Site.Value).Stored;
+	}
+
 	TArray<int32> Unserved;
 	TArray<int32> Vanishing;
 	Buildings.ForEach([&](int32 Index, const FBuilding& Building)

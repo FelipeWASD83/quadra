@@ -793,6 +793,189 @@ namespace
 			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.6, D - 0.6, 0.03);
 		}
 
+		// ------------------------------------------------- estilos do M15 (serviços)
+
+		/** Usina a gás: casa de máquinas, chaminé redonda e dois tanques. */
+		void GasPlant()
+		{
+			const double BW = W * 0.55, BD = D * 0.5;
+			const double Y0 = Front() + 2.0 + BD * 0.5;
+			Body(-W * 0.18, Y0, 0.0, BW, BD, FMath::Min(H * 0.45, 10.0), 0.f, EShapeColor::Metal);
+			Sawtooth(EShapeColor::Roof, -W * 0.18, Y0, FMath::Min(H * 0.45, 10.0), BW, BD, 3, 1.4);
+			Cylinder(EShapeColor::Trim, W * 0.28, Y0 - BD * 0.2, 0.0, 2.2, H);
+			Solid(EShapeColor::Accent, W * 0.28, Y0 - BD * 0.2, H - 1.4, 2.4, 2.4, 0.5);
+			for (const double Side : { -1.0, 1.0 })
+			{
+				Cylinder(EShapeColor::Metal, W * 0.25 + Side * 2.8, Back() - 4.5, 0.0, 4.2, 4.0);
+			}
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.6, D - 0.6, 0.04);
+		}
+
+		/** Usina a carvão: galpão grande, duas chaminés altas de listras e o monte de carvão. */
+		void CoalPlant()
+		{
+			const double BW = W * 0.62, BD = D * 0.45;
+			const double Y0 = Front() + 2.0 + BD * 0.5;
+			const double HallH = FMath::Min(H * 0.5, 13.0);
+			Body(-W * 0.12, Y0, 0.0, BW, BD, HallH, 0.f, EShapeColor::Wall);
+			Gable(EShapeColor::Roof, -W * 0.12, Y0, HallH, BW, BD, 2.0, true);
+			for (const double X : { W * 0.25, W * 0.38 })
+			{
+				Cylinder(EShapeColor::Trim, X, Y0, 0.0, 2.8, H);
+				for (int32 Band = 1; Band <= 2; ++Band)
+				{
+					Cylinder(EShapeColor::Accent, X, Y0, H - Band * 4.0, 2.95, 1.2);
+				}
+			}
+			// Monte de carvão nos fundos, em degraus.
+			for (int32 Step = 0; Step < 3; ++Step)
+			{
+				const double S = 1.0 - Step * 0.28;
+				Solid(EShapeColor::Dark, -W * 0.15, Back() - D * 0.22, Step * 1.2, W * 0.5 * S, D * 0.3 * S, 1.2);
+			}
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.6, D - 0.6, 0.04);
+		}
+
+		/** Usina solar: fileiras de painéis inclinados e a casinha do inversor. */
+		void SolarFarm()
+		{
+			Solid(EShapeColor::Crop, 0.0, 0.0, 0.0, W - 0.4, D - 0.4, 0.05);
+			const int32 Rows = FMath::Max(2, FMath::FloorToInt32((D - 4.0) / 4.0));
+			for (int32 Row = 0; Row < Rows; ++Row)
+			{
+				const double Y = Front() + 3.0 + Row * 4.0;
+				Solid(EShapeColor::Metal, 0.0, Y + 0.6, 0.0, W - 3.0, 0.15, 1.2);
+				Solid(EShapeColor::Glass, 0.0, Y, 1.0, W - 2.6, 2.6, 0.12, FRotator(25.0, 0.0, 0.0));
+			}
+			Body(W * 0.5 - 2.0, Front() + 1.6, 0.0, 2.4, 2.0, 2.6, 0.f, EShapeColor::Trim);
+		}
+
+		/** Usina eólica: duas torres com a nacele e três pás. */
+		void WindFarm()
+		{
+			Solid(EShapeColor::Crop, 0.0, 0.0, 0.0, W - 0.4, D - 0.4, 0.05);
+			const int32 Towers = W >= 14.0 ? 2 : 1;
+			for (int32 i = 0; i < Towers; ++i)
+			{
+				const double X = Towers == 1 ? 0.0 : (i == 0 ? -W * 0.25 : W * 0.25);
+				const double Y = Towers == 1 ? 0.0 : (i == 0 ? -D * 0.15 : D * 0.15);
+				const double Hub = H - 4.0;
+				Cylinder(EShapeColor::Trim, X, Y, 0.0, 1.2, Hub);
+				Solid(EShapeColor::Trim, X, Y - 0.6, Hub - 0.8, 1.4, 3.0, 1.6);
+				const double Spin = Rand(0.0, 120.0);
+				for (int32 Blade = 0; Blade < 3; ++Blade)
+				{
+					const double Angle = Spin + Blade * 120.0;
+					const double Rad = FMath::DegreesToRadians(Angle);
+					const double Len = FMath::Min(9.0, Hub * 0.4);
+					// Pá no plano XZ, girada em volta do eixo do rotor (Y).
+					FShapePiece& P = Solid(EShapeColor::Trim, X + FMath::Sin(Rad) * Len * 0.5, Y - 2.2, Hub + FMath::Cos(Rad) * Len * 0.5 - Len * 0.5, 0.5, 0.15, Len,
+						FRotator(0.0, 0.0, 0.0));
+					P.Rotation = FRotator(0.0, 0.0, -Angle);
+				}
+			}
+		}
+
+		/** Tratamento de esgoto: tanques redondos rasos e a casa de controle. */
+		void Sewage()
+		{
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.6, D - 0.6, 0.04);
+			const double R = FMath::Min(W, D) * 0.22;
+			for (int32 i = 0; i < 3; ++i)
+			{
+				const double X = -W * 0.25 + (i % 2) * W * 0.45;
+				const double Y = Front() + D * 0.3 + (i / 2) * D * 0.4;
+				Cylinder(EShapeColor::Trim, X, Y, 0.0, R * 2.0, 1.6);
+				Cylinder(EShapeColor::Glass, X, Y, 0.0, R * 1.8, 1.7);
+			}
+			Body(W * 0.28, Back() - 4.0, 0.0, 5.0, 4.0, 4.0);
+		}
+
+		/** Hospital: bloco alto com ala baixa, cruz na fachada e heliponto no teto. */
+		void Hospital()
+		{
+			const double BW = W - 2.0, BD = D * 0.45;
+			const double Y0 = Front() + 4.0 + BD * 0.5;
+			Body(0.0, Y0, 0.0, BW, BD, H, 1.f, EShapeColor::Trim);
+			Body(-BW * 0.15, Y0 + BD * 0.5 + D * 0.18, 0.0, BW * 0.7, D * 0.32, 7.0);
+			Parapet(0.0, Y0, H, BW, BD, 0.8);
+			// Cruz vermelha na fachada da rua.
+			Solid(EShapeColor::Accent, 0.0, Y0 - BD * 0.5 - 0.1, H - 5.0, 3.0, 0.2, 0.9);
+			Solid(EShapeColor::Accent, 0.0, Y0 - BD * 0.5 - 0.1, H - 6.05, 0.9, 0.2, 3.0);
+			Add(EShapeKind::Cylinder, EShapeColor::Pavement, 0.0, Y0, H, 7.0, 7.0, 0.15);
+			Solid(EShapeColor::Trim, 0.0, Y0 - BD * 0.5 - 2.0, 3.0, BW * 0.4, 3.0, 0.3);
+		}
+
+		/** Aterro: monte em camadas com terra por cima e a balança na entrada. */
+		void Landfill()
+		{
+			for (int32 Step = 0; Step < 4; ++Step)
+			{
+				const double S = 1.0 - Step * 0.2;
+				Solid(Step == 3 ? EShapeColor::Crop : EShapeColor::Wood, 0.0, D * 0.05, Step * 1.3, (W - 2.0) * S, (D - 4.0) * S, 1.3);
+			}
+			Body(-W * 0.35, Front() + 1.8, 0.0, 3.0, 2.4, 2.8, 0.f);
+			Solid(EShapeColor::Pavement, W * 0.1, Front() + 1.5, 0.0, 4.0, 2.4, 0.08);
+		}
+
+		/** Parque: gramado, caminhos em cruz, um lago e copas redondas. */
+		void Park()
+		{
+			Solid(EShapeColor::Crop, 0.0, 0.0, 0.0, W - 0.4, D - 0.4, 0.08);
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, 1.6, D - 0.4, 0.1);
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.4, 1.6, 0.1);
+			Add(EShapeKind::Cylinder, EShapeColor::Glass, W * 0.22, D * 0.22, 0.0, W * 0.25, D * 0.18, 0.14);
+			const int32 Trees = RandInt(6, 10);
+			for (int32 i = 0; i < Trees; ++i)
+			{
+				const double X = Rand(-W * 0.42, W * 0.42), Y = Rand(-D * 0.42, D * 0.42);
+				if (FMath::Abs(X) < 1.5 || FMath::Abs(Y) < 1.5)
+				{
+					continue;
+				}
+				const double Crown = Rand(2.2, 3.6);
+				Cylinder(EShapeColor::Wood, X, Y, 0.0, 0.35, Crown);
+				Add(EShapeKind::Cylinder, EShapeColor::Crop, X, Y, Crown * 0.7, Crown, Crown, Crown * 0.9);
+			}
+			Solid(EShapeColor::Wood, -W * 0.25, -D * 0.25, 0.0, 2.0, 0.5, 0.5);
+		}
+
+		/** Posto de gasolina (M15): cobertura sobre pilares, bombas, loja de conveniência e o totem de preço. */
+		void GasStation()
+		{
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.4, D - 0.4, 0.06);
+			const double CW = FMath::Min(W - 2.0, 10.0), CD = FMath::Min(D * 0.45, 7.0);
+			const double CY = Front() + 1.5 + CD * 0.5;
+			for (const double SX : { -1.0, 1.0 })
+			{
+				for (const double SY : { -1.0, 1.0 })
+				{
+					Solid(EShapeColor::Trim, SX * (CW * 0.5 - 0.6), CY + SY * (CD * 0.5 - 0.6), 0.0, 0.35, 0.35, 4.6);
+				}
+				Solid(EShapeColor::Metal, SX * CW * 0.2, CY, 0.0, 0.8, 1.6, 1.6);
+				Solid(EShapeColor::Accent, SX * CW * 0.2, CY, 1.6, 0.85, 1.65, 0.25);
+			}
+			Solid(EShapeColor::Accent, 0.0, CY, 4.6, CW, CD, 0.6);
+			Body(0.0, Back() - 3.0, 0.0, FMath::Min(W - 2.0, 8.0), 4.4, 3.4, 2.f);
+			Solid(EShapeColor::Trim, 0.0, Back() - 3.0, 3.4, FMath::Min(W - 2.0, 8.0) + 0.3, 4.7, 0.3);
+			Solid(EShapeColor::Metal, W * 0.5 - 0.8, Front() + 0.6, 0.0, 0.25, 0.25, 6.0);
+			Solid(EShapeColor::Accent, W * 0.5 - 0.8, Front() + 0.6, 4.2, 1.6, 0.2, 2.0);
+		}
+
+		/** Praça: piso, chafariz no meio, bancos e canteiros. */
+		void Square()
+		{
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.4, D - 0.4, 0.1);
+			Add(EShapeKind::Cylinder, EShapeColor::Trim, 0.0, 0.0, 0.0, 4.0, 4.0, 0.6);
+			Add(EShapeKind::Cylinder, EShapeColor::Glass, 0.0, 0.0, 0.0, 3.4, 3.4, 0.65);
+			Cylinder(EShapeColor::Trim, 0.0, 0.0, 0.0, 0.5, 1.8);
+			for (const double S : { -1.0, 1.0 })
+			{
+				Solid(EShapeColor::Crop, S * (W * 0.5 - 1.6), S * (D * 0.5 - 1.6), 0.0, 2.2, 2.2, 0.4);
+				Solid(EShapeColor::Wood, S * (W * 0.3), -S * (D * 0.3), 0.0, 1.8, 0.5, 0.45);
+			}
+		}
+
 		/** Arranha-céu (alta, nível 5; torre corporativa): pódio, torre em dois ou três degraus de vidro, coroa e antena. */
 		void Skyscraper()
 		{
@@ -838,7 +1021,9 @@ namespace
 	const TArray<FString> ShapeStyles = {
 		TEXT("caixa"), TEXT("casa"), TEXT("predio"), TEXT("torre"), TEXT("loja"), TEXT("mercado"), TEXT("escritorio"),
 		TEXT("shopping"), TEXT("galpao"), TEXT("fabrica"), TEXT("fazenda"), TEXT("madeireira"), TEXT("mina"), TEXT("poco"), TEXT("publico"),
-		TEXT("cabana"), TEXT("mansao"), TEXT("conjunto"), TEXT("arranha_ceu")
+		TEXT("cabana"), TEXT("mansao"), TEXT("conjunto"), TEXT("arranha_ceu"),
+		TEXT("usina"), TEXT("usina_carvao"), TEXT("solar"), TEXT("eolica"), TEXT("esgoto"), TEXT("hospital"), TEXT("aterro"), TEXT("parque"), TEXT("praca"),
+		TEXT("posto")
 	};
 
 	void HashInt(uint32& Hash, int64 Value)
@@ -923,6 +1108,16 @@ void FBuildingGrammar::Generate(const FShapeInput& Input, TArray<FShapePiece>& O
 	else if (Style == TEXT("mansao")) { S.Mansion(); }
 	else if (Style == TEXT("conjunto")) { S.Housing(); }
 	else if (Style == TEXT("arranha_ceu")) { S.Skyscraper(); }
+	else if (Style == TEXT("usina")) { S.GasPlant(); }
+	else if (Style == TEXT("usina_carvao")) { S.CoalPlant(); }
+	else if (Style == TEXT("solar")) { S.SolarFarm(); }
+	else if (Style == TEXT("eolica")) { S.WindFarm(); }
+	else if (Style == TEXT("esgoto")) { S.Sewage(); }
+	else if (Style == TEXT("hospital")) { S.Hospital(); }
+	else if (Style == TEXT("aterro")) { S.Landfill(); }
+	else if (Style == TEXT("parque")) { S.Park(); }
+	else if (Style == TEXT("praca")) { S.Square(); }
+	else if (Style == TEXT("posto")) { S.GasStation(); }
 	else { S.Box(); }
 }
 

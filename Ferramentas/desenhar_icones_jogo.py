@@ -465,6 +465,108 @@ def sem_saida(d):
         circulo(d, x, 80, 7)
 
 
+
+# ---------------------------------------------------------------- M15: serviços novos
+
+def usina_carvao(d):
+    # Fábrica com duas chaminés e fumaça.
+    linha(d, [(12, 84), (12, 50), (52, 50), (52, 84), (12, 84)])
+    for x in (60, 76):
+        linha(d, [(x, 84), (x, 26), (x + 8, 26), (x + 8, 84)])
+    arco(d, 70, 18, 8, 180, 360)
+    arco(d, 84, 12, 6, 180, 360)
+    caixa(d, 22, 62, 32, 72, T // 2)
+
+
+def usina_solar(d):
+    # Sol pequeno e um painel inclinado em grade.
+    circulo(d, 74, 22, 9)
+    cheio(d, [(14, 70), (30, 46), (66, 46), (50, 70)])
+    for t in (0.33, 0.66):
+        linha(d, [(14 + 16 * t, 70 - 24 * t), (50 + 16 * t, 70 - 24 * t)], T // 2)
+    linha(d, [(40, 70), (40, 86)])
+
+
+def usina_eolica(d):
+    # Torre e três pás.
+    linha(d, [(48, 88), (48, 44)])
+    for a in (90, 210, 330):
+        r = math.radians(a)
+        linha(d, [(48, 40), (48 + 30 * math.cos(r), 40 - 30 * math.sin(r))])
+    circulo(d, 48, 40, 5, preenchido=True)
+
+
+def tratamento_esgoto(d):
+    # Tanque redondo visto de cima com a seta da volta da água.
+    circulo(d, 48, 50, 30)
+    circulo(d, 48, 50, 14)
+    linha(d, [(48, 20), (48, 36)])
+    linha(d, [(48, 64), (48, 80)])
+
+
+def hospital(d):
+    # Cruz grossa dentro do quadrado.
+    caixa(d, 16, 16, 80, 80)
+    cheio(d, [(40, 26), (56, 26), (56, 40), (70, 40), (70, 56), (56, 56), (56, 70), (40, 70), (40, 56), (26, 56), (26, 40), (40, 40)])
+
+
+def cadeia(d):
+    # Grade de cela.
+    caixa(d, 18, 18, 78, 80)
+    for x in (32, 48, 64):
+        linha(d, [(x, 18), (x, 80)])
+    linha(d, [(18, 48), (78, 48)], T // 2)
+
+
+def aterro(d):
+    # Monte em degraus.
+    linha(d, [(10, 80), (22, 64), (36, 64), (46, 48), (60, 48), (70, 32), (80, 32), (88, 80), (10, 80)])
+    linha(d, [(30, 80), (30, 72)], T // 2)
+
+
+def reciclagem(d):
+    # Três setas em triângulo.
+    for i in range(3):
+        a0 = math.radians(90 + i * 120)
+        a1 = math.radians(90 + i * 120 + 95)
+        x0, y0 = 48 + 30 * math.cos(a0), 52 - 30 * math.sin(a0)
+        x1, y1 = 48 + 30 * math.cos(a1), 52 - 30 * math.sin(a1)
+        linha(d, [(x0, y0), (x1, y1)])
+        ang = math.atan2(y1 - y0, x1 - x0)
+        for da in (2.6, -2.6):
+            linha(d, [(x1, y1), (x1 + 9 * math.cos(ang + da), y1 + 9 * math.sin(ang + da))])
+
+
+def parque(d):
+    # Duas árvores e o chão.
+    linha(d, [(10, 82), (86, 82)])
+    for x, r in ((34, 18), (64, 13)):
+        circulo(d, x, 50 - (r - 13), r)
+        linha(d, [(x, 50 + r - (r - 13)), (x, 82)])
+
+
+def praca(d):
+    # Chafariz: bacia e jato.
+    linha(d, [(18, 70), (78, 70)])
+    arco(d, 48, 70, 30, 0, 180)
+    linha(d, [(48, 70), (48, 30)])
+    arco(d, 40, 34, 8, 180, 300)
+    arco(d, 56, 34, 8, 240, 360)
+
+
+def correios(d):
+    # Envelope.
+    caixa(d, 14, 26, 82, 74)
+    linha(d, [(14, 26), (48, 54), (82, 26)])
+
+
+def biblioteca(d):
+    # Três livros em pé, um inclinado.
+    for x in (18, 32, 46):
+        caixa(d, x, 26, x + 10, 80, T // 2)
+    linha(d, [(60, 80), (72, 28), (82, 30), (70, 82), (60, 80)])
+
+
 ICONES = {
     "selecionar": selecionar, "demolir": demolir,
     "rua_mao_unica": rua_mao_unica, "avenida_larga": avenida_larga, "rodovia_urbana": rodovia_urbana, "rampa": rampa,
@@ -474,8 +576,8 @@ ICONES = {
     "bairro": bairro, "grade": grade, "quarteiroes_longos": quarteiroes_longos, "radial": radial, "organico": organico, "sem_saida": sem_saida,
     "estradas": estradas, "rua": rua, "avenida": avenida, "curva": curva,
     "zoneamento": zoneamento, "residencial": residencial, "comercial": comercial, "industrial": industrial, "escritorio": escritorio, "apagar_zona": apagar_zona,
-    "utilidades": utilidades, "usina": usina, "estacao_agua": estacao_agua,
-    "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo,
+    "utilidades": utilidades, "usina": usina, "estacao_agua": estacao_agua, "usina_carvao": usina_carvao, "usina_solar": usina_solar, "usina_eolica": usina_eolica, "tratamento_esgoto": tratamento_esgoto,
+    "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo, "hospital": hospital, "cadeia": cadeia, "aterro": aterro, "reciclagem": reciclagem, "parque": parque, "praca": praca, "correios": correios, "biblioteca": biblioteca,
     "terrenos": terrenos, "comprar_terreno": comprar_terreno,
     "transporte": transporte, "heliporto": heliporto, "estacao_trem": estacao_trem, "porto": porto, "aeroporto": aeroporto,
 }
