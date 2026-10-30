@@ -839,18 +839,350 @@ de noite com tempestade 167,9. A oclusão de ambiente com um nível tirou uns
 
 ---
 
-## M12: Fechamento
+## Auditoria antes dos marcos novos (30/10/2026)
 
-O antigo M7 com o estado novo.
+O que a versão 5.1.1 já tem, para os marcos M12 em diante não refazerem o que
+funciona. "Em parte" diz o que falta.
 
-- [ ] Save e load final de tudo que os marcos M6 a M11 criaram (relevo,
-      terraplanagem, terrenos, recursos, comércio, felicidade, governo,
-      migração, hora e clima), com migração do formato 2 e o teste de ida e
-      volta da cidade grande.
-- [ ] Passada de otimização com números antes e depois, na cidade grande do
-      M11 (vários terrenos, trânsito cheio, chuva, noite), 3440 x 1440. Entram
-      os dois candidatos do antigo M7 (sombra dos carros, reconstrução de
-      pedaço por camada com orçamento de tempo).
+| Sistema | Estado | O que existe | O que falta para o plano novo |
+|---|---|---|---|
+| Grafo de estradas | em parte | `FRoadGraph`: nós e trechos com id de geração, reta e curva, índice espacial, registro de mudanças, relevo, aterro, ponte e platô de cruzamento; três tipos (rua, avenida, rodovia de fora) com faixas por sentido e rampa máxima em dados | sentido único, conexões de faixa nos cruzamentos, controle de cruzamento, tipos novos, restrição por veículo, cruzamento em desnível |
+| Tráfego | em parte | `FTrafficSystem` em arrays: cada veículo é um grupo de viagens, anda numa faixa, segue o da frente, troca de faixa ao entrar, cruzamento com vazão por segundo e prioridade pela via e pela ordem de chegada, A* com congestionamento e cache, curva por hora do dia, clima | rota respeitando sentido e conversão, custo generalizado (tempo e dinheiro), sinal, pare, preferência, rotatória, veículo de serviço público, ônibus |
+| Pedestres | em parte | só desenho (M11): `AQuadraPedestrianRenderer` anda gente nas calçadas perto da câmera, sem viagem nem efeito na simulação | agentes na simulação, calçada, faixa de pedestres, viagens a pé |
+| Zoneamento | existe | faixas de até 4 células dos dois lados da rua, pintura e apagar, três zonas (residencial, comercial, industrial) com papel em dados | zona de escritório |
+| Demanda | em parte | uma demanda por zona, pela relação entre moradia, emprego e comércio, com imposto e política | demanda residencial por classe, escritório, comércio por tipo |
+| Prédios | em parte | 25 tipos em 3 níveis, retângulo de células numa faixa só (1x2 a 3x4), nascem no nível 1, sobem e descem de nível pelo valor do terreno trocando o tipo no mesmo lugar (mesmo tamanho), abandono, extrativas | níveis 1 a 5, tipos por classe, lote que cresce juntando células, lotação de clientes, subir demolindo e reconstruindo maior |
+| População | em parte | agregada: moradores por prédio, vagas por prédio, emprego e desemprego da cidade inteira, felicidade por casa (M9) | classes, idade e educação (coortes), emprego por classe e por educação |
+| Migração | existe | chega e sai gente pelas conexões até a capacidade delas, pela moradia, pelo emprego e pela felicidade (M10) | motivo por classe, educação de quem chega, fuga de cérebros |
+| Impostos | em parte | por zona, por faixa de renda (pelo nível da casa), tarifa de importação e imposto de exportação | imposto de renda por educação (substitui a faixa pelo nível da casa), mensalidade de condomínio, pedágio |
+| Política | existe | república e ditadura, nove políticas com efeito e custo, exército, revolta e golpe (M9) | requisito por prédio (prefeitura, quartel), aprovação por classe |
+| Desbloqueios | em parte | marcos por população liberam estradas, prédios públicos e número de terrenos (o maior marco fica gravado); o governo libera políticas | requisito por prédio funcionando, num sistema só junto com população e governo |
+| Serviços | em parte | usina e estação de água em rede; delegacia, bombeiros, posto de saúde e coleta de lixo por raio em linha reta com capacidade; quatro conexões externas | alcance por caminho, hospital, cadeia, usinas de tipos diferentes, esgoto, aterro e reciclagem, cemitério, parques, correios, biblioteca, escolas |
+| Transporte público | não existe | o ônibus aparece só como carroceria do trânsito (M11) | linhas, pontos, garagem, escolha de modo |
+| Educação | não existe | nada | tudo do M17 |
+| Comércio | em parte | zona comercial genérica, exportação e insumo da indústria (M8) | tipos de comércio por classe de cliente |
+
+Observação sobre "DataAssets": desde o M0 os dados do Quadra moram nos
+`Data/*.json`, com validação e recarga a quente (`quadra.RecarregarDados`), e
+é isso que "em dados" quer dizer aqui. Os marcos novos seguem assim.
+
+## Ordem dos marcos novos
+
+Pedida por ele: M12 ajustes, M13 Estradas 2, M14 zonas, classes, níveis,
+comércio e serviços, M15 educação, M16 prédios públicos, pedágio e
+condomínio, M17 fechamento. Proponho três mudanças, cada uma com o motivo:
+
+1. **O M14 pedido vira dois marcos** (M14 classes, escritório, níveis e lotes;
+   M15 comércio e serviços). Sozinho ele seria do tamanho do M7 ao M10 juntos:
+   classes, zona nova, cinco níveis com lote que cresce, sete tipos de
+   comércio e uns doze serviços, cada um com gerador de asset. Um marco desse
+   tamanho chega no teste manual com coisa demais para conferir de uma vez.
+2. **Transporte público em marco próprio (M16), antes da educação.** A classe
+   baixa sem carro depende dele (M14 dá carro por classe) e a escola gera
+   viagem de ônibus (educação). Ele precisa de pedestre e de faixa (M13).
+   Dentro do comércio e serviços ele seria o maior item do marco.
+3. **O motor de desbloqueio unificado entra no M14**, não no marco dos
+   prédios públicos. O M14 e o M15 trazem dezenas de prédios com requisito, e a
+   educação libera faculdade e universidade por ele; escrever esses requisitos
+   no sistema velho e migrar depois seria fazer duas vezes. O marco dos
+   prédios públicos traz o conteúdo (prefeitura, banco, quartel) em cima do
+   motor pronto.
+
+Ficaria:
+
+| Marco | Conteúdo | Tamanho |
+|---|---|---|
+| M12 | Ajustes, atalho e exceção do atualizador | pequeno |
+| M13 | Estradas 2 | grande |
+| M14 | Classes, escritório, níveis, lotes e o motor de desbloqueio | grande |
+| M15 | Comércio e serviços (alcance por caminho) | grande |
+| M16 | Transporte público (ônibus) | médio |
+| M17 | Educação (coortes, escolas, imposto por educação, cemitério) | grande |
+| M18 | Prédios públicos que liberam, pedágio e condomínio | médio |
+| M19 | Fechamento (o antigo M12) | médio |
+
+Se ele preferir a ordem pedida, os itens voltam para dentro do M14 e do M16 e
+o resto não muda: as decisões de desenho (`DESIGN.md`, seções 22 a 29) valem
+para as duas ordens.
+
+**Versões:** M12 sobe Y (5.2.0); M13, M14, M15 e M17 são sistema novo de peso
+e sobem X (6.0.0, 7.0.0...); M16 e M18 sobem Y; M19 decide pelo que mudar.
+
+**Vale para todos os marcos novos** (pedido dele, igual em todos):
+
+- Item novo entra nos menus pelos JSON (`menus.json`, tipos), sem mexer no
+  HUD; item bloqueado mostra o requisito.
+- Texto novo é `FText` e entra nos `.po` dos 9 idiomas
+  (`Ferramentas\conferir_traducoes.py` sem nada faltando).
+- Asset gerado por código, semente fixa, nada baixado (se algo não der,
+  pergunto antes), registrado no `docs/ASSETS.md`, com os sistemas visuais
+  que já existem (janela à noite, clima, LOD; Nanite onde a medição pedir).
+- Save e load cobrem o estado novo; saves antigos continuam abrindo (formato
+  com número de versão e migração na leitura, como desde o M7).
+- Comandos de console de debug para cada sistema novo.
+- Testes de automação para toda lógica nova; roteiro escondido para o que
+  aparece na tela, incluindo o `clique` quando o HUD ganha botão.
+- Fps: regra da pasta (60 no mínimo em 3440 x 1440, mediana), medido na
+  cidade grande com trânsito cheio, pedestres, chuva e noite. Nada que custe
+  por cidadão: agentes e coortes em arrays, trabalho diário em fatias.
+
+---
+
+## M12: Ajustes, atalho e exceção do atualizador
+
+Pequeno. Desenho: `DESIGN.md` seção 22.
+
+- [ ] Atalho no Menu Iniciar apontando para o `jogar.bat`, com ícone desenhado
+      (a marca dos quatro quarteirões), pelo processo de atalhos da pasta
+      (`_organizacao\atalhos`).
+- [ ] Exceção do atualizador anotada no `CLAUDE.md` do projeto: o Quadra fica
+      fora da regra enquanto rodar pelo editor, sem build empacotado; quando
+      existir build empacotado, o assunto volta para ele.
+- [ ] Categoria por clique e por tecla com o mesmo comportamento: os dois abrem
+      o submenu com o último item usado daquela categoria já escolhido.
+- [ ] Velocidade honesta: quando o orçamento de tempo segura a simulação, o HUD
+      mostra a velocidade de verdade ("50x (real 23x)"), medida em passos por
+      segundo da última janela.
+- [ ] Monitor em pé (1080 x 1920): a barra não quebra em duas linhas com um
+      botão sozinho. Os botões encolhem por igual para caber numa fileira, com
+      o rótulo em até duas linhas; se ainda não couber (alemão, russo), só o
+      ícone com o nome na dica. Conferido também em 3440 x 1440.
+
+**Testes:** roteiro `clique` ganha clique em categoria (escolhe o último item)
+e a velocidade efetiva; roteiro `idiomas` sem texto cortado nos 10 idiomas nas
+duas telas; teste da conta da velocidade efetiva.
+
+---
+
+## M13: Estradas 2
+
+Tudo no relevo e com as pontes atuais. Desenho: `DESIGN.md` seção 23.
+
+- [ ] **Faixas e conversões:** o grafo de trechos continua sendo a fonte da
+      verdade (planejador, relevo, ponte, zona e save dependem dele), cada
+      trecho ganha sentido (duplo, só A para B, só B para A) e cada nó ganha
+      as conexões de faixa por conversão, calculadas do grafo. A rota passa a
+      andar em trechos com sentido e conversão permitida. Testes atuais de
+      grafo, relevo e ponte continuam passando sem mudar.
+- [ ] **Tipos de via em dados**, cada um com rampa máxima, faixas, largura,
+      velocidade e quem pode passar: rua local, rua de mão única (com a
+      ferramenta de inverter o sentido), avenida (2 por sentido), avenida
+      larga (3 por sentido e canteiro), rodovia (pistas separadas, só entra e
+      sai por rampa), rampa, via de serviço e rua de pedestres e serviço
+      público (carro comum não entra). A rodovia de fora vira o tipo rodovia.
+- [ ] **Faixa de pedestres:** ferramenta de pôr e tirar, em cruzamento ou no
+      meio do trecho. O carro cede a quem atravessa.
+- [ ] **Controle de cruzamento:** sinal (fases e tempos automáticos pelo fluxo,
+      ajustáveis), pare, dê a preferência, rotatória em três tamanhos e
+      cruzamento sem controle com a regra padrão (via maior primeiro; entre
+      iguais, quem vem pela direita). Controle automático razoável ao
+      construir, trocável pela ferramenta.
+- [ ] **Pedestres na simulação**, leves, em arrays como o trânsito (grupo de
+      pessoas por agente, nunca Actor por pedestre): calçada dos dois lados,
+      atravessam na faixa ou no cruzamento permitido, viagens curtas a pé
+      (casa para comércio perto). O desenho do M11 passa a ler a posição deles.
+- [ ] **Veículos de serviço público** (lixo, ambulância, bombeiro, polícia,
+      manutenção) saindo dos prédios públicos, por enquanto só como viagem e
+      carga no trânsito; o efeito do serviço continua pelo raio até o M15.
+- [ ] **Custo de rota generalizado:** tempo mais dinheiro dividido pelo valor
+      do tempo (um valor padrão agora, por classe no M14), já pronto para o
+      pedágio. Respeita sentido, tipo de via e restrição de veículo.
+- [ ] **Bairro inteiro:** o jogador desenha a área e escolhe o molde (grade,
+      quarteirões longos, radial, orgânico, com ruas sem saída), com tamanho do
+      quarteirão, tipo da via principal e da local; prévia com custo e com os
+      trechos recusados em vermelho, confirmar, desfazer o último; gera trechos
+      normais do grafo e pode zonear junto. Respeita água, rampa por tipo,
+      terreno comprado e obstáculo.
+- [ ] Assets: perfis de seção (faixas, canteiro, calçada), faixa de pedestres,
+      setas e marcações, sinal, placas de pare e preferência, rotatória,
+      cabeceira de rampa; veículos de serviço; ícones.
+- [ ] Console: `quadra.Faixas` (lista o grafo por faixa de um trecho ou nó),
+      `quadra.Pedestres <n>`, `quadra.Sentido`, `quadra.Controle`.
+- [ ] Condicional: **viaduto e trevo** (cruzar em desnível, sem nó) se o resto
+      ficar sólido e medido; se não, vira item de um marco seguinte.
+
+**Testes:** sentido único (rota não anda contra), conversão proibida, rodovia
+só por rampa, rua de pedestres recusa carro e aceita ambulância, rotatória e
+sinal (vazão, fase, ninguém fica preso), regra da direita, carro cede na
+faixa, custo generalizado escolhe a rota certa, bairro respeitando água e
+rampa, desfazer devolve o dinheiro, save com tudo isso, saves antigos abrindo
+com sentido duplo e controle automático. Fps na cidade grande com pedestres.
+
+---
+
+## M14: Classes, escritório, níveis, lotes e o motor de desbloqueio
+
+Desenho: `DESIGN.md` seções 24 e 28.
+
+- [ ] **Zona de escritório:** empregos de classe média e alta, tráfego de pico
+      (a educação exigida chega no M17).
+- [ ] **Três classes** de morador (baixa, média, alta). Cada prédio
+      residencial é de uma classe. Demanda residencial separada por classe.
+- [ ] **Emprego com classe mínima:** o morador aceita vaga da classe dele ou
+      abaixo, nunca acima; desemprego por classe.
+- [ ] Felicidade, aprovação, imposto e migração **por classe** onde faz
+      sentido (a baixa vem atrás de emprego e moradia barata; a média atrás de
+      emprego e serviço; a alta atrás de serviço, valor do terreno e ar limpo).
+- [ ] **Onde cada classe mora, emergente:** atratividade de cada classe sobre
+      as camadas (valor do terreno, poluição, ruído, distância de indústria,
+      comércio e serviço perto), pesos em dados. Camada nova de ruído.
+- [ ] **Níveis 1 a 5 com tipos por classe** (tabela no `DESIGN.md`), lotação
+      de moradores, empregos e clientes em dados; o nível de nascer depende do
+      marco da cidade e da classe.
+- [ ] **Lote de N x M células** juntando células livres da faixa; nível alto
+      pede lote maior. Profundidade máxima continua 4 (decisão no `DESIGN.md`).
+- [ ] **Subir de nível demolindo e reconstruindo** maior quando valor, serviço,
+      demanda da classe e marco permitem; quem morava procura outra casa ou
+      vai embora. Descer e abandonar como hoje.
+- [ ] **Carro por classe** (fração com carro em dados): quem não tem carro
+      ainda viaja de carro até o M16 trazer o ônibus, mas a fração já fica
+      gravada e aparece no painel.
+- [ ] **Motor de desbloqueio unificado:** requisito por população, por prédio
+      funcionando e por governo, num sistema só; os marcos de população e as
+      políticas por governo passam para ele sem mudar o que liberam hoje.
+      O que um save antigo já liberou continua liberado.
+- [ ] Overlays: classe predominante, valor do terreno (já existe), ruído e
+      nível dos prédios.
+- [ ] Assets: prédios por classe e nível (cabana a arranha-céu e mansão),
+      escritórios, ícones.
+- [ ] Console: `quadra.Classe <prédio> <classe>`, `quadra.SubirNivel`,
+      `quadra.Liberar <item>`.
+
+**Testes:** vaga só para classe igual ou maior; demanda por classe; baixa
+ocupa terreno barato e alta foge da indústria (cidade de teste com as duas
+pontas); lote junta células e respeita declive; subida de nível desaloja e
+realoja; desbloqueio por prédio, por população e por governo; save antigo
+mantém o que estava liberado; sonda de balanço de dois anos com classes.
+
+---
+
+## M15: Comércio e serviços
+
+Desenho: `DESIGN.md` seção 25.
+
+- [ ] **Tipos de comércio** que a zona comercial faz nascer pela demanda das
+      classes em volta: mercadinho, mercado, farmácia, restaurante, academia,
+      posto de gasolina, supermercado, shopping. Cada um com classe de
+      cliente, lotação, empregos e tráfego; shopping e supermercado pedem
+      frente para avenida.
+- [ ] **Alcance por caminho:** serviço atende quem está até a distância dele
+      andando pela rede (não mais em linha reta), o mesmo cálculo que a escola
+      usa no M17.
+- [ ] **Serviços novos:** hospital (o posto fica), cadeia (aumenta a
+      capacidade da polícia), usinas de tipos diferentes (carvão, gás, solar,
+      eólica) com poluição e custo diferentes, tratamento de esgoto (rede como
+      a água; sem ele, poluição e saúde pior), aterro e reciclagem (o lixo
+      tem para onde ir; aterro enche), parques e praças (felicidade e valor
+      do terreno), correios, biblioteca. Cemitério vai para o M17, com a
+      idade e a morte.
+- [ ] Assets: comércio novo, serviços novos, ícones.
+- [ ] Console: `quadra.Comercio <tipo>`, `quadra.Alcance <prédio>`.
+
+**Testes:** comércio nasce pelo cliente certo; alcance por caminho (rio sem
+ponte corta o atendimento); cada serviço novo faz o que promete; aterro enche;
+save; sonda de balanço.
+
+---
+
+## M16: Transporte público (ônibus)
+
+Desenho: `DESIGN.md` seção 26.
+
+- [ ] **Linhas e pontos:** o jogador põe pontos na calçada e desenha a linha
+      (sequência de pontos), com garagem; ônibus é veículo do trânsito, com
+      lotação, frequência pela quantidade de ônibus, tarifa e custo.
+- [ ] **Escolha de modo:** quem não tem carro vai a pé até o ponto (até uma
+      distância em dados) e pega o ônibus; quem tem escolhe pelo custo
+      generalizado. Sem ônibus ao alcance, quem não tem carro não chega e
+      conta como emprego perdido.
+- [ ] Faixa exclusiva de ônibus como opção de via, se couber.
+- [ ] Painel de linhas: passageiros, lotação, receita e custo. Overlay de
+      cobertura dos pontos.
+- [ ] Assets: ponto, garagem, ônibus com a cor da linha, ícones.
+
+**Testes:** passageiro sem carro usa o ônibus; ônibus cheio deixa gente no
+ponto; tarifa entra no orçamento; rota respeita sentido e faixa; save.
+
+---
+
+## M17: Educação
+
+Substitui qualquer escola ou exigência de educação anterior (hoje não há
+nenhuma). Desenho: `DESIGN.md` seção 27.
+
+- [ ] **Coortes:** cada prédio residencial guarda quantos moradores tem por
+      faixa de idade e nível de educação (nenhuma, fundamental, médio,
+      superior, pós). Nascimento, envelhecimento e morte em ritmo de jogo em
+      dados; cemitério.
+- [ ] **Imigrante chega com educação** sorteada por conexão de origem, classe e
+      oferta da cidade, na migração que já existe (sem segundo sistema).
+- [ ] **Escolas:** fundamental, médio, faculdade e universidade (só ela forma
+      pós), com capacidade, alcance por caminho, custo, manutenção, empregos e
+      tráfego. Públicas (o jogador constrói, gratuitas) e privadas (nascem
+      sozinhas onde há demanda sem vaga e renda para pagar, cobram
+      mensalidade). Matrícula na mais perto com vaga dentro do alcance; a
+      viagem é a pé ou de ônibus.
+- [ ] **Vaga com educação mínima** além da classe mínima; vaga sem gente
+      qualificada fica aberta e custa produtividade; produtividade de
+      escritório e indústria sobe com a educação média; educado sem vaga
+      emigra com o tempo.
+- [ ] **Imposto de renda por nível de educação** no Orçamento, substituindo a
+      faixa de renda pelo nível da casa. Decisão de estudar pelo ganho líquido
+      esperado contra o custo e o tempo, só com vaga ao alcance.
+- [ ] Overlays: educação predominante, cobertura de cada tipo de escola, vagas
+      livres. Painel de educação (população por nível, matrícula, vagas,
+      empregos abertos por nível, emigração de educados).
+- [ ] Assets: escolas por nível, públicas e privadas, cemitério, ícones.
+- [ ] Console: `quadra.Educacao <prédio> <faixa> <nível> <n>`,
+      `quadra.EscolaPrivada`, `quadra.AnosDeMatricula <n>`.
+
+**Testes:** alcance por caminho; capacidade e matrícula; envelhecimento e
+formatura nos números certos; decisão de estudar com elasticidade ao imposto
+(baixar o imposto do superior em relação ao do fundamental aumenta a procura
+e, com o tempo, a educação média e a receita; imposto alto demais ou falta de
+vaga derrubam); escola privada nasce só com demanda e renda; fuga de cérebros;
+save; fps com coortes na cidade grande.
+
+---
+
+## M18: Prédios públicos que liberam, pedágio e condomínio
+
+Desenho: `DESIGN.md` seções 28 e 29.
+
+- [ ] **Prédios que liberam**, em cima do motor do M14: prefeitura (impostos
+      avançados, políticas, troca de governo), banco (empréstimos e juros,
+      sistema novo), quartel (exército); tabela completa no `DESIGN.md`. O
+      orçamento básico continua livre; o que um save antigo já tinha
+      continua liberado.
+- [ ] **Pedágio:** cabine em trecho de via, tarifa por tipo de veículo, receita
+      no orçamento, capacidade e fila (pode engarrafar); o motorista escolhe
+      pagar pelo custo generalizado, com valor do tempo por classe.
+- [ ] **Condomínio:** distrito desenhado com muro, portaria e vias internas
+      privadas; só média e alta; mensalidade definida no distrito, imposto
+      sobre ela no Orçamento; segurança e coleta próprias (o lote conta como
+      coberto), custo saindo da mensalidade. Sem escola própria (motivo no
+      `DESIGN.md`).
+- [ ] Assets: prefeitura, banco, quartel, cabine, muro e portaria, ícones.
+
+**Testes:** liberação por prédio; empréstimo e juros; rota paga só quando
+compensa e com valor do tempo por classe; fila na cabine; condomínio só com
+média e alta, coberto sem delegacia, mensalidade e imposto no mês; save.
+
+---
+
+## M19: Fechamento
+
+O antigo M12, com o estado de todos os marcos.
+
+- [ ] Save e load final de todo o estado (relevo, terraplanagem, terrenos,
+      recursos, comércio, felicidade, governo, migração, hora, clima, faixas,
+      sentido, sinais, lotes, classes, níveis, coortes, matrículas, escolas
+      privadas, linhas, condomínios, pedágios, desbloqueios), com o teste de
+      ida e volta da cidade grande e os formatos antigos abrindo.
+- [ ] Passada de otimização com números antes e depois, na cidade grande
+      (vários terrenos, trânsito e pedestres cheios, ônibus, chuva, noite),
+      3440 x 1440. Entram os dois candidatos do antigo M7 (sombra dos carros,
+      reconstrução de pedaço por camada com orçamento de tempo).
 - [ ] Limpeza da dívida técnica abaixo.
 - [ ] Adiados do M7: terraplanagem no menu Terreno, túnel e nível de detalhe
       no relevo (se a medição pedir).

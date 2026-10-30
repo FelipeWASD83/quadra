@@ -1187,3 +1187,428 @@ lá. Vaga sobrando ou faltando é erro de carga.
 (`DefaultScalability.ini`): mesma imagem nas fotos comparadas e uns 3 ms a
 menos em 3440x1440. Números do fechamento no `ROADMAP.md`.
 
+
+## 22. Ajustes da 5.2.0 (M12)
+
+**Atalho.** Pelo processo de atalhos da pasta, apontando para o `jogar.bat`,
+com o ícone da marca (os quatro quarteirões de cantos redondos, um aceso). O
+Quadra roda pelo editor da Unreal, então o atalho não abre `localhost` nem
+janela Electron: abre o jogo direto.
+
+**Atualizador: exceção.** A regra da pasta pede o botão de atualizar pelas
+releases do GitHub. O Quadra roda pelo editor, sem build empacotado; uma
+release seria um pacote de vários GB que nem existe. Fica fora da regra
+enquanto for assim, anotado no `CLAUDE.md` do projeto; com build empacotado,
+volta para ele decidir.
+
+**Categoria por clique igual à tecla.** O clique na categoria passa a fazer o
+mesmo que a tecla (`ChooseBarSlot`): pega o último item usado nela (ou o
+primeiro liberado) e abre o submenu. Clicar de novo na categoria aberta fecha
+o submenu sem trocar a ferramenta.
+
+**Velocidade honesta.** O subsistema já mede passos por segundo na janela de
+um segundo. A velocidade efetiva é essa medida dividida por 20 (passos por
+segundo em 1x). Quando ela ficar abaixo de 90% da pedida por mais de um
+segundo, o botão ativo mostra "50x (real 23x)"; acima disso, só "50x", para o
+número não piscar com a variação normal de quadro.
+
+**Barra no monitor em pé.** A barra mede a largura disponível e divide por
+igual entre os botões, com rótulo em até duas linhas. Abaixo de uma largura
+mínima por botão (rótulo longo em alemão ou russo) ela vira só ícone, com o
+nome na dica do mouse. Nunca quebra em duas fileiras.
+
+## 23. Estradas 2 (M13)
+
+**Faixas: decisão.** Três caminhos possíveis: (a) grafo de faixas como fonte
+da verdade, um nó por ponta de faixa; (b) grafo de trechos como hoje, com
+sentido no trecho e conexões de faixa por nó calculadas a partir dele; (c)
+só sentido no trecho, sem conexão de faixa. Fico com o **(b)**. O grafo de
+trechos já é a fonte de tudo que funciona (planejador, encaixe, relevo,
+ponte, aterro, faixa de zona, save, testes); trocar a fonte por (a)
+reescreveria o M1, o M5 e o M7 e quebraria saves. O (c) não dá conversão
+proibida nem rodovia com rampa. No (b):
+
+- `FRoadEdge` ganha `Oneway` (duplo, A para B, B para A) e o tipo diz as
+  faixas por sentido. Trecho de mão única tem todas as faixas num sentido.
+- `FLaneNetwork` (novo, só leitura, refeito quando a versão do grafo muda,
+  como o cache de rotas): para cada trecho com sentido, as faixas (0 é a da
+  direita, mão brasileira); para cada nó, as conexões "faixa i do trecho que
+  chega para faixa j do que sai", pela conversão: direita sai das faixas da
+  direita, esquerda das da esquerda, em frente de todas; retorno só em ponta
+  sem saída ou rotatória.
+- A rota passa de nó para **trecho com sentido** (A* sobre arestas, com a
+  conversão como passo): isso é o que deixa proibir conversão, respeitar
+  sentido e fazer a rodovia só ligar em rampa. O custo por trecho continua o
+  de hoje (tempo com congestionamento), mais o custo da conversão (espera
+  típica do controle do nó).
+- O veículo escolhe a faixa antes do fim do trecho pela conversão que vai
+  fazer (troca de faixa nos últimos metros, como já troca ao entrar).
+- Save: formato novo grava `Oneway` e o controle de cada nó; save antigo abre
+  com tudo duplo e controle automático. Os testes de grafo, relevo e ponte
+  não mudam, porque o grafo de trechos não muda.
+
+**Tipos de via (estradas.json).**
+
+| id | sentido | faixas/sentido | km/h | rampa máx. | largura | quem passa |
+|---|---|---|---|---|---|---|
+| rua | duplo | 1 | 40 | 10% | 8 m | todos |
+| rua_mao_unica | único | 2 | 40 | 10% | 8 m | todos |
+| avenida | duplo | 2 | 60 | 7% | 16 m | todos |
+| avenida_larga | duplo | 3, canteiro 4 m | 70 | 6% | 28 m | todos |
+| rodovia | duplo, pistas separadas | 3 | 100 | 5% | 32 m | todos, só por rampa |
+| rampa | único | 1 | 60 | 6% | 7 m | todos |
+| via_servico | duplo | 1 | 30 | 12% | 6 m | todos |
+| calcadao | duplo | 1 | 20 | 12% | 8 m | pedestre e serviço público |
+
+Campos novos: `sentido`, `canteiro_m`, `acesso` (`livre` ou `so_rampa`) e
+`veiculos` (classes que entram: carro, caminhão, ônibus, serviço). A rodovia
+de pistas separadas é **um trecho** com canteiro no meio (o desenho separa as
+pistas), não dois trechos: assim ela continua sendo uma linha no planejador
+e na ponte. Acesso controlado: o planejador recusa ligar qualquer tipo que
+não seja rampa num nó de rodovia. A rodovia de fora (M8) vira este tipo.
+
+**Controle de cruzamento.** Guardado no nó: `auto`, `nenhum`, `sinal`,
+`pare`, `preferencia`, `rotatoria_p`, `rotatoria_m`, `rotatoria_g`.
+
+- **Regra padrão sem controle:** via de hierarquia maior passa primeiro (como
+  o cruzamento já faz hoje); entre vias iguais, preferência de quem vem pela
+  direita. É a regra do Código de Trânsito Brasileiro para cruzamento sem
+  sinalização (art. 29), e mantém o comportamento atual entre vias
+  diferentes.
+- **Automático ao construir (`auto`):** rua com rua, nenhum; rua com avenida,
+  pare na rua; avenida com avenida ou maior, sinal; rampa chegando, dê a
+  preferência. A ferramenta troca por qualquer outro.
+- **Sinal:** uma fase por par de aproximações opostas (2 fases no cruzamento
+  de quatro braços, 3 no de três), amarelo de 3 s. Tempo automático pelo
+  método de Webster com o fluxo medido no dia anterior (ciclo = (1,5 x perda +
+  5) / (1 - soma das razões de fluxo), preso entre 30 e 120 s; verde
+  proporcional à razão de fluxo de cada fase). O jogador pode fixar o ciclo e
+  a divisão; fixado, para de recalcular.
+- **Pare:** para, espera brecha nas vias com preferência. **Dê a
+  preferência:** entra sem parar se houver brecha.
+- **Rotatória:** quem está dentro tem preferência; tamanho muda o raio (e o
+  desenho) e quantos cabem dentro ao mesmo tempo.
+
+**Pedestres.** `FPedestrianSystem` em arrays, como o tráfego: cada agente é um
+grupo (padrão 4 pessoas), anda na calçada (os dois lados de cada trecho, em
+dados por tipo) e atravessa no nó: em rua sem controle, em qualquer
+cruzamento; em avenida ou maior, só onde há faixa ou sinal. Viagens a pé até
+600 m (casa para comércio; ponto de ônibus no M16; escola no M17). A faixa
+de pedestres fica no nó (por braço) ou no meio do trecho; carro que chega numa
+faixa ocupada para. O desenho do M11 (instâncias com animação por textura)
+passa a ler as posições da simulação perto da câmera. Teto de agentes em
+dados e passo em fatias, para não custar por cidadão.
+
+**Veículos de serviço público.** Classe de veículo `servico` (lixo,
+ambulância, bombeiro, polícia, manutenção), saindo do prédio público para
+prédios atendidos, em quantidade proporcional ao uso. No M13 é só viagem e
+carga no trânsito; o atendimento continua pelo raio até o M15.
+
+**Custo generalizado.** Custo do trecho = segundos + dinheiro / valor do
+tempo (R$ por segundo). No M13 um valor do tempo só (`trafego.json`); no M14
+um por classe; no M18 o pedágio entra como dinheiro do trecho. Restrição de
+veículo: o trecho que não aceita a classe do veículo nem entra no A*.
+
+**Bairro inteiro.** Ferramenta nova na categoria Estradas:
+
+1. O jogador arrasta um retângulo (com giro pelo Q e E, como a câmera) ou
+   clica um polígono.
+2. Escolhe o molde e os parâmetros: grade, quarteirões longos (retângulos
+   2:1), radial (anéis e raios a partir do centro), orgânico (grade
+   deformada por ruído com semente e curvas suaves) e ruas sem saída (via
+   coletora com ruas que terminam em balão); tamanho do quarteirão, tipo da
+   via principal e da local.
+3. O gerador devolve uma lista de pedidos de estrada (`FRoadRequest`), e cada
+   um passa pelo **mesmo planejador** de hoje, numa cópia do grafo: o que ele
+   recusar (água, rampa do tipo, terreno não comprado, prédio no caminho)
+   fica vermelho na prévia, com o custo total do resto.
+4. Confirmar vira um comando só; desfazer remove os trechos que o último
+   bairro criou e devolve o dinheiro todo, desde que nada tenha sido
+   construído neles ainda. Zonear junto é opcional (residencial nas locais,
+   comercial nas principais).
+
+**Viaduto e trevo (condicional).** O planejador hoje recusa estrada cruzando
+sem nó. O viaduto seria um trecho que passa por cima de outro sem nó quando o
+perfil dele fica pelo menos 5,5 m acima (reaproveita o perfil da ponte). O
+trevo é um molde de rampas. Entra só se o resto do marco fechar medido; se
+não, vai para um marco seguinte.
+
+## 24. Classes, níveis e lotes (M14)
+
+**Classes.** Três: baixa, média e alta. Cada prédio residencial é de **uma**
+classe (decidida quando nasce); assim a classe predominante de um bairro sai
+da soma dos prédios e o modelo de coortes do M17 fica por prédio. Emprego tem
+classe mínima por tipo de prédio (indústria: baixa; comércio: baixa ou média;
+escritório: média ou alta).
+
+**Emprego por classe.** A cada dia, de cima para baixo: vagas de classe alta
+só para moradores de alta; vagas de média para média e para a alta que
+sobrou; vagas de baixa para baixa e para quem sobrou de cima. Ninguém pega
+vaga acima da classe. Desemprego e felicidade por classe saem daí.
+
+**Demanda residencial por classe.** A demanda de hoje vira três: para cada
+classe, vagas que ela pode ocupar contra trabalhadores dela, mais o que a
+migração dela pede (abaixo). A demanda de escritório olha os trabalhadores de
+média e alta sem vaga.
+
+**Migração por classe.** A mesma vazão das conexões (M10), dividida pelo peso
+de cada classe:
+- baixa: vaga de baixa aberta e moradia de baixa vazia (aluguel barato);
+- média: vaga de média e serviço perto de casa;
+- alta: serviço, valor do terreno e pouca poluição.
+
+**Onde cada classe mora (emergente).** Quando um lote residencial nasce, cada
+classe dá uma nota ao lugar:
+
+`nota(c) = soma de peso(c, camada) x camada normalizada`
+
+| camada | baixa | média | alta |
+|---|---|---|---|
+| valor do terreno | -0,6 (aluguel) | +0,2 | +0,8 |
+| poluição | -0,1 | -0,5 | -1,0 |
+| ruído (nova) | -0,1 | -0,4 | -0,8 |
+| perto de indústria | +0,2 (emprego) | -0,3 | -0,9 |
+| comércio perto | +0,2 | +0,4 | +0,6 |
+| serviço perto | +0,2 | +0,5 | +0,7 |
+
+A classe sorteada é proporcional a `demanda(c) x exp(nota(c))`. Pesos em
+dados; nenhum bairro fixo no código. A camada de **ruído** é nova, no mesmo
+esquema da poluição: fonte pelo trânsito de cada trecho (volume x tipo), pela
+indústria e pelo comércio, espalhando e caindo com a distância.
+
+**Níveis e tipos por classe (residencial).**
+
+| nível | baixa | média | alta | lote (células) |
+|---|---|---|---|---|
+| 1 | cabana | casa | casa de alto padrão | 1x2 (alta 2x2) |
+| 2 | casa popular | sobrado | casa com piscina | 1x2 a 2x2 (alta 2x3) |
+| 3 | habitação popular (4 andares) | prédio baixo | mansão | 2x3 (alta 3x3) |
+| 4 | conjunto habitacional (6 andares) | prédio | torre residencial ou mansão grande | 3x4 |
+| 5 | conjunto grande (10 andares) | prédio alto | arranha-céu ou mansão de terreno | 4x4 |
+
+No nível 5 da alta, arranha-céu onde o valor do terreno passa do limite e
+mansão onde não passa. Lotação de moradores, empregos e clientes de cada tipo
+em dados. Escritório: sala comercial (1), prédio de escritórios (2 e 3),
+torre corporativa (4 e 5).
+
+**Nível de nascer.** Nasce no 1, exceto: a partir do marco "cidade média" a
+média nasce no 2; a partir de "cidade grande" a alta nasce no 2 e o
+escritório no 2.
+
+**Lotes.** O prédio continua um retângulo de células numa faixa só (como
+hoje); o lote de nível alto junta células vizinhas livres da mesma faixa e
+zona. **Profundidade máxima continua 4 células (32 m):** o lote maior da
+tabela (4x4) cabe nela, e mudar a profundidade refaria todas as faixas e os
+saves. O nível alto cresce na largura (junta vizinhos de frente). Lote em
+declive segue a regra de inclinação de hoje.
+
+**Subir de nível.** Hoje troca o tipo no mesmo lugar e tamanho. Passa a: com
+valor do terreno, cobertura de serviço, demanda da classe e marco permitindo
+por N dias seguidos (como hoje), o prédio procura um lote do nível de cima
+(ele mesmo mais vizinhos livres); achando, demole e reconstrói. Quem morava
+volta para a fila de moradia da classe (procura outra casa vazia; sem casa,
+vai embora pela migração). Descer de nível e abandono continuam como hoje.
+
+**Carro por classe.** Fração com carro em dados (baixa 0,35, média 0,8, alta
+1,0). No M14 só fica guardada e no painel; o ônibus do M16 é que usa.
+
+## 25. Comércio e serviços (M15)
+
+**Comércio por tipo.** A célula comercial que nasce escolhe o tipo pela
+demanda das classes que moram até 800 m (andando) e pelo que já existe perto:
+
+| tipo | cliente | lote | precisa | tráfego |
+|---|---|---|---|---|
+| mercadinho | baixa, média | 1x2 | rua | baixo |
+| mercado | todas | 2x2 | rua | médio |
+| farmácia | todas | 1x2 | rua | baixo |
+| restaurante | média, alta | 1x2 | rua | médio à noite |
+| academia | média, alta | 2x2 | rua | médio |
+| posto de gasolina | quem tem carro | 2x2 | avenida | médio |
+| supermercado | média | 3x3 | avenida | alto |
+| shopping | média, alta | 4x4 | avenida | muito alto |
+
+**Alcance por caminho.** O serviço atende quem está até a distância dele
+**andando pela rede** (Dijkstra a partir de cada prédio público sobre o grafo
+de trechos, até o alcance), não mais em linha reta. Rio sem ponte corta o
+atendimento. O cálculo é o mesmo que a escola usa no M17 e roda em fatias
+pelo dia. Capacidade como hoje.
+
+**Serviços novos.** Hospital (capacidade e alcance grandes, o posto fica);
+cadeia (soma capacidade às delegacias em volta); usinas de carvão, gás,
+solar e eólica (capacidade, poluição, ruído e custo diferentes; a de hoje
+vira a de gás); tratamento de esgoto (rede como a água; sem ele, poluição na
+água e saúde pior); aterro (o lixo coletado vai para ele e ele enche) e
+reciclagem (reduz o que vai para o aterro); parques e praças (felicidade e
+valor do terreno em volta); correios (necessário para escritório acima do
+nível 2); biblioteca (felicidade e, no M17, um pouco mais de vontade de
+estudar em volta). Cemitério vai para o M17, com a morte.
+
+## 26. Transporte público (M16)
+
+**Linhas.** O jogador põe pontos (na calçada de um trecho) e desenha a linha
+como sequência de pontos, ida e volta; uma garagem por linha. O ônibus é
+veículo do tráfego (classe ônibus, lotação 40), percorre a linha pelo A* entre
+pontos, para no ponto, embarca e desembarca. Frequência = tempo da volta /
+número de ônibus. Tarifa por passageiro (receita) e custo por ônibus por mês.
+
+**Escolha de modo.** Para cada viagem: sem carro, a pé até 600 m ou ônibus
+(ponto até 400 m da origem e do destino); com carro, compara o custo
+generalizado do carro com o do ônibus (caminhada mais espera de meia
+frequência mais tempo a bordo mais tarifa). Sem modo possível, a viagem não
+sai e o emprego conta como perdido (entra na eficiência de chegada que a
+economia já usa).
+
+**Faixa exclusiva** como opção de via (avenida e avenida larga): a faixa da
+direita só para ônibus e serviço.
+
+## 27. População por coortes e educação (M17)
+
+**Modelo: coortes por prédio.** A população é agregada desde o M3 (moradores
+por prédio). Em vez de cidadão individual, cada prédio residencial passa a
+guardar uma tabela pequena:
+
+`moradores[faixa de idade][nível de educação]`
+
+- faixas de idade (6): 0 a 5, 6 a 14, 15 a 17, 18 a 24, 25 a 64, 65 ou mais;
+- níveis (5): nenhuma, fundamental, médio, superior, pós;
+- a classe é do prédio (seção 24), então classe x idade x educação existe sem
+  multiplicar a tabela.
+
+São 30 inteiros por prédio: na cidade grande (uns 5 mil residenciais) dá 150
+mil números, e o passo do dia percorre isso em fatias. Por prédio, e não da
+cidade inteira, porque escola atende por distância da casa e a fuga de
+cérebros sai de onde a pessoa mora.
+
+**Ritmo de vida.** O dia da simulação dura 3 s; um ano de vida em tempo real
+seria lento demais. Um "ano de vida" vale N dias de jogo (padrão 30, em
+dados): uma criança vira adulto em uns 18 minutos de jogo em 1x. A cada dia
+uma fração de cada faixa passa para a seguinte (1 / (anos da faixa x dias por
+ano)); nascimento pela faixa de 18 a 44 anos; morte por faixa, maior nos
+65+. Morte usa o cemitério (capacidade); sem cemitério, felicidade cai.
+
+**Estudo.** Quem está na idade da etapa e tem vaga ao alcance vai estudando;
+ao fim do tempo da etapa (em anos de vida, em dados) sobe um nível. Quem não
+tem vaga para naquele nível. Fundamental na faixa 6 a 14, médio na 15 a 17;
+superior e pós a partir de 18, por escolha (abaixo).
+
+**Imigrante.** A migração do M10 passa a sortear, para cada pessoa que chega,
+faixa de idade, classe e educação de uma distribuição por conexão de origem
+(rodovia e porto mais fundamental e médio; trem mais médio; aeroporto e
+heliporto mais superior e pós), puxada para o que a cidade oferece (vaga
+aberta por nível). Um sistema só: a migração de hoje ganha esses campos.
+
+**Escolas.** Fundamental, médio, faculdade (superior) e universidade (superior
+e pós, maior capacidade e alcance), em dados: capacidade, alcance (metros
+pela rede), custo, manutenção, empregos (educação exigida), tráfego.
+Matrícula: para cada prédio com estudantes, a escola mais perto **pela rede**
+com vaga dentro do alcance (um Dijkstra de várias origens a partir das
+escolas, por dia, em fatias). Viagem a pé até 600 m; mais longe, ônibus (M16)
+ou carro de quem tem.
+
+**Privadas.** Nascem sozinhas num lote comercial ou residencial (de
+preferência na fronteira entre os dois) quando, num raio, há estudantes sem
+vaga pública e famílias de média ou alta para pagar. Cobram mensalidade (em
+dados por nível); a baixa quase não usa (a decisão de estudar pesa a
+mensalidade contra a renda). O jogador não constrói nem controla; **pode
+desapropriar** pagando indenização (em dados, alguns meses de receita dela),
+para não ficar sem saída quando uma escola privada ocupa um lugar que ele
+precisa.
+
+**Trabalho.** Cada tipo de vaga tem classe mínima e educação mínima. A
+contratação do M14 ganha o filtro de educação. Vaga sem gente qualificada
+fica aberta: o prédio rende menos (produtividade proporcional às vagas
+preenchidas). Produtividade de escritório e indústria sobe com a educação
+média dos empregados, e a receita de imposto sobe com ela. Educado sem vaga
+do nível dele por M dias entra na emigração (fuga de cérebros).
+
+**Imposto por educação (substitui a faixa pelo nível da casa).** Hoje há
+imposto por faixa de renda pelo nível da casa (M9). A renda passa a vir do
+salário, que depende da vaga (educação e classe). Manter os dois seria dois
+impostos de renda; a faixa pelo nível da casa sai e entra o imposto por
+nível de educação, no mesmo lugar do Orçamento. Save antigo: as faixas viram
+o padrão novo.
+
+**Decisão de estudar.** Para quem termina uma etapa (e tem idade):
+
+`ganho = salário_esperado(n+1) x (1 - imposto(n+1)) - salário_esperado(n) x (1 - imposto(n))`
+
+`custo = mensalidade (se só houver privada ao alcance) + salário de agora x anos de estudo / horizonte`
+
+`chance de seguir = vaga ao alcance x logística(k x (ganho - custo) / salário_esperado(n))`
+
+O salário esperado já desconta a chance de achar vaga daquele nível. O
+imposto só age por aqui: nenhum efeito direto na matrícula. Teste: baixar o
+imposto do superior em relação ao do fundamental sobe a procura pelo
+superior e, com o tempo, a educação média e a receita; imposto alto demais
+ou falta de vaga derrubam.
+
+**Desbloqueio das escolas (proposta).**
+
+| escola | requisito |
+|---|---|
+| fundamental | desde a vila |
+| médio | povoado (300 hab.) |
+| faculdade | cidade (2.000 hab.) e uma biblioteca funcionando |
+| universidade | cidade grande (12.000 hab.) e uma faculdade funcionando |
+
+## 28. Desbloqueio unificado (motor no M14, conteúdo no M18)
+
+**Hoje há dois sistemas:** marcos por população (liberam estradas e prédios
+públicos; o maior marco fica gravado) e governo (libera políticas, e trocar
+de governo trava o que ele não permite). Vira um só:
+
+- Cada item liberável (estrada, prédio público, zona, comércio, escola,
+  política, governo, imposto, empréstimo, exército) tem `requisitos` em
+  dados, todos precisam valer: `{ "populacao": N }`, `{ "predio": id,
+  "quantidade": 1 }` (funcionando: com energia e água e sem abandono),
+  `{ "governo": id }`, `{ "marco": id }`.
+- **População e prédio travam liberado** (uma vez liberado, fica): é como o
+  marco já funciona hoje (o maior marco fica gravado), e evita o menu abrir e
+  fechar quando uma usina falha. **Governo vale ao vivo:** trocar de governo
+  trava o que ele não permite, como hoje.
+- Os marcos de hoje viram requisitos de população dos mesmos itens e as
+  políticas viram requisito de governo: nada muda para o jogador.
+- Save antigo: na leitura, tudo que o maior marco gravado e o governo atual
+  liberavam entra como liberado. Inclusive o que no jogo novo passa a pedir
+  prefeitura ou quartel (orçamento avançado, políticas, exército): **quem já
+  tinha continua tendo**.
+
+**Tabela dos prédios que liberam (M18, proposta).**
+
+| prédio | requisito para construir | libera |
+|---|---|---|
+| prefeitura | povoado | impostos avançados (faixas por educação, importação, exportação, condomínio), políticas, troca de governo |
+| banco | cidade | empréstimos e juros (sistema novo: valor, prazo, juros por mês, parcela no orçamento) |
+| quartel | bairro e prefeitura | exército (verba, repressão, golpe) |
+| tribunal | cidade e delegacia | cadeia |
+| biblioteca | povoado | faculdade (com o marco) |
+| faculdade | cidade e biblioteca | universidade (com o marco) |
+
+O orçamento básico (imposto por zona, despesas, saldo) continua livre desde o
+começo.
+
+## 29. Pedágio e condomínio (M18)
+
+**Pedágio.** Cabine num trecho (rodovia, ponte, rua), tarifa por classe de
+veículo (carro, caminhão, ônibus; serviço público isento), receita no
+orçamento. A cabine é um ponto de vazão no trecho (veículos por segundo em
+dados): acima dela, fila, que pode voltar até o cruzamento de trás e
+engarrafar. Escolha de rota pelo custo generalizado (seção 23), com o valor do
+tempo da classe de quem dirige: a alta paga para ganhar pouco tempo, a baixa
+dá a volta.
+
+**Condomínio.** Distrito desenhado (polígono) com muro no contorno, uma
+portaria por acesso e vias internas privadas (tipo de via com `veiculos`
+restrito a moradores e serviço próprio; o trânsito de passagem não entra).
+Regras:
+- só nasce prédio residencial de média e alta dentro;
+- mensalidade por domicílio, definida no distrito; o estado cobra imposto
+  sobre ela (alíquota no Orçamento);
+- segurança e coleta próprias: o lote conta como coberto de polícia e lixo
+  sem prédio público da cidade; o custo sai da mensalidade (se a mensalidade
+  não cobrir, a cobertura cai na mesma proporção);
+- **sem escola própria:** a escola privada (M17) já atende média e alta onde
+  há demanda e renda; escola de condomínio duplicaria a regra de surgimento e
+  a de mensalidade. Se ele quiser, é um tipo de escola privada que só nasce
+  dentro de condomínio grande, decidido no M18.
