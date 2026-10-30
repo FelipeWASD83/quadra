@@ -1,5 +1,22 @@
 # Changelog
 
+## 7.0.0 (30/10/2026)
+
+**Novo**
+- Três classes de morador: baixa, média e alta. Cada casa é de uma classe, e onde cada uma mora sai do lugar: a baixa fica perto da indústria e do terreno barato, a alta procura valor, serviço e ar limpo e foge do barulho e da fábrica.
+- Zona de escritório (liberada no marco Cidade), com vagas para a classe média e a alta.
+- Emprego por classe: ninguém pega vaga acima da sua classe. O painel de cima mostra quantos de cada classe moram na cidade e quantos têm carro.
+- Prédios do nível 1 ao 5 para cada classe: da cabana à casa popular, conjunto habitacional e conjunto grande; da casa ao prédio alto; da casa de alto padrão à mansão com piscina, à torre residencial e ao arranha-céu. Escritório da sala comercial à torre corporativa.
+- Subir de nível agora pode juntar os lotes do lado e reconstruir maior. Quem morava procura outra casa da mesma classe.
+- O marco da cidade decide até que nível os prédios sobem e em que nível alguns já nascem.
+- Mapas novos: classe de quem mora, nível dos prédios e ruído.
+- Barulho: trânsito, indústria e comércio fazem ruído, que espalha e some aos poucos.
+
+**Mudou**
+- O que é liberado (estradas, prédios públicos, zonas e políticas) passou a ter um motor só, por marco, população, prédio funcionando e governo. Nada muda no que já existia, e um save antigo mantém o que tinha liberado.
+- As três faixas do imposto de renda agora são as três classes (antes eram os níveis 1, 2 e 3 dos prédios).
+- A felicidade de cada casa usa o desemprego da classe de quem mora.
+
 ## 6.0.0 (30/10/2026)
 
 **Novo**

@@ -4,6 +4,7 @@
 #include "StaticMeshResources.h"
 #include "Engine/StaticMesh.h"
 #include "BuildingShape.h"
+#include "CityData.h"
 #include "DataReader.h"
 #include "Misc/Paths.h"
 #include "Dom/JsonObject.h"
@@ -12,9 +13,9 @@
 
 const TCHAR* QuadraMapId(EQuadraMap Map)
 {
-	static const TCHAR* Ids[QuadraMapCount] = { TEXT("nenhum"), TEXT("valor"), TEXT("poluicao"), TEXT("policia"), TEXT("bombeiro"),
-		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("felicidade"), TEXT("aprovacao"), TEXT("terrenos"), TEXT("fertilidade"), TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"),
-		TEXT("agua_subterranea"), TEXT("trafego") };
+	static const TCHAR* Ids[QuadraMapCount] = { TEXT("nenhum"), TEXT("valor"), TEXT("poluicao"), TEXT("ruido"), TEXT("policia"), TEXT("bombeiro"),
+		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("felicidade"), TEXT("aprovacao"), TEXT("classe"), TEXT("nivel"), TEXT("terrenos"), TEXT("fertilidade"),
+		TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"), TEXT("agua_subterranea"), TEXT("trafego") };
 	return Ids[static_cast<int32>(Map)];
 }
 
@@ -24,6 +25,9 @@ FText QuadraMapName(EQuadraMap Map)
 	{
 	case EQuadraMap::LandValue: return LOCTEXT("MapaValor", "Valor do terreno");
 	case EQuadraMap::Pollution: return LOCTEXT("MapaPoluicao", "Poluição");
+	case EQuadraMap::Noise: return LOCTEXT("MapaRuido", "Ruído");
+	case EQuadraMap::CitizenClass: return LOCTEXT("MapaClasse", "Classe de quem mora");
+	case EQuadraMap::BuildingLevel: return LOCTEXT("MapaNivel", "Nível dos prédios");
 	case EQuadraMap::Police: return LOCTEXT("MapaPolicia", "Polícia");
 	case EQuadraMap::Fire: return LOCTEXT("MapaBombeiros", "Bombeiros");
 	case EQuadraMap::Health: return LOCTEXT("MapaSaude", "Saúde");
@@ -814,9 +818,21 @@ namespace
 		if (R.Object(Root, TEXT(""), TEXT("mapas"), Maps))
 		{
 			const FString P = TEXT("mapas");
-			R.OnlyFields(Maps, P, { TEXT("forca"), TEXT("valor"), TEXT("poluicao"), TEXT("poluicao_maxima"), TEXT("cobertura"), TEXT("energia_agua"), TEXT("trafego"), TEXT("recursos"), TEXT("terrenos") });
+			R.OnlyFields(Maps, P, { TEXT("forca"), TEXT("valor"), TEXT("poluicao"), TEXT("poluicao_maxima"), TEXT("cobertura"), TEXT("energia_agua"), TEXT("trafego"), TEXT("recursos"), TEXT("terrenos"),
+				TEXT("ruido"), TEXT("ruido_maximo"), TEXT("classes") });
 			R.Number(Maps, P, TEXT("forca"), 0.0, 1.0, C.MapStrength);
 			R.Number(Maps, P, TEXT("poluicao_maxima"), 0.01, 100000.0, C.PollutionScale);
+			R.Number(Maps, P, TEXT("ruido_maximo"), 0.01, 100000.0, C.NoiseScale);
+			TSharedPtr<FJsonObject> ClassColors;
+			if (R.Object(Maps, P, TEXT("classes"), ClassColors))
+			{
+				const FString CP = TEXT("mapas.classes");
+				R.OnlyFields(ClassColors, CP, { CitizenClassId(0), CitizenClassId(1), CitizenClassId(2) });
+				for (int32 Class = 0; Class < 3; ++Class)
+				{
+					R.Color(ClassColors, CP, CitizenClassId(Class), C.ClassColors[Class]);
+				}
+			}
 			TSharedPtr<FJsonObject> PlotColors;
 			if (R.Object(Maps, P, TEXT("terrenos"), PlotColors))
 			{
@@ -852,6 +868,7 @@ namespace
 			};
 			ReadRamp(TEXT("valor"), C.ValueRamp);
 			ReadRamp(TEXT("poluicao"), C.PollutionRamp);
+			ReadRamp(TEXT("ruido"), C.NoiseRamp);
 			ReadRamp(TEXT("energia_agua"), C.UtilityRamp);
 			ReadRamp(TEXT("trafego"), C.TrafficRamp);
 		}

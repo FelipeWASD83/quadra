@@ -1449,6 +1449,42 @@ vai embora pela migração). Descer de nível e abandono continuam como hoje.
 **Carro por classe.** Fração com carro em dados (baixa 0,35, média 0,8, alta
 1,0). No M14 só fica guardada e no painel; o ônibus do M16 é que usa.
 
+**Como ficou no M14 (30/10/2026), onde mudou do desenho acima:**
+
+- **Demanda de moradia:** a barra da zona continua a conta da cidade inteira
+  (a de antes); a demanda de cada classe (vaga livre que ela pode pegar, a
+  dela e as de baixo, contra o desemprego dela) decide a classe que nasce em
+  cada lugar e se o prédio dela sobe. Assim a cidade antiga cresce igual.
+- **Nota do lugar:** além das seis camadas, cada classe tem uma parte fixa
+  (`nota.base`: baixa 0, média 0,2, alta -1,2), para a alta ser rara onde não
+  há valor nem serviço. A camada vale `x / (x + meio)` (os "meios" ficam em
+  `valor_terreno.json`, `camadas`).
+- **Ruído:** fonte de trânsito pelos veículos no trecho no fim do dia, vezes a
+  velocidade da via sobre 40 km/h; por vaga da indústria, do comércio e do
+  escritório. Decai 50% e espalha 25% por dia. Não mexe no valor do terreno;
+  só na nota das classes e no mapa.
+- **Migração por classe:** a mesma vazão, e cada classe só vem enquanto o
+  desemprego dela não chega ao de parar (`ClassAttraction`). A baixa, a média
+  e a alta não têm ainda os outros motivos da tabela (aluguel, serviço,
+  poluição) na vinda: esses entram pela nota do lugar onde nascem.
+- **Imposto por faixa:** as três faixas do M9 (que eram o nível 1, 2 e 3)
+  viraram as três classes; o save guarda os mesmos três números.
+- **Emprego:** a classe mínima do escritório sobe com o nível (sala comercial
+  e prédios de escritórios da média; torre corporativa da alta), e o prédio
+  de emprego pode mudar de classe ao subir; o de moradia nunca.
+- **Tipos:** os nove tipos de moradia antigos ficaram como classe média (os
+  índices no save não mudam); os 19 novos entram no fim. Cabana com 2
+  domicílios; níveis 4 e 5 da média, 1 a 5 da baixa e da alta, 1 a 5 do
+  escritório.
+- **Lotes:** o lote maior junta colunas vizinhas da mesma faixa; centrado no
+  prédio velho quando dá. Lote em declive segue a regra das células (célula
+  íngreme nem existe, então não entra no lote).
+- **Desalojados:** procuram casa da mesma classe com vaga (inclusive o prédio
+  novo, maior); sem casa, contam como saída da migração.
+- **Desbloqueio:** a tabela é montada na carga dos dados (marcos, governos
+  das políticas e `desbloqueios.json`); quem troca os marcos depois de
+  carregar (os testes) monta de novo com `FUnlocksConfig::Build`.
+
 ## 25. Comércio e serviços (M15)
 
 **Comércio por tipo.** A célula comercial que nasce escolhe o tipo pela

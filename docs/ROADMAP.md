@@ -1045,15 +1045,13 @@ e controle automático. Roteiro escondido `estradas2` (fotos `e2-*` nas duas
 telas, grafo são, sinal, rotatória, rampa, bairro, pedestres atravessando,
 viaturas na rua) e os roteiros antigos de regressão.
 
-**Fps (pendente de medir de novo):** a cena `fps` agora mede o que o plano
-novo pede, a cidade grande com trânsito, pedestres (3000 grupos), chuva e
-noite juntos, e a grade dela contorna a rodovia de fora (que no M13 deixou de
-aceitar cruzamento no meio). A medição deu 60,1 fps de média, mas com o
-Among Us aberto dividindo a GPU (40% de uso parado), e as rodadas variaram
-de 53 a 60. Sem a noite (de dia, com chuva e pedestres) deu 42,9: pode ser a
-sombra do sol nos 12 mil pedestres, pode ser a GPU dividida. **Medir de novo
-com a GPU livre** (`fotografar.ps1 -Cenas fps`, e `-Sem noite` para o dia)
-antes do M19; abaixo de 60 é defeito a corrigir.
+**Fps:** a cena `fps` agora mede o que o plano novo pede, a cidade grande com
+trânsito, pedestres (3000 grupos), chuva e noite juntos, e a grade dela
+contorna a rodovia de fora (que no M13 deixou de aceitar cruzamento no meio).
+A primeira medição foi com o Among Us aberto dividindo a GPU e deu de 53 a
+60 (42,9 de dia), sem valor. Medida de novo com a GPU livre, já com o M14:
+**91,2 fps à noite com chuva e 70,2 de dia com chuva** (`-Sem noite`), 3440 x
+1440.
 
 **Achados no caminho:** item de menu sem `tipo` (Sentido e Faixa) fazia os
 dados serem recusados e a partida não começar, e o roteiro ficava esperando
@@ -1088,47 +1086,89 @@ da tela no monitor em pé por causa da borda dos botões.
 
 ## M14: Classes, escritório, níveis, lotes e o motor de desbloqueio
 
+**Feito em 30/10/2026 (versão 7.0.0); o teste manual fica para o fim do M19.**
 Desenho: `DESIGN.md` seções 24 e 28.
 
-- [ ] **Zona de escritório:** empregos de classe média e alta, tráfego de pico
-      (a educação exigida chega no M17).
-- [ ] **Três classes** de morador (baixa, média, alta). Cada prédio
-      residencial é de uma classe. Demanda residencial separada por classe.
-- [ ] **Emprego com classe mínima:** o morador aceita vaga da classe dele ou
-      abaixo, nunca acima; desemprego por classe.
-- [ ] Felicidade, aprovação, imposto e migração **por classe** onde faz
-      sentido (a baixa vem atrás de emprego e moradia barata; a média atrás de
-      emprego e serviço; a alta atrás de serviço, valor do terreno e ar limpo).
-- [ ] **Onde cada classe mora, emergente:** atratividade de cada classe sobre
-      as camadas (valor do terreno, poluição, ruído, distância de indústria,
-      comércio e serviço perto), pesos em dados. Camada nova de ruído.
-- [ ] **Níveis 1 a 5 com tipos por classe** (tabela no `DESIGN.md`), lotação
-      de moradores, empregos e clientes em dados; o nível de nascer depende do
-      marco da cidade e da classe.
-- [ ] **Lote de N x M células** juntando células livres da faixa; nível alto
-      pede lote maior. Profundidade máxima continua 4 (decisão no `DESIGN.md`).
-- [ ] **Subir de nível demolindo e reconstruindo** maior quando valor, serviço,
-      demanda da classe e marco permitem; quem morava procura outra casa ou
-      vai embora. Descer e abandonar como hoje.
-- [ ] **Carro por classe** (fração com carro em dados): quem não tem carro
-      ainda viaja de carro até o M16 trazer o ônibus, mas a fração já fica
-      gravada e aparece no painel.
-- [ ] **Motor de desbloqueio unificado:** requisito por população, por prédio
-      funcionando e por governo, num sistema só; os marcos de população e as
-      políticas por governo passam para ele sem mudar o que liberam hoje.
-      O que um save antigo já liberou continua liberado.
-- [ ] Overlays: classe predominante, valor do terreno (já existe), ruído e
-      nível dos prédios.
-- [ ] Assets: prédios por classe e nível (cabana a arranha-céu e mansão),
-      escritórios, ícones.
-- [ ] Console: `quadra.Classe <prédio> <classe>`, `quadra.SubirNivel`,
-      `quadra.Liberar <item>`.
+- [x] **Zona de escritório** (`zonas.json`, papel `escritorio`): vagas de
+      classe média e alta, demanda pelos trabalhadores de média e alta sem
+      vaga. Liberada no marco Cidade pelo motor de desbloqueio.
+- [x] **Três classes** de morador. Cada prédio de moradia é de uma classe
+      (decidida quando nasce); demanda de moradia por classe.
+- [x] **Emprego com classe mínima**, de cima para baixo: ninguém pega vaga
+      acima da classe; desemprego por classe.
+- [x] **Felicidade, imposto e migração por classe:** a faixa de imposto (M9)
+      passou a ser a classe de quem mora; a felicidade usa o desemprego da
+      classe; cada classe vem pela cidade só enquanto tem vaga para ela.
+- [x] **Onde cada classe mora, emergente:** nota de cada classe para o lugar
+      (valor, poluição, ruído, indústria, comércio e serviço perto, e uma
+      parte fixa), pesos no `economia.json`; a classe sorteada é proporcional
+      à demanda dela vezes e^nota. **Camada nova de ruído** (trânsito,
+      indústria, comércio), acumulando e espalhando como a poluição.
+- [x] **Níveis 1 a 5 com tipos por classe** (19 tipos novos no fim do
+      `predios.json`, porque o save guarda o índice do tipo), nível de nascer
+      por marco (`nivel_de_nascer`) e nível máximo por marco (`nivel_maximo`
+      no `progressao.json`). Serviços exigidos por nível no
+      `valor_terreno.json`.
+- [x] **Lote de N x M células**: o nível de cima pode pedir lote maior; o
+      prédio junta as células vizinhas livres da mesma faixa e zona.
+      Profundidade máxima continua 4.
+- [x] **Subir de nível reconstruindo**: com valor, serviços, demanda da classe
+      e marco, por 10 dias; outro tamanho demole e reconstrói; quem morava
+      procura casa da classe ou vai embora. Arranha-céu só com valor alto;
+      senão, mansão.
+- [x] **Carro por classe** (`fracao_com_carro`): guardado e no painel.
+- [x] **Motor de desbloqueio unificado** (`Unlocks`): requisito por marco,
+      população, prédio funcionando (trava liberado) e governo (ao vivo). Os
+      marcos e as políticas viram requisitos dele sem mudar o que liberam; o
+      `desbloqueios.json` acrescenta (o escritório pede o marco Cidade). Save
+      antigo mantém o que o marco liberou.
+- [x] Mapas: classe de quem mora, nível dos prédios e ruído (o de valor do
+      terreno já existia).
+- [x] Assets: quatro estilos novos na gramática (cabana, mansão com piscina e
+      jardim, conjunto habitacional, arranha-céu em degraus), cores e paredes
+      do escritório, ícone do escritório.
+- [x] Console: `quadra.Classe x y [classe]` (sem classe, mostra a nota de cada
+      uma no lugar), `quadra.SubirNivel x y`, `quadra.Liberar tipo:id` e
+      `quadra.Predio x y tipo` (põe um tipo escolhido, para ver os estilos).
 
-**Testes:** vaga só para classe igual ou maior; demanda por classe; baixa
-ocupa terreno barato e alta foge da indústria (cidade de teste com as duas
-pontas); lote junta células e respeita declive; subida de nível desaloja e
-realoja; desbloqueio por prédio, por população e por governo; save antigo
-mantém o que estava liberado; sonda de balanço de dois anos com classes.
+**Testes (todos passando, 234 no total):** `Quadra.Sim.Classes` (8): vaga só
+para a classe igual ou acima e a demanda da classe com vaga, a baixa perto da
+indústria e a alta perto dos serviços com os dados de verdade (sorteio de 600
+lugares: alta 63 contra 176), subida que junta células num lote maior,
+desaloja e realoja na casa da classe, lote ocupado não sobe, nível de nascer
+pelo marco, desbloqueio por prédio (trava), por população e por governo (ao
+vivo), save com o liberado à mão e save de antes do M14, save com a classe e
+o ruído. Sonda de balanço de dois anos com classes (`Quadra.Sim.Balance`:
+150 da baixa, 152 da média, 8 da alta, mês no azul). Roteiro escondido
+`classes` (mapas de classe, nível e ruído; vitrine com um prédio de cada
+tipo novo; escritório bloqueado até o marco).
+
+**Fps:** a cidade grande com trânsito, pedestres, chuva e noite, 3440 x 1440,
+GPU livre: 91,2 à noite e 70,2 de dia.
+
+**Ajustes de balanço:** a cabana tem 2 domicílios (com 1, a cidade inicial
+parava em 181 moradores); a alta tem nota fixa de -1,2 (rara onde não há
+nada); o valor mínimo dos níveis ficou `[0, 50, 66, 69, 71]` (o máximo de
+valor com os quatro serviços é 72).
+
+**Achado no caminho:** com o M14 a moradia só sobe com demanda da classe
+dela; numa cidade só de casa, sem emprego, nada sobe (o teste antigo de
+nível ganhou essa nota).
+
+**Roteiro de teste manual (fica para o fim do M19):**
+
+1. Cidade nova: o Zoneamento tem Escritório com cadeado ("Cidade, 2.000
+   hab."). `quadra.Populacao 2000`: o cadeado sai.
+2. Faça um bairro grande com indústria num lado e os quatro serviços do
+   outro. Mapas, Classe de quem mora: amarelo (baixa) perto da indústria,
+   roxo (alta) perto dos serviços.
+3. O painel de cima mostra "Baixa · média · alta · com carro".
+4. `quadra.AvancarDias 40`: Mapas, Nível dos prédios fica mais verde; casas
+   viram prédios maiores juntando os lotes do lado.
+5. `quadra.Predio x y arranha_ceu` (e `mansao`, `conjunto_grande`,
+   `cabana`) numa rua zoneada vazia: os estilos novos.
+6. Mapas, Ruído: aparece perto das avenidas e da indústria.
+7. Abrir um save da 6.0.0: abre, e o que estava liberado continua.
 
 ---
 
@@ -1262,8 +1302,6 @@ O antigo M12, com o estado de todos os marcos.
 - [ ] Limpeza da dívida técnica abaixo.
 - [ ] Adiados do M7: terraplanagem no menu Terreno, túnel e nível de detalhe
       no relevo (se a medição pedir).
-- [ ] Medir o fps do M13 com a GPU livre (anotado no M13) e corrigir se o dia
-      com chuva e pedestres ficar abaixo de 60.
 - [ ] Painel do cruzamento na tela (tempo do sinal: ciclo e divisão). No M13
       isso existe só pelo console (`quadra.Sinal`).
 - [ ] Opcional, adiado do M13: **viaduto e trevo** (cruzar em desnível, sem

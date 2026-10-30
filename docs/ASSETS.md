@@ -21,7 +21,7 @@ fica fora do git. Como e por quê: `DESIGN.md` seção 17.
 | `MPC_Quadra` (Noite, Chuva, Neve) | `Ferramentas/criar_conteudo.py` | o C++ muda a cada quadro |
 | `T_Folhas` (atlas: tufo, copa redonda, copa em cone, folha de palmeira) | `Ferramentas/gerar_texturas.py` | PNG em Python puro, 2048 x 512 |
 | `T_VatVazia` | `Ferramentas/gerar_texturas.py` | padrão do `M_Animado` (a do jogo é feita em tempo de jogo) |
-| Prédios (15 estilos) | `FBuildingGrammar` (C++, `visual.json` `formas`) | peças instanciadas por pedaço; prismas de telhado pelo `FQuadraMeshBuilder` |
+| Prédios (19 estilos) | `FBuildingGrammar` (C++, `visual.json` `formas`) | peças instanciadas por pedaço; prismas de telhado pelo `FQuadraMeshBuilder`; o M14 trouxe cabana, mansão (com piscina, gramado, deque e muro), conjunto habitacional (blocos com caixa de escada) e arranha-céu (pódio, torre em degraus, coroa e antena) |
 | Árvores (4 espécies, 3 variações, 3 LODs) | `FTreeGenerator` + `QuadraTreeMesh` (C++, `visual.json` `arvores`) | malhas em tempo de jogo, HISM |
 | Veículos (carro em 4 carrocerias, moto, caminhão, ônibus) e texturas de animação | `QuadraAgentMeshes` (C++, `visual.json` `veiculos`) | 16 quadros de roda |
 | Pedestres (8 aparências) e texturas de animação | `QuadraAgentMeshes` (C++, `visual.json` `pedestres`) | 16 quadros de passo |
@@ -36,7 +36,7 @@ fica fora do git. Como e por quê: `DESIGN.md` seção 17.
 | Sons de ação (`S_Clique`, `S_Construir`, `S_Demolir`, `S_Recusado`, `S_Marco`) e `S_Trovao` | `Ferramentas/gerar_sons.py` | WAV mono 48 kHz sintetizado em Python puro |
 | Camadas de ambiente (`S_Ambiente` cidade, `A_Industria`, `A_Natureza`, `A_Noite`, `A_Chuva`, `A_Vento`) | `Ferramentas/gerar_sons.py` | laços de 24 s sem emenda |
 | Música (8 faixas) | `Ferramentas/gerar_musica.py` (`Data/musica.json`) | composta e sintetizada por semente; laço sem emenda; refeita só quando a receita muda |
-| Ícones da barra de construção (49) | `Ferramentas/desenhar_icones_jogo.py` (Pillow) | traço único, 96 px; 21 novos no M13 (vias, trânsito, bairro) |
+| Ícones da barra de construção (50) | `Ferramentas/desenhar_icones_jogo.py` (Pillow) | traço único, 96 px; 21 novos no M13 (vias, trânsito, bairro), o do escritório no M14 |
 | Tabela de textos dos JSON | `Ferramentas/textos_dos_dados.py` | `Content/Localization/QuadraDados.csv` |
 | Denoiser da foto Ultra | plugin OpenImageDenoise da própria engine (Intel, Apache 2.0) | nada baixado; vem com a Unreal |
 

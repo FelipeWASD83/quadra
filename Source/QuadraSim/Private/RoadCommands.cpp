@@ -16,11 +16,11 @@ FCommandResult FCmdBuildRoad::Validate(const FCitySimulation& Sim) const
 	{
 		return FCommandResult::Fail(LOCTEXT("NaoDoJogador", "esse tipo de via não é construído pela cidade"));
 	}
-	if (Sim.GetData().Roads.Types.IsValidIndex(Request.Type) && !Sim.GetProgression().IsRoadUnlocked(Sim.GetData(), Request.Type))
+	if (Sim.GetData().Roads.Types.IsValidIndex(Request.Type) && !Sim.IsUnlocked(EUnlockKind::Road, Request.Type))
 	{
 		const FRoadType& Type = Sim.GetData().Roads.Types[Request.Type];
 		return FCommandResult::Fail(FText::Format(LOCTEXT("TipoBloqueado", "{0}: {1}"), QuadraText::Name(TEXT("estradas"), Type.Id, Type.Name),
-			FProgression::LockedReason(Sim.GetData(), Sim.GetData().Progression.RoadMilestone[Request.Type])));
+			Sim.UnlockReason(EUnlockKind::Road, Request.Type)));
 	}
 	const FRoadPlan Plan = FRoadPlanner::Plan(Sim.GetRoads(), Sim.GetData(), Request, &Sim.GetTerrain(), &Sim.GetPlots());
 	return Plan.bOk ? FCommandResult::Ok(Plan.Cost) : FCommandResult::Fail(Plan.Reason);

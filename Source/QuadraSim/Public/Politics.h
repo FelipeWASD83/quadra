@@ -150,6 +150,8 @@ public:
 
 	const FPolicyEffects& GetEffects() const { return Effects; }
 	double GetHappiness() const { return Happiness; }
+	/** Felicidade de cada classe (M14): o desemprego e a faixa de imposto de cada uma; -1 sem morador dela. */
+	double GetClassHappiness(int32 Class) const { return Class >= 0 && Class < 3 ? ClassHappiness[Class] : -1.0; }
 	double GetApproval() const { return Approval; }
 	double GetApprovalTarget() const { return ApprovalTarget; }
 	double GetUnrest() const { return Unrest; }
@@ -205,4 +207,5 @@ private:
 	int32 WarningCount = 0;
 	FPolicyEffects Effects;
 	TArray<float> HappinessGrid;
+	double ClassHappiness[3] = { -1.0, -1.0, -1.0 };
 };

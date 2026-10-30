@@ -1,6 +1,7 @@
 #include "ZoneCommands.h"
 #include "CitySimulation.h"
 #include "QuadraSimLog.h"
+#include "QuadraText.h"
 
 #define LOCTEXT_NAMESPACE "Quadra.Zonas"
 
@@ -37,6 +38,12 @@ FCommandResult FCmdPaintZone::Validate(const FCitySimulation& Sim) const
 	if (Zone != INDEX_NONE && !Sim.GetData().Zones.Types.IsValidIndex(Zone))
 	{
 		return FCommandResult::Fail(LOCTEXT("ZonaDesconhecida", "zona desconhecida"));
+	}
+	if (Zone != INDEX_NONE && !Sim.IsUnlocked(EUnlockKind::Zone, Zone))
+	{
+		const FZoneType& Type = Sim.GetData().Zones.Types[Zone];
+		return FCommandResult::Fail(FText::Format(LOCTEXT("ZonaBloqueada", "{0}: {1}"), QuadraText::Name(TEXT("zonas"), Type.Id, Type.Name),
+			Sim.UnlockReason(EUnlockKind::Zone, Zone)));
 	}
 	if (CountChanges(Sim, Area, Zone) == 0)
 	{
@@ -87,11 +94,13 @@ FCommandResult FCmdGrowBuildings::Validate(const FCitySimulation& Sim) const
 void FCmdGrowBuildings::Apply(FCitySimulation& Sim) const
 {
 	int32 Placed = 0;
+	// As mesmas regras do crescimento do dia (M14): classe pelo lugar, nível de nascer do marco.
+	const FGrowRules Rules = Sim.MakeGrowRules();
 	for (int32 Z = 0; Z < Sim.GetData().Zones.Types.Num(); ++Z)
 	{
 		if (Zone == INDEX_NONE || Zone == Z)
 		{
-			Placed += Sim.GetBuildingsMutable().Grow(Sim.GetZonesMutable(), Sim.GetData(), Sim.GetRandom(), Z, Count);
+			Placed += Sim.GetBuildingsMutable().Grow(Sim.GetZonesMutable(), Sim.GetData(), Sim.GetRandom(), Z, Count, [](const FZoneCell&) { return true; }, &Rules);
 		}
 	}
 	UE_LOG(LogZoning, Log, TEXT("Crescimento forçado: %d prédio(s)"), Placed);

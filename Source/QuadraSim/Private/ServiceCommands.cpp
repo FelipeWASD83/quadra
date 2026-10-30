@@ -29,11 +29,11 @@ FString FCmdPlacePublicBuilding::Describe() const
 
 FCommandResult FCmdPlacePublicBuilding::Validate(const FCitySimulation& Sim) const
 {
-	if (Sim.GetData().Services.Types.IsValidIndex(Type) && !Sim.GetProgression().IsPublicUnlocked(Sim.GetData(), Type))
+	if (Sim.GetData().Services.Types.IsValidIndex(Type) && !Sim.IsUnlocked(EUnlockKind::Public, Type))
 	{
 		const FPublicBuildingType& T = Sim.GetData().Services.Types[Type];
 		return FCommandResult::Fail(FText::Format(LOCTEXT("PredioBloqueado", "{0}: {1}"), QuadraText::Name(TEXT("servicos"), T.Id, T.Name),
-			FProgression::LockedReason(Sim.GetData(), Sim.GetData().Progression.PublicMilestone[Type])));
+			Sim.UnlockReason(EUnlockKind::Public, Type)));
 	}
 	FText Reason;
 	const TArray<int32> Footprint = FootprintAt(Sim, Point, Type, Reason);

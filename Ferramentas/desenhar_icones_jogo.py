@@ -132,6 +132,16 @@ def comercial(d):
     linha(d, [(16, 34), (24, 14), (72, 14), (80, 34)])
 
 
+def escritorio(d):
+    # Torre de escritórios com a grade de janelas e a porta de vidro (M14).
+    linha(d, [(28, 84), (28, 14), (68, 14), (68, 84)])
+    linha(d, [(14, 84), (82, 84)])
+    for y in (26, 40, 54):
+        for x in (36, 52):
+            caixa(d, x, y, x + 8, y + 8, T // 2)
+    caixa(d, 42, 68, 54, 84, T // 2)
+
+
 def industrial(d):
     linha(d, [(12, 82), (12, 44), (32, 30), (32, 44), (52, 30), (52, 44), (72, 30), (72, 82), (12, 82)])
     linha(d, [(72, 82), (84, 82), (84, 18), (74, 18), (74, 30)])
@@ -463,7 +473,7 @@ ICONES = {
     "rotatoria_p": rotatoria_p, "rotatoria": rotatoria, "rotatoria_g": rotatoria_g, "sem_controle": sem_controle, "controle_auto": controle_auto,
     "bairro": bairro, "grade": grade, "quarteiroes_longos": quarteiroes_longos, "radial": radial, "organico": organico, "sem_saida": sem_saida,
     "estradas": estradas, "rua": rua, "avenida": avenida, "curva": curva,
-    "zoneamento": zoneamento, "residencial": residencial, "comercial": comercial, "industrial": industrial, "apagar_zona": apagar_zona,
+    "zoneamento": zoneamento, "residencial": residencial, "comercial": comercial, "industrial": industrial, "escritorio": escritorio, "apagar_zona": apagar_zona,
     "utilidades": utilidades, "usina": usina, "estacao_agua": estacao_agua,
     "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo,
     "terrenos": terrenos, "comprar_terreno": comprar_terreno,

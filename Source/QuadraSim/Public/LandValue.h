@@ -4,7 +4,23 @@
 #include "CityData.h"
 
 class FBuildingSet;
+class FZoneGrid;
 struct FBuilding;
+
+/** O que a cidade diz para a troca de nível do dia (M14); sem isso, vale o de antes do M14 (no mesmo lugar). */
+struct FLevelRules
+{
+	/** Com a grade, o prédio que muda de tamanho reconstrói num lote novo; sem ela, só troca no mesmo tamanho. */
+	FZoneGrid* Zones = nullptr;
+	/** Nível mais alto que o marco da cidade deixa. */
+	int32 MaxLevel = 5;
+	/** Demanda de moradia de cada classe: moradia só sobe com a demanda da classe dela acima de zero. */
+	double ClassDemand[CitizenClassCount] = { 1.0, 1.0, 1.0 };
+	/** Fontes de ruído do trânsito no dia: ponto e quanto. */
+	TArray<TPair<FVector2D, double>> NoiseSources;
+	/** Saída: quantos moravam nos prédios reconstruídos, por classe (voltam para a fila de moradia). */
+	int32 Displaced[CitizenClassCount] = { 0, 0, 0 };
+};
 
 /**
  * Grade grossa (valor_terreno.json, 64 m) com a poluição e o valor do
@@ -24,7 +40,17 @@ public:
 	 * célula e de cada prédio, e os prazos de subir e descer de nível.
 	 * Devolve quantos prédios mudaram de nível.
 	 */
-	int32 DailyUpdate(FBuildingSet& Buildings, const FCityData& Data, double EmissionScale = 1.0);
+	int32 DailyUpdate(FBuildingSet& Buildings, const FCityData& Data, double EmissionScale = 1.0, FLevelRules* Rules = nullptr);
+
+	/**
+	 * Nota de um lugar para uma classe morar (M14, DESIGN.md seção 24): soma dos pesos da classe vezes
+	 * cada camada normalizada (valor, poluição, ruído, indústria, comércio e serviço perto).
+	 */
+	double ClassScore(int32 Class, const FVector2D& PointM, const FCityData& Data) const;
+	/** A camada normalizada (0 a 1) no ponto, separada para os testes e o mapa. */
+	double LayerAt(EClassLayer Layer, const FVector2D& PointM, const FCityData& Data) const;
+	/** Quantos serviços de raio diferentes cobrem o prédio. */
+	static int32 ServiceCount(const FBuilding& Building);
 	/** Só o valor (depois de construir ou demolir um serviço), sem passar o dia. */
 	void RefreshValues(FBuildingSet& Buildings, const FCityData& Data);
 	/** Só a grade do mapa (valor, cobertura, energia por célula); o valor de cada prédio fica como está. */
@@ -45,6 +71,13 @@ public:
 	int32 CellIndex(int32 X, int32 Y) const { return Y * Size + X; }
 
 	double GetPollution(int32 Cell) const { return Pollution.IsValidIndex(Cell) ? Pollution[Cell] : 0.0; }
+	/** Ruído (M14): trânsito, indústria e comércio, acumulando e espalhando como a poluição. */
+	double GetNoise(int32 Cell) const { return Noise.IsValidIndex(Cell) ? Noise[Cell] : 0.0; }
+	double NoiseAt(const FVector2D& PointM) const { return GetNoise(CellOf(PointM)); }
+	void AddNoise(int32 Cell, double Amount) { if (Noise.IsValidIndex(Cell)) { Noise[Cell] += Amount; } }
+	/** Vagas de indústria e de comércio e escritório na célula (do último cálculo). */
+	int32 GetIndustryJobs(int32 Cell) const { return IndustryJobs.IsValidIndex(Cell) ? IndustryJobs[Cell] : 0; }
+	int32 GetCommerceJobs(int32 Cell) const { return CommerceJobs.IsValidIndex(Cell) ? CommerceJobs[Cell] : 0; }
 	double GetValue(int32 Cell) const { return Value.IsValidIndex(Cell) ? Value[Cell] : 0.0; }
 	/** Um bit por serviço de raio cujo alcance chega ao centro da célula. */
 	uint8 GetCoverage(int32 Cell) const { return Coverage.IsValidIndex(Cell) ? Coverage[Cell] : 0; }
@@ -61,8 +94,8 @@ public:
 	int64 GetVersion() const { return Version; }
 
 	void WriteState(FArchive& Ar) const;
-	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. */
-	void SerializeSave(FArchive& Ar);
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 2 (M14) com o ruído. */
+	void SerializeSave(FArchive& Ar, int32 Version = 2);
 
 private:
 	void ComputeGrid(const FBuildingSet& Buildings, const FCityData& Data);
@@ -71,6 +104,9 @@ private:
 	double CellM = 64.0;
 	FVector2D Origin = FVector2D::ZeroVector;
 	TArray<double> Pollution;
+	TArray<double> Noise;
+	TArray<int32> IndustryJobs;
+	TArray<int32> CommerceJobs;
 	TArray<double> Value;
 	TArray<uint8> Coverage;
 	TArray<float> PowerShare;

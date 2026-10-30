@@ -95,6 +95,8 @@ private:
 	FText PopulationText() const;
 	FText MilestoneText() const;
 	FText PoliticsText() const;
+	/** Moradores por classe, desemprego de cada uma e quantos têm carro (M14). */
+	FText ClassesText() const;
 	FText MigrationText() const;
 	float NarrowLift() const;
 	FText WarningText() const;

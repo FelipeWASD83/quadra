@@ -287,6 +287,7 @@ void FPolitics::ComputeHappiness(const FBuildingSet& Buildings, const FLandValue
 	Sum.Init(0.0, Size * Size);
 	Weight.Init(0.0, Size * Size);
 	double Total = 0.0, People = 0.0;
+	double ClassTotal[3] = { 0.0, 0.0, 0.0 }, ClassPeople[3] = { 0.0, 0.0, 0.0 };
 	const double Unemployment = Stats.UnemploymentRate();
 	Buildings.ForEach([&](int32, const FBuilding& B)
 	{
@@ -294,13 +295,16 @@ void FPolitics::ComputeHappiness(const FBuildingSet& Buildings, const FLandValue
 		{
 			return;
 		}
-		const FBuildingType& Type = Data.Buildings.Types[B.Type];
-		const int32 Bracket = FMath::Clamp(Type.Level - 1, 0, 2);
-		const int32 Tax = (Taxes.IsValidIndex(B.Zone) ? Taxes[B.Zone] : Data.Economy.DefaultTax) + Brackets[Bracket];
-		const double H = HouseHappiness(B.bPower, B.bWater, FMath::CountBits(B.Coverage), Land.PollutionAt(B.Center), Unemployment, Tax - Data.Economy.DefaultTax,
+		// Desde o M14 a faixa de imposto e o desemprego são os da classe de quem mora.
+		const int32 Class = FMath::Clamp(B.Class, 0, 2);
+		const int32 Tax = (Taxes.IsValidIndex(B.Zone) ? Taxes[B.Zone] : Data.Economy.DefaultTax) + Brackets[Class];
+		const double ClassUnemployment = Stats.WorkforceByClass[Class] > 0 ? Stats.UnemploymentRateOf(Class) : Unemployment;
+		const double H = HouseHappiness(B.bPower, B.bWater, FMath::CountBits(B.Coverage), Land.PollutionAt(B.Center), ClassUnemployment, Tax - Data.Economy.DefaultTax,
 			Effects.Happiness, Data);
 		Total += H * B.Occupants;
 		People += B.Occupants;
+		ClassTotal[Class] += H * B.Occupants;
+		ClassPeople[Class] += B.Occupants;
 		const int32 Cell = Land.CellOf(B.Center);
 		if (Sum.IsValidIndex(Cell))
 		{
@@ -309,6 +313,10 @@ void FPolitics::ComputeHappiness(const FBuildingSet& Buildings, const FLandValue
 		}
 	});
 	Happiness = People > 0.0 ? Total / People : Data.Politics.HappinessBase + Effects.Happiness;
+	for (int32 Class = 0; Class < 3; ++Class)
+	{
+		ClassHappiness[Class] = ClassPeople[Class] > 0.0 ? ClassTotal[Class] / ClassPeople[Class] : -1.0;
+	}
 	HappinessGrid.SetNumUninitialized(Size * Size);
 	for (int32 i = 0; i < Size * Size; ++i)
 	{

@@ -37,6 +37,7 @@ void FCitySimulation::StartNewWithSeed(const FCityData& InData, int32 Seed)
 	Pedestrians.Reset(Data.General.Seed);
 	LandValue.Reset(Data);
 	Progression.Reset();
+	Unlocks.Reset();
 	Trade.Reset(Data, Terrain);
 	Politics.Reset(Data);
 	Weather.Reset(Data.Weather, Seed);
@@ -209,8 +210,26 @@ void FCitySimulation::OnNewDay()
 	Economy.SetTrafficEfficiency(Traffic.GetStats().CommuteEfficiency, Traffic.GetStats().ShoppingEfficiency);
 	Services.Update(Buildings, Zones, Roads, Data);
 	Services.DailyUpdate(Buildings, Zones, Data);
-	// Poluição, valor do terreno e níveis, com a cobertura de serviço do dia.
-	LandValue.DailyUpdate(Buildings, Data, Politics.GetEffects().PollutionScale);
+	// Poluição, ruído, valor do terreno e níveis, com a cobertura de serviço do dia. Desde o M14 o prédio que
+	// sobe de nível pode reconstruir maior (só com demanda da classe e dentro do nível que o marco deixa).
+	FLevelRules LevelRules;
+	LevelRules.Zones = &Zones;
+	LevelRules.MaxLevel = Data.Progression.MaxLevelAt(Progression.GetReached());
+	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+	{
+		LevelRules.ClassDemand[Class] = Economy.GetClassDemand(Class);
+	}
+	for (int32 Slot = 0; Slot < Traffic.GetSlotCount(); ++Slot)
+	{
+		if (Traffic.IsAlive(Slot))
+		{
+			const FDirectedEdge Step = Traffic.GetEdgeOf(Slot);
+			const int32 Type = Roads.IsAlive(Step.Edge) ? Roads.GetEdge(Step.Edge).Type : INDEX_NONE;
+			const double Speed = Data.Roads.Types.IsValidIndex(Type) ? Data.Roads.Types[Type].SpeedKmh : 40.0;
+			LevelRules.NoiseSources.Add({ Traffic.GetView(Slot).XY, Speed / 40.0 });
+		}
+	}
+	LandValue.DailyUpdate(Buildings, Data, Politics.GetEffects().PollutionScale, &LevelRules);
 	// Conexões externas (M10) funcionando: somam carga e gente.
 	double ExtraTrade = 0.0, ExtraPeople = 0.0;
 	Buildings.ForEach([&](int32, const FBuilding& B)
@@ -239,25 +258,79 @@ void FCitySimulation::OnNewDay()
 			: FMath::Clamp((Happy - E.MigrationHappyMin) / (E.MigrationHappyFull - E.MigrationHappyMin), 0.0, 1.0);
 		const double Unemployment = Stats.UnemploymentRate();
 		Day.Attraction = HappyAttraction * FMath::Clamp((E.MigrationUnemploymentStop - Unemployment) / (E.MigrationUnemploymentStop * 0.5), 0.0, 1.0);
+		// Cada classe (M14) vem atrás de vaga para ela: com o desemprego dela no de parar, ela não vem.
+		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+		{
+			Day.ClassAttraction[Class] = Stats.WorkforceByClass[Class] > 0
+				? FMath::Clamp((E.MigrationUnemploymentStop - Stats.UnemploymentRateOf(Class)) / (E.MigrationUnemploymentStop * 0.5), 0.0, 1.0)
+				: 1.0;
+		}
 		const double Unhappy = E.LeaveBelowHappiness > 0.0 ? FMath::Clamp((E.LeaveBelowHappiness - Happy) / E.LeaveBelowHappiness, 0.0, 1.0) : 0.0;
 		const double Jobless = FMath::Clamp(Unemployment / E.MigrationUnemploymentStop - 1.0, 0.0, 1.0);
 		Day.Leaving = Stats.Residents * E.LeavePerDay * FMath::Max(Unhappy, Jobless);
 		Economy.SetMigration(Day);
 	}
 	const int32 BuildingsBefore = Buildings.Num();
+	const FGrowRules Rules = MakeGrowRules();
 	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
-		[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); });
+		[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); }, &Rules);
+	// Quem morava num prédio reconstruído (M14) procura outra casa da classe; sem casa, vai embora.
+	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+	{
+		if (LevelRules.Displaced[Class] > 0)
+		{
+			Economy.Rehouse(Buildings, Data, Class, LevelRules.Displaced[Class], TSet<int32>());
+		}
+	}
 	// Prédio que acabou de crescer já aparece com energia e água (sem prédio novo, nada muda).
 	if (Buildings.Num() != BuildingsBefore)
 	{
 		Services.Update(Buildings, Zones, Roads, Data);
 	}
 	Progression.Update(Economy.GetStats().Residents, Data);
+	// Desbloqueio por prédio funcionando (M14): trava liberado.
+	Unlocks.DailyUpdate(*this);
 }
 
 TArray<int32> FCitySimulation::ReachPopulation(int64 Population)
 {
 	return Progression.Update(Population, Data);
+}
+
+int32 FCitySimulation::PickClassAt(int32 Zone, const FVector2D& PointM)
+{
+	// Peso de cada classe: a demanda dela (com um piso, para nenhuma sumir de vez) vezes e^nota do lugar.
+	double Weights[CitizenClassCount];
+	double Total = 0.0;
+	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+	{
+		const bool bHasType = Data.Buildings.MaxLevelOf(Zone, Class) > 0;
+		Weights[Class] = bHasType ? FMath::Max(Economy.GetClassDemand(Class), 0.05) * FMath::Exp(LandValue.ClassScore(Class, PointM, Data)) : 0.0;
+		Total += Weights[Class];
+	}
+	if (Total <= 0.0)
+	{
+		return INDEX_NONE;
+	}
+	double Roll = Random.GetFraction() * Total;
+	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+	{
+		Roll -= Weights[Class];
+		if (Roll <= 0.0 && Weights[Class] > 0.0)
+		{
+			return Class;
+		}
+	}
+	return CitizenClassCount - 1;
+}
+
+FGrowRules FCitySimulation::MakeGrowRules()
+{
+	FGrowRules Rules;
+	Rules.PickClass = [this](int32 Zone, const FZoneCell& Front) { return PickClassAt(Zone, Front.Center); };
+	Rules.BirthLevel = [this](int32 Zone, int32 Class) { return Data.Buildings.BirthLevel(Zone, Class, Progression.GetReached()); };
+	Rules.ValueAt = [this](const FVector2D& Point) { return LandValue.ValueAt(Point); };
+	return Rules;
 }
 
 void FCitySimulation::RefreshServices()
@@ -542,6 +615,7 @@ uint32 FCitySimulation::ComputeStateHash() const
 	Pedestrians.WriteState(Writer);
 	LandValue.WriteState(Writer);
 	Progression.WriteState(Writer);
+	Unlocks.WriteState(Writer);
 	return HashCombine(QuadraSave::HashState(*this), FCrc::MemCrc32(RoadBytes.GetData(), RoadBytes.Num()));
 }
 
@@ -561,6 +635,8 @@ void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 	Out.bPedestrians = false;
 	Out.LandValue.Reset(Data);
 	Out.Progression.Reset();
+	Out.Unlocks.Reset();
+	Out.bUnlocks = false;
 	Out.bEconomy = false;
 }
 
@@ -572,6 +648,7 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	Roads = MoveTemp(City.Roads);
 	Zones = MoveTemp(City.Zones);
 	Buildings = MoveTemp(City.Buildings);
+	Buildings.FillMissingClasses(Data);
 	Traffic = MoveTemp(City.Traffic);
 	if (City.bPedestrians)
 	{
@@ -583,6 +660,8 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	}
 	LandValue = MoveTemp(City.LandValue);
 	Progression = MoveTemp(City.Progression);
+	// Save de antes do M14: marco e população já vêm da progressão; o travado por prédio volta no próximo dia.
+	Unlocks = City.bUnlocks ? MoveTemp(City.Unlocks) : FUnlocks();
 	if (City.bPlots)
 	{
 		Plots = MoveTemp(City.Plots);

@@ -97,7 +97,12 @@ namespace
 			Out.Types.Add(Type);
 		}
 	}
-	const TCHAR* RoleIds[ZoneRoleCount] = { TEXT("moradia"), TEXT("comercio"), TEXT("industria") };
+	const TCHAR* RoleIds[ZoneRoleCount] = { TEXT("moradia"), TEXT("comercio"), TEXT("industria"), TEXT("escritorio") };
+	const TCHAR* ClassIds[CitizenClassCount] = { TEXT("baixa"), TEXT("media"), TEXT("alta") };
+	const TCHAR* LayerIds[ClassLayerCount] = { TEXT("valor"), TEXT("poluicao"), TEXT("ruido"), TEXT("industria"), TEXT("comercio"), TEXT("servico") };
+	/** Os três papéis que toda cidade precisa; o escritório (M14) é opcional nos dados de teste. */
+	constexpr int32 RequiredRoles = 3;
+
 
 	void ReadSpeeds(FDataReader& R, const TSharedPtr<FJsonObject>& Time, FGeneralConfig& Out)
 	{
@@ -150,6 +155,33 @@ const TCHAR* VehicleClassId(EVehicleClass Class)
 	case EVehicleClass::Service: return TEXT("servico");
 	default: return TEXT("");
 	}
+}
+
+const TCHAR* CitizenClassId(int32 Class)
+{
+	return ClassIds[FMath::Clamp(Class, 0, CitizenClassCount - 1)];
+}
+
+FText CitizenClassName(int32 Class)
+{
+	switch (Class)
+	{
+	case 0: return NSLOCTEXT("Quadra.Classes", "Baixa", "baixa");
+	case 2: return NSLOCTEXT("Quadra.Classes", "Alta", "alta");
+	default: return NSLOCTEXT("Quadra.Classes", "Media", "média");
+	}
+}
+
+int32 FindCitizenClass(const FString& Id)
+{
+	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+	{
+		if (Id == ClassIds[Class])
+		{
+			return Class;
+		}
+	}
+	return INDEX_NONE;
 }
 
 const TCHAR* ServiceKindId(EServiceKind Kind)
@@ -503,7 +535,7 @@ bool FCityData::ParseZones(const FString& Text, FZonesConfig& Out, TArray<FStrin
 				}
 				if (Found == INDEX_NONE)
 				{
-					R.Error(FDataReader::Join(ItemPath, TEXT("papel")), FString::Printf(TEXT("\"%s\" não é moradia, comercio nem industria"), *Role));
+					R.Error(FDataReader::Join(ItemPath, TEXT("papel")), FString::Printf(TEXT("\"%s\" não é moradia, comercio, industria nem escritorio"), *Role));
 				}
 				else
 				{
@@ -518,7 +550,7 @@ bool FCityData::ParseZones(const FString& Text, FZonesConfig& Out, TArray<FStrin
 			Config.Types.Add(Type);
 		}
 	}
-	for (int32 k = 0; k < ZoneRoleCount && Config.Types.Num() > 0; ++k)
+	for (int32 k = 0; k < RequiredRoles && Config.Types.Num() > 0; ++k)
 	{
 		if (!Config.Types.ContainsByPredicate([k](const FZoneType& Type) { return static_cast<int32>(Type.Role) == k; }))
 		{
@@ -542,7 +574,7 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("tipos") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("tipos"), TEXT("nivel_de_nascer") });
 	FBuildingsConfig Config;
 
 	TArray<TSharedPtr<FJsonValue>> Items;
@@ -559,7 +591,8 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 				continue;
 			}
 			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("zona"), TEXT("nivel"), TEXT("largura_celulas"),
-				TEXT("profundidade_celulas"), TEXT("altura_m"), TEXT("domicilios"), TEXT("vagas"), TEXT("manutencao_mes"), TEXT("recurso"), TEXT("producao_dia") });
+				TEXT("profundidade_celulas"), TEXT("altura_m"), TEXT("domicilios"), TEXT("vagas"), TEXT("manutencao_mes"), TEXT("recurso"), TEXT("producao_dia"),
+				TEXT("classe"), TEXT("valor_minimo") });
 			FBuildingType Type;
 			FString ZoneId;
 			R.String(Item, ItemPath, TEXT("id"), Type.Id);
@@ -596,6 +629,24 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 					R.Error(FDataReader::Join(ItemPath, TEXT("zona")), FString::Printf(TEXT("\"%s\" não está no zonas.json"), *ZoneId));
 				}
 			}
+			// Classe (M14): sem o campo, moradia e escritório são da média; comércio e indústria aceitam a baixa.
+			const EZoneRole Role = Zones.Types.IsValidIndex(Type.Zone) ? Zones.Types[Type.Zone].Role : EZoneRole::Housing;
+			Type.Class = (Role == EZoneRole::Housing || Role == EZoneRole::Office) ? static_cast<int32>(ECitizenClass::Middle) : static_cast<int32>(ECitizenClass::Low);
+			if (Item->HasField(TEXT("classe")))
+			{
+				FString ClassId;
+				R.String(Item, ItemPath, TEXT("classe"), ClassId);
+				Type.Class = FindCitizenClass(ClassId);
+				if (Type.Class == INDEX_NONE)
+				{
+					R.Error(FDataReader::Join(ItemPath, TEXT("classe")), FString::Printf(TEXT("\"%s\" não é baixa, media nem alta"), *ClassId));
+					Type.Class = static_cast<int32>(ECitizenClass::Middle);
+				}
+			}
+			if (Item->HasField(TEXT("valor_minimo")))
+			{
+				R.Number(Item, ItemPath, TEXT("valor_minimo"), 0.0, 10000.0, Type.ValueMinimum);
+			}
 			if (Type.DepthCells > Zones.MaxDepthCells)
 			{
 				R.Error(FDataReader::Join(ItemPath, TEXT("profundidade_celulas")), TEXT("mais fundo que profundidade_max_celulas do zonas.json"));
@@ -609,23 +660,87 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 			}
 			Config.Types.Add(Type);
 		}
-		// Prédio sobe e desce trocando de tipo no mesmo lugar: todo nível acima do 1 precisa do nível
-		// de baixo com a mesma zona e o mesmo tamanho.
+		// Prédio sobe e desce de nível dentro da zona (M14: pode mudar de tamanho, reconstruindo): todo nível acima
+		// do 1 precisa do nível de baixo da mesma zona e recurso; na moradia, também da mesma classe (quem mora
+		// fica na classe; o emprego pode subir de classe, como o escritório que vira torre corporativa).
+		auto IsHousing = [&Zones](int32 Zone) { return Zones.Types.IsValidIndex(Zone) && Zones.Types[Zone].Role == EZoneRole::Housing; };
 		for (const FBuildingType& Type : Config.Types)
 		{
-			if (Type.Level > 1 && Config.FindLevelType(Type.Zone, Type.WidthCells, Type.DepthCells, Type.Level - 1, Type.Resource) == INDEX_NONE)
+			bool bBelow = false;
+			for (int32 Class = 0; Class < CitizenClassCount; ++Class)
 			{
-				R.Error(TEXT("tipos"), FString::Printf(TEXT("\"%s\" é nível %d, mas não há nível %d da mesma zona com %d x %d células"),
-					*Type.Id, Type.Level, Type.Level - 1, Type.WidthCells, Type.DepthCells));
+				bBelow |= (!IsHousing(Type.Zone) || Class == Type.Class) && Config.TypesFor(Type.Zone, Class, Type.Level - 1, Type.Resource).Num() > 0;
+			}
+			if (Type.Level > 1 && !bBelow)
+			{
+				R.Error(TEXT("tipos"), FString::Printf(TEXT("\"%s\" é nível %d, mas não há nível %d da mesma zona%s"),
+					*Type.Id, Type.Level, Type.Level - 1, IsHousing(Type.Zone) ? TEXT(" e classe") : TEXT("")));
 			}
 		}
-		// Toda zona precisa de pelo menos um prédio de nível 1 para crescer.
+		// Toda zona precisa de pelo menos um prédio de nível 1 para crescer; na moradia, cada classe que existe nela também.
 		for (int32 Zone = 0; Zone < Zones.Types.Num(); ++Zone)
 		{
 			if (!Config.Types.ContainsByPredicate([Zone](const FBuildingType& Type) { return Type.Zone == Zone && Type.Level == 1; }))
 			{
 				R.Error(TEXT("tipos"), FString::Printf(TEXT("a zona \"%s\" não tem prédio de nível 1"), *Zones.Types[Zone].Id));
 			}
+			for (int32 Class = 0; Class < CitizenClassCount && Zones.Types[Zone].Role == EZoneRole::Housing; ++Class)
+			{
+				if (Config.MaxLevelOf(Zone, Class) > 0 && Config.TypesFor(Zone, Class, 1).Num() == 0)
+				{
+					R.Error(TEXT("tipos"), FString::Printf(TEXT("a zona \"%s\" tem prédio da classe %s mas nenhum de nível 1"), *Zones.Types[Zone].Id, ClassIds[Class]));
+				}
+			}
+		}
+	}
+	// Nível de nascer por marco (M14): o marco é conferido depois, com o progressao.json lido.
+	TArray<TSharedPtr<FJsonValue>> Births;
+	if (Root->HasField(TEXT("nivel_de_nascer")) && R.Array(Root, TEXT(""), TEXT("nivel_de_nascer"), 0, 64, Births))
+	{
+		for (int32 i = 0; i < Births.Num(); ++i)
+		{
+			const FString ItemPath = FDataReader::Index(TEXT("nivel_de_nascer"), i);
+			const TSharedPtr<FJsonObject> Item = Births[i].IsValid() ? Births[i]->AsObject() : nullptr;
+			if (!Item.IsValid())
+			{
+				R.Error(ItemPath, TEXT("esperado objeto"));
+				continue;
+			}
+			R.OnlyFields(Item, ItemPath, { TEXT("marco"), TEXT("zona"), TEXT("classe"), TEXT("nivel") });
+			FBirthLevel Rule;
+			FString ZoneId;
+			R.String(Item, ItemPath, TEXT("marco"), Rule.MilestoneId);
+			R.Integer32(Item, ItemPath, TEXT("nivel"), 1, 5, Rule.Level);
+			if (R.String(Item, ItemPath, TEXT("zona"), ZoneId))
+			{
+				Rule.Zone = Zones.FindType(ZoneId);
+				if (Rule.Zone == INDEX_NONE)
+				{
+					R.Error(FDataReader::Join(ItemPath, TEXT("zona")), FString::Printf(TEXT("\"%s\" não está no zonas.json"), *ZoneId));
+					continue;
+				}
+			}
+			if (Item->HasField(TEXT("classe")))
+			{
+				FString ClassId;
+				R.String(Item, ItemPath, TEXT("classe"), ClassId);
+				Rule.Class = FindCitizenClass(ClassId);
+				if (Rule.Class == INDEX_NONE)
+				{
+					R.Error(FDataReader::Join(ItemPath, TEXT("classe")), FString::Printf(TEXT("\"%s\" não é baixa, media nem alta"), *ClassId));
+					continue;
+				}
+			}
+			bool bHasType = false;
+			for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+			{
+				bHasType |= (Rule.Class == INDEX_NONE || Rule.Class == Class) && Config.TypesFor(Rule.Zone, Class, Rule.Level).Num() > 0;
+			}
+			if (!bHasType)
+			{
+				R.Error(ItemPath, FString::Printf(TEXT("não há prédio de nível %d para nascer"), Rule.Level));
+			}
+			Config.BirthLevels.Add(Rule);
 		}
 	}
 
@@ -645,7 +760,7 @@ bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FS
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("populacao"), TEXT("demanda"), TEXT("impostos"), TEXT("falencia") , TEXT("migracao") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("populacao"), TEXT("demanda"), TEXT("impostos"), TEXT("falencia") , TEXT("migracao"), TEXT("classes") });
 	FEconomyConfig C;
 
 	TSharedPtr<FJsonObject> Population;
@@ -677,15 +792,22 @@ bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FS
 	{
 		const FString P = TEXT("demanda");
 		R.OnlyFields(Demand, P, { TEXT("base"), TEXT("peso_vagas_livres"), TEXT("peso_desemprego"), TEXT("moradores_por_vaga_comercial"),
-			TEXT("fracao_das_vagas_na_industria"), TEXT("escala_minima"), TEXT("predios_por_dia_com_demanda_cheia") });
+			TEXT("fracao_das_vagas_na_industria"), TEXT("fracao_das_vagas_no_escritorio"), TEXT("escala_minima"), TEXT("predios_por_dia_com_demanda_cheia") });
 		TSharedPtr<FJsonObject> Base;
 		if (R.Object(Demand, P, TEXT("base"), Base))
 		{
-			R.OnlyFields(Base, TEXT("demanda.base"), { RoleIds[0], RoleIds[1], RoleIds[2] });
+			R.OnlyFields(Base, TEXT("demanda.base"), { RoleIds[0], RoleIds[1], RoleIds[2], RoleIds[3] });
 			for (int32 k = 0; k < ZoneRoleCount; ++k)
 			{
-				R.Number(Base, TEXT("demanda.base"), RoleIds[k], -1.0, 1.0, C.DemandBase[k]);
+				if (k < RequiredRoles || Base->HasField(RoleIds[k]))
+				{
+					R.Number(Base, TEXT("demanda.base"), RoleIds[k], -1.0, 1.0, C.DemandBase[k]);
+				}
 			}
+		}
+		if (Demand->HasField(TEXT("fracao_das_vagas_no_escritorio")))
+		{
+			R.Number(Demand, P, TEXT("fracao_das_vagas_no_escritorio"), 0.0, 1.0, C.OfficeShareOfJobs);
 		}
 		R.Number(Demand, P, TEXT("peso_vagas_livres"), 0.0, 10.0, C.FreeJobsWeight);
 		R.Number(Demand, P, TEXT("peso_desemprego"), 0.0, 10.0, C.UnemploymentWeight);
@@ -710,6 +832,41 @@ bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FS
 		if (C.MinTax > C.DefaultTax || C.DefaultTax > C.MaxTax)
 		{
 			R.Error(TEXT("impostos.padrao_percentual"), TEXT("precisa ficar entre o mínimo e o máximo"));
+		}
+	}
+
+	// Classes (M14): sem o objeto, as três ficam com o padrão e a nota do lugar não pesa (dados de teste).
+	TSharedPtr<FJsonObject> Classes;
+	if (Root->HasField(TEXT("classes")) && R.Object(Root, TEXT(""), TEXT("classes"), Classes))
+	{
+		R.OnlyFields(Classes, TEXT("classes"), { ClassIds[0], ClassIds[1], ClassIds[2] });
+		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+		{
+			const FString P = FDataReader::Join(TEXT("classes"), ClassIds[Class]);
+			TSharedPtr<FJsonObject> Item;
+			if (!R.Object(Classes, TEXT("classes"), ClassIds[Class], Item))
+			{
+				continue;
+			}
+			FEconomyConfig::FClass& Target = C.Classes[Class];
+			R.OnlyFields(Item, P, { TEXT("nome"), TEXT("fracao_com_carro"), TEXT("renda"), TEXT("nota") });
+			R.String(Item, P, TEXT("nome"), Target.Name);
+			R.Number(Item, P, TEXT("fracao_com_carro"), 0.0, 1.0, Target.CarShare);
+			R.Number(Item, P, TEXT("renda"), 0.0, 100.0, Target.IncomeFactor);
+			TSharedPtr<FJsonObject> Score;
+			if (R.Object(Item, P, TEXT("nota"), Score))
+			{
+				const FString ScorePath = FDataReader::Join(P, TEXT("nota"));
+				R.OnlyFields(Score, ScorePath, { LayerIds[0], LayerIds[1], LayerIds[2], LayerIds[3], LayerIds[4], LayerIds[5], TEXT("base") });
+				if (Score->HasField(TEXT("base")))
+				{
+					R.Number(Score, ScorePath, TEXT("base"), -10.0, 10.0, Target.BaseScore);
+				}
+				for (int32 Layer = 0; Layer < ClassLayerCount; ++Layer)
+				{
+					R.Number(Score, ScorePath, LayerIds[Layer], -10.0, 10.0, Target.Weight[Layer]);
+				}
+			}
 		}
 	}
 
@@ -966,7 +1123,7 @@ bool FCityData::ParseProgression(const FString& Text, const FRoadsConfig& Roads,
 				R.Error(ItemPath, TEXT("esperado objeto"));
 				continue;
 			}
-			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("populacao"), TEXT("libera"), TEXT("terrenos") });
+			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("populacao"), TEXT("libera"), TEXT("terrenos"), TEXT("nivel_maximo") });
 			FMilestone Milestone;
 			R.String(Item, ItemPath, TEXT("id"), Milestone.Id);
 			R.String(Item, ItemPath, TEXT("nome"), Milestone.Name);
@@ -976,6 +1133,12 @@ bool FCityData::ParseProgression(const FString& Text, const FRoadsConfig& Roads,
 			if (Item->HasField(TEXT("terrenos")))
 			{
 				R.Integer32(Item, ItemPath, TEXT("terrenos"), 1, 225, Milestone.Plots);
+			}
+			// Sem "nivel_maximo", vale o do marco anterior (M14); o primeiro sem o campo deixa subir até o 5.
+			Milestone.MaxLevel = C.Milestones.Num() > 0 ? C.Milestones.Last().MaxLevel : 5;
+			if (Item->HasField(TEXT("nivel_maximo")))
+			{
+				R.Integer32(Item, ItemPath, TEXT("nivel_maximo"), 1, 5, Milestone.MaxLevel);
 			}
 			if (i == 0 && Milestone.Population != 0)
 			{
@@ -1065,7 +1228,7 @@ bool FCityData::ParseLandValue(const FString& Text, FLandValueConfig& Out, TArra
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("grade_m"), TEXT("poluicao"), TEXT("valor"), TEXT("niveis") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("grade_m"), TEXT("poluicao"), TEXT("valor"), TEXT("niveis"), TEXT("ruido"), TEXT("camadas") });
 	FLandValueConfig C;
 	R.Number(Root, TEXT(""), TEXT("grade_m"), 8.0, 1024.0, C.GridM);
 
@@ -1077,15 +1240,49 @@ bool FCityData::ParseLandValue(const FString& Text, FLandValueConfig& Out, TArra
 		TSharedPtr<FJsonObject> Emission;
 		if (R.Object(Pollution, P, TEXT("emissao_por_vaga"), Emission))
 		{
-			const TCHAR* Roles[ZoneRoleCount] = { TEXT("moradia"), TEXT("comercio"), TEXT("industria") };
-			R.OnlyFields(Emission, TEXT("poluicao.emissao_por_vaga"), { Roles[0], Roles[1], Roles[2] });
+			R.OnlyFields(Emission, TEXT("poluicao.emissao_por_vaga"), { RoleIds[0], RoleIds[1], RoleIds[2], RoleIds[3] });
 			for (int32 Role = 0; Role < ZoneRoleCount; ++Role)
 			{
-				R.Number(Emission, TEXT("poluicao.emissao_por_vaga"), Roles[Role], 0.0, 1000.0, C.EmissionPerJob[Role]);
+				if (Role < RequiredRoles || Emission->HasField(RoleIds[Role]))
+				{
+					R.Number(Emission, TEXT("poluicao.emissao_por_vaga"), RoleIds[Role], 0.0, 1000.0, C.EmissionPerJob[Role]);
+				}
 			}
 		}
 		R.Number(Pollution, P, TEXT("decaimento_dia"), 0.0, 1.0, C.DecayPerDay);
 		R.Number(Pollution, P, TEXT("espalhamento_dia"), 0.0, 1.0, C.SpreadPerDay);
+	}
+
+	// Ruído (M14): opcional, com o padrão do FLandValueConfig.
+	TSharedPtr<FJsonObject> Noise;
+	if (Root->HasField(TEXT("ruido")) && R.Object(Root, TEXT(""), TEXT("ruido"), Noise))
+	{
+		const FString P = TEXT("ruido");
+		R.OnlyFields(Noise, P, { TEXT("por_veiculo"), TEXT("por_vaga"), TEXT("decaimento_dia"), TEXT("espalhamento_dia") });
+		R.Number(Noise, P, TEXT("por_veiculo"), 0.0, 1000.0, C.NoisePerVehicle);
+		R.Number(Noise, P, TEXT("decaimento_dia"), 0.0, 1.0, C.NoiseDecayPerDay);
+		R.Number(Noise, P, TEXT("espalhamento_dia"), 0.0, 1.0, C.NoiseSpreadPerDay);
+		TSharedPtr<FJsonObject> PerJob;
+		if (R.Object(Noise, P, TEXT("por_vaga"), PerJob))
+		{
+			R.OnlyFields(PerJob, TEXT("ruido.por_vaga"), { RoleIds[0], RoleIds[1], RoleIds[2], RoleIds[3] });
+			for (int32 Role = 0; Role < ZoneRoleCount; ++Role)
+			{
+				if (PerJob->HasField(RoleIds[Role]))
+				{
+					R.Number(PerJob, TEXT("ruido.por_vaga"), RoleIds[Role], 0.0, 1000.0, C.NoisePerJob[Role]);
+				}
+			}
+		}
+	}
+	TSharedPtr<FJsonObject> Layers;
+	if (Root->HasField(TEXT("camadas")) && R.Object(Root, TEXT(""), TEXT("camadas"), Layers))
+	{
+		const FString P = TEXT("camadas");
+		R.OnlyFields(Layers, P, { TEXT("poluicao_meia"), TEXT("ruido_meio"), TEXT("vagas_perto_meia") });
+		R.Number(Layers, P, TEXT("poluicao_meia"), 0.01, 100000.0, C.PollutionHalf);
+		R.Number(Layers, P, TEXT("ruido_meio"), 0.01, 100000.0, C.NoiseHalf);
+		R.Number(Layers, P, TEXT("vagas_perto_meia"), 1.0, 1000000.0, C.JobsNearHalf);
 	}
 
 	TSharedPtr<FJsonObject> Value;
@@ -1116,7 +1313,21 @@ bool FCityData::ParseLandValue(const FString& Text, FLandValueConfig& Out, TArra
 	if (R.Object(Root, TEXT(""), TEXT("niveis"), Levels))
 	{
 		const FString P = TEXT("niveis");
-		R.OnlyFields(Levels, P, { TEXT("valor_minimo"), TEXT("dias_para_subir"), TEXT("dias_para_descer"), TEXT("folga_para_descer") });
+		R.OnlyFields(Levels, P, { TEXT("valor_minimo"), TEXT("dias_para_subir"), TEXT("dias_para_descer"), TEXT("folga_para_descer"), TEXT("servicos_minimos") });
+		TArray<TSharedPtr<FJsonValue>> Services;
+		if (Levels->HasField(TEXT("servicos_minimos")) && R.Array(Levels, P, TEXT("servicos_minimos"), 1, 5, Services))
+		{
+			for (int32 i = 0; i < Services.Num(); ++i)
+			{
+				double Count = 0.0;
+				if (!Services[i].IsValid() || !Services[i]->TryGetNumber(Count) || Count < 0.0 || Count > ServiceKindCount)
+				{
+					R.Error(FDataReader::Index(TEXT("niveis.servicos_minimos"), i), TEXT("esperado número de serviços de 0 a 7"));
+					continue;
+				}
+				C.LevelServices.Add(FMath::RoundToInt32(Count));
+			}
+		}
 		TArray<TSharedPtr<FJsonValue>> Minimums;
 		if (R.Array(Levels, P, TEXT("valor_minimo"), 1, 5, Minimums))
 		{
@@ -1248,6 +1459,21 @@ bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArr
 	if (ReadFile(ProgressionFile, ProgressionText) && OutErrors.Num() == ErrorsBefore)
 	{
 		ParseProgression(ProgressionText, Loaded.Roads, Loaded.Services, Loaded.Progression, OutErrors);
+	}
+	// Desbloqueio unificado (M14): precisa dos marcos e das políticas; o desbloqueios.json é opcional.
+	if (OutErrors.Num() == ErrorsBefore)
+	{
+		FString UnlocksText;
+		FFileHelper::LoadFileToString(UnlocksText, *FPaths::Combine(Directory, TEXT("desbloqueios.json")));
+		FUnlocksConfig::Build(UnlocksText, Loaded, Loaded.Unlocks, OutErrors);
+	}
+	for (FBirthLevel& Rule : Loaded.Buildings.BirthLevels)
+	{
+		Rule.Milestone = Loaded.Progression.FindMilestone(Rule.MilestoneId);
+		if (Rule.Milestone == INDEX_NONE && OutErrors.Num() == ErrorsBefore)
+		{
+			OutErrors.Add(FString::Printf(TEXT("predios.json: nivel_de_nascer: o marco \"%s\" não está no progressao.json"), *Rule.MilestoneId));
+		}
 	}
 
 	if (OutErrors.Num() > ErrorsBefore)

@@ -6,6 +6,7 @@
 #include "Trade.h"
 #include "Politics.h"
 #include "Weather.h"
+#include "Unlocks.h"
 
 struct FSpeedDef
 {
@@ -156,9 +157,39 @@ enum class EZoneRole : uint8
 	Housing,
 	Commerce,
 	Industry,
+	/** Escritório (M14): empregos de classe média e alta. */
+	Office,
 	Count
 };
 constexpr int32 ZoneRoleCount = static_cast<int32>(EZoneRole::Count);
+
+/** Classe de morador (M14). Cada prédio residencial é de uma; cada vaga tem uma classe mínima. */
+enum class ECitizenClass : uint8
+{
+	Low,
+	Middle,
+	High,
+	Count
+};
+constexpr int32 CitizenClassCount = static_cast<int32>(ECitizenClass::Count);
+/** Id da classe nos JSON e nos comandos (baixa, media, alta). */
+QUADRASIM_API const TCHAR* CitizenClassId(int32 Class);
+QUADRASIM_API FText CitizenClassName(int32 Class);
+/** INDEX_NONE se o id não é de classe nenhuma. */
+QUADRASIM_API int32 FindCitizenClass(const FString& Id);
+
+/** As camadas que dão nota a um lugar para cada classe morar (DESIGN.md seção 24). */
+enum class EClassLayer : uint8
+{
+	LandValue,
+	Pollution,
+	Noise,
+	IndustryNear,
+	CommerceNear,
+	ServiceNear,
+	Count
+};
+constexpr int32 ClassLayerCount = static_cast<int32>(EClassLayer::Count);
 
 /** Um tipo de zona do zonas.json. */
 struct FZoneType
@@ -198,12 +229,70 @@ struct FBuildingType
 	/** Extrativa (M8): o recurso que ela tira (EResource) e quanto por dia; INDEX_NONE na indústria comum. */
 	int32 Resource = INDEX_NONE;
 	double ProductionPerDay = 0.0;
+	/**
+	 * Classe (M14): de quem mora (residencial) ou a mínima para pegar a vaga (comércio, indústria,
+	 * escritório). ECitizenClass.
+	 */
+	int32 Class = static_cast<int32>(ECitizenClass::Middle);
+	/** Só nasce ou sobe para este tipo com o valor do terreno a partir disto (arranha-céu contra mansão). */
+	double ValueMinimum = 0.0;
+};
+
+/** A partir de um marco, uma zona (e classe) nasce num nível acima do 1 (M14). */
+struct FBirthLevel
+{
+	FString MilestoneId;
+	/** Índice no progressao.json, resolvido depois de ler os dois arquivos. */
+	int32 Milestone = INDEX_NONE;
+	int32 Zone = INDEX_NONE;
+	/** INDEX_NONE: qualquer classe. */
+	int32 Class = INDEX_NONE;
+	int32 Level = 1;
 };
 
 /** Data/predios.json */
 struct FBuildingsConfig
 {
 	TArray<FBuildingType> Types;
+	TArray<FBirthLevel> BirthLevels;
+
+	/** Nível em que a zona (e a classe) nasce com o marco alcançado (M14); 1 sem regra. */
+	int32 BirthLevel(int32 Zone, int32 Class, int32 ReachedMilestone) const
+	{
+		int32 Level = 1;
+		for (const FBirthLevel& Rule : BirthLevels)
+		{
+			if (Rule.Zone == Zone && (Rule.Class == INDEX_NONE || Rule.Class == Class) && Rule.Milestone != INDEX_NONE && ReachedMilestone >= Rule.Milestone)
+			{
+				Level = FMath::Max(Level, Rule.Level);
+			}
+		}
+		return Level;
+	}
+	/** Os tipos de uma zona, classe e nível (M14); Resource como em FindLevelType. */
+	TArray<int32> TypesFor(int32 Zone, int32 Class, int32 Level, int32 Resource = INDEX_NONE) const
+	{
+		TArray<int32> Out;
+		for (int32 i = 0; i < Types.Num(); ++i)
+		{
+			const FBuildingType& T = Types[i];
+			if (T.Zone == Zone && T.Class == Class && T.Level == Level && T.Resource == Resource)
+			{
+				Out.Add(i);
+			}
+		}
+		return Out;
+	}
+	/** Maior nível que a zona e a classe têm. */
+	int32 MaxLevelOf(int32 Zone, int32 Class) const
+	{
+		int32 Level = 0;
+		for (const FBuildingType& T : Types)
+		{
+			Level = T.Zone == Zone && T.Class == Class ? FMath::Max(Level, T.Level) : Level;
+		}
+		return Level;
+	}
 
 	/** O tipo de um nível na mesma zona e do mesmo tamanho (o prédio troca de tipo sem mudar de lugar). */
 	int32 FindLevelType(int32 Zone, int32 WidthCells, int32 DepthCells, int32 Level, int32 Resource = INDEX_NONE) const
@@ -350,6 +439,8 @@ struct FMilestone
 	TArray<int32> PublicTypes;
 	/** Quantos terrenos a cidade pode ter a partir deste marco (M8). */
 	int32 Plots = 1;
+	/** Até que nível os prédios sobem a partir deste marco (M14). */
+	int32 MaxLevel = 5;
 };
 
 /** Data/progressao.json */
@@ -361,6 +452,11 @@ struct FProgressionConfig
 	TArray<int32> PublicMilestone;
 
 	int32 PlotsAllowed(int32 Reached) const { return Milestones.IsValidIndex(Reached) ? Milestones[Reached].Plots : 1; }
+	int32 MaxLevelAt(int32 Reached) const { return Milestones.IsValidIndex(Reached) ? Milestones[Reached].MaxLevel : 5; }
+	int32 FindMilestone(const FString& Id) const
+	{
+		return Milestones.IndexOfByPredicate([&Id](const FMilestone& M) { return M.Id == Id; });
+	}
 };
 
 /** Data/valor_terreno.json */
@@ -368,7 +464,7 @@ struct FLandValueConfig
 {
 	double GridM = 64.0;
 	/** Poluição por vaga e por dia, pelo papel da zona. */
-	double EmissionPerJob[ZoneRoleCount] = { 0.0, 0.0, 0.0 };
+	double EmissionPerJob[ZoneRoleCount] = { 0.0, 0.0, 0.0, 0.0 };
 	double DecayPerDay = 0.1;
 	/** Fração que vai para os vizinhos por dia. */
 	double SpreadPerDay = 0.25;
@@ -379,8 +475,20 @@ struct FLandValueConfig
 	double ValuePerPollution = 4.0;
 	double MaxValue = 100.0;
 
+	/** Ruído (M14): trânsito por veículo no trecho (vezes a velocidade da via sobre 40 km/h) e por vaga do papel da zona. */
+	double NoisePerVehicle = 0.02;
+	double NoisePerJob[ZoneRoleCount] = { 0.0, 0.002, 0.01, 0.001 };
+	double NoiseDecayPerDay = 0.5;
+	double NoiseSpreadPerDay = 0.25;
+	/** Onde a camada vale a metade (nota de cada classe): a camada normalizada é x / (x + meio). */
+	double PollutionHalf = 5.0;
+	double NoiseHalf = 5.0;
+	double JobsNearHalf = 60.0;
+
 	/** Valor mínimo de cada nível (o primeiro é o nível 1). */
 	TArray<double> LevelMinimum;
+	/** Quantos serviços de raio diferentes precisam cobrir o prédio para cada nível (o primeiro é o nível 1). */
+	TArray<int32> LevelServices;
 	int32 DaysToLevelUp = 10;
 	int32 DaysToLevelDown = 20;
 	double LevelDownMargin = 5.0;
@@ -406,7 +514,9 @@ struct FEconomyConfig
 	/** Abaixo desta felicidade (ou com desemprego acima do de parar) gente vai embora. */
 	double LeaveBelowHappiness = 0.3;
 
-	double DemandBase[ZoneRoleCount] = { 0.35, 0.0, 0.15 };
+	double DemandBase[ZoneRoleCount] = { 0.35, 0.0, 0.15, 0.0 };
+	/** Fração das vagas da cidade que o escritório quer (M14), sobre a força de trabalho de média e alta. */
+	double OfficeShareOfJobs = 0.35;
 	double FreeJobsWeight = 1.0;
 	double UnemploymentWeight = 1.0;
 	double ResidentsPerCommercialJob = 5.0;
@@ -423,6 +533,31 @@ struct FEconomyConfig
 	double DemandPerTaxPoint = 0.03;
 
 	int32 BankruptMonths = 3;
+
+	/** As três classes (M14). */
+	struct FClass
+	{
+		FString Name;
+		/** Fração dos moradores com carro (o ônibus do M16 é que usa). */
+		double CarShare = 1.0;
+		/** Renda tributável por domicílio vezes isto. */
+		double IncomeFactor = 1.0;
+		/** Peso de cada camada na nota do lugar (EClassLayer), e uma parte fixa (a alta é rara onde ainda não há nada). */
+		double Weight[ClassLayerCount] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+		double BaseScore = 0.0;
+	};
+	FClass Classes[CitizenClassCount];
+
+	FEconomyConfig()
+	{
+		Classes[0].Name = TEXT("Baixa");
+		Classes[0].CarShare = 0.35;
+		Classes[0].IncomeFactor = 0.6;
+		Classes[1].Name = TEXT("Média");
+		Classes[1].CarShare = 0.8;
+		Classes[2].Name = TEXT("Alta");
+		Classes[2].IncomeFactor = 2.5;
+	}
 };
 
 /**
@@ -445,6 +580,8 @@ struct QUADRASIM_API FCityData
 	FTradeConfig Trade;
 	FPoliticsConfig Politics;
 	FWeatherConfig Weather;
+	/** Os itens liberáveis e o que cada um pede (M14): marcos, políticas e o desbloqueios.json. */
+	FUnlocksConfig Unlocks;
 
 	/** Carrega os JSON da simulação de uma pasta. Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors);

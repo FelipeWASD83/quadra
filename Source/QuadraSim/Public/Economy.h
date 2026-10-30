@@ -18,12 +18,32 @@ struct FCityStats
 	int64 OccupiedHouseholds = 0;
 	int64 Workforce = 0;
 	int64 Jobs = 0;
-	int64 JobsByRole[ZoneRoleCount] = { 0, 0, 0 };
+	int64 JobsByRole[ZoneRoleCount] = { 0, 0, 0, 0 };
 	int64 Employed = 0;
 	int64 Unemployed = 0;
 	int64 FreeJobs = 0;
 
+	/**
+	 * Por classe (M14): moradores, vagas de moradia, trabalhadores, vagas cuja classe mínima é a da classe,
+	 * empregados (de cima para baixo: ninguém pega vaga acima da classe), vagas livres dela e moradores com carro.
+	 */
+	int64 ResidentsByClass[CitizenClassCount] = { 0, 0, 0 };
+	int64 CapacityByClass[CitizenClassCount] = { 0, 0, 0 };
+	int64 WorkforceByClass[CitizenClassCount] = { 0, 0, 0 };
+	int64 JobsByClass[CitizenClassCount] = { 0, 0, 0 };
+	int64 EmployedByClass[CitizenClassCount] = { 0, 0, 0 };
+	int64 FreeJobsByClass[CitizenClassCount] = { 0, 0, 0 };
+	int64 CarOwners = 0;
+
 	double UnemploymentRate() const { return Workforce > 0 ? static_cast<double>(Unemployed) / Workforce : 0.0; }
+	double UnemploymentRateOf(int32 Class) const
+	{
+		if (Class < 0 || Class >= CitizenClassCount || WorkforceByClass[Class] <= 0)
+		{
+			return 0.0;
+		}
+		return static_cast<double>(WorkforceByClass[Class] - EmployedByClass[Class]) / WorkforceByClass[Class];
+	}
 };
 
 /** Migração do dia (M10): o portão que a simulação monta antes do dia da economia. */
@@ -38,12 +58,16 @@ struct FMigrationDay
 	/** O que aconteceu: chegaram e saíram de fato. */
 	int32 Arrived = 0;
 	int32 Left = 0;
+	/** Por classe (M14): de 0 a 1, quanto a classe quer vir (a baixa atrás de vaga, a média e a alta também). */
+	double ClassAttraction[CitizenClassCount] = { 1.0, 1.0, 1.0 };
+	/** Desalojados que não acharam outra casa da classe e foram embora. */
+	int32 Displaced = 0;
 };
 
 /** Impostos além do da zona (M9) e o efeito da política do dia. */
 struct FEconomyExtras
 {
-	/** Pontos somados ao imposto residencial pela faixa de renda (nível do prédio 1, 2 e 3). */
+	/** Pontos somados ao imposto residencial pela faixa de renda: a classe de quem mora (M14; até o M13 era o nível 1, 2 e 3). */
 	int32 Brackets[3] = { 0, 0, 0 };
 	/** Tarifa sobre o que é importado e imposto sobre o que é exportado, em pontos. */
 	int32 ImportTariff = 0;
@@ -105,7 +129,8 @@ public:
 
 	/** Fórmulas puras, separadas para os testes. */
 	static FCityStats ComputeStats(const FBuildingSet& Buildings, const FCityData& Data);
-	static void ComputeDemand(const FCityStats& Stats, const FCityData& Data, const TArray<int32>& Taxes, TArray<double>& OutDemandByZone, const FEconomyExtras* Extras = nullptr);
+	static void ComputeDemand(const FCityStats& Stats, const FCityData& Data, const TArray<int32>& Taxes, TArray<double>& OutDemandByZone, const FEconomyExtras* Extras = nullptr,
+		double* OutDemandByClass = nullptr);
 	/**
 	 * CommuteEfficiency e ShoppingEfficiency (0 a 1): fração das viagens que chegam a tempo.
 	 * Vaga cujo trabalhador não chega não rende; loja sem cliente rende menos ainda.
@@ -119,7 +144,12 @@ public:
 	 * fecha (Money recebe o saldo). CanGrowAt diz onde a rede deixa crescer.
 	 */
 	void DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, FRandomStream& Random, const FDateTime& Today, int64& Money,
-		TFunctionRef<bool(const FZoneCell& Front)> CanGrowAt);
+		TFunctionRef<bool(const FZoneCell& Front)> CanGrowAt, const struct FGrowRules* Rules = nullptr);
+	/**
+	 * Desalojados de uma classe (M14, prédio reconstruído no nível de cima): procuram casa da mesma classe com
+	 * vaga, fora de Except; quem não acha vai embora pela migração. Devolve quantos acharam casa.
+	 */
+	int32 Rehouse(FBuildingSet& Buildings, const FCityData& Data, int32 Class, int32 Count, const TSet<int32>& Except);
 	/** Recalcula números e projeção do mês sem passar o dia (depois de construir ou demolir). */
 	void Refresh(const FBuildingSet& Buildings, const FRoadGraph& Roads, const FCityData& Data);
 
@@ -147,6 +177,8 @@ public:
 	double GetShoppingEfficiency() const { return ShoppingEfficiency; }
 
 	double GetDemand(int32 Zone) const { return Demand.IsValidIndex(Zone) ? Demand[Zone] : 0.0; }
+	/** Demanda de moradia de cada classe (M14), de -1 a 1. */
+	double GetClassDemand(int32 Class) const { return Class >= 0 && Class < CitizenClassCount ? ClassDemand[Class] : 0.0; }
 	const FCityStats& GetStats() const { return Stats; }
 	const FMonthReport& GetLastMonth() const { return LastMonth; }
 	const FMonthReport& GetProjection() const { return Projection; }
@@ -164,6 +196,7 @@ private:
 
 	TArray<int32> Taxes;
 	TArray<double> Demand;
+	double ClassDemand[CitizenClassCount] = { 0.0, 0.0, 0.0 };
 	/** Fração de prédio que sobrou de um dia para o outro, por zona (demanda 0,3 x 6 = 1,8 prédio). */
 	TArray<double> GrowthCarry;
 	FCityStats Stats;

@@ -180,9 +180,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickRoads2();
 	}
+	else if (Scene == TEXT("classes"))
+	{
+		TickClasses();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -674,6 +678,175 @@ void AQuadraTestRunner::TickClicks()
 		Quit();
 		++Phase;
 	}
+}
+
+void AQuadraTestRunner::TickClasses()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraCameraPawn* Pawn = Camera();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || !Pawn)
+	{
+		return;
+	}
+	FCitySimulation& Sim = CitySubsystem->GetSim();
+	const FCityData& Data = Sim.GetData();
+	auto Look = [Pawn](double X, double Y, double Yaw, double Distance, double Pitch)
+	{
+		Pawn->SetView(FVector2D(X, Y), Yaw, Distance);
+		Pawn->SetPitch(Pitch);
+	};
+	const int32 Office = Data.Zones.FindType(TEXT("escritorio"));
+	if (At(0, 1.0))
+	{
+		Check(Office != INDEX_NONE && !Sim.IsUnlocked(EUnlockKind::Zone, Office), TEXT("escritório começa bloqueado"));
+		Sim.AddMoney(100000000);
+		Sim.ReachPopulation(TNumericLimits<int32>::Max());
+		Check(Sim.IsUnlocked(EUnlockKind::Zone, Office), TEXT("o marco Cidade libera o escritório"));
+		CitySubsystem->Enqueue(MakeUnique<FCmdGrantPlots>(INDEX_NONE));
+		Console(TEXT("quadra.Estrada -400 0 400 0 avenida"));
+		Console(TEXT("quadra.Estrada -400 160 400 160"));
+		Console(TEXT("quadra.Estrada -400 -160 400 -160"));
+		for (const int32 X : { -400, -240, -80, 80, 240, 400 })
+		{
+			Console(*FString::Printf(TEXT("quadra.Estrada %d -160 %d 160"), X, X));
+		}
+		// A rua da vitrine, longe do resto.
+		Console(TEXT("quadra.Estrada -224 480 224 480"));
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		// Quatro usinas e quatro estações, longe uma da outra: com uma só, os 40 dias abandonavam a cidade inteira.
+		Console(TEXT("quadra.Servico usina -360 -154"));
+		Console(TEXT("quadra.Servico estacao_agua -296 -154"));
+		Console(TEXT("quadra.Servico usina 296 -154"));
+		Console(TEXT("quadra.Servico estacao_agua 360 -154"));
+		Console(TEXT("quadra.Servico usina -56 -154"));
+		Console(TEXT("quadra.Servico estacao_agua 40 -154"));
+		Console(TEXT("quadra.Servico usina -200 -154"));
+		Console(TEXT("quadra.Servico estacao_agua 200 -154"));
+		Console(TEXT("quadra.Servico delegacia -200 166"));
+		Console(TEXT("quadra.Servico bombeiros -150 166"));
+		Console(TEXT("quadra.Servico posto_saude -100 166"));
+		Console(TEXT("quadra.Servico coleta_lixo -40 166"));
+		Console(TEXT("quadra.Zona industrial -400 -220 400 -161"));
+		Console(TEXT("quadra.Zona comercial -400 -159 400 -0.1"));
+		Console(TEXT("quadra.Zona residencial -400 0.1 80 159"));
+		Console(TEXT("quadra.Zona escritorio 80 0.1 400 159"));
+		Console(TEXT("quadra.Zona residencial -400 161 400 220"));
+		++Phase;
+	}
+	if (At(2, 1.6)) { Console(TEXT("quadra.CrescerPredios 3000")); ++Phase; }
+	if (At(3, 2.0))
+	{
+		Console(TEXT("quadra.Cidadaos 100000"));
+		Console(TEXT("quadra.Veiculos 300"));
+		++Phase;
+	}
+	// Moradores, abandonados e sem energia ou água: para ver o que os 40 dias fizeram.
+	auto Census = [&Sim, &Data](const TCHAR* When)
+	{
+		int32 Abandoned = 0, NoPower = 0, NoWater = 0, Houses = 0;
+		Sim.GetBuildings().ForEach([&](int32, const FBuilding& B)
+		{
+			if (!B.IsPublic())
+			{
+				Abandoned += B.bAbandoned ? 1 : 0;
+				NoPower += B.bPower ? 0 : 1;
+				NoWater += B.bWater ? 0 : 1;
+				Houses += Data.Buildings.Types[B.Type].Households > 0 ? 1 : 0;
+			}
+		});
+		const FMigrationDay& M = Sim.GetEconomy().GetMigration();
+		UE_LOG(LogCity, Display, TEXT("QUADRA: %s: %lld moradores em %d casas; %d abandonados, %d sem energia, %d sem água; saíram %d (desalojados sem casa %d)"), When,
+			Sim.GetEconomy().GetStats().Residents, Houses, Abandoned, NoPower, NoWater, M.Left, M.Displaced);
+	};
+	if (At(4, 2.4)) { Census(TEXT("antes dos 40 dias")); Console(TEXT("quadra.AvancarDias 40")); ++Phase; }
+	if (At(5, 4.0))
+	{
+		Census(TEXT("depois dos 40 dias"));
+		// A vitrine: um de cada prédio novo do M14, da esquerda para a direita, com uma célula de folga entre eles.
+		Console(TEXT("quadra.Zona residencial -224 480.1 224 540"));
+		Console(TEXT("quadra.Zona escritorio -224 420 224 479.9"));
+		++Phase;
+	}
+	if (At(6, 4.3))
+	{
+		const TCHAR* North[] = { TEXT("cabana"), TEXT("casa_popular"), TEXT("habitacao_popular"), TEXT("conjunto_habitacional"), TEXT("conjunto_grande"),
+			TEXT("casa_alto_padrao"), TEXT("casa_piscina"), TEXT("mansao"), TEXT("mansao_grande"), TEXT("mansao_terreno"), TEXT("torre_residencial"), TEXT("arranha_ceu") };
+		const TCHAR* South[] = { TEXT("sala_comercial"), TEXT("predio_escritorios"), TEXT("predio_escritorios_alto"), TEXT("torre_corporativa"), TEXT("torre_corporativa_alta") };
+		auto Row = [this, &Data](const TCHAR* const* Ids, int32 Count, double Y)
+		{
+			double X = -216.0;
+			for (int32 i = 0; i < Count; ++i)
+			{
+				const int32 Type = Data.Buildings.Types.IndexOfByPredicate([Id = Ids[i]](const FBuildingType& T) { return T.Id == Id; });
+				if (Type == INDEX_NONE)
+				{
+					continue;
+				}
+				Console(*FString::Printf(TEXT("quadra.Predio %.0f %.0f %s"), X + 4.0, Y, Ids[i]));
+				X += (Data.Buildings.Types[Type].WidthCells + 1) * 8.0;
+			}
+		};
+		Row(North, UE_ARRAY_COUNT(North), 486.0);
+		Row(South, UE_ARRAY_COUNT(South), 474.0);
+		CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("1x")));
+		++Phase;
+	}
+	struct FShot { const TCHAR* Name; double X, Y, Yaw, Distance, Pitch; EQuadraMap Map; };
+	static const FShot Shots[] = {
+		{ TEXT("c-cidade"), 0.0, 0.0, 20.0, 520.0, 50.0, EQuadraMap::None },
+		{ TEXT("c-mapa-classe"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::CitizenClass },
+		{ TEXT("c-mapa-nivel"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::BuildingLevel },
+		{ TEXT("c-mapa-ruido"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::Noise },
+		{ TEXT("c-vitrine-baixa"), -150.0, 470.0, 75.0, 160.0, 36.0, EQuadraMap::None },
+		{ TEXT("c-vitrine-alta"), 50.0, 470.0, 75.0, 200.0, 34.0, EQuadraMap::None },
+		{ TEXT("c-vitrine-escritorios"), -120.0, 490.0, 255.0, 190.0, 30.0, EQuadraMap::None },
+	};
+	for (int32 Shot = 0; Shot < UE_ARRAY_COUNT(Shots); ++Shot)
+	{
+		const FShot& S = Shots[Shot];
+		const int32 LookPhase = 7 + Shot * 2;
+		if (At(LookPhase, 5.0 + Shot * 1.5))
+		{
+			CitySubsystem->SetMapMode(S.Map);
+			Look(S.X, S.Y, S.Yaw, S.Distance, S.Pitch);
+			++Phase;
+		}
+		if (At(LookPhase + 1, 5.9 + Shot * 1.5)) { Photo(S.Name); ++Phase; }
+	}
+	const int32 CheckPhase = 7 + UE_ARRAY_COUNT(Shots) * 2;
+	if (At(CheckPhase, 5.0 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.5))
+	{
+		CitySubsystem->SetMapMode(EQuadraMap::None);
+		const FCityStats& S = Sim.GetEconomy().GetStats();
+		int32 Classes = 0;
+		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+		{
+			Classes += S.ResidentsByClass[Class] > 0 ? 1 : 0;
+		}
+		Check(Classes >= 2, FString::Printf(TEXT("classes: baixa %lld, média %lld, alta %lld; empregados %lld/%lld/%lld; vagas de escritório %lld; com carro %lld"),
+			S.ResidentsByClass[0], S.ResidentsByClass[1], S.ResidentsByClass[2], S.EmployedByClass[0], S.EmployedByClass[1], S.EmployedByClass[2], S.JobsByRole[3], S.CarOwners));
+		TArray<int32> Levels;
+		Levels.Init(0, 6);
+		int32 Gallery = 0;
+		Sim.GetBuildings().ForEach([&](int32, const FBuilding& B)
+		{
+			if (!B.IsPublic())
+			{
+				++Levels[FMath::Clamp(Data.Buildings.Types[B.Type].Level, 0, 5)];
+				Gallery += B.Center.Y > 400.0 ? 1 : 0;
+			}
+		});
+		Check(Gallery >= 15, FString::Printf(TEXT("vitrine com %d prédios (12 de moradia e 5 de escritório)"), Gallery));
+		Check(S.JobsByRole[3] > 0, TEXT("o escritório cresceu e dá emprego"));
+		UE_LOG(LogCity, Display, TEXT("QUADRA: prédios por nível: 1 %d, 2 %d, 3 %d, 4 %d, 5 %d; subiram %lld, desceram %lld"), Levels[1], Levels[2], Levels[3], Levels[4], Levels[5],
+			Sim.GetLandValue().GetLevelUps(), Sim.GetLandValue().GetLevelDowns());
+		Check(Sim.GetLandValue().NoiseAt(FVector2D(0.0, -200.0)) > 0.0, TEXT("ruído perto da indústria"));
+		++Phase;
+	}
+	if (At(CheckPhase + 1, 5.0 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.8)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickRoads2()

@@ -276,7 +276,7 @@ namespace
 			const FRoadsConfig& Roads = Sim.GetData().Roads;
 			TypeIndex = TypeIndex == INDEX_NONE ? Roads.InitialTypeIndex : TypeIndex % Roads.Types.Num();
 			// Tipo ainda bloqueado pelos marcos não aparece: pula para o próximo liberado.
-			for (int32 i = 0; i < Roads.Types.Num() && !Sim.GetProgression().IsRoadUnlocked(Sim.GetData(), TypeIndex); ++i)
+			for (int32 i = 0; i < Roads.Types.Num() && !Sim.IsUnlocked(EUnlockKind::Road, TypeIndex); ++i)
 			{
 				TypeIndex = (TypeIndex + 1) % Roads.Types.Num();
 			}
@@ -795,7 +795,7 @@ namespace
 			const FServicesConfig& Config = Sim.GetData().Services;
 			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
 			TypeIndex = TypeIndex % Config.Types.Num();
-			for (int32 i = 0; i < Config.Types.Num() && !Sim.GetProgression().IsPublicUnlocked(Sim.GetData(), TypeIndex); ++i)
+			for (int32 i = 0; i < Config.Types.Num() && !Sim.IsUnlocked(EUnlockKind::Public, TypeIndex); ++i)
 			{
 				TypeIndex = (TypeIndex + 1) % Config.Types.Num();
 			}

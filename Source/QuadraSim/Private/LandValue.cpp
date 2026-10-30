@@ -1,5 +1,6 @@
 #include "LandValue.h"
 #include "BuildingSet.h"
+#include "ZoneGrid.h"
 #include "QuadraSimLog.h"
 #include "Serialization/Archive.h"
 
@@ -12,6 +13,9 @@ void FLandValueGrid::Reset(const FCityData& Data)
 	Origin = FVector2D(-Size * CellM * 0.5, -Size * CellM * 0.5);
 	const int32 Count = Size * Size;
 	Pollution.Init(0.0, Count);
+	Noise.Init(0.0, Count);
+	IndustryJobs.Init(0, Count);
+	CommerceJobs.Init(0, Count);
 	Value.Init(Data.LandValue.BaseValue, Count);
 	Coverage.Init(0, Count);
 	PowerShare.Init(-1.f, Count);
@@ -59,29 +63,113 @@ void FLandValueGrid::AddPollution(int32 Cell, double Amount)
 	}
 }
 
-void FLandValueGrid::DecayAndSpread(const FCityData& Data)
+namespace
 {
-	// Primeiro decai; depois cada célula fica com (1 - s) do que tem e recebe s vezes a média
-	// dos quatro vizinhos. Na borda, vizinho que não existe conta como a própria célula.
-	const double Keep = 1.0 - Data.LandValue.DecayPerDay;
-	const double Spread = Data.LandValue.SpreadPerDay;
-	TArray<double> Decayed = Pollution;
-	for (double& P : Decayed)
+	/** Decai e espalha uma camada da grade (poluição, ruído). */
+	void DecaySpreadLayer(TArray<double>& Layer, int32 Size, double Decay, double Spread)
 	{
-		P *= Keep;
-	}
-	for (int32 Y = 0; Y < Size; ++Y)
-	{
-		for (int32 X = 0; X < Size; ++X)
+		// Primeiro decai; depois cada célula fica com (1 - s) do que tem e recebe s vezes a média
+		// dos quatro vizinhos. Na borda, vizinho que não existe conta como a própria célula.
+		auto CellIndex = [Size](int32 X, int32 Y) { return Y * Size + X; };
+		if (Layer.Num() != Size * Size)
 		{
-			const double Own = Decayed[CellIndex(X, Y)];
-			const double Left = X > 0 ? Decayed[CellIndex(X - 1, Y)] : Own;
-			const double Right = X < Size - 1 ? Decayed[CellIndex(X + 1, Y)] : Own;
-			const double Down = Y > 0 ? Decayed[CellIndex(X, Y - 1)] : Own;
-			const double Up = Y < Size - 1 ? Decayed[CellIndex(X, Y + 1)] : Own;
-			Pollution[CellIndex(X, Y)] = Own * (1.0 - Spread) + Spread * (Left + Right + Down + Up) * 0.25;
+			Layer.Init(0.0, Size * Size);
+		}
+		const double Keep = 1.0 - Decay;
+		TArray<double> Decayed = Layer;
+		for (double& P : Decayed)
+		{
+			P *= Keep;
+		}
+		for (int32 Y = 0; Y < Size; ++Y)
+		{
+			for (int32 X = 0; X < Size; ++X)
+			{
+				const double Own = Decayed[CellIndex(X, Y)];
+				const double Left = X > 0 ? Decayed[CellIndex(X - 1, Y)] : Own;
+				const double Right = X < Size - 1 ? Decayed[CellIndex(X + 1, Y)] : Own;
+				const double Down = Y > 0 ? Decayed[CellIndex(X, Y - 1)] : Own;
+				const double Up = Y < Size - 1 ? Decayed[CellIndex(X, Y + 1)] : Own;
+				Layer[CellIndex(X, Y)] = Own * (1.0 - Spread) + Spread * (Left + Right + Down + Up) * 0.25;
+			}
 		}
 	}
+}
+
+void FLandValueGrid::DecayAndSpread(const FCityData& Data)
+{
+	DecaySpreadLayer(Pollution, Size, Data.LandValue.DecayPerDay, Data.LandValue.SpreadPerDay);
+	DecaySpreadLayer(Noise, Size, Data.LandValue.NoiseDecayPerDay, Data.LandValue.NoiseSpreadPerDay);
+}
+
+int32 FLandValueGrid::ServiceCount(const FBuilding& Building)
+{
+	int32 Count = 0;
+	for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
+	{
+		Count += !IsUtility(static_cast<EServiceKind>(Kind)) && Building.HasCoverage(Kind) ? 1 : 0;
+	}
+	return Count;
+}
+
+double FLandValueGrid::LayerAt(EClassLayer Layer, const FVector2D& PointM, const FCityData& Data) const
+{
+	const FLandValueConfig& L = Data.LandValue;
+	const int32 Cell = CellOf(PointM);
+	if (Cell == INDEX_NONE)
+	{
+		return 0.0;
+	}
+	// Empregos perto: a célula e as oito vizinhas.
+	auto Near = [this, Cell](const TArray<int32>& Jobs)
+	{
+		const int32 CX = Cell % Size, CY = Cell / Size;
+		int32 Sum = 0;
+		for (int32 Y = FMath::Max(0, CY - 1); Y <= FMath::Min(Size - 1, CY + 1); ++Y)
+		{
+			for (int32 X = FMath::Max(0, CX - 1); X <= FMath::Min(Size - 1, CX + 1); ++X)
+			{
+				Sum += Jobs.IsValidIndex(CellIndex(X, Y)) ? Jobs[CellIndex(X, Y)] : 0;
+			}
+		}
+		return static_cast<double>(Sum);
+	};
+	switch (Layer)
+	{
+	case EClassLayer::LandValue: return GetValue(Cell) / FMath::Max(1.0, L.MaxValue);
+	case EClassLayer::Pollution: { const double P = GetPollution(Cell); return P / (P + L.PollutionHalf); }
+	case EClassLayer::Noise: { const double N = GetNoise(Cell); return N / (N + L.NoiseHalf); }
+	case EClassLayer::IndustryNear: { const double J = Near(IndustryJobs); return J / (J + L.JobsNearHalf); }
+	case EClassLayer::CommerceNear: { const double J = Near(CommerceJobs); return J / (J + L.JobsNearHalf); }
+	default:
+	{
+		int32 Covered = 0, Kinds = 0;
+		for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
+		{
+			if (!IsUtility(static_cast<EServiceKind>(Kind)) && static_cast<EServiceKind>(Kind) != EServiceKind::Transport)
+			{
+				++Kinds;
+				Covered += (GetCoverage(Cell) & (1u << Kind)) ? 1 : 0;
+			}
+		}
+		return Kinds > 0 ? static_cast<double>(Covered) / Kinds : 0.0;
+	}
+	}
+}
+
+double FLandValueGrid::ClassScore(int32 Class, const FVector2D& PointM, const FCityData& Data) const
+{
+	if (Class < 0 || Class >= CitizenClassCount)
+	{
+		return 0.0;
+	}
+	const FEconomyConfig::FClass& C = Data.Economy.Classes[Class];
+	double Score = C.BaseScore;
+	for (int32 Layer = 0; Layer < ClassLayerCount; ++Layer)
+	{
+		Score += C.Weight[Layer] * LayerAt(static_cast<EClassLayer>(Layer), PointM, Data);
+	}
+	return Score;
 }
 
 double FLandValueGrid::BuildingValue(const FBuilding& Building, const FCityData& Data) const
@@ -103,6 +191,8 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 	TArray<int32> Total;
 	TArray<int32> Powered;
 	TArray<int32> Watered;
+	IndustryJobs.Init(0, Size * Size);
+	CommerceJobs.Init(0, Size * Size);
 	Total.Init(0, Size * Size);
 	Powered.Init(0, Size * Size);
 	Watered.Init(0, Size * Size);
@@ -142,6 +232,10 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 			++Total[Cell];
 			Powered[Cell] += Building.bPower ? 1 : 0;
 			Watered[Cell] += Building.bWater ? 1 : 0;
+			const EZoneRole Role = Data.Zones.Types.IsValidIndex(Building.Zone) ? Data.Zones.Types[Building.Zone].Role : EZoneRole::Housing;
+			const int32 Jobs = Data.Buildings.Types.IsValidIndex(Building.Type) ? Data.Buildings.Types[Building.Type].Jobs : 0;
+			IndustryJobs[Cell] += Role == EZoneRole::Industry ? Jobs : 0;
+			CommerceJobs[Cell] += Role == EZoneRole::Commerce || Role == EZoneRole::Office ? Jobs : 0;
 		}
 	});
 	for (int32 Cell = 0; Cell < Size * Size; ++Cell)
@@ -175,10 +269,14 @@ void FLandValueGrid::RefreshValues(FBuildingSet& Buildings, const FCityData& Dat
 	}
 }
 
-int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data, double EmissionScale)
+int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data, double EmissionScale, FLevelRules* Rules)
 {
 	const FLandValueConfig& L = Data.LandValue;
-	// Emissão do dia: vagas vezes a taxa do papel da zona, na célula do prédio.
+	if (Noise.Num() != Size * Size)
+	{
+		Noise.Init(0.0, Size * Size);
+	}
+	// Emissão do dia: vagas vezes a taxa do papel da zona, na célula do prédio; o ruído também (M14).
 	Buildings.ForEach([&](int32, const FBuilding& Building)
 	{
 		if (Building.IsPublic() || Building.bAbandoned || !Data.Zones.Types.IsValidIndex(Building.Zone))
@@ -186,13 +284,54 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 			return;
 		}
 		const int32 Role = static_cast<int32>(Data.Zones.Types[Building.Zone].Role);
-		AddPollution(CellOf(Building.Center), Data.Buildings.Types[Building.Type].Jobs * L.EmissionPerJob[Role] * EmissionScale);
+		const int32 Jobs = Data.Buildings.Types[Building.Type].Jobs;
+		AddPollution(CellOf(Building.Center), Jobs * L.EmissionPerJob[Role] * EmissionScale);
+		AddNoise(CellOf(Building.Center), Jobs * L.NoisePerJob[Role]);
 	});
+	if (Rules)
+	{
+		for (const TPair<FVector2D, double>& Source : Rules->NoiseSources)
+		{
+			AddNoise(CellOf(Source.Key), Source.Value * L.NoisePerVehicle);
+		}
+	}
 	DecayAndSpread(Data);
 	ComputeGrid(Buildings, Data);
 
-	// Níveis: valor acima do mínimo do próximo nível, com energia e água, por N dias seguidos sobe;
-	// abaixo do mínimo do próprio nível (menos a folga) por M dias seguidos desce.
+	// Níveis: valor acima do mínimo do próximo nível, com energia, água e os serviços do nível, dentro do
+	// nível que o marco deixa e (moradia) com demanda da classe, por N dias seguidos sobe; abaixo do mínimo
+	// do próprio nível (menos a folga) por M dias seguidos desce. Moradia fica na classe; o emprego pode mudar.
+	const int32 MaxLevel = Rules ? Rules->MaxLevel : 5;
+	auto IsHousing = [&Data](int32 Zone) { return Data.Zones.Types.IsValidIndex(Zone) && Data.Zones.Types[Zone].Role == EZoneRole::Housing; };
+	// O tipo do nível pedido: o mesmo tamanho primeiro (troca no lugar); outro tamanho só com a grade.
+	auto PickType = [&](const FBuilding& Building, int32 Level, double BuildingValueNow)
+	{
+		const FBuildingType& Type = Data.Buildings.Types[Building.Type];
+		const bool bHousing = IsHousing(Building.Zone);
+		int32 Best = INDEX_NONE;
+		double BestMinimum = -1.0;
+		for (int32 i = 0; i < Data.Buildings.Types.Num(); ++i)
+		{
+			const FBuildingType& T = Data.Buildings.Types[i];
+			if (T.Zone != Building.Zone || T.Level != Level || T.Resource != Type.Resource || (bHousing && T.Class != Type.Class) || T.ValueMinimum > BuildingValueNow)
+			{
+				continue;
+			}
+			const bool bSameSize = T.WidthCells == Type.WidthCells && T.DepthCells == Type.DepthCells;
+			if (!bSameSize && !(Rules && Rules->Zones))
+			{
+				continue;
+			}
+			// Mesmo tamanho ganha; depois, o de valor mínimo mais alto (arranha-céu antes da mansão).
+			const double Rank = (bSameSize ? 1000000.0 : 0.0) + T.ValueMinimum;
+			if (Rank > BestMinimum)
+			{
+				BestMinimum = Rank;
+				Best = i;
+			}
+		}
+		return Best;
+	};
 	struct FChange
 	{
 		int32 Building;
@@ -210,8 +349,10 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 		}
 		const FBuildingType& Type = Data.Buildings.Types[Building.Type];
 		FChange Change{ Index, BuildingValue(Building, Data), 0, 0, INDEX_NONE };
-		const int32 Up = Data.Buildings.FindLevelType(Building.Zone, Type.WidthCells, Type.DepthCells, Type.Level + 1, Type.Resource);
-		if (Up != INDEX_NONE && L.LevelMinimum.IsValidIndex(Type.Level) && Change.Value >= L.LevelMinimum[Type.Level] && Building.bPower && Building.bWater)
+		const int32 Up = Type.Level < MaxLevel ? PickType(Building, Type.Level + 1, Change.Value) : INDEX_NONE;
+		const bool bServices = !L.LevelServices.IsValidIndex(Type.Level) || ServiceCount(Building) >= L.LevelServices[Type.Level];
+		const bool bDemand = !Rules || !IsHousing(Building.Zone) || Rules->ClassDemand[FMath::Clamp(Type.Class, 0, CitizenClassCount - 1)] > 0.0;
+		if (Up != INDEX_NONE && L.LevelMinimum.IsValidIndex(Type.Level) && Change.Value >= L.LevelMinimum[Type.Level] && Building.bPower && Building.bWater && bServices && bDemand)
 		{
 			Change.DaysUp = Building.DaysToLevelUp + 1;
 		}
@@ -225,27 +366,49 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 		}
 		else if (Change.DaysDown >= L.DaysToLevelDown)
 		{
-			Change.NewType = Data.Buildings.FindLevelType(Building.Zone, Type.WidthCells, Type.DepthCells, Type.Level - 1, Type.Resource);
+			Change.NewType = PickType(Building, Type.Level - 1, TNumericLimits<double>::Max());
 		}
 		Changes.Add(Change);
 	});
 	int32 Changed = 0;
 	for (const FChange& Change : Changes)
 	{
-		if (Change.NewType != INDEX_NONE)
+		if (!Buildings.IsAlive(Change.Building))
 		{
-			const int32 OldLevel = Data.Buildings.Types[Buildings.Get(Change.Building).Type].Level;
+			continue;
+		}
+		if (Change.NewType == INDEX_NONE)
+		{
+			Buildings.SetLandState(Change.Building, Change.Value, Change.DaysUp, Change.DaysDown);
+			continue;
+		}
+		const FBuilding& Building = Buildings.Get(Change.Building);
+		const FBuildingType& Old = Data.Buildings.Types[Building.Type];
+		const FBuildingType& New = Data.Buildings.Types[Change.NewType];
+		const bool bUp = New.Level > Old.Level;
+		const int32 Class = FMath::Clamp(Old.Class, 0, CitizenClassCount - 1);
+		if (New.WidthCells == Old.WidthCells && New.DepthCells == Old.DepthCells)
+		{
 			Buildings.ChangeType(Change.Building, Change.NewType, Data);
 			Buildings.SetLandState(Change.Building, Change.Value, 0, 0);
-			const bool bUp = Data.Buildings.Types[Change.NewType].Level > OldLevel;
-			LevelUps += bUp ? 1 : 0;
-			LevelDowns += bUp ? 0 : 1;
-			++Changed;
 		}
 		else
 		{
-			Buildings.SetLandState(Change.Building, Change.Value, Change.DaysUp, Change.DaysDown);
+			// Outro tamanho (M14): demole e reconstrói; quem morava volta para a fila da classe.
+			int32 Displaced = 0;
+			const int32 Rebuilt = Buildings.Rebuild(Change.Building, Change.NewType, *Rules->Zones, Data, Displaced);
+			if (Rebuilt == INDEX_NONE)
+			{
+				// Sem lote: tenta de novo depois de outro prazo inteiro.
+				Buildings.SetLandState(Change.Building, Change.Value, 0, 0);
+				continue;
+			}
+			Buildings.SetLandState(Rebuilt, Change.Value, 0, 0);
+			Rules->Displaced[Class] += IsHousing(New.Zone) ? Displaced : 0;
 		}
+		LevelUps += bUp ? 1 : 0;
+		LevelDowns += bUp ? 0 : 1;
+		++Changed;
 	}
 	if (Changed > 0)
 	{
@@ -257,16 +420,27 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 void FLandValueGrid::WriteState(FArchive& Ar) const
 {
 	TArray<double> P = Pollution;
+	TArray<double> N = Noise;
 	int64 Ups = LevelUps;
 	int64 Downs = LevelDowns;
-	Ar << P << Ups << Downs;
+	Ar << P << N << Ups << Downs;
 }
 
-void FLandValueGrid::SerializeSave(FArchive& Ar)
+void FLandValueGrid::SerializeSave(FArchive& Ar, int32 InVersion)
 {
 	Ar << Size << CellM << Origin << Pollution << LevelUps << LevelDowns;
+	if (InVersion >= 2)
+	{
+		Ar << Noise;
+	}
+	else if (Ar.IsLoading())
+	{
+		Noise.Init(0.0, Size * Size);
+	}
 	if (Ar.IsLoading())
 	{
+		IndustryJobs.Init(0, Size * Size);
+		CommerceJobs.Init(0, Size * Size);
 		// Valor, cobertura e energia por célula saem do resto: quem lê chama RefreshValues.
 		const int32 Count = Size * Size;
 		Value.Init(0.0, Count);

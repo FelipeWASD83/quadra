@@ -25,7 +25,7 @@ namespace
 		return !Data.Roads.Types.IsValidIndex(Type) || Data.Roads.Types[Type].bSidewalk;
 	}
 
-	double AlongInDir(double Along, uint8 Dir, double Length)
+	double WalkAlongInDir(double Along, uint8 Dir, double Length)
 	{
 		return Dir == 0 ? Along : Length - Along;
 	}
@@ -84,7 +84,7 @@ namespace
 		return Crossed;
 	}
 
-	int32 PickWeighted(const TArray<double>& Cumulative, FRandomStream& Random)
+	int32 PickWalkWeighted(const TArray<double>& Cumulative, FRandomStream& Random)
 	{
 		if (Cumulative.Num() == 0 || Cumulative.Last() <= 0.0)
 		{
@@ -157,8 +157,8 @@ TArray<FWalkLeg> FPedestrianSystem::FindWalk(const FRoadGraph& Roads, const FCit
 	{
 		// Mesmo trecho: anda reto; do outro lado da rua, atravessa na faixa do meio mais perto, se houver.
 		const uint8 Dir = ToAlongA >= FromAlongA ? 0 : 1;
-		const double Start = AlongInDir(FromAlongA, Dir, FromEdge.Length);
-		const double End = AlongInDir(ToAlongA, Dir, FromEdge.Length);
+		const double Start = WalkAlongInDir(FromAlongA, Dir, FromEdge.Length);
+		const double End = WalkAlongInDir(ToAlongA, Dir, FromEdge.Length);
 		const double* Mid = nullptr;
 		double BestGap = TNumericLimits<double>::Max();
 		for (const double& Along : FromEdge.MidCrossings)
@@ -175,16 +175,16 @@ TArray<FWalkLeg> FPedestrianSystem::FindWalk(const FRoadGraph& Roads, const FCit
 			FWalkLeg First;
 			First.Edge = From;
 			First.Dir = *Mid >= FromAlongA ? 0 : 1;
-			First.From = AlongInDir(FromAlongA, First.Dir, FromEdge.Length);
-			First.To = AlongInDir(*Mid, First.Dir, FromEdge.Length);
+			First.From = WalkAlongInDir(FromAlongA, First.Dir, FromEdge.Length);
+			First.To = WalkAlongInDir(*Mid, First.Dir, FromEdge.Length);
 			First.Cross = FWalkLeg::ECross::Mid;
 			First.CrossEdge = From;
 			First.CrossAlongA = *Mid;
 			FWalkLeg Second;
 			Second.Edge = From;
 			Second.Dir = ToAlongA >= *Mid ? 0 : 1;
-			Second.From = AlongInDir(*Mid, Second.Dir, FromEdge.Length);
-			Second.To = AlongInDir(ToAlongA, Second.Dir, FromEdge.Length);
+			Second.From = WalkAlongInDir(*Mid, Second.Dir, FromEdge.Length);
+			Second.To = WalkAlongInDir(ToAlongA, Second.Dir, FromEdge.Length);
 			Out = { First, Second };
 			return Out;
 		}
@@ -220,7 +220,7 @@ TArray<FWalkLeg> FPedestrianSystem::FindWalk(const FRoadGraph& Roads, const FCit
 	for (uint8 Dir = 0; Dir < 2; ++Dir)
 	{
 		const int32 S = From.Index * 2 + Dir;
-		Cost[S] = (FromEdge.Length - AlongInDir(FromAlongA, Dir, FromEdge.Length)) / Speed;
+		Cost[S] = (FromEdge.Length - WalkAlongInDir(FromAlongA, Dir, FromEdge.Length)) / Speed;
 		Open.HeapPush({ Cost[S] + Heuristic(S), S }, Less);
 	}
 	// Teto: o dobro da distância máxima a pé, e um limite de passos para a busca nunca pesar.
@@ -267,7 +267,7 @@ TArray<FWalkLeg> FPedestrianSystem::FindWalk(const FRoadGraph& Roads, const FCit
 			const double Enter = Cost[Top.State] + CrossCost;
 			if (OutId == To)
 			{
-				const double Total = Enter + AlongInDir(ToAlongA, OutDir, OutEdge.Length) / Speed;
+				const double Total = Enter + WalkAlongInDir(ToAlongA, OutDir, OutEdge.Length) / Speed;
 				if (Total < Best)
 				{
 					Best = Total;
@@ -305,8 +305,8 @@ TArray<FWalkLeg> FPedestrianSystem::FindWalk(const FRoadGraph& Roads, const FCit
 		Leg.Edge = FRoadEdgeId{ S >> 1, Roads.GetEdge(FRoadEdgeId{ S >> 1, 0 }).Generation };
 		Leg.Dir = static_cast<uint8>(S & 1);
 		const double Length = Roads.GetEdge(Leg.Edge).Length;
-		Leg.From = i == 0 ? AlongInDir(FromAlongA, Leg.Dir, Length) : 0.0;
-		Leg.To = i == States.Num() - 1 ? AlongInDir(ToAlongA, Leg.Dir, Length) : Length;
+		Leg.From = i == 0 ? WalkAlongInDir(FromAlongA, Leg.Dir, Length) : 0.0;
+		Leg.To = i == States.Num() - 1 ? WalkAlongInDir(ToAlongA, Leg.Dir, Length) : Length;
 		Out.Add(Leg);
 		if (i == States.Num() - 1)
 		{
@@ -498,7 +498,7 @@ void FPedestrianSystem::Step(double Dt, const FRoadGraph& Roads, const FBuilding
 	while (TripCarry >= 1.0)
 	{
 		TripCarry -= 1.0;
-		const int32 HomeIndex = PickWeighted(HomeWeights, Random);
+		const int32 HomeIndex = PickWalkWeighted(HomeWeights, Random);
 		if (HomeIndex == INDEX_NONE || Stats.Agents >= T.MaxPedestrians || Shops.Num() == 0)
 		{
 			continue;
@@ -642,7 +642,7 @@ FVector2D FPedestrianSystem::PositionOf(const FRoadGraph& Roads, const FCityData
 		return P.Point + Across * FMath::Lerp(Half, -Half, T);
 	}
 	// Andando ou esperando: na calçada do lado direito de quem anda.
-	const double AlongA = AlongInDir(Pos[Slot], Leg.Dir, Edge.Length);
+	const double AlongA = WalkAlongInDir(Pos[Slot], Leg.Dir, Edge.Length);
 	const RoadGeometry::FPolylinePoint P = RoadGeometry::PointAt(Edge.Points, AlongA);
 	const FVector2D Facing = Leg.Dir == 0 ? P.Tangent : -P.Tangent;
 	const FVector2D Right(-Facing.Y, Facing.X);

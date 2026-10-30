@@ -1,0 +1,5 @@
+{
+	"itens": [
+		{ "tipo": "zona", "id": "escritorio", "requisitos": [{ "marco": "cidade" }] }
+	]
+}

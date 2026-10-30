@@ -48,9 +48,11 @@ FCommandResult FCmdSetPolicy::Validate(const FCitySimulation& Sim) const
 	{
 		return FCommandResult::Fail(LOCTEXT("PoliticaNaoExiste", "essa política não existe"));
 	}
-	if (bOn && !Sim.GetPolitics().IsPolicyAllowed(Policy, Sim.GetData()))
+	if (bOn && !Sim.IsUnlocked(EUnlockKind::Policy, Policy))
 	{
-		return FCommandResult::Fail(LOCTEXT("GovernoNaoPermite", "o governo atual não permite essa política"));
+		// Desde o M14 a política pode pedir mais que o governo (prédio, marco): o motivo vem do desbloqueio.
+		return FCommandResult::Fail(Sim.GetPolitics().IsPolicyAllowed(Policy, Sim.GetData())
+			? Sim.UnlockReason(EUnlockKind::Policy, Policy) : LOCTEXT("GovernoNaoPermite", "o governo atual não permite essa política"));
 	}
 	return GameOverResult(Sim);
 }

@@ -418,12 +418,17 @@ bool AQuadraPlayerController::IsMenuItemLocked(const FQuadraMenuItem& Item) cons
 	if (Item.Tool == EQuadraTool::Road)
 	{
 		const int32 Type = Sim.GetData().Roads.FindType(Item.Type);
-		return Type != INDEX_NONE && !Sim.GetProgression().IsRoadUnlocked(Sim.GetData(), Type);
+		return Type != INDEX_NONE && !Sim.IsUnlocked(EUnlockKind::Road, Type);
 	}
 	if (Item.Tool == EQuadraTool::Service)
 	{
 		const int32 Type = Sim.GetData().Services.FindType(Item.Type);
-		return Type != INDEX_NONE && !Sim.GetProgression().IsPublicUnlocked(Sim.GetData(), Type);
+		return Type != INDEX_NONE && !Sim.IsUnlocked(EUnlockKind::Public, Type);
+	}
+	if (Item.Tool == EQuadraTool::Zone)
+	{
+		const int32 Type = Sim.GetData().Zones.FindType(Item.Type);
+		return Type != INDEX_NONE && !Sim.IsUnlocked(EUnlockKind::Zone, Type);
 	}
 	return false;
 }

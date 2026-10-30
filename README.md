@@ -13,7 +13,10 @@ por código (M11): dia e noite, clima, prédios por gramática de formas,
 pelo próprio jogo, e os ajustes da barra e do atalho (M12), e as estradas 2
 (M13): mão única, avenida larga, rodovia com rampa, calçadão, sinal, pare,
 rotatória, faixa de pedestres, pedestres de verdade, veículos de serviço e o
-bairro inteiro de uma vez. Vêm aí classes e níveis (M14), comércio e
+bairro inteiro de uma vez, e as classes e níveis (M14): baixa, média e alta
+morando onde o lugar as atrai, escritório, prédios do nível 1 ao 5 com lote
+maior, mapas de classe, nível e ruído, e o desbloqueio por marco, prédio e
+governo. Vêm aí comércio e
 serviços (M15), ônibus (M16), educação (M17), prédios públicos, pedágio e
 condomínio (M18) e o fechamento (M19). O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
@@ -161,6 +164,10 @@ por hardware ligado no Windows.
 | `quadra.Faixas 80 0` | mostra o trecho perto (sentido, faixas, faixas de pedestres) e o cruzamento perto (controle, braços, tempo do sinal) |
 | `quadra.Bairro 300 -300 700 300 organico 80 1` | constrói um bairro inteiro (`grade`, `quarteiroes_longos`, `radial`, `organico`, `sem_saida`), com quarteirão em metros e zonear junto (1) |
 | `quadra.DesfazerBairro` | desfaz o último bairro e devolve o dinheiro, se nada foi construído nele |
+| `quadra.Classe 0 40` / `quadra.Classe 0 40 alta` | sem classe, mostra a nota de cada classe e o ruído no ponto; com classe, troca a classe da casa ali |
+| `quadra.SubirNivel 0 40` | sobe agora o prédio no ponto, juntando os lotes do lado se o nível de cima for maior |
+| `quadra.Predio 0 40 arranha_ceu` | põe um prédio do tipo escolhido (id do `predios.json`) na zona dele, para ver os estilos |
+| `quadra.Liberar zona:escritorio` | libera à mão uma zona, estrada (`estrada:avenida`), prédio público (`predio:aeroporto`) ou política (`politica:propaganda`) |
 | `quadra.Rota -150 -160 150 160` | calcula a rota entre dois pontos com o trânsito de agora e desenha por 10 s |
 | `quadra.Graficos` / `quadra.Graficos suavizacao` | mostra o que está aplicado; com uma opção, passa para o próximo valor (`-` no fim volta) |
 | `quadra.Cobertura` / `quadra.Cobertura energia` | capacidade, uso e prédios atendidos de cada serviço, redes de estrada e abandonados |

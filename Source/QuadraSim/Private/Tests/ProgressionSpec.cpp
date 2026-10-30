@@ -88,6 +88,8 @@ BEGIN_DEFINE_SPEC(FQuadraProgressionSpec, "Quadra.Sim.Progression", QUADRA_TEST_
 	{
 		TArray<FString> Errors;
 		TestTrue(TEXT("marcos de teste lidos"), FCityData::ParseProgression(Text, City.Data.Roads, City.Data.Services, City.Data.Progression, Errors));
+		// O desbloqueio (M14) é montado dos marcos na carga: com marcos novos, monta de novo.
+		TestTrue(TEXT("desbloqueio remontado"), FUnlocksConfig::Build(FString(), City.Data, City.Data.Unlocks, Errors));
 		for (const FString& Error : Errors)
 		{
 			AddError(Error);
@@ -253,6 +255,8 @@ void FQuadraLandValueSpec::Define()
 	It(TEXT("o prédio sobe e desce de nível nos prazos"), [this]()
 	{
 		City.Data.Economy.BuildingsPerDayAtFullDemand = 0.0;
+		// Desde o M14 a casa só sobe com demanda da classe dela; aqui não há emprego nenhum, então o desemprego não pesa.
+		City.Data.Economy.UnemploymentWeight = 0.0;
 		City.Start();
 		City.Road(FVector2D(-80, 0), FVector2D(80, 0));
 		QuadraTest::PlaceUtilities(*City.Sim, FVector2D(-70, 6), FVector2D(-70, -6));

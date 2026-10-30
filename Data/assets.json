@@ -231,6 +231,120 @@
 			"materiais": [],
 			"lods_tela": [],
 			"variacoes": 0
+		},
+		"cabana": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"casa_popular": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"habitacao_popular": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"conjunto_habitacional": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"conjunto_grande": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"predio_medio": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"predio_alto": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"casa_alto_padrao": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"casa_piscina": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"mansao": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"mansao_grande": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"torre_residencial": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"mansao_terreno": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"arranha_ceu": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"sala_comercial": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"predio_escritorios": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"predio_escritorios_alto": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"torre_corporativa": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
+		},
+		"torre_corporativa_alta": {
+			"malha": "",
+			"materiais": [],
+			"lods_tela": [],
+			"variacoes": 0
 		}
 	},
 	"musica": {

@@ -18,6 +18,7 @@
 #include "District.h"
 #include "LandValue.h"
 #include "Progression.h"
+#include "Unlocks.h"
 #include "Math/RandomStream.h"
 
 class FJsonObject;
@@ -58,6 +59,9 @@ struct FLoadedCity
 	bool bWeather = false;
 	FWeather Weather;
 	FProgression Progression;
+	/** Falso em save de antes do M14: nada travado por prédio nem liberado à mão. */
+	bool bUnlocks = false;
+	FUnlocks Unlocks;
 };
 
 struct FCommandLogEntry
@@ -153,6 +157,18 @@ public:
 	const FProgression& GetProgression() const { return Progression; }
 	/** quadra.Populacao: conta como se a cidade já tivesse chegado a Population habitantes. */
 	TArray<int32> ReachPopulation(int64 Population);
+	/**
+	 * Regras de nascer do dia (M14): a classe sai da demanda dela e da nota do lugar (sorteio da simulação),
+	 * o nível de nascer do marco alcançado e o valor do terreno.
+	 */
+	FGrowRules MakeGrowRules();
+	/** Desbloqueio unificado (M14): marco, população, prédio funcionando e governo. */
+	bool IsUnlocked(EUnlockKind Kind, int32 Index) const { return Unlocks.IsUnlocked(Kind, Index, *this); }
+	FText UnlockReason(EUnlockKind Kind, int32 Index) const { return Unlocks.MissingReason(Kind, Index, *this); }
+	const FUnlocks& GetUnlocks() const { return Unlocks; }
+	FUnlocks& GetUnlocksMutable() { return Unlocks; }
+	/** Classe sorteada para morar perto de um ponto da zona (o mesmo sorteio do crescimento). */
+	int32 PickClassAt(int32 Zone, const FVector2D& PointM);
 	/** Depois de mexer em prédio público fora de comando (testes): refaz o atendimento. */
 	void RefreshServices();
 
@@ -201,6 +217,7 @@ private:
 	FPolitics Politics;
 	FWeather Weather;
 	FProgression Progression;
+	FUnlocks Unlocks;
 	int64 Money = 0;
 	FRandomStream Random;
 

@@ -35,7 +35,7 @@ FBox2D FBuildingSet::BoundsOf(const FBuilding& Building) const
 }
 
 int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream& Random, int32 Zone, int32 Count,
-	TFunctionRef<bool(const FZoneCell& Front)> CanGrowAt)
+	TFunctionRef<bool(const FZoneCell& Front)> CanGrowAt, const FGrowRules* Rules)
 {
 	if (Count <= 0 || !Data.Zones.Types.IsValidIndex(Zone))
 	{
@@ -50,23 +50,28 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 			Fronts.Add(Index);
 		}
 	});
-	// Tipos de nível 1 por recurso: [0] a indústria comum (e as outras zonas), [1 + k] a extrativa do recurso k.
-	TArray<int32> Types[ResourceCount + 1];
-	int32 TypeCount = 0;
-	for (int32 i = 0; i < Data.Buildings.Types.Num(); ++i)
-	{
-		const FBuildingType& Type = Data.Buildings.Types[i];
-		if (Type.Zone == Zone && Type.Level == 1)
-		{
-			Types[Type.Resource + 1].Add(i);
-			++TypeCount;
-		}
-	}
-	if (Fronts.Num() == 0 || TypeCount == 0)
+	if (Fronts.Num() == 0 || !Data.Buildings.Types.ContainsByPredicate([Zone](const FBuildingType& T) { return T.Zone == Zone; }))
 	{
 		return 0;
 	}
-	const bool bIndustry = Data.Zones.Types[Zone].Role == EZoneRole::Industry;
+	const EZoneRole Role = Data.Zones.Types[Zone].Role;
+	const bool bIndustry = Role == EZoneRole::Industry;
+	const bool bHousing = Role == EZoneRole::Housing;
+
+	// Os tipos que podem nascer: zona, nível, classe (INDEX_NONE = qualquer), recurso e valor do lugar.
+	auto Candidates = [&](int32 Level, int32 Class, int32 Resource, double Value)
+	{
+		TArray<int32> Out;
+		for (int32 i = 0; i < Data.Buildings.Types.Num(); ++i)
+		{
+			const FBuildingType& T = Data.Buildings.Types[i];
+			if (T.Zone == Zone && T.Level == Level && T.Resource == Resource && (Class == INDEX_NONE || T.Class == Class) && T.ValueMinimum <= Value)
+			{
+				Out.Add(i);
+			}
+		}
+		return Out;
+	};
 
 	Shuffle(Fronts, Random);
 	int32 Placed = 0;
@@ -76,15 +81,31 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 		{
 			break;
 		}
-		if (Zones.GetCell(Front).Building != INDEX_NONE)
+		const FZoneCell& Cell = Zones.GetCell(Front);
+		if (Cell.Building != INDEX_NONE)
 		{
 			continue;
 		}
 		// Indústria onde o chão tem recurso vira a extrativa dele; sem recurso, a comum.
-		const int32 Resource = bIndustry && Trade ? Trade->BestResourceAt(Zones.GetCell(Front).Center, Data) : INDEX_NONE;
-		TArray<int32>& Candidates = Types[Resource + 1].Num() > 0 ? Types[Resource + 1] : Types[0];
-		Shuffle(Candidates, Random);
-		for (const int32 Type : Candidates)
+		int32 Resource = bIndustry && Trade ? Trade->BestResourceAt(Cell.Center, Data) : INDEX_NONE;
+		if (Resource != INDEX_NONE && !Data.Buildings.HasExtractor(Resource))
+		{
+			Resource = INDEX_NONE;
+		}
+		const int32 Class = bHousing && Rules && Rules->PickClass ? Rules->PickClass(Zone, Cell) : INDEX_NONE;
+		const int32 Level = Rules && Rules->BirthLevel ? FMath::Max(1, Rules->BirthLevel(Zone, Class)) : 1;
+		const double Value = Rules && Rules->ValueAt ? Rules->ValueAt(Cell.Center) : 0.0;
+		TArray<int32> Types = Candidates(Level, Class, Resource, Value);
+		if (Types.Num() == 0)
+		{
+			Types = Candidates(1, Class, Resource, Value);
+		}
+		if (Types.Num() == 0)
+		{
+			Types = Candidates(1, INDEX_NONE, Resource, TNumericLimits<double>::Max());
+		}
+		Shuffle(Types, Random);
+		for (const int32 Type : Types)
 		{
 			if (TryPlace(Zones, Data, Front, Type))
 			{
@@ -178,8 +199,89 @@ bool FBuildingSet::TryPlace(FZoneGrid& Zones, const FCityData& Data, int32 Front
 	FBuilding Building = Shape(Zones, Footprint, Type.WidthCells, Type.DepthCells, Type.HeightM);
 	Building.Type = TypeIndex;
 	Building.Zone = Zone;
+	Building.Class = Type.Class;
 	Insert(MoveTemp(Building), Zones);
 	return true;
+}
+
+int32 FBuildingSet::Rebuild(int32 Index, int32 NewType, FZoneGrid& Zones, const FCityData& Data, int32& OutDisplaced)
+{
+	OutDisplaced = 0;
+	if (!IsAlive(Index) || !Data.Buildings.Types.IsValidIndex(NewType) || Buildings[Index].IsPublic())
+	{
+		return INDEX_NONE;
+	}
+	const FBuilding& Old = Buildings[Index];
+	const FBuildingType& Type = Data.Buildings.Types[NewType];
+	// A frente do prédio atual: coluna mais à esquerda e largura em células, na faixa dele.
+	int32 FirstColumn = TNumericLimits<int32>::Max(), LastColumn = TNumericLimits<int32>::Lowest();
+	FRoadEdgeId Edge;
+	int8 Side = 0;
+	for (const int32 Cell : Old.Cells)
+	{
+		if (!Zones.IsAlive(Cell))
+		{
+			return INDEX_NONE;
+		}
+		const FZoneCell& C = Zones.GetCell(Cell);
+		FirstColumn = FMath::Min(FirstColumn, C.Column);
+		LastColumn = FMath::Max(LastColumn, C.Column);
+		Edge = C.Edge;
+		Side = C.Side;
+	}
+	const int32 OldWidth = LastColumn - FirstColumn + 1;
+	// Lote novo que contém o velho (maior) ou cabe dentro dele (menor); tenta primeiro o mais centrado.
+	const int32 Lo = FMath::Min(FirstColumn, FirstColumn + OldWidth - Type.WidthCells);
+	const int32 Hi = FMath::Max(FirstColumn, FirstColumn + OldWidth - Type.WidthCells);
+	TArray<int32> Starts;
+	for (int32 Start = Lo; Start <= Hi; ++Start)
+	{
+		Starts.Add(Start);
+	}
+	const double Middle = FirstColumn + (OldWidth - Type.WidthCells) * 0.5;
+	Starts.Sort([Middle](int32 A, int32 B) { return FMath::Abs(A - Middle) < FMath::Abs(B - Middle); });
+	for (const int32 Start : Starts)
+	{
+		TArray<int32> Footprint;
+		bool bFits = true;
+		for (int32 Column = 0; Column < Type.WidthCells && bFits; ++Column)
+		{
+			for (int32 Row = 0; Row < Type.DepthCells && bFits; ++Row)
+			{
+				const int32 Found = Zones.FindCell(Edge, Side, Start + Column, Row);
+				const bool bFree = Found != INDEX_NONE && Zones.GetCell(Found).Zone == Old.Zone
+					&& (Zones.GetCell(Found).Building == INDEX_NONE || Zones.GetCell(Found).Building == Index);
+				bFits = bFree;
+				Footprint.Add(Found);
+			}
+		}
+		if (!bFits)
+		{
+			continue;
+		}
+		const int32 Zone = Old.Zone;
+		OutDisplaced = Old.Occupants;
+		Remove(Index, Zones);
+		FBuilding Building = Shape(Zones, Footprint, Type.WidthCells, Type.DepthCells, Type.HeightM);
+		Building.Type = NewType;
+		Building.Zone = Zone;
+		Building.Class = Type.Class;
+		Building.bPower = true;
+		Building.bWater = true;
+		return Insert(MoveTemp(Building), Zones);
+	}
+	return INDEX_NONE;
+}
+
+void FBuildingSet::FillMissingClasses(const FCityData& Data)
+{
+	for (FBuilding& Building : Buildings)
+	{
+		if (Building.bAlive && Building.Class < 0)
+		{
+			Building.Class = !Building.IsPublic() && Data.Buildings.Types.IsValidIndex(Building.Type) ? Data.Buildings.Types[Building.Type].Class : 1;
+		}
+	}
 }
 
 int32 FBuildingSet::AddPublic(FZoneGrid& Zones, const FCityData& Data, int32 PublicType, const TArray<int32>& Footprint)
@@ -280,6 +382,7 @@ void FBuildingSet::ChangeType(int32 Index, int32 NewType, const FCityData& Data)
 	FBuilding& Building = Buildings[Index];
 	const FBuildingType& Type = Data.Buildings.Types[NewType];
 	Building.Type = NewType;
+	Building.Class = Type.Class;
 	Building.HeightM = Type.HeightM;
 	// Quem não cabe mais no prédio menor se muda; a cidade não ganha morador do nada.
 	Building.Occupants = FMath::Min(Building.Occupants, FMath::FloorToInt32(Type.Households * Data.Economy.PeoplePerHousehold));
@@ -424,7 +527,7 @@ void FBuildingSet::WriteState(FArchive& Ar) const
 namespace
 {
 	/** Versão da seção que está sendo lida ou gravada (o FBuilding não sabe dela sozinho). */
-	int32 GBuildingVersion = 2;
+	int32 GBuildingVersion = 3;
 }
 
 static FArchive& operator<<(FArchive& Ar, FBuilding& B)
@@ -436,6 +539,14 @@ static FArchive& operator<<(FArchive& Ar, FBuilding& B)
 	{
 		Ar << B.DaysDepleted;
 	}
+	if (GBuildingVersion >= 3)
+	{
+		Ar << B.Class;
+	}
+	else if (Ar.IsLoading())
+	{
+		B.Class = -1;
+	}
 	return Ar;
 }
 
@@ -443,7 +554,7 @@ void FBuildingSet::SerializeSave(FArchive& Ar, int32 Version)
 {
 	GBuildingVersion = Version;
 	Ar << Buildings << FreeSlots << AliveCount << ZoneCounts;
-	GBuildingVersion = 2;
+	GBuildingVersion = 3;
 	if (Ar.IsLoading())
 	{
 		Changes.Reset();

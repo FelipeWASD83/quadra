@@ -236,10 +236,10 @@ FCommandResult FCmdBuildDistrict::Validate(const FCitySimulation& Sim) const
 		{
 			return FCommandResult::Fail(LOCTEXT("TipoInvalido", "tipo de via que a cidade não constrói"));
 		}
-		if (!Sim.GetProgression().IsRoadUnlocked(Data, Type))
+		if (!Sim.IsUnlocked(EUnlockKind::Road, Type))
 		{
 			return FCommandResult::Fail(FText::Format(LOCTEXT("TipoBloqueado", "{0}: {1}"), QuadraText::Name(TEXT("estradas"), Data.Roads.Types[Type].Id, Data.Roads.Types[Type].Name),
-				FProgression::LockedReason(Data, Data.Progression.RoadMilestone[Type])));
+				Sim.UnlockReason(EUnlockKind::Road, Type)));
 		}
 	}
 	const FDistrictPlan Plan = FDistrictGenerator::Plan(Sim, Request);

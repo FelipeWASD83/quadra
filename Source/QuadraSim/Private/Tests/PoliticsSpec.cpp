@@ -253,10 +253,11 @@ void FQuadraPoliticsSpec::Define()
 		const int32 Housing = City.GetData().Zones.FindType(TEXT("residencial"));
 		const int64 Before = City.GetEconomy().GetProjection().TaxIncome[Housing];
 		TestTrue(TEXT("as casas pagam imposto"), Before > 0);
-		City.Enqueue(MakeUnique<FCmdSetExtraTax>(EExtraTax::LowIncome, 10));
+		// Desde o M14 a faixa é a classe de quem mora; as casas dos dados de teste são todas da classe média.
+		City.Enqueue(MakeUnique<FCmdSetExtraTax>(EExtraTax::MiddleIncome, 10));
 		City.ApplyPendingCommands();
 		const int64 After = City.GetEconomy().GetProjection().TaxIncome[Housing];
-		TestTrue(FString::Printf(TEXT("10 pontos na faixa baixa rendem mais (%lld para %lld)"), Before, After), After > Before);
+		TestTrue(FString::Printf(TEXT("10 pontos na faixa média rendem mais (%lld para %lld)"), Before, After), After > Before);
 		TestFalse(TEXT("faixa fora do limite é recusada"), FCmdSetExtraTax(EExtraTax::HighIncome, 500).Validate(City).bOk);
 		TestFalse(TEXT("tarifa negativa é recusada"), FCmdSetExtraTax(EExtraTax::Import, -1).Validate(City).bOk);
 

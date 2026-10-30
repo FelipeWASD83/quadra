@@ -91,6 +91,31 @@ void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Ma
 		Texture->UpdateResource();
 	}
 	Pixels.SetNumUninitialized(Size * Size);
+	// Classe (moradores de cada uma) e nível médio dos prédios de zona em cada pedaço (M14).
+	TArray<int64> ClassPeople;
+	TArray<double> LevelSum;
+	TArray<int32> LevelCount;
+	if (Map == EQuadraMap::CitizenClass || Map == EQuadraMap::BuildingLevel)
+	{
+		ClassPeople.Init(0, Size * Size * 3);
+		LevelSum.Init(0.0, Size * Size);
+		LevelCount.Init(0, Size * Size);
+		City.GetSim().GetBuildings().ForEach([&](int32, const FBuilding& B)
+		{
+			const int32 Cell = Grid.CellOf(B.Center);
+			if (Cell == INDEX_NONE || B.IsPublic() || B.bAbandoned || !Data.Buildings.Types.IsValidIndex(B.Type))
+			{
+				return;
+			}
+			const FBuildingType& Type = Data.Buildings.Types[B.Type];
+			if (Type.Households > 0)
+			{
+				ClassPeople[Cell * 3 + FMath::Clamp(B.Class, 0, 2)] += FMath::Max(1, B.Occupants);
+			}
+			LevelSum[Cell] += Type.Level;
+			++LevelCount[Cell];
+		});
+	}
 	// Onde há lote (célula de zona, pintada ou não): o valor só pinta ali, não no mapa vazio.
 	TArray<bool> HasLots;
 	HasLots.Init(false, Size * Size);
@@ -117,6 +142,29 @@ void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Ma
 			const double T = Grid.GetPollution(Cell) / Visual.PollutionScale;
 			Color = Visual.PollutionRamp.Eval(T);
 			Color.A = T < 0.01 ? 0.f : static_cast<float>(FMath::Lerp(0.5, 1.0, FMath::Min(1.0, T)));
+			break;
+		}
+		case EQuadraMap::Noise:
+		{
+			const double T = Grid.GetNoise(Cell) / Visual.NoiseScale;
+			Color = Visual.NoiseRamp.Eval(T);
+			Color.A = T < 0.01 ? 0.f : static_cast<float>(FMath::Lerp(0.5, 1.0, FMath::Min(1.0, T)));
+			break;
+		}
+		case EQuadraMap::CitizenClass:
+		{
+			// A classe que mais mora no pedaço; a força da cor diz quanto ela domina.
+			const int64* People = &ClassPeople[Cell * 3];
+			const int64 Total = People[0] + People[1] + People[2];
+			const int32 Top = People[2] > People[1] && People[2] > People[0] ? 2 : (People[1] >= People[0] ? 1 : 0);
+			Color = Visual.ClassColors[Top];
+			Color.A = Total <= 0 ? 0.f : static_cast<float>(FMath::Lerp(0.45, 1.0, static_cast<double>(People[Top]) / Total));
+			break;
+		}
+		case EQuadraMap::BuildingLevel:
+		{
+			Color = Visual.ValueRamp.Eval(LevelCount[Cell] > 0 ? (LevelSum[Cell] / LevelCount[Cell] - 1.0) / 4.0 : 0.0);
+			Color.A = LevelCount[Cell] > 0 ? 1.f : 0.f;
 			break;
 		}
 		case EQuadraMap::Police:

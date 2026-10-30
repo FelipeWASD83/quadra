@@ -88,6 +88,7 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 							.ColorAndOpacity_Lambda([this]() { return FSlateColor(City.IsValid() && City->IsReady() && City->GetSim().GetMoney() < 0 ? Ui->Error : Ui->Text); })
 						]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::PopulationText), U.SmallSize, false, FSlateColor(U.Text), 420.f)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::ClassesText), U.SmallSize, false, FSlateColor(U.Dim), 420.f)]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::MilestoneText), U.SmallSize, false, FSlateColor(U.Dim), 420.f)]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::PoliticsText), U.SmallSize, false, FSlateColor(U.Text), 420.f)]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[U.TextBlock(Text(&SQuadraHud::MigrationText), U.SmallSize, false, FSlateColor(U.Dim), 420.f)]
@@ -399,10 +400,23 @@ FText SQuadraHud::ItemDetail(const FQuadraMenuItem& Item) const
 	}
 	const FCitySimulation& Sim = City->GetSim();
 	const FCityData& Data = Sim.GetData();
-	auto Requirement = [&Data](int32 Milestone)
+	// O requisito que falta (M14): marco de população vira "Cidade, 2.000 hab."; prédio e governo, o texto do desbloqueio.
+	auto Requirement = [&Data, &Sim](EUnlockKind Kind, int32 Index)
 	{
-		return FText::Format(LOCTEXT("LiberaCom", "{0}, {1} hab."), FProgression::MilestoneName(Data, Milestone),
-			QuadraText::Number(Data.Progression.Milestones.IsValidIndex(Milestone) ? Data.Progression.Milestones[Milestone].Population : 0));
+		const int32 Item = Data.Unlocks.Find(Kind, Index);
+		if (Item != INDEX_NONE)
+		{
+			for (const FUnlockRequirement& R : Data.Unlocks.Items[Item].Requirements)
+			{
+				if (R.Type == FUnlockRequirement::EType::Milestone && R.Indices.Num() > 0 && Sim.GetProgression().GetReached() < R.Indices[0])
+				{
+					const int32 Milestone = R.Indices[0];
+					return FText::Format(LOCTEXT("LiberaCom", "{0}, {1} hab."), FProgression::MilestoneName(Data, Milestone),
+						QuadraText::Number(Data.Progression.Milestones.IsValidIndex(Milestone) ? Data.Progression.Milestones[Milestone].Population : 0));
+				}
+			}
+		}
+		return Sim.UnlockReason(Kind, Index);
 	};
 	if (Item.Tool == EQuadraTool::Road)
 	{
@@ -411,9 +425,9 @@ FText SQuadraHud::ItemDetail(const FQuadraMenuItem& Item) const
 		{
 			return FText::GetEmpty();
 		}
-		if (!Sim.GetProgression().IsRoadUnlocked(Data, Type))
+		if (!Sim.IsUnlocked(EUnlockKind::Road, Type))
 		{
-			return Requirement(Data.Progression.RoadMilestone[Type]);
+			return Requirement(EUnlockKind::Road, Type);
 		}
 		return FText::Format(LOCTEXT("CustoPorMetro", "{0}/m"), QuadraFormat::Money(FMath::RoundToInt64(Data.Roads.Types[Type].CostPerM), Data.General.Currency));
 	}
@@ -424,11 +438,17 @@ FText SQuadraHud::ItemDetail(const FQuadraMenuItem& Item) const
 		{
 			return FText::GetEmpty();
 		}
-		if (!Sim.GetProgression().IsPublicUnlocked(Data, Type))
+		if (!Sim.IsUnlocked(EUnlockKind::Public, Type))
 		{
-			return Requirement(Data.Progression.PublicMilestone[Type]);
+			return Requirement(EUnlockKind::Public, Type);
 		}
 		return QuadraFormat::Money(Data.Services.Types[Type].Cost, Data.General.Currency);
+	}
+	if (Item.Tool == EQuadraTool::Zone)
+	{
+		// Zona bloqueada (M14: o escritório pede o marco Cidade) mostra o que falta; a liberada não tem custo.
+		const int32 Type = Data.Zones.FindType(Item.Type);
+		return Type != INDEX_NONE && !Sim.IsUnlocked(EUnlockKind::Zone, Type) ? Requirement(EUnlockKind::Zone, Type) : FText::GetEmpty();
 	}
 	return FText::GetEmpty();
 }
@@ -1291,8 +1311,10 @@ TSharedRef<SWidget> SQuadraHud::MakeMapLegend()
 		{
 		case EQuadraMap::LandValue:
 		case EQuadraMap::Happiness:
-		case EQuadraMap::Approval: return &Visual.ValueRamp;
+		case EQuadraMap::Approval:
+		case EQuadraMap::BuildingLevel: return &Visual.ValueRamp;
 		case EQuadraMap::Pollution: return &Visual.PollutionRamp;
+		case EQuadraMap::Noise: return &Visual.NoiseRamp;
 		case EQuadraMap::Power:
 		case EQuadraMap::Water: return &Visual.UtilityRamp;
 		case EQuadraMap::Traffic: return &Visual.TrafficRamp;
@@ -1448,6 +1470,22 @@ FText SQuadraHud::PoliticsText() const
 	return FText::Format(LOCTEXT("FelicidadeAprovacao", "Felicidade {0} · Aprovação {1}"), QuadraFormat::Percent(P.GetHappiness()), QuadraFormat::Percent(P.GetApproval()));
 }
 
+FText SQuadraHud::ClassesText() const
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return FText::GetEmpty();
+	}
+	const FCityStats& S = City->GetSim().GetEconomy().GetStats();
+	if (S.Residents <= 0)
+	{
+		return FText::GetEmpty();
+	}
+	return FText::Format(LOCTEXT("Classes", "Baixa {0} · média {1} · alta {2} · com carro {3}"),
+		QuadraFormat::Integer(S.ResidentsByClass[0]), QuadraFormat::Integer(S.ResidentsByClass[1]), QuadraFormat::Integer(S.ResidentsByClass[2]),
+		QuadraFormat::Percent(static_cast<double>(S.CarOwners) / S.Residents));
+}
+
 TSharedPtr<SWidget> SQuadraHud::GetBuildBar() const
 {
 	return BuildBarBox;
@@ -1557,6 +1595,9 @@ FText SQuadraHud::MapLegendText() const
 	{
 	case EQuadraMap::LandValue: Help = LOCTEXT("AjudaValor", "Vermelho barato, verde caro. Sobe com serviço, cai com poluição."); break;
 	case EQuadraMap::Pollution: Help = LOCTEXT("AjudaPoluicao", "A indústria polui; a poluição espalha e some aos poucos."); break;
+	case EQuadraMap::Noise: Help = LOCTEXT("AjudaRuido", "Trânsito, indústria e comércio fazem barulho; a classe alta foge dele."); break;
+	case EQuadraMap::CitizenClass: Help = LOCTEXT("AjudaClasse", "Amarelo: classe baixa. Azul: média. Roxo: alta. Cor forte: quase só ela mora ali."); break;
+	case EQuadraMap::BuildingLevel: Help = LOCTEXT("AjudaNivel", "Vermelho: nível 1. Verde: nível 5. Sobe com valor, serviço, demanda da classe e o marco da cidade."); break;
 	case EQuadraMap::Police:
 	case EQuadraMap::Fire:
 	case EQuadraMap::Health:

@@ -666,11 +666,179 @@ namespace
 		{
 			Body(0.0, 0.0, 0.0, W, D, H);
 		}
+
+		// ------------------------------------------------- estilos do M14 (classes e níveis)
+
+		/** Cabana (baixa, nível 1): um cômodo de madeira, telhado baixo, às vezes um alpendre e uma horta. */
+		void Cabin()
+		{
+			const double BW = FMath::Min(W - 1.0, Rand(4.5, 6.0)), BD = FMath::Min(D * 0.45, Rand(4.0, 5.5));
+			const double X0 = Rand(-(W - BW) * 0.5, (W - BW) * 0.5);
+			const double Y0 = Front() + Rand(1.5, 3.0) + BD * 0.5;
+			const double WallH = 2.6;
+			Body(X0, Y0, 0.0, BW, BD, WallH, 1.f, EShapeColor::Wood);
+			Gable(EShapeColor::Roof, X0, Y0, WallH, BW, BD, FMath::Clamp(H - WallH, 1.0, 1.8), true);
+			if (Chance(0.6))
+			{
+				// Alpendre de tábuas com dois esteios.
+				const double PD = 1.4;
+				Solid(EShapeColor::Wood, X0, Y0 - BD * 0.5 - PD * 0.5, 2.2, BW * 0.8, PD, 0.12);
+				for (const double Side : { -1.0, 1.0 })
+				{
+					Solid(EShapeColor::Wood, X0 + Side * BW * 0.35, Y0 - BD * 0.5 - PD + 0.1, 0.0, 0.15, 0.15, 2.2);
+				}
+			}
+			const double Behind = Back() - (Y0 + BD * 0.5);
+			if (Behind > 3.0 && Chance(0.7))
+			{
+				// Horta nos fundos, em canteiros.
+				const int32 Beds = RandInt(2, 4);
+				const double BedW = FMath::Min(W - 1.0, 5.0) / Beds;
+				for (int32 i = 0; i < Beds; ++i)
+				{
+					Solid(EShapeColor::Crop, -W * 0.5 + 0.8 + BedW * (i + 0.5), Back() - Behind * 0.5, 0.0, BedW * 0.7, FMath::Min(Behind - 1.0, 5.0), 0.25);
+				}
+			}
+			if (Chance(0.5))
+			{
+				// Cerca baixa de madeira na frente.
+				Solid(EShapeColor::Wood, 0.0, Front() + 0.1, 0.0, W - 0.4, 0.08, 0.9);
+			}
+		}
+
+		/** Mansão (alta): casa larga em L com telhados, piscina e jardim nos fundos, muro e entrada de carro. */
+		void Mansion()
+		{
+			const int32 Floors = H >= 10.5 ? 2 : 1;
+			const double WallH = Floors * 3.4;
+			const double RoofH = FMath::Clamp(H - WallH, 1.6, 3.2);
+			const double Setback = Rand(3.0, FMath::Min(7.0, D * 0.25));
+			const double BW = W * Rand(0.55, 0.75), BD = D * Rand(0.3, 0.4);
+			const double X0 = Rand(-(W - BW) * 0.25, (W - BW) * 0.25);
+			const double Y0 = Front() + Setback + BD * 0.5;
+			Body(X0, Y0, 0.0, BW, BD, WallH);
+			Gable(EShapeColor::Roof, X0, Y0, WallH, BW, BD, RoofH, true);
+			// Ala lateral para os fundos (o L).
+			const double AW = BW * Rand(0.3, 0.45), AD = BD * Rand(0.6, 1.0);
+			const double AX = X0 + (Chance(0.5) ? 1.0 : -1.0) * (BW - AW) * 0.5;
+			const double AY = Y0 + BD * 0.5 + AD * 0.5;
+			Body(AX, AY, 0.0, AW, AD, 3.4);
+			Gable(EShapeColor::Roof, AX, AY, 3.4, AW, AD, FMath::Min(RoofH, 2.2), false);
+			// Pórtico de entrada com colunas.
+			const double PW = FMath::Min(BW * 0.35, 6.0);
+			Solid(EShapeColor::Trim, X0, Y0 - BD * 0.5 - 1.0, WallH - 0.3, PW, 2.0, 0.3);
+			for (const double Side : { -1.0, 1.0 })
+			{
+				Add(EShapeKind::Cylinder, EShapeColor::Trim, X0 + Side * (PW * 0.5 - 0.3), Y0 - BD * 0.5 - 1.8, 0.0, 0.4, 0.4, WallH - 0.3);
+			}
+			// Fundos: gramado, piscina com borda e um deque.
+			const double YardY0 = Y0 + BD * 0.5 + 1.0;
+			const double YardD = Back() - YardY0 - 0.5;
+			if (YardD > 4.0)
+			{
+				Solid(EShapeColor::Crop, 0.0, YardY0 + YardD * 0.5, 0.0, W - 1.0, YardD, 0.06);
+				const double PoolW = FMath::Min(W * 0.4, 12.0), PoolD = FMath::Min(YardD * 0.5, 6.0);
+				const double PoolX = -AX * 0.4, PoolY = YardY0 + YardD * 0.5;
+				Solid(EShapeColor::Trim, PoolX, PoolY, 0.0, PoolW + 1.2, PoolD + 1.2, 0.12);
+				Solid(EShapeColor::Glass, PoolX, PoolY, 0.0, PoolW, PoolD, 0.16);
+				Solid(EShapeColor::Wood, PoolX + PoolW * 0.5 + 1.8, PoolY, 0.0, 2.4, PoolD, 0.2);
+			}
+			// Entrada de carro, muro alto e portão.
+			const double DriveX = (X0 > 0.0 ? -1.0 : 1.0) * (W * 0.5 - 2.0);
+			Solid(EShapeColor::Pavement, DriveX, Front() + Setback * 0.5, 0.0, 3.0, Setback, 0.05);
+			const double Gate = 3.6;
+			Solid(EShapeColor::Trim, -W * 0.5 + 0.1, 0.0, 0.0, 0.2, D - 0.4, 1.8);
+			Solid(EShapeColor::Trim, W * 0.5 - 0.1, 0.0, 0.0, 0.2, D - 0.4, 1.8);
+			// Muro da frente em dois trechos, com o vão do portão na entrada de carro.
+			const double GateL = DriveX - Gate * 0.5, GateR = DriveX + Gate * 0.5;
+			if (GateL > -W * 0.5 + 0.5)
+			{
+				Solid(EShapeColor::Trim, (-W * 0.5 + GateL) * 0.5, Front() + 0.1, 0.0, GateL + W * 0.5, 0.2, 1.8);
+			}
+			if (GateR < W * 0.5 - 0.5)
+			{
+				Solid(EShapeColor::Trim, (W * 0.5 + GateR) * 0.5, Front() + 0.1, 0.0, W * 0.5 - GateR, 0.2, 1.8);
+			}
+		}
+
+		/** Conjunto habitacional (baixa, níveis 3 a 5): blocos iguais em fila, com caixa de escada e caixa d'água. */
+		void Housing()
+		{
+			const int32 Floors = FMath::Max(3, FMath::FloorToInt32((H - 1.0) / ShapeFloorM));
+			const double BlockD = FMath::Clamp(D * 0.28, 7.0, 10.0);
+			const int32 Rows = FMath::Clamp(FMath::FloorToInt32((D - 2.0) / (BlockD + 5.0)), 1, 3);
+			const double Gap = (D - Rows * BlockD) / (Rows + 1);
+			const double BW = W - Rand(1.0, 2.5);
+			for (int32 Row = 0; Row < Rows; ++Row)
+			{
+				const double Y = Front() + Gap * (Row + 1) + BlockD * (Row + 0.5);
+				const double FloorsH = Floors * ShapeFloorM;
+				Body(0.0, Y, 0.0, BW, BlockD, FloorsH);
+				Parapet(0.0, Y, FloorsH, BW, BlockD, 0.8, 0.2);
+				// Caixa de escada saliente na frente de cada bloco, um pouco mais alta.
+				const int32 Stairs = FMath::Max(1, FMath::FloorToInt32(BW / 14.0));
+				for (int32 i = 0; i < Stairs; ++i)
+				{
+					const double SX = -BW * 0.5 + BW * (i + 0.5) / Stairs;
+					Body(SX, Y - BlockD * 0.5 - 0.9, 0.0, 2.6, 1.8, FloorsH + 1.2, 0.f, EShapeColor::Trim);
+				}
+				Solid(EShapeColor::Trim, Rand(-BW * 0.3, BW * 0.3), Y, FloorsH, 3.0, 2.4, 2.4);
+				// Varal e área de serviço: faixas finas na fachada dos fundos.
+				for (int32 f = 1; f < Floors; ++f)
+				{
+					Solid(EShapeColor::Trim, 0.0, Y + BlockD * 0.5 + 0.1, f * ShapeFloorM - 0.1, BW * 0.9, 0.25, 0.12);
+				}
+			}
+			// Pátio entre os blocos.
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.6, D - 0.6, 0.03);
+		}
+
+		/** Arranha-céu (alta, nível 5; torre corporativa): pódio, torre em dois ou três degraus de vidro, coroa e antena. */
+		void Skyscraper()
+		{
+			const double PodiumH = 2 * ShapeFloorM;
+			const double PW = W - 0.8, PD = D - Rand(0.5, 2.0);
+			const double PY = Front() + PD * 0.5;
+			Body(0.0, PY, 0.0, PW, PD, PodiumH, 2.f);
+			Parapet(0.0, PY, PodiumH, PW, PD, 0.9);
+			const bool bGlass = Chance(0.75);
+			const EShapeColor Skin = bGlass ? EShapeColor::Glass : EShapeColor::Wall;
+			const float Windows = bGlass ? 2.f : 1.f;
+			const double SpireH = Chance(0.6) ? Rand(10.0, 22.0) : 0.0;
+			const double Top = FMath::Max(PodiumH + ShapeFloorM * 6.0, H - SpireH * 0.3);
+			const int32 Tiers = RandInt(2, 3);
+			double TW = FMath::Min(PW, PD) * Rand(0.62, 0.78), TD = TW * Rand(0.9, 1.15);
+			const double TY = PY + Rand(-(PD - TD) * 0.2, (PD - TD) * 0.2);
+			double Z = PodiumH;
+			for (int32 Tier = 0; Tier < Tiers; ++Tier)
+			{
+				const double TierTop = Tier == Tiers - 1 ? Top : PodiumH + (Top - PodiumH) * (Tier + 1) / Tiers * Rand(0.92, 1.0);
+				Body(0.0, TY, Z, TW, TD, TierTop - Z, Windows, Skin);
+				// Frisos verticais nos cantos do degrau.
+				for (const double SX : { -1.0, 1.0 })
+				{
+					Solid(EShapeColor::Trim, SX * (TW * 0.5 - 0.15), TY - TD * 0.5 + 0.15, Z, 0.3, 0.3, TierTop - Z);
+				}
+				Z = TierTop;
+				TW *= Rand(0.72, 0.85);
+				TD *= Rand(0.72, 0.85);
+			}
+			// Coroa: moldura e casa de máquinas; às vezes uma antena alta.
+			Parapet(0.0, TY, Top, TW / Rand(0.72, 0.85), TD / Rand(0.72, 0.85), 1.6, 0.35);
+			Solid(EShapeColor::Trim, 0.0, TY, Top, TW * 0.5, TD * 0.5, 3.0);
+			if (SpireH > 0.0)
+			{
+				Solid(EShapeColor::Metal, 0.0, TY, Top + 3.0, 0.45, 0.45, SpireH);
+			}
+			// Marquise da entrada.
+			Solid(EShapeColor::Accent, 0.0, PY - PD * 0.5 - 0.8, 3.0, PW * 0.4, 1.6, 0.25);
+		}
 	};
 
 	const TArray<FString> ShapeStyles = {
 		TEXT("caixa"), TEXT("casa"), TEXT("predio"), TEXT("torre"), TEXT("loja"), TEXT("mercado"), TEXT("escritorio"),
-		TEXT("shopping"), TEXT("galpao"), TEXT("fabrica"), TEXT("fazenda"), TEXT("madeireira"), TEXT("mina"), TEXT("poco"), TEXT("publico")
+		TEXT("shopping"), TEXT("galpao"), TEXT("fabrica"), TEXT("fazenda"), TEXT("madeireira"), TEXT("mina"), TEXT("poco"), TEXT("publico"),
+		TEXT("cabana"), TEXT("mansao"), TEXT("conjunto"), TEXT("arranha_ceu")
 	};
 
 	void HashInt(uint32& Hash, int64 Value)
@@ -751,6 +919,10 @@ void FBuildingGrammar::Generate(const FShapeInput& Input, TArray<FShapePiece>& O
 	else if (Style == TEXT("mina")) { S.Mine(); }
 	else if (Style == TEXT("poco")) { S.OilWell(); }
 	else if (Style == TEXT("publico")) { S.Civic(); }
+	else if (Style == TEXT("cabana")) { S.Cabin(); }
+	else if (Style == TEXT("mansao")) { S.Mansion(); }
+	else if (Style == TEXT("conjunto")) { S.Housing(); }
+	else if (Style == TEXT("arranha_ceu")) { S.Skyscraper(); }
 	else { S.Box(); }
 }
 

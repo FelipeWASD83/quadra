@@ -13,6 +13,8 @@ struct FBuilding
 {
 	int32 Type = 0;
 	int32 Zone = 0;
+	/** Classe (M14): de quem mora, ou a mínima das vagas. Vem do tipo; save antigo marca -1 até FillMissingClasses. */
+	int32 Class = 1;
 	TArray<int32> Cells;
 	/** Centro de cada célula, para achar a célula nova quando a faixa é refeita. */
 	TArray<FVector2D> CellCenters;
@@ -50,6 +52,17 @@ struct FBuilding
 	bool HasCoverage(int32 Kind) const { return (Coverage & (1u << Kind)) != 0; }
 };
 
+/** O que a cidade decide quando um prédio nasce (M14); sem regras, nasce nível 1 de qualquer classe. */
+struct FGrowRules
+{
+	/** Classe de quem vai morar perto da célula da frente (só moradia); INDEX_NONE deixa o tipo decidir. */
+	TFunction<int32(int32 Zone, const FZoneCell& Front)> PickClass;
+	/** Nível em que a zona e a classe nascem (marco da cidade). */
+	TFunction<int32(int32 Zone, int32 Class)> BirthLevel;
+	/** Valor do terreno no ponto: tipo com valor mínimo (arranha-céu) só nasce acima dele. */
+	TFunction<double(const FVector2D& Point)> ValueAt;
+};
+
 /**
  * Os prédios da cidade. Crescem sozinhos nas células de zona livres com
  * frente para a estrada; somem quando perdem a célula (estrada demolida) ou
@@ -66,7 +79,25 @@ public:
 	 * da frente (sem energia e água na rede, nada cresce). Devolve quantos pôs.
 	 */
 	int32 Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream& Random, int32 Zone, int32 Count,
-		TFunctionRef<bool(const FZoneCell& Front)> CanGrowAt = [](const FZoneCell&) { return true; });
+		TFunctionRef<bool(const FZoneCell& Front)> CanGrowAt = [](const FZoneCell&) { return true; }, const FGrowRules* Rules = nullptr);
+
+	/**
+	 * Troca o prédio por outro tipo noutro tamanho (M14: subir de nível num lote maior, descer num menor):
+	 * procura na mesma faixa um lote do tamanho novo que cubra o atual, com células livres ou dele, da mesma
+	 * zona; achando, demole e constrói o novo vazio. Devolve o índice novo, ou INDEX_NONE se não coube.
+	 * OutDisplaced recebe quantos moravam lá (voltam para a fila de moradia da classe).
+	 */
+	int32 Rebuild(int32 Building, int32 NewType, FZoneGrid& Zones, const FCityData& Data, int32& OutDisplaced);
+	/** Põe um tipo escolhido com a frente nessa célula (quadra.Predio): zona igual, células livres. Índice ou INDEX_NONE. */
+	int32 PlaceType(FZoneGrid& Zones, const FCityData& Data, int32 FrontCell, int32 TypeIndex)
+	{
+		const int32 Before = AliveCount;
+		return TryPlace(Zones, Data, FrontCell, TypeIndex) && AliveCount > Before ? Zones.GetCell(FrontCell).Building : INDEX_NONE;
+	}
+	/** Save de antes do M14: a classe sai do tipo. */
+	void FillMissingClasses(const FCityData& Data);
+	/** quadra.Classe: troca a classe de um prédio de moradia para um tipo da classe nova no mesmo nível (reconstrói se precisar). */
+	void SetClassForTests(int32 Building, int32 Class) { if (IsAlive(Building)) { Buildings[Building].Class = Class; } }
 
 	/**
 	 * Células de um retângulo Width x Depth com a frente na célula da coluna e da
@@ -130,8 +161,8 @@ public:
 	const FAreaChangeLog& GetChanges() const { return Changes; }
 	TArray<FString> Validate(const FZoneGrid& Zones) const;
 	void WriteState(FArchive& Ar) const;
-	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 2 (M8) com os dias sem recurso. */
-	void SerializeSave(FArchive& Ar, int32 Version = 2);
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 2 (M8) com os dias sem recurso, 3 (M14) com a classe. */
+	void SerializeSave(FArchive& Ar, int32 Version = 3);
 
 private:
 	bool TryPlace(FZoneGrid& Zones, const FCityData& Data, int32 FrontCell, int32 TypeIndex);

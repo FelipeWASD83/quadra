@@ -203,6 +203,12 @@
 					"icone": "industrial"
 				},
 				{
+					"id": "escritorio",
+					"ferramenta": "zona",
+					"tipo": "escritorio",
+					"icone": "escritorio"
+				},
+				{
 					"id": "apagar",
 					"nome": "Apagar zona",
 					"ferramenta": "zona",

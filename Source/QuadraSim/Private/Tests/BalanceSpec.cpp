@@ -98,6 +98,16 @@ void FQuadraBalanceSpec::Define()
 			}
 		}
 		const FCityStats& Stats = City.GetEconomy().GetStats();
+		// Classes (M14): a sonda de dois anos mostra quem mora e se pelo menos duas classes aparecem.
+		AddInfo(FString::Printf(TEXT("classes: baixa %lld, média %lld, alta %lld moradores; desemprego %.0f%% / %.0f%% / %.0f%%; com carro %lld"),
+			Stats.ResidentsByClass[0], Stats.ResidentsByClass[1], Stats.ResidentsByClass[2], Stats.UnemploymentRateOf(0) * 100.0, Stats.UnemploymentRateOf(1) * 100.0,
+			Stats.UnemploymentRateOf(2) * 100.0, Stats.CarOwners));
+		int32 Classes = 0;
+		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+		{
+			Classes += Stats.ResidentsByClass[Class] > 0 ? 1 : 0;
+		}
+		TestTrue(FString::Printf(TEXT("mais de uma classe mora na cidade (%d)"), Classes), Classes >= 2);
 		TestFalse(TEXT("não faliu"), City.GetEconomy().IsBankrupt());
 		TestTrue(FString::Printf(TEXT("o caixa nunca ficou negativo (menor %lld)"), LowestMoney), LowestMoney >= 0);
 		TestTrue(FString::Printf(TEXT("passou do primeiro marco (%lld moradores)"), Stats.Residents), City.GetProgression().GetReached() >= 1);

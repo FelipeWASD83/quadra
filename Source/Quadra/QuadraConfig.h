@@ -83,6 +83,8 @@ enum class EQuadraMap : uint8
 	None,
 	LandValue,
 	Pollution,
+	/** Ruído do trânsito, da indústria e do comércio (M14). */
+	Noise,
 	Police,
 	Fire,
 	Health,
@@ -92,6 +94,9 @@ enum class EQuadraMap : uint8
 	/** Felicidade de quem mora e aprovação por bairro (M9). */
 	Happiness,
 	Approval,
+	/** Classe que mais mora em cada pedaço e o nível dos prédios (M14). */
+	CitizenClass,
+	BuildingLevel,
 	/** Terrenos seus, compráveis e os outros (M8). */
 	Plots,
 	/** Aptidão do solo (M7), na ordem do EResource. */
@@ -374,6 +379,10 @@ struct FQuadraVisualConfig
 	FQuadraRamp PollutionRamp;
 	/** Poluição que já pinta com a cor mais forte. */
 	double PollutionScale = 8.0;
+	/** Ruído (M14): escala e cores; e a cor de cada classe no mapa de classe. */
+	double NoiseScale = 6.0;
+	FQuadraRamp NoiseRamp;
+	FLinearColor ClassColors[3];
 	FLinearColor CoverageColor;
 	/** Uma cor por recurso, na ordem do EResource: a força da cor é quanto o solo tem. */
 	FLinearColor ResourceColors[5];

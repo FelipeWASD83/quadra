@@ -176,15 +176,15 @@ FRoadNodeId FRoadGraph::SplitEdge(FRoadEdgeId Id, double Along)
 	Edges[First.Index].bCrossA = Old.bCrossA;
 	Edges[Second.Index].bCrossB = Old.bCrossB;
 	const double FirstLength = Edges[First.Index].Length;
-	for (const double Along : Old.MidCrossings)
+	for (const double Mid : Old.MidCrossings)
 	{
-		if (Along < FirstLength - 1.0)
+		if (Mid < FirstLength - 1.0)
 		{
-			Edges[First.Index].MidCrossings.Add(Along);
+			Edges[First.Index].MidCrossings.Add(Mid);
 		}
-		else if (Along > FirstLength + 1.0)
+		else if (Mid > FirstLength + 1.0)
 		{
-			Edges[Second.Index].MidCrossings.Add(Along - FirstLength);
+			Edges[Second.Index].MidCrossings.Add(Mid - FirstLength);
 		}
 	}
 	return Middle;

@@ -16,6 +16,11 @@
 			"id": "industrial",
 			"nome": "Industrial",
 			"papel": "industria"
+		},
+		{
+			"id": "escritorio",
+			"nome": "Escritório",
+			"papel": "escritorio"
 		}
 	]
 }

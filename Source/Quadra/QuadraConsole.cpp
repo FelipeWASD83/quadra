@@ -8,6 +8,7 @@
 #include "ServiceCommands.h"
 #include "TrafficCommands.h"
 #include "District.h"
+#include "ClassCommands.h"
 #include "LandCommands.h"
 #include "QuadraWorldVisuals.h"
 #include "QuadraTreeRenderer.h"
@@ -633,6 +634,88 @@ namespace
 		}
 	}
 
+	void BuildingClass(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		const int32 Class = Args.Num() > 2 ? FindCitizenClass(Args[2]) : INDEX_NONE;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 2, N) || Class == INDEX_NONE)
+		{
+			Report(false, TEXT("uso: quadra.Classe x y <baixa|media|alta> (troca a classe do prédio de moradia no ponto; sem classe, mostra a nota do lugar)"));
+			if (City && City->IsReady() && Args.Num() >= 2 && ParseNumbers(Args, 0, 2, N))
+			{
+				const FCitySimulation& Sim = City->GetSim();
+				const FVector2D Point(N[0], N[1]);
+				FString Line;
+				for (int32 c = 0; c < CitizenClassCount; ++c)
+				{
+					Line += FString::Printf(TEXT(" %s: nota %.2f, demanda %.2f;"), CitizenClassId(c), Sim.GetLandValue().ClassScore(c, Point, Sim.GetData()), Sim.GetEconomy().GetClassDemand(c));
+				}
+				Report(true, FString::Printf(TEXT("quadra.Classe em (%.0f, %.0f):%s ruído %.2f"), N[0], N[1], *Line, Sim.GetLandValue().NoiseAt(Point)));
+			}
+			return;
+		}
+		const int32 Building = FindZoneBuildingAt(City->GetSim(), FVector2D(N[0], N[1]));
+		const FCommandResult Check = City->GetSim().Preview(FCmdSetBuildingClass(Building, Class));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdSetBuildingClass>(Building, Class));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Classe: prédio %d vira %s; na fila"), Building, CitizenClassId(Class)) : FString::Printf(TEXT("quadra.Classe: %s"), *Check.Reason.ToString()));
+	}
+
+	void LevelUp(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.SubirNivel x y (sobe agora o prédio de zona no ponto, se houver lote)"));
+			return;
+		}
+		const int32 Building = FindZoneBuildingAt(City->GetSim(), FVector2D(N[0], N[1]));
+		const FCommandResult Check = City->GetSim().Preview(FCmdLevelUpBuilding(Building));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdLevelUpBuilding>(Building));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.SubirNivel: prédio %d; na fila"), Building) : FString::Printf(TEXT("quadra.SubirNivel: %s"), *Check.Reason.ToString()));
+	}
+
+	void PlaceBuilding(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		const int32 Type = City && City->IsReady() && Args.Num() > 2 ? City->GetSim().GetData().Buildings.Types.IndexOfByPredicate([&Args](const FBuildingType& T) { return T.Id == Args[2]; }) : INDEX_NONE;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 2, N) || Type == INDEX_NONE)
+		{
+			Report(false, TEXT("uso: quadra.Predio x y tipo (um id do predios.json, na célula de frente da zona dele)"));
+			return;
+		}
+		const FCommandResult Check = City->GetSim().Preview(FCmdPlaceZoneBuilding(FVector2D(N[0], N[1]), Type));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdPlaceZoneBuilding>(FVector2D(N[0], N[1]), Type));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Predio: %s em (%.0f, %.0f); na fila"), *Args[2], N[0], N[1]) : FString::Printf(TEXT("quadra.Predio: %s"), *Check.Reason.ToString()));
+	}
+
+	void Unlock(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady() || Args.Num() < 1)
+		{
+			Report(false, TEXT("uso: quadra.Liberar tipo:id (zona:escritorio, estrada:avenida, predio:aeroporto, politica:propaganda)"));
+			return;
+		}
+		const FCommandResult Check = City->GetSim().Preview(FCmdForceUnlock(Args[0]));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdForceUnlock>(Args[0]));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Liberar: %s; na fila"), *Args[0]) : FString::Printf(TEXT("quadra.Liberar: %s"), *Check.Reason.ToString()));
+	}
+
 	void District(const TArray<FString>& Args, UWorld* World)
 	{
 		UQuadraCitySubsystem* City = CityOf(World);
@@ -956,6 +1039,18 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdDistrict(TEXT("quadra.Bairro"),
 		TEXT("quadra.Bairro x1 y1 x2 y2 [molde] [quarteirao_m] [zonear 0/1]: constrói um bairro inteiro (M13)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&District));
+	FAutoConsoleCommandWithWorldAndArgs CmdBuildingClass(TEXT("quadra.Classe"),
+		TEXT("quadra.Classe x y [baixa|media|alta]: troca a classe do prédio de moradia no ponto; sem classe, mostra a nota de cada classe ali (M14)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&BuildingClass));
+	FAutoConsoleCommandWithWorldAndArgs CmdLevelUp(TEXT("quadra.SubirNivel"),
+		TEXT("quadra.SubirNivel x y: sobe agora o prédio de zona no ponto, reconstruindo maior se precisar (M14)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&LevelUp));
+	FAutoConsoleCommandWithWorldAndArgs CmdPlaceBuilding(TEXT("quadra.Predio"),
+		TEXT("quadra.Predio x y tipo: põe um prédio de zona do tipo escolhido no ponto (para ver os estilos, M14)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&PlaceBuilding));
+	FAutoConsoleCommandWithWorldAndArgs CmdUnlock(TEXT("quadra.Liberar"),
+		TEXT("quadra.Liberar tipo:id: libera um item à mão, sem marco, prédio nem governo (M14)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Unlock));
 	FAutoConsoleCommandWithWorldAndArgs CmdUndoDistrict(TEXT("quadra.DesfazerBairro"),
 		TEXT("quadra.DesfazerBairro: desfaz o último bairro, se nada foi construído nele (M13)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&UndoDistrict));

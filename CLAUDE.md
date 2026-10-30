@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 6.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 7.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -21,7 +21,7 @@ serviços, ônibus, educação, prédios públicos com pedágio e condomínio,
 fechamento) e mandou fazer **tudo de uma vez**: do M13 ao M19 sem parar
 entre marcos, cada um fechando com compilação, testes, fotos, versão,
 changelog, commit e backup, e **um teste manual só no fim do M19**, com os
-roteiros de todos juntos. **M12 (5.2.0) e M13 (6.0.0) feitos.**
+roteiros de todos juntos. **M12 (5.2.0), M13 (6.0.0) e M14 (7.0.0) feitos.**
 Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 `docs/DESIGN.md`; o que é gerado por código em `docs/ASSETS.md`.
 
@@ -208,6 +208,16 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   postes usam essa mesma conta; mudar uma sem a outra põe célula de zona ou
   poste em cima do asfalto. O disco da rotatória é feito em anéis que seguem
   o chão: plano na altura do centro, o relevo cobria um lado dele.
+- **O tipo do prédio vai no save pelo índice** (M14): tipo novo no
+  `predios.json` entra sempre no fim da lista, senão um save antigo troca casa
+  por fábrica. A classe do prédio vai no save desde a 7.0.0 (save velho pega
+  a do tipo, `FillMissingClasses`).
+- **Moradia só sobe de nível com demanda da classe dela** (M14). Teste ou
+  roteiro de nível numa cidade só de casa, sem emprego, não vê subida: zere
+  o `UnemploymentWeight` no teste ou ponha emprego.
+- **Desbloqueio é montado na carga** (M14): teste que troca os marcos ou as
+  políticas depois de carregar os dados chama `FUnlocksConfig::Build` de
+  novo.
 - **Prédio público tem `Zone = INDEX_NONE`** e `Type` sem sentido: quem
   desenha prédio confere os dois (o crash do M11 foi indexar a zona dele).
 - **Hora da luz não é o dia da simulação** (o dia tem 3 s): segue
@@ -252,11 +262,16 @@ dados de verdade, de `Data/`).
 salvar), `FQuadraUi` (o sistema visual azul-marinho arredondado que os dois dividem, desde a 5.1.0),
 `FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
 (sons), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique|estradas2`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique|estradas2|classes`), testes em `Tests/`.
 Estradas 2 (M13), na simulação: `RoadJunction` (recuo do cruzamento e anel da
 rotatória, a mesma conta para a malha, a zona e os postes), `Pedestrians`
 (pedestres em arrays), `District` (bairro inteiro e os comandos de sentido,
 controle, tempo do sinal e faixa de pedestres).
+Classes, níveis e lotes (M14): `Unlocks` (desbloqueio unificado: marco,
+população, prédio funcionando, governo; `desbloqueios.json`), `ClassCommands`
+(`quadra.Classe`, `SubirNivel`, `Predio`, `Liberar`); a classe mora no
+`FBuilding`, o emprego por classe no `FEconomy::ComputeStats`, a nota do
+lugar e o ruído no `FLandValueGrid`, o lote maior no `FBuildingSet::Rebuild`.
 Visual e áudio (M11): `FQuadraMeshBuilder` (malha por código), `QuadraTreeMesh`
 e `AQuadraTreeRenderer` (árvores), `QuadraAgentMeshes` (veículos, pedestres e
 a textura de animação), `AQuadraPedestrianRenderer`, `AQuadraWeatherRenderer`

@@ -83,6 +83,10 @@
 			"industrial": {
 				"celula": "#D9A441",
 				"predio": "#8F8A84"
+			},
+			"escritorio": {
+				"celula": "#9B86C9",
+				"predio": "#C9BEE3"
 			}
 		},
 		"sem_zona": "#A9B48F",
@@ -294,6 +298,17 @@
 			"minerio": "#A0522D",
 			"petroleo": "#26222E",
 			"agua_subterranea": "#2F7FD0"
+		},
+		"ruido": {
+			"baixo": "#E6D3A3",
+			"medio": "#C77D3A",
+			"alto": "#7A2E2E"
+		},
+		"ruido_maximo": 3,
+		"classes": {
+			"baixa": "#E0A93A",
+			"media": "#4C9BE0",
+			"alta": "#9A5FD0"
 		}
 	},
 	"cursor": {
@@ -356,7 +371,26 @@
 			"fazenda": "fazenda",
 			"madeireira": "madeireira",
 			"mina": "mina",
-			"poco_petroleo": "poco"
+			"poco_petroleo": "poco",
+			"cabana": "cabana",
+			"casa_popular": "casa",
+			"habitacao_popular": "conjunto",
+			"conjunto_habitacional": "conjunto",
+			"conjunto_grande": "conjunto",
+			"predio_medio": "predio",
+			"predio_alto": "torre",
+			"casa_alto_padrao": "casa",
+			"casa_piscina": "mansao",
+			"mansao": "mansao",
+			"mansao_grande": "mansao",
+			"torre_residencial": "torre",
+			"mansao_terreno": "mansao",
+			"arranha_ceu": "arranha_ceu",
+			"sala_comercial": "escritorio",
+			"predio_escritorios": "escritorio",
+			"predio_escritorios_alto": "escritorio",
+			"torre_corporativa": "arranha_ceu",
+			"torre_corporativa_alta": "arranha_ceu"
 		},
 		"estilo_publico": "publico",
 		"paredes": {
@@ -386,6 +420,14 @@
 				"#B0A898",
 				"#9A8F80",
 				"#8B5A47"
+			],
+			"escritorio": [
+				"#C9BEE3",
+				"#D8D2E6",
+				"#B9C3D6",
+				"#E3E1EA",
+				"#A9B4C8",
+				"#CFC8DE"
 			]
 		},
 		"telhados": [

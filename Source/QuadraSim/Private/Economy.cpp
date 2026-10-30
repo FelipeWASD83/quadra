@@ -24,6 +24,11 @@ void FEconomy::Reset(const FCityData& Data, const FDateTime& Today)
 	Taxes.Init(Data.Economy.DefaultTax, Data.Zones.Types.Num());
 	Demand.Init(0.0, Data.Zones.Types.Num());
 	GrowthCarry.Init(0.0, Data.Zones.Types.Num());
+	// Antes do primeiro dia, cada classe quer o que a cidade vazia quer.
+	for (double& Value : ClassDemand)
+	{
+		Value = Data.Economy.DemandBase[0];
+	}
 	Stats = FCityStats();
 	LastMonth = FMonthReport();
 	LastMonth.TaxIncome.Init(0, Data.Zones.Types.Num());
@@ -59,22 +64,54 @@ FCityStats FEconomy::ComputeStats(const FBuildingSet& Buildings, const FCityData
 			return;
 		}
 		const FBuildingType& Type = Data.Buildings.Types[Building.Type];
+		const int32 Class = FMath::Clamp(Building.Class, 0, CitizenClassCount - 1);
 		S.Residents += Building.Occupants;
 		S.Households += Type.Households;
 		S.HousingCapacity += CapacityOf(Type, Data.Economy);
 		const int32 Role = static_cast<int32>(RoleOf(Data, Building.Zone));
 		S.JobsByRole[Role] += Type.Jobs;
 		S.Jobs += Type.Jobs;
+		S.ResidentsByClass[Class] += Type.Households > 0 ? Building.Occupants : 0;
+		S.CapacityByClass[Class] += CapacityOf(Type, Data.Economy);
+		S.JobsByClass[Class] += Type.Jobs;
 	});
 	S.OccupiedHouseholds = FMath::Min<int64>(S.Households, FMath::CeilToInt64(S.Residents / Data.Economy.PeoplePerHousehold));
 	S.Workforce = FMath::RoundToInt64(S.Residents * Data.Economy.WorkingShare);
-	S.Employed = FMath::Min(S.Workforce, S.Jobs);
+	// Emprego por classe (M14), de cima para baixo: a vaga de alta só para a alta; a de média para a média e a alta
+	// que sobrou; a de baixa para a baixa e quem sobrou de cima. Ninguém pega vaga acima da classe.
+	int64 Available[CitizenClassCount];
+	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+	{
+		S.WorkforceByClass[Class] = FMath::RoundToInt64(S.ResidentsByClass[Class] * Data.Economy.WorkingShare);
+		Available[Class] = S.WorkforceByClass[Class];
+		S.CarOwners += FMath::RoundToInt64(S.ResidentsByClass[Class] * Data.Economy.Classes[Class].CarShare);
+	}
+	S.Employed = 0;
+	for (int32 JobClass = CitizenClassCount - 1; JobClass >= 0; --JobClass)
+	{
+		int64 Open = S.JobsByClass[JobClass];
+		for (int32 Worker = JobClass; Worker < CitizenClassCount && Open > 0; ++Worker)
+		{
+			const int64 Taken = FMath::Min(Open, Available[Worker]);
+			Available[Worker] -= Taken;
+			S.EmployedByClass[Worker] += Taken;
+			Open -= Taken;
+		}
+		S.FreeJobsByClass[JobClass] = Open;
+	}
+	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+	{
+		S.Employed += S.EmployedByClass[Class];
+	}
+	// Morador que não é de classe nenhuma (save velho sem classe) cai na conta antiga.
+	S.Employed = FMath::Min(S.Workforce, S.Employed);
 	S.Unemployed = S.Workforce - S.Employed;
 	S.FreeJobs = S.Jobs - S.Employed;
 	return S;
 }
 
-void FEconomy::ComputeDemand(const FCityStats& S, const FCityData& Data, const TArray<int32>& InTaxes, TArray<double>& OutDemand, const FEconomyExtras* Extras)
+void FEconomy::ComputeDemand(const FCityStats& S, const FCityData& Data, const TArray<int32>& InTaxes, TArray<double>& OutDemand, const FEconomyExtras* Extras,
+	double* OutDemandByClass)
 {
 	const FEconomyConfig& E = Data.Economy;
 	const double Unemployment = S.Unemployed / FMath::Max(static_cast<double>(S.Workforce), E.MinScale);
@@ -91,6 +128,29 @@ void FEconomy::ComputeDemand(const FCityStats& S, const FCityData& Data, const T
 	const double WantedIndustryJobs = S.Workforce * E.IndustryShareOfJobs;
 	const double IndustryGap = (WantedIndustryJobs - S.JobsByRole[2]) / FMath::Max(WantedIndustryJobs, E.MinScale);
 	ByRole[2] = E.DemandBase[2] + IndustryGap + E.UnemploymentWeight * Unemployment - E.FreeJobsWeight * FreeJobs;
+	// Escritório (M14): a parte das vagas que a média e a alta querem nele, e quem delas está sem vaga.
+	const double UpperWorkforce = static_cast<double>(S.WorkforceByClass[1] + S.WorkforceByClass[2]);
+	const double UpperUnemployed = UpperWorkforce - (S.EmployedByClass[1] + S.EmployedByClass[2]);
+	const double WantedOfficeJobs = UpperWorkforce * E.OfficeShareOfJobs;
+	const double OfficeGap = (WantedOfficeJobs - S.JobsByRole[3]) / FMath::Max(WantedOfficeJobs, E.MinScale);
+	ByRole[3] = E.DemandBase[3] + OfficeGap + E.UnemploymentWeight * UpperUnemployed / FMath::Max(UpperWorkforce, E.MinScale);
+
+	// Moradia por classe (M14): vaga livre que a classe pode pegar (a dela e as de baixo) contra o desemprego
+	// dela. A moradia da zona continua a conta da cidade inteira; a da classe decide quem nasce em cada lugar
+	// e se o prédio dela sobe de nível.
+	double ByClass[CitizenClassCount];
+	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+	{
+		double Free = static_cast<double>(S.FreeJobsByClass[Class]);
+		double Jobs = static_cast<double>(S.JobsByClass[Class]);
+		for (int32 Below = 0; Below < Class; ++Below)
+		{
+			Free += S.FreeJobsByClass[Below];
+			Jobs += S.JobsByClass[Below];
+		}
+		const double ClassUnemployment = (S.WorkforceByClass[Class] - S.EmployedByClass[Class]) / FMath::Max(static_cast<double>(S.WorkforceByClass[Class]), E.MinScale);
+		ByClass[Class] = E.DemandBase[0] + E.FreeJobsWeight * Free / FMath::Max(Jobs, E.MinScale) - E.UnemploymentWeight * ClassUnemployment;
+	}
 
 	if (Extras)
 	{
@@ -102,6 +162,19 @@ void FEconomy::ComputeDemand(const FCityStats& S, const FCityData& Data, const T
 		}
 		ByRole[0] -= Brackets * E.DemandPerTaxPoint;
 		ByRole[2] -= Extras->ExportTax * Data.Politics.ExportTaxDemandPerPoint;
+		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+		{
+			ByClass[Class] += Extras->Policy.Demand[0] - Extras->Brackets[Class] * E.DemandPerTaxPoint;
+		}
+	}
+	if (OutDemandByClass)
+	{
+		const int32 HousingZone = Data.Zones.Types.IndexOfByPredicate([](const FZoneType& Z) { return Z.Role == EZoneRole::Housing; });
+		const int32 HousingTax = InTaxes.IsValidIndex(HousingZone) ? InTaxes[HousingZone] : E.DefaultTax;
+		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+		{
+			OutDemandByClass[Class] = FMath::Clamp(S.Residents > 0 ? ByClass[Class] - (HousingTax - E.DefaultTax) * E.DemandPerTaxPoint : ByRole[0], -1.0, 1.0);
+		}
 	}
 	OutDemand.SetNum(Data.Zones.Types.Num());
 	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
@@ -154,13 +227,16 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 		const FBuildingType& Type = Data.Buildings.Types[Building.Type];
 		const double Tax = (InTaxes.IsValidIndex(Building.Zone) ? InTaxes[Building.Zone] : E.DefaultTax) / 100.0;
 		const double OccupiedHouseholds = FMath::Min<double>(Type.Households, Building.Occupants / E.PeoplePerHousehold);
-		// Faixa de renda (M9): o nível do prédio diz a faixa, e ela soma pontos ao imposto da zona.
-		const double HouseTax = FMath::Max(0.0, Tax + X.Brackets[FMath::Clamp(Type.Level - 1, 0, 2)] / 100.0);
-		Income[Building.Zone] += OccupiedHouseholds * E.TaxableIncomePerHousehold * (Type.Households > 0 ? HouseTax : Tax);
+		// Faixa de renda (M9; desde o M14 a classe de quem mora diz a faixa), e ela soma pontos ao imposto da zona.
+		const int32 Class = FMath::Clamp(Building.Class, 0, CitizenClassCount - 1);
+		const double HouseTax = FMath::Max(0.0, Tax + X.Brackets[Class] / 100.0);
+		Income[Building.Zone] += OccupiedHouseholds * E.TaxableIncomePerHousehold * E.Classes[Class].IncomeFactor * (Type.Households > 0 ? HouseTax : Tax);
 		const double JobIncome = Type.Jobs * FilledShare * E.TaxableIncomePerJob * Tax;
-		const double Reach = RoleOf(Data, Building.Zone) == EZoneRole::Commerce ? CommuteEfficiency * ShoppingEfficiency : CommuteEfficiency;
-		const double Input = RoleOf(Data, Building.Zone) == EZoneRole::Industry && Type.Resource == INDEX_NONE ? InputYield : 1.0;
-		const int32 Role = FMath::Clamp(static_cast<int32>(RoleOf(Data, Building.Zone)), 0, PoliticsRoleCount - 1);
+		const EZoneRole ZoneRole = RoleOf(Data, Building.Zone);
+		const double Reach = ZoneRole == EZoneRole::Commerce ? CommuteEfficiency * ShoppingEfficiency : CommuteEfficiency;
+		const double Input = ZoneRole == EZoneRole::Industry && Type.Resource == INDEX_NONE ? InputYield : 1.0;
+		// O escritório (M14) segue o que a política faz com o comércio.
+		const int32 Role = FMath::Clamp(static_cast<int32>(ZoneRole == EZoneRole::Office ? EZoneRole::Commerce : ZoneRole), 0, PoliticsRoleCount - 1);
 		const double Work = X.Policy.WorkScale[Role];
 		Income[Building.Zone] += JobIncome * Reach * Input * Work;
 		TrafficLoss += JobIncome * (1.0 - Reach);
@@ -209,14 +285,14 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 void FEconomy::Refresh(const FBuildingSet& Buildings, const FRoadGraph& Roads, const FCityData& Data)
 {
 	Stats = ComputeStats(Buildings, Data);
-	ComputeDemand(Stats, Data, Taxes, Demand, &Extras);
+	ComputeDemand(Stats, Data, Taxes, Demand, &Extras, ClassDemand);
 	Projection = ComputeMonth(Stats, Roads, Buildings, Data, Taxes, CommuteEfficiency, ShoppingEfficiency, &Trade, &Extras);
 	Projection.Year = CurrentYear;
 	Projection.Month = CurrentMonth;
 }
 
 void FEconomy::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data, FRandomStream& Random, const FDateTime& Today, int64& Money,
-	TFunctionRef<bool(const FZoneCell& Front)> CanGrowAt)
+	TFunctionRef<bool(const FZoneCell& Front)> CanGrowAt, const FGrowRules* Rules)
 {
 	const FEconomyConfig& E = Data.Economy;
 
@@ -234,9 +310,11 @@ void FEconomy::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoa
 				return;
 			}
 			const int32 Capacity = CapacityOf(Data.Buildings.Types[Building.Type], E);
-			if (Building.Occupants < Capacity)
+			// A classe da casa (M14) vem ou não pelo que ela procura (vaga para ela, sobretudo).
+			const double ClassPull = Migration.ClassAttraction[FMath::Clamp(Building.Class, 0, CitizenClassCount - 1)];
+			if (Building.Occupants < Capacity && ClassPull > 0.0)
 			{
-				int32 Arriving = FMath::Max(1, FMath::FloorToInt32((Capacity - Building.Occupants) * E.MoveInPerDay * Migration.Attraction));
+				int32 Arriving = FMath::Max(1, FMath::FloorToInt32((Capacity - Building.Occupants) * E.MoveInPerDay * Migration.Attraction * ClassPull));
 				Arriving = FMath::Min3(Arriving, Capacity - Building.Occupants, FMath::FloorToInt32(FMath::Min(Budget, 1e9)));
 				Budget -= Arriving;
 				Migration.Arrived += Arriving;
@@ -274,7 +352,7 @@ void FEconomy::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoa
 	}
 
 	Stats = ComputeStats(Buildings, Data);
-	ComputeDemand(Stats, Data, Taxes, Demand, &Extras);
+	ComputeDemand(Stats, Data, Taxes, Demand, &Extras, ClassDemand);
 
 	// Crescimento pela demanda: com demanda cheia, BuildingsPerDayAtFullDemand prédios por dia.
 	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
@@ -284,7 +362,7 @@ void FEconomy::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoa
 		GrowthCarry[Zone] -= Wanted;
 		if (Wanted > 0)
 		{
-			Buildings.Grow(Zones, Data, Random, Zone, Wanted, CanGrowAt);
+			Buildings.Grow(Zones, Data, Random, Zone, Wanted, CanGrowAt, Rules);
 		}
 	}
 
@@ -337,6 +415,33 @@ int32 FEconomy::AddResidents(FBuildingSet& Buildings, const FCityData& Data, int
 	{
 		Buildings.SetOccupants(Change.Key, Change.Value);
 	}
+	return Placed;
+}
+
+int32 FEconomy::Rehouse(FBuildingSet& Buildings, const FCityData& Data, int32 Class, int32 Count, const TSet<int32>& Except)
+{
+	int32 Placed = 0;
+	TArray<TPair<int32, int32>> Changes;
+	Buildings.ForEach([&](int32 Index, const FBuilding& Building)
+	{
+		if (Placed >= Count || Building.IsPublic() || Building.bAbandoned || Building.Class != Class || Except.Contains(Index))
+		{
+			return;
+		}
+		const int32 Free = CapacityOf(Data.Buildings.Types[Building.Type], Data.Economy) - Building.Occupants;
+		if (Free > 0)
+		{
+			const int32 Moving = FMath::Min(Free, Count - Placed);
+			Changes.Add({ Index, Building.Occupants + Moving });
+			Placed += Moving;
+		}
+	});
+	for (const TPair<int32, int32>& Change : Changes)
+	{
+		Buildings.SetOccupants(Change.Key, Change.Value);
+	}
+	Migration.Left += Count - Placed;
+	Migration.Displaced += Count - Placed;
 	return Placed;
 }
 

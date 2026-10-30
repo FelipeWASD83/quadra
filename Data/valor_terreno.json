@@ -1,9 +1,20 @@
 {
 	"grade_m": 64,
 	"poluicao": {
-		"emissao_por_vaga": { "moradia": 0, "comercio": 0.003, "industria": 0.03 },
+		"emissao_por_vaga": { "moradia": 0, "comercio": 0.003, "industria": 0.03, "escritorio": 0.001 },
 		"decaimento_dia": 0.15,
 		"espalhamento_dia": 0.25
+	},
+	"ruido": {
+		"por_veiculo": 0.05,
+		"por_vaga": { "moradia": 0, "comercio": 0.002, "industria": 0.01, "escritorio": 0.001 },
+		"decaimento_dia": 0.5,
+		"espalhamento_dia": 0.25
+	},
+	"camadas": {
+		"poluicao_meia": 5,
+		"ruido_meio": 3,
+		"vagas_perto_meia": 60
 	},
 	"valor": {
 		"base": 30,
@@ -12,7 +23,8 @@
 		"maximo": 80
 	},
 	"niveis": {
-		"valor_minimo": [0, 50, 70],
+		"valor_minimo": [0, 50, 66, 69, 71],
+		"servicos_minimos": [0, 0, 1, 2, 3],
 		"dias_para_subir": 10,
 		"dias_para_descer": 20,
 		"folga_para_descer": 5
