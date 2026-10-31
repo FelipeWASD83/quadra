@@ -130,3 +130,39 @@ ms da cidade de 37 mil (L62); na foto de chuva a chuva ainda não tinha
 chegado (a transição do tempo leva mais que os 3 s da cena: ajustar a cena);
 a zona pintada aparece colorida debaixo dos prédios mesmo sem a ferramenta de
 zona (L63, polimento).
+
+### Ciclo 2 (31/10/2026): engasgo da cidade grande (12.0.2)
+
+**Avaliou:** ciclo 1. O perfil do dia da sandbox (37 mil habitantes, 203 ms
+por dia) mostrou 155 ms no `Services.Update`, que roda duas vezes por dia.
+
+**Escolheu:** o engasgo (L62). É travamento que o jogador vê: com a virada do
+dia num passo só, a cada 0,75 s de jogo em 4x a tela para 200 ms.
+
+**Mudou** (sem mudar o resultado: os seis cenários do robô saíram idênticos ao
+ciclo 1, mês a mês):
+
+- A cobertura das células de zona pelo alcance (para o valor do terreno e o
+  mapa) fica guardada com uma assinatura da rede, das células e dos prédios de
+  serviço; quando só nasceu ou subiu prédio de zona (a segunda conta do dia),
+  ela não é refeita.
+- Grade de busca: cada prédio de serviço só mede as células e os prédios
+  dentro do círculo do alcance (a distância pela rua nunca é menor que a
+  reta).
+- A segunda passada de energia e água percorre só quem ficou sem.
+- Sonda `QuadraDiag.Servicos` (carrega a cidade grande do robô e mede o
+  cálculo por parte) e o tempo de cada parte em `GetUpdateMs`.
+
+**Tentado e desfeito:** uma busca só com todas as usinas (as 4 mais perto de
+cada nó). Mediu o mesmo: a rede da cidade grande tem uns 440 cruzamentos e as
+buscas já eram baratas; o custo das utilidades está em ordenar as ~90 mil
+ofertas da segunda passada (metade da cidade fica sem as 4 usinas mais perto
+porque elas enchem antes).
+
+**Antes e depois** (`docs/metricas/ciclo-002.md`): sandbox 203 → 159 ms por
+dia (serviços 77 + 77 → 55 + 54); Normal 29,6 → 24,1. Benchmark 74,9 → 76,8
+fps, pior 1% 203 → 152 ms.
+
+**Fica para depois:** o pico ainda passa de 150 ms. O que resolve de vez é
+espalhar o dia por vários passos ou rodar a simulação noutra thread, e isso é
+refatoração grande: foi para o `PERGUNTAS.md` (P1), com a recomendação.

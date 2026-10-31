@@ -49,6 +49,88 @@ namespace
 		}
 	}
 
+	/**
+	 * Grade de busca (ciclo 2): a distância pela rede nunca é menor que a reta (o caminho é uma sequência de
+	 * trechos retos entre os dois centros), então quem está fora do círculo do alcance nem entra na conta. Mesma
+	 * resposta de antes, sem medir a cidade inteira para cada prédio de serviço.
+	 */
+	struct FPointGrid
+	{
+		static constexpr double CellM = 128.0;
+		FVector2D Min = FVector2D::ZeroVector;
+		int32 Width = 0;
+		int32 Height = 0;
+		TArray<TArray<int32>> Bins;
+		const TArray<FVector2D>* Points = nullptr;
+
+		void Build(const TArray<FVector2D>& InPoints)
+		{
+			Points = &InPoints;
+			if (InPoints.Num() == 0)
+			{
+				Width = Height = 0;
+				Bins.Reset();
+				return;
+			}
+			FVector2D Max = InPoints[0];
+			Min = InPoints[0];
+			for (const FVector2D& P : InPoints)
+			{
+				Min = FVector2D(FMath::Min(Min.X, P.X), FMath::Min(Min.Y, P.Y));
+				Max = FVector2D(FMath::Max(Max.X, P.X), FMath::Max(Max.Y, P.Y));
+			}
+			Width = FMath::FloorToInt32((Max.X - Min.X) / CellM) + 1;
+			Height = FMath::FloorToInt32((Max.Y - Min.Y) / CellM) + 1;
+			Bins.SetNum(Width * Height);
+			for (int32 i = 0; i < InPoints.Num(); ++i)
+			{
+				Bins[BinOf(InPoints[i])].Add(i);
+			}
+		}
+
+		int32 BinOf(const FVector2D& P) const
+		{
+			const int32 X = FMath::Clamp(FMath::FloorToInt32((P.X - Min.X) / CellM), 0, Width - 1);
+			const int32 Y = FMath::Clamp(FMath::FloorToInt32((P.Y - Min.Y) / CellM), 0, Height - 1);
+			return Y * Width + X;
+		}
+
+		/** Visita, em ordem crescente de índice, os pontos a até Radius (mais 1 m de folga para arredondamento). */
+		template <typename TFunc>
+		void ForEachWithin(const FVector2D& Center, double Radius, TArray<int32>& Scratch, TFunc&& Visit) const
+		{
+			Scratch.Reset();
+			if (Width == 0)
+			{
+				return;
+			}
+			const double R = Radius + 1.0;
+			const int32 X0 = FMath::Clamp(FMath::FloorToInt32((Center.X - R - Min.X) / CellM), 0, Width - 1);
+			const int32 X1 = FMath::Clamp(FMath::FloorToInt32((Center.X + R - Min.X) / CellM), 0, Width - 1);
+			const int32 Y0 = FMath::Clamp(FMath::FloorToInt32((Center.Y - R - Min.Y) / CellM), 0, Height - 1);
+			const int32 Y1 = FMath::Clamp(FMath::FloorToInt32((Center.Y + R - Min.Y) / CellM), 0, Height - 1);
+			const double RSq = R * R;
+			for (int32 Y = Y0; Y <= Y1; ++Y)
+			{
+				for (int32 X = X0; X <= X1; ++X)
+				{
+					for (const int32 i : Bins[Y * Width + X])
+					{
+						if (FVector2D::DistSquared((*Points)[i], Center) <= RSq)
+						{
+							Scratch.Add(i);
+						}
+					}
+				}
+			}
+			Scratch.Sort();
+			for (const int32 i : Scratch)
+			{
+				Visit(i);
+			}
+		}
+	};
+
 	/** As tantas usinas mais perto de um prédio, em ordem. */
 	struct FNearest
 	{
@@ -88,6 +170,9 @@ void FCityServices::Reset()
 	Abandoned = 0;
 	LotCoverage.Reset();
 	LotStrength.Reset();
+	BaseLotCoverage.Reset();
+	BaseLotStrength.Reset();
+	bLotCacheValid = false;
 	Reach.Reset();
 	Garbage = FGarbageDay();
 }
@@ -172,6 +257,16 @@ void FCityServices::BuildComponents(const FRoadGraph& Roads)
 
 void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data)
 {
+	double Mark = FPlatformTime::Seconds();
+	auto Lap = [&Mark, this](int32 Part)
+	{
+		const double Now = FPlatformTime::Seconds();
+		UpdateMs[Part] = (Now - Mark) * 1000.0;
+		Mark = Now;
+	};
+	double UtilityMs = 0.0;
+	double ReachDijkstraMs = 0.0;
+	double ReachAllocateMs = 0.0;
 	BuildComponents(Roads);
 	for (FServiceTotals& One : Totals)
 	{
@@ -275,6 +370,37 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 		LotComponent.Add(ComponentOf(Cell.Edge));
 		LotSlots = FMath::Max(LotSlots, Index + 1);
 	});
+	TArray<FVector2D> ConsumerCenter;
+	ConsumerCenter.Reserve(Consumers.Num());
+	for (const FPlace& Consumer : Consumers)
+	{
+		ConsumerCenter.Add(Consumer.Center);
+	}
+	FPointGrid ConsumerGrid;
+	ConsumerGrid.Build(ConsumerCenter);
+	FPointGrid LotGrid;
+	LotGrid.Build(LotCenter);
+	TArray<int32> Scratch;
+	// Assinatura do que decide a cobertura das células: a rede (versão do grafo), as células (índice, trecho e
+	// centro), os prédios que atendem por alcance (onde, de que tipo, alcance) e a queda do valor.
+	uint32 Signature = HashCombineFast(GetTypeHash(Roads.GetVersion()), GetTypeHash(Data.LandValue.FullReachShare));
+	for (int32 L = 0; L < LotIndex.Num(); ++L)
+	{
+		Signature = HashCombineFast(Signature, HashCombineFast(GetTypeHash(LotIndex[L]), HashCombineFast(GetTypeHash(LotEdge[L]), GetTypeHash(LotCenter[L]))));
+	}
+	for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
+	{
+		if (!IsReachService(static_cast<EServiceKind>(Kind)))
+		{
+			continue;
+		}
+		for (const FPlace& Provider : Providers[Kind])
+		{
+			Signature = HashCombineFast(Signature, HashCombineFast(GetTypeHash(Provider.Building), HashCombineFast(GetTypeHash(Provider.Edge),
+				HashCombineFast(GetTypeHash(Provider.Center), HashCombineFast(GetTypeHash(Provider.RadiusM), GetTypeHash(Kind))))));
+		}
+	}
+	const bool bReuseLots = bLotCacheValid && Signature == LotSignature && BaseLotCoverage.Num() == LotSlots;
 	LotCoverage.Init(0, LotSlots);
 	// Queda do valor com a distância (11.2): cheio até FullReach do alcance, depois uma curva suave até zero na borda.
 	const double FullReach = Data.LandValue.FullReachShare;
@@ -294,9 +420,9 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 	};
 	Reach.Reset();
 
+	Lap(0);
 	TArray<bool> Served[ServiceKindCount];
 	TArray<double> NodeDistance;
-	TArray<double> Distance;
 	TArray<FNearest> Nearest;
 	for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
 	{
@@ -308,11 +434,11 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 			Remaining.Add(Provider.Capacity);
 		}
 		TArray<FServiceOffer> Offers;
+		const double KindStart = FPlatformTime::Seconds();
 		if (IsUtility(static_cast<EServiceKind>(Kind)))
 		{
 			// Distância pela estrada de cada usina a cada prédio da mesma rede; cada prédio
-			// guarda as mais perto. A matriz fica para a segunda passada.
-			Distance.Init(TNumericLimits<double>::Max(), Kinds.Num() * ConsumerCount);
+			// guarda as mais perto.
 			Nearest.SetNum(ConsumerCount);
 			for (FNearest& Near : Nearest)
 			{
@@ -330,7 +456,6 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 					if (Consumers[C].Component == Kinds[P].Component)
 					{
 						const double D = RoadReach::DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, Consumers[C].Edge, Consumers[C].Center);
-						Distance[P * ConsumerCount + C] = D;
 						Nearest[C].Offer(D, P);
 					}
 				}
@@ -345,20 +470,31 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 			}
 			Allocate(Offers, Need, Remaining, Served[Kind]);
 
-			// Segunda passada: quem ficou sem e ainda cabe em alguma usina mais longe da mesma rede.
+			// Segunda passada: quem ficou sem e ainda cabe em alguma usina mais longe da mesma rede. A distância a cada
+			// usina sai de novo da rede (ela é pequena) e só para as usinas com sobra e quem ficou sem.
 			Offers.Reset();
+			TArray<int32> Waiting;
+			double SmallestNeed = TNumericLimits<double>::Max();
 			for (int32 C = 0; C < ConsumerCount; ++C)
 			{
-				if (Served[Kind][C])
+				if (!Served[Kind][C] && Consumers[C].Component != INDEX_NONE)
+				{
+					Waiting.Add(C);
+					SmallestNeed = FMath::Min(SmallestNeed, Need[C]);
+				}
+			}
+			for (int32 P = 0; P < Kinds.Num() && Waiting.Num() > 0; ++P)
+			{
+				if (Kinds[P].Component == INDEX_NONE || Remaining[P] < SmallestNeed)
 				{
 					continue;
 				}
-				for (int32 P = 0; P < Kinds.Num(); ++P)
+				RoadReach::NodeDistances(Roads, Kinds[P].Edge, Kinds[P].Center, NodeSlots, NodeDistance);
+				for (const int32 C : Waiting)
 				{
-					const double D = Distance[P * ConsumerCount + C];
-					if (D < TNumericLimits<double>::Max() && Remaining[P] >= Need[C])
+					if (Consumers[C].Component == Kinds[P].Component && Remaining[P] >= Need[C])
 					{
-						Offers.Add({ D, C, P });
+						Offers.Add({ RoadReach::DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, Consumers[C].Edge, Consumers[C].Center), C, P });
 					}
 				}
 			}
@@ -366,6 +502,7 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 			{
 				Allocate(Offers, Need, Remaining, Served[Kind]);
 			}
+			UtilityMs += (FPlatformTime::Seconds() - KindStart) * 1000.0;
 		}
 		else if (IsReachService(static_cast<EServiceKind>(Kind)))
 		{
@@ -378,13 +515,15 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 				{
 					continue;
 				}
+				const double DijkstraStart = FPlatformTime::Seconds();
 				RoadReach::NodeDistances(Roads, Kinds[P].Edge, Kinds[P].Center, NodeSlots, NodeDistance, Kinds[P].RadiusM);
+				ReachDijkstraMs += (FPlatformTime::Seconds() - DijkstraStart) * 1000.0;
 				int32 Reached = 0;
-				for (int32 C = 0; C < ConsumerCount; ++C)
+				ConsumerGrid.ForEachWithin(Kinds[P].Center, Kinds[P].RadiusM, Scratch, [&](int32 C)
 				{
 					if (Consumers[C].Component != Kinds[P].Component)
 					{
-						continue;
+						return;
 					}
 					const double D = RoadReach::DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, Consumers[C].Edge, Consumers[C].Center);
 					if (D <= Kinds[P].RadiusM)
@@ -393,19 +532,24 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 						InReach[C] = true;
 						++Reached;
 					}
-				}
+				});
 				Reach.Add(Kinds[P].Building, TPair<int32, int32>(Reached, 0));
-				for (int32 L = 0; L < LotIndex.Num(); ++L)
+				// Rede, células e prédios públicos iguais aos do último cálculo: a cobertura das células é a mesma.
+				if (bReuseLots)
+				{
+					continue;
+				}
+				LotGrid.ForEachWithin(Kinds[P].Center, Kinds[P].RadiusM, Scratch, [&](int32 L)
 				{
 					if (LotComponent[L] != Kinds[P].Component)
 					{
-						continue;
+						return;
 					}
 					// Sem a queda, basta um serviço chegar; com ela, vale o mais perto, então só pula quem já está cheio.
 					const bool bCovered = (LotCoverage[LotIndex[L]] & (1u << Kind)) != 0;
 					if (bCovered && (!bFalloff || LotStrength[LotIndex[L] * ServiceKindCount + Kind] == 255))
 					{
-						continue;
+						return;
 					}
 					const double D = RoadReach::DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, LotEdge[L], LotCenter[L]);
 					if (D <= Kinds[P].RadiusM)
@@ -417,13 +561,15 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 							S = FMath::Max(S, Strength(D, Kinds[P].RadiusM));
 						}
 					}
-				}
+				});
 			}
 			for (const bool bIn : InReach)
 			{
 				Totals[Kind].Demand += bIn ? 1.0 : 0.0;
 			}
+			const double AllocateStart = FPlatformTime::Seconds();
 			Allocate(Offers, One, Remaining, Served[Kind]);
+			ReachAllocateMs += (FPlatformTime::Seconds() - AllocateStart) * 1000.0;
 		}
 		for (int32 P = 0; P < Kinds.Num(); ++P)
 		{
@@ -449,6 +595,23 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 		Totals[Kind].Unserved = ConsumerCount - ServedCount;
 	}
 
+	if (bReuseLots)
+	{
+		LotCoverage = BaseLotCoverage;
+		LotStrength = BaseLotStrength;
+	}
+	else
+	{
+		BaseLotCoverage = LotCoverage;
+		BaseLotStrength = LotStrength;
+		LotSignature = Signature;
+		bLotCacheValid = true;
+	}
+	Lap(2);
+	UpdateMs[1] = UtilityMs;
+	UpdateMs[4] = ReachDijkstraMs;
+	UpdateMs[5] = ReachAllocateMs;
+	UpdateMs[2] -= UtilityMs;
 	// Lotes de condomínio pago contam como cobertos de polícia e lixo também no mapa e no valor (M18).
 	if (Condos && Condos->Count() > 0)
 	{
@@ -487,6 +650,7 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 		Buildings.SetServiceState(Consumers[C].Building, Served[static_cast<int32>(EServiceKind::Power)][C], Served[static_cast<int32>(EServiceKind::Water)][C], Coverage, 0.0);
 		Buildings.SetSewage(Consumers[C].Building, Served[static_cast<int32>(EServiceKind::Sewage)][C] || !bAnySewage);
 	}
+	Lap(3);
 }
 
 int32 FCityServices::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FCityData& Data)

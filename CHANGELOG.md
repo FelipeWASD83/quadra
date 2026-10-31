@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.0.2 (31/10/2026)
+
+**Mudou**
+- Cidade grande engasga menos na virada do dia: numa cidade de 37 mil habitantes o cálculo do dia caiu de uns 200 para uns 160 ms, e o pior quadro de 203 para 152 ms. A cobertura dos serviços nas células só é refeita quando muda rua, célula ou prédio de serviço, e cada serviço só mede quem está ao alcance dele. O resultado do jogo é o mesmo.
+
 ## 12.0.1 (31/10/2026)
 
 **Mudou**

@@ -68,6 +68,11 @@ public:
 	const TArray<uint8>& GetLotStrengthArray() const { return LotStrength; }
 	/** O lixo do último dia (M15). */
 	const FGarbageDay& GetGarbage() const { return Garbage; }
+	/**
+	 * Quanto o último Update levou por parte (ms de parede, fora do estado): montar, utilidades, alcance, fechar e,
+	 * dentro do alcance, as distâncias pela rede e a divisão da capacidade.
+	 */
+	const double* GetUpdateMs() const { return UpdateMs; }
 	/** quadra.Alcance: quantos prédios um prédio público alcança pela rede e quantos atende, do último cálculo. */
 	TPair<int32, int32> GetReach(int32 Building) const { const TPair<int32, int32>* Found = Reach.Find(Building); return Found ? *Found : TPair<int32, int32>(0, 0); }
 
@@ -97,8 +102,17 @@ private:
 	TMap<FRoadEdgeId, int32> EdgeComponent;
 	TArray<uint16> LotCoverage;
 	TArray<uint8> LotStrength;
+	/**
+	 * Ciclo 2: a cobertura das células pelo alcance (antes do condomínio) só muda com a rede, as células e os prédios
+	 * públicos. Ela fica guardada com a assinatura disso e não é refeita quando só nasceu ou subiu prédio de zona.
+	 */
+	TArray<uint16> BaseLotCoverage;
+	TArray<uint8> BaseLotStrength;
+	uint32 LotSignature = 0;
+	bool bLotCacheValid = false;
 	TMap<int32, TPair<int32, int32>> Reach;
 	FGarbageDay Garbage;
+	double UpdateMs[6] = {};
 	const class FCondominiums* Condos = nullptr;
 	TArray<double> SparePower;
 	TArray<double> SpareWater;
