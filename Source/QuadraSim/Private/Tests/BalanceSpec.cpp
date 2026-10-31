@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "CitySimulation.h"
+#include "Robot.h"
 #include "RoadCommands.h"
 #include "ServiceCommands.h"
 #include "ZoneCommands.h"
@@ -130,6 +131,50 @@ void FQuadraBalanceSpec::Define()
 		TestTrue(FString::Printf(TEXT("o bairro se paga: o mês fecha no azul (%+lld)"), City.GetEconomy().GetLastMonth().Balance()),
 			City.GetEconomy().GetLastMonth().Balance() > 0);
 		TestTrue(FString::Printf(TEXT("o caixa não explode (%lld, começo %lld)"), City.GetMoney(), StartMoney), City.GetMoney() < StartMoney * 20);
+	});
+
+	// Ciclo 1 (lixo): o aterro enchia em 5 meses numa vila de mil pessoas e o lixo para fora custava mais que o
+	// imposto do prédio; o Normal falia no dia 273 com qualquer jogo.
+	It(TEXT("um aterro aguenta uma vila de mil pessoas por dois anos, e o lixo para fora custa menos que o imposto"), [this]()
+	{
+		FCityData Data;
+		TArray<FString> Errors;
+		if (!FCityData::LoadFromDirectory(FPaths::Combine(FPaths::ProjectDir(), TEXT("Data")), Data, Errors))
+		{
+			AddError(FString::Join(Errors, TEXT(" | ")));
+			return;
+		}
+		const int32 Landfill = Data.Services.FindType(TEXT("aterro"));
+		if (!TestTrue(TEXT("tem aterro"), Landfill != INDEX_NONE))
+		{
+			return;
+		}
+		// Mil pessoas moram em uns 260 prédios de nível 1 e 2 (a vila do robô no ciclo 0).
+		const double PerDay = 260.0 * Data.Services.GarbagePerBuildingDay;
+		const double Days = Data.Services.Types[Landfill].Storage / FMath::Max(PerDay, 0.001);
+		TestTrue(FString::Printf(TEXT("o aterro dura %.0f dias"), Days), Days >= 720.0);
+		const double ExportPerBuildingMonth = Data.Services.GarbagePerBuildingDay * Data.Services.GarbageExportCostPerUnit * 30.0;
+		const double TaxPerHouseholdMonth = Data.Economy.TaxableIncomePerHousehold * Data.Economy.DefaultTax / 100.0;
+		TestTrue(FString::Printf(TEXT("lixo para fora %.1f por prédio por mês contra %.1f de imposto por domicílio"), ExportPerBuildingMonth, TaxPerHouseholdMonth),
+			ExportPerBuildingMonth < TaxPerHouseholdMonth);
+	});
+
+	It(TEXT("o jogador-robô no Normal passa de mil habitantes em dois anos sem falir"), [this]()
+	{
+		FCityData Data;
+		TArray<FString> Errors;
+		if (!FCityData::LoadFromDirectory(FPaths::Combine(FPaths::ProjectDir(), TEXT("Data")), Data, Errors))
+		{
+			AddError(FString::Join(Errors, TEXT(" | ")));
+			return;
+		}
+		FRobotScenario Scenario;
+		Scenario.Id = TEXT("teste-normal-2-anos");
+		Scenario.Years = 2;
+		Scenario.MaxRing = 4;
+		const FRobotResult R = FQuadraRobot::Play(Data, Scenario, FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("QuadraRobo"), TEXT("teste")), TEXT("teste"));
+		TestFalse(FString::Printf(TEXT("sem fim de jogo (%s)"), *R.Notes), R.bGameOver);
+		TestTrue(FString::Printf(TEXT("população %lld"), R.Population), R.Population > 1000);
 	});
 }
 

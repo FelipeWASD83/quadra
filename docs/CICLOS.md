@@ -95,3 +95,38 @@ Métricas: `docs/metricas/ciclo-000.md`.
 
 Benchmark (sandbox, 33,9 mil, noite com chuva, 3440 x 1440): 71,5 fps de
 média, pior 1% em 245 ms.
+
+### Ciclo 1 (31/10/2026): lixo (12.0.1)
+
+**Avaliou:** ciclo 0. O Normal falia no dia 273 nos três tamanhos.
+
+**Escolheu:** o lixo (L59), balanço quebrado que trava toda partida no Normal;
+vem antes do engasgo da cidade grande, que só aparece depois de 30 mil.
+
+**Mudou:** aterro de 20 mil para 150 mil; reciclagem de 120 para 600 por dia;
+lixo para fora de 4 para 0,8 por unidade; aviso no painel quando o lixo vai
+para fora e quando o aterro enche em menos de 30 dias (9 idiomas). Testes no
+`BalanceSpec`: o aterro aguenta uma vila de mil pessoas por dois anos, o lixo
+para fora custa menos que o imposto, e o robô no Normal passa de mil
+habitantes em dois anos sem falir.
+
+**Antes e depois** (`docs/metricas/ciclo-001.md`):
+
+| cenário | população | fim |
+|---|---|---|
+| média e grande Normal | 907 → 10.797 | falência no dia 273 → golpe no dia 1408 |
+| pequena Normal | 907 → 2.470 | falência → 3 anos inteiros |
+| média Fácil | 14.188 → 14.428 | 6 anos |
+| média Difícil | 423 | 6 anos (sem mudança: não chega a ter lixo) |
+| grande sandbox | 33.559 → 36.951 | 6 anos; aterros 139 → 19 |
+
+Felicidade no Normal 57% → 84%. Benchmark 71,5 → 74,9 fps, pior 1% 245 → 203
+ms. Compilação sem warning, 278 testes passando.
+
+**Achados para os próximos:** o Normal agora acaba em golpe no dia 1408 (o
+robô não teve os 30 mil do quartel a tempo: L60); o perfil do dia mostra que
+os serviços (`Services.Update`, rodando duas vezes por dia) levam 155 dos 203
+ms da cidade de 37 mil (L62); na foto de chuva a chuva ainda não tinha
+chegado (a transição do tempo leva mais que os 3 s da cena: ajustar a cena);
+a zona pintada aparece colorida debaixo dos prédios mesmo sem a ferramenta de
+zona (L63, polimento).

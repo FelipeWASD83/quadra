@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 12.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 12.0.1. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -22,6 +22,11 @@ fechamento) e mandou fazer **tudo de uma vez**: do M13 ao M19 sem parar
 entre marcos, cada um fechando com compilação, testes, fotos, versão,
 changelog, commit e backup, e **um teste manual só no fim do M19**, com os
 roteiros de todos juntos. **M12 (5.2.0), M13 (6.0.0), M14 (7.0.0), M15 (8.0.0), M16 (9.0.0), M17 (10.0.0) e M18 (11.0.0) feitos.** Em 31/10/2026, depois de jogar, ele pediu sete ajustes de jogabilidade, em três entregas: A (11.2.0, feita), B (11.3.0, dificuldade e sandbox, feita) e C (12.0.0, tela de criação do mundo, feita); o M19 vem depois.
+**Desde 31/10/2026 o projeto está no ciclo de melhoria contínua** que ele
+pediu (cobrir o que um city builder completo tem e seguir melhorando sozinho
+até ele mandar parar): estado em `docs/CICLOS.md`, `docs/LACUNAS.md` e
+`docs/PERGUNTAS.md`. Durante o ciclo a escolha é minha e não se para para o
+teste manual a cada item; o M19 entra como item do ciclo.
 Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 `docs/DESIGN.md`; o que é gerado por código em `docs/ASSETS.md`.
 
@@ -300,6 +305,13 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   de fora seguem `FTerrainRegions::HomePlot` e `GetHomeCenter`. Código novo que
   supõe a cidade em (0, 0) usa `GetHomeCenter()`. O inicial não vai no save:
   sai das opções do mundo na carga.
+- **Jogador-robô e ciclo** (desde 31/10/2026): `Ferramentas\robo.ps1 -Ciclo N`
+  roda os seis cenários do `FQuadraRobot` (filtro `QuadraRobo`, uns 5
+  minutos, fora do `testar.ps1` padrão, que agora roda só `Quadra.`), as fotos
+  fixas (cena `robo`) e o benchmark (cena `fpsrobo`) na cidade sandbox do
+  robô, e grava `docs\metricas\ciclo-NNN`. O robô só usa comandos: mudança de
+  regra que ele não acompanha é defeito do robô, não do jogo, e se corrige no
+  robô antes de comparar ciclos.
 - **A cena `fps` mede à noite fechada** (11.2): duas horas depois do pôr do
   sol do `visual.json`. Com o pôr do sol às 21, medir às 21 pegava o
   crepúsculo (sol no horizonte e luzes acesas), uns 4 ms de GPU a mais

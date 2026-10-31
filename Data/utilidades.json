@@ -83,7 +83,7 @@
 	},
 	"lixo": {
 		"por_predio_dia": 0.5,
-		"custo_sem_destino": 4
+		"custo_sem_destino": 0.8
 	},
 	"correio": {
 		"escritorio_a_partir_do_nivel": 3

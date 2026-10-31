@@ -143,7 +143,7 @@
 			"capacidade": 1,
 			"raio_m": 8,
 			"lixo": "aterro",
-			"armazena": 20000,
+			"armazena": 150000,
 			"poluicao_dia": 4,
 			"ruido_dia": 1
 		},
@@ -159,7 +159,7 @@
 			"capacidade": 1,
 			"raio_m": 8,
 			"lixo": "reciclagem",
-			"recicla_dia": 120,
+			"recicla_dia": 600,
 			"ruido_dia": 1
 		},
 		{

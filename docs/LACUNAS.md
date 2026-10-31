@@ -140,10 +140,11 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 | L56 | Cidade do benchmark com 472 prédios abandonados e 1979 que desceram de nível | a investigar | alta | a cena `fps` monta a cidade sem serviço; ver se é só a cena ou se é balanço | P |
 | L57 | Quem não mora em lugar nenhum (sem-teto) e quem sai da cidade por motivo, visível | parcial (migração conta, motivo não aparece) | média | ajuda a ler a trava de população | P |
 | L58 | Imposto com efeito por classe visível no orçamento (quanto cada classe rende) | parcial | baixa | balanço | P |
-| L59 | Lixo: aterro enche em meses e lixo para fora custa mais que o imposto (achado do robô) | balanço quebrado | alta | — | P |
+| L59 | Lixo: aterro enche em meses e lixo para fora custa mais que o imposto (achado do robô) | existe (12.0.1, ciclo 1) | alta | — | P |
 | L60 | Golpe com cidade feliz: sem quartel não dá para pagar o exército; o aviso não diz o que fazer | balanço e informação | alta | — | P |
 | L61 | Começo do Difícil: usina e estação grandes demais para a vila; falta opção pequena e barata | balanço | média | — | P |
-| L62 | Engasgo na cidade grande: o dia inteiro da simulação num quadro só (255 ms com 33 mil) | desempenho | alta | perfil do dia | M |
+| L62 | Engasgo na cidade grande: o dia inteiro da simulação num quadro só (255 ms com 33 mil; 155 ms são o `Services.Update`, duas vezes por dia) | desempenho | alta | perfil do dia | M |
+| L63 | Cor da zona aparece debaixo dos prédios mesmo sem a ferramenta de zona (o chão da cidade fica amarelo, roxo e azul) | polimento | baixa | — | P |
 
 ## Próximos da fila
 

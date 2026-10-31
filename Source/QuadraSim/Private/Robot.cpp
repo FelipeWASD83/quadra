@@ -830,8 +830,8 @@ FRobotResult FQuadraRobot::Play(const FCityData& BaseData, const FRobotScenario&
 	Lines.Add(CsvHeader());
 	TArray<double> DayMs;
 	DayMs.Reserve(Days);
-	FCitySimulation::FDayProfile ProfileSum;
-	int32 ProfileDays = 0;
+	TArray<FCitySimulation::FDayProfile> Profiles;
+	Profiles.Reserve(Days);
 	double MonthMs = 0.0;
 	int32 MonthDays = 0;
 	const FTrafficStats& T = Sim.GetTraffic().GetStats();
@@ -852,14 +852,7 @@ FRobotResult FQuadraRobot::Play(const FCityData& BaseData, const FRobotScenario&
 		MonthMs += Ms;
 		++MonthDays;
 		DayMs.Add(Ms);
-		if (Day > Days - 360)
-		{
-			for (int32 i = 0; i < FCitySimulation::FDayProfile::Count; ++i)
-			{
-				ProfileSum.Ms[i] += Sim.GetDayProfile().Ms[i];
-			}
-			++ProfileDays;
-		}
+		Profiles.Add(Sim.GetDayProfile());
 		Robot.Think();
 
 		const int64 Pop = Sim.GetPopulation();
@@ -1009,10 +1002,17 @@ FRobotResult FQuadraRobot::Play(const FCityData& BaseData, const FRobotScenario&
 	}
 	Json->SetArrayField(TEXT("primeiros_problemas"), Problems);
 	Json->SetNumberField(TEXT("ms_por_dia"), Result.MsPerDay);
+	// Perfil dos últimos 360 dias jogados, como o ms por dia.
 	TSharedRef<FJsonObject> Profile = MakeShared<FJsonObject>();
+	const int32 ProfileFrom = FMath::Max(0, Profiles.Num() - 360);
 	for (int32 i = 0; i < FCitySimulation::FDayProfile::Count; ++i)
 	{
-		Profile->SetNumberField(FCitySimulation::FDayProfile::Name(i), ProfileDays > 0 ? ProfileSum.Ms[i] / ProfileDays : 0.0);
+		double Sum = 0.0;
+		for (int32 d = ProfileFrom; d < Profiles.Num(); ++d)
+		{
+			Sum += Profiles[d].Ms[i];
+		}
+		Profile->SetNumberField(FCitySimulation::FDayProfile::Name(i), Profiles.Num() > ProfileFrom ? Sum / (Profiles.Num() - ProfileFrom) : 0.0);
 	}
 	Json->SetObjectField(TEXT("perfil_ms_por_dia"), Profile);
 	Json->SetNumberField(TEXT("pior_ms_por_dia"), Result.WorstMsPerDay);

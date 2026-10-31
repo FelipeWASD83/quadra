@@ -1,5 +1,18 @@
 # Changelog
 
+## 12.0.1 (31/10/2026)
+
+**Mudou**
+- O aterro guarda sete vezes e meia mais lixo (150 mil): numa vila de mil pessoas ele dura uns três anos, não cinco meses.
+- A reciclagem tira 600 por dia (era 120).
+- O lixo levado para fora custa 0,8 por unidade (era 4): ainda sai mais caro que ter aterro, mas não custa mais que o imposto do prédio.
+
+**Novo**
+- Aviso no painel quando o lixo coletado vai para fora (quanto por dia e quanto custa no mês) e quando o aterro está a menos de 30 dias de encher.
+
+**Corrigido**
+- No Normal, uma cidade jogada com cuidado falia no primeiro ano porque o aterro enchia em meses e o lixo para fora comia o caixa.
+
 ## 12.0.0 (31/10/2026)
 
 **Novo**

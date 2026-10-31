@@ -2309,6 +2309,19 @@ FText SQuadraHud::WarningText() const
 			: FText::Format(LOCTEXT("AvisoFaltaEsgoto", "Esgoto no limite ({0} de {1}): o que passa polui e deixa a cidade menos feliz."),
 				FText::AsNumber(FMath::RoundToInt64(Sewage.Demand)), FText::AsNumber(FMath::RoundToInt64(Sewage.Capacity))));
 	}
+	// Lixo coletado sem aterro com espaço nem reciclagem: vai para fora, e a conta chega no fim do mês.
+	const FGarbageDay& Garbage = Services.GetGarbage();
+	if (Garbage.Exported > 0.0)
+	{
+		Add(FText::Format(LOCTEXT("AvisoLixoParaFora", "Lixo sem aterro: {0} por dia vai para fora e custa {1} por mês. Construa um aterro ou uma reciclagem."),
+			FText::AsNumber(FMath::RoundToInt64(Garbage.Exported)),
+			QuadraFormat::Money(FMath::RoundToInt64(Garbage.Exported * Sim.GetData().Services.GarbageExportCostPerUnit * 30.0), Sim.GetData().General.Currency)));
+	}
+	else if (Garbage.LandfillCapacity > 0.0 && Garbage.Landfilled > 0.0 &&(Garbage.LandfillCapacity - Garbage.LandfillStored) / Garbage.Landfilled < 30.0)
+	{
+		Add(FText::Format(LOCTEXT("AvisoAterroEnchendo", "Aterro quase cheio: enche em {0} dias. Depois o lixo vai para fora, e isso custa caro."),
+			FText::AsNumber(FMath::Max<int64>(1, FMath::RoundToInt64((Garbage.LandfillCapacity - Garbage.LandfillStored) / Garbage.Landfilled)))));
+	}
 	// Demanda sem lugar para crescer: a zona pede e não tem lote livre pintado (zona que ainda nem começou não avisa).
 	const FCityData& Data = Sim.GetData();
 	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
