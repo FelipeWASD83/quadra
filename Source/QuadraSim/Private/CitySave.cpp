@@ -33,6 +33,9 @@ namespace QuadraSave
 		constexpr uint32 TagTransit = Tag('O', 'N', 'B', 'S');
 		constexpr uint32 TagEducation = Tag('E', 'D', 'U', 'C');
 		constexpr uint32 TagCondos = Tag('C', 'O', 'N', 'D');
+		/** Opções do mundo (11.3): nome, semente, mapa, relevo, recursos, clima, dificuldade e sandbox. */
+		constexpr uint32 TagWorld = Tag('M', 'U', 'N', 'D');
+		constexpr int32 WorldVersion = 1;
 		/** Relevo: 2 (M8) com as regiões dos terrenos. Prédios: 2 (M8) com os dias sem recurso. */
 		constexpr int32 TerrainVersion = 2;
 		constexpr int32 BuildingsVersion = 4;
@@ -111,6 +114,7 @@ namespace QuadraSave
 			Section(Ar, TagTransit, 1, [&Sim](FArchive& W) { const_cast<FTransitSystem&>(Sim.GetTransit()).SerializeSave(W); });
 			Section(Ar, TagEducation, 1, [&Sim](FArchive& W) { const_cast<FEducationSystem&>(Sim.GetEducation()).SerializeSave(W); });
 			Section(Ar, TagCondos, 1, [&Sim](FArchive& W) { const_cast<FCondominiums&>(Sim.GetCondos()).SerializeSave(W); });
+			Section(Ar, TagWorld, WorldVersion, [&Sim](FArchive& W) { const_cast<FWorldOptions&>(Sim.GetOptions()).Serialize(W, WorldVersion); });
 		}
 
 		void WriteShortString(FArchive& Ar, const FString& Text)
@@ -313,6 +317,12 @@ namespace QuadraSave
 				City.Unlocks.SerializeSave(Ar, Version);
 				City.bUnlocks = !Ar.IsError();
 			}
+			else if (SectionTag == TagWorld)
+			{
+				if (!Expect(WorldVersion, TEXT("mundo"))) { return false; }
+				City.World.Serialize(Ar, Version);
+				City.bWorld = !Ar.IsError();
+			}
 			else if (SectionTag == TagWeather)
 			{
 				if (!Expect(1, TEXT("tempo"))) { return false; }
@@ -477,7 +487,13 @@ namespace QuadraSave
 			OutError = LOCTEXT("Juntos", "estradas, zonas e prédios precisam vir juntos");
 			return false;
 		}
-		if (!CheckAgainstData(*City, Sim.GetData(), OutError))
+		// O tamanho do mapa e o resto das opções do mundo vêm do save: confere contra os dados com elas.
+		FCityData Effective = Sim.GetBaseData();
+		if (City->bWorld)
+		{
+			City->World.ApplyTo(Effective);
+		}
+		if (!CheckAgainstData(*City, Effective, OutError))
 		{
 			return false;
 		}

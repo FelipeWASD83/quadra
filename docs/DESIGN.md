@@ -1948,3 +1948,38 @@ travado mostrava demanda cheia, mas não era a trava.
   chuva, da tempestade e da neve foi recalculado mês a mês para a chance de
   tempo molhado cair pela metade. O trânsito e as janelas seguem a hora da luz,
   então acompanham sozinhos.
+
+## 31. Opções do mundo: dificuldade e sandbox (11.3)
+
+Tudo que se escolhe ao criar o mundo mora em `FWorldOptions` (`WorldOptions.h`):
+nome, semente, terrenos por lado, relevo, recursos, clima, dificuldade, sandbox e
+terreno inicial. A simulação guarda os dados como os JSON dizem (`BaseData`) e
+uma cópia com as opções aplicadas (`Data = BaseData` + `FWorldOptions::ApplyTo`).
+Partida nova, recarga de dados e carga de save partem do `BaseData`, então a
+dificuldade nunca multiplica duas vezes. O resto do jogo só lê `Data` e não sabe
+que existe dificuldade: o custo que a HUD mostra já é o multiplicado.
+
+- **Dificuldade** (`dificuldade.json`, Fácil, Normal e Difícil; Personalizado é
+  qualquer combinação que não bate com uma predefinição): dez multiplicadores.
+  Receita de imposto (renda tributável por domicílio e por vaga), imigração
+  (ocupação por dia) e emigração (saída por dia), obra (estrada, prédio público,
+  controle de cruzamento, ponto e linha de ônibus, pedágio, condomínio),
+  manutenção (estrada, prédio, ônibus, segurança do condomínio), dinheiro
+  inicial, preço do terreno, sensibilidade da felicidade e da aprovação (o peso
+  de cada coisa), limiar de revolta (a aprovação abaixo da qual a agitação
+  cresce, por governo) e juros do empréstimo. A Normal é 1 em tudo: sem o
+  arquivo (dados de teste), só ela existe.
+- **Sandbox**, com chaves separadas: dinheiro infinito (o caixa fica em
+  `SandboxMoney` e obra não desconta), tudo liberado (`FUnlocks::IsUnlocked`),
+  todos os terrenos, sem fim de jogo (a economia não fale, a agitação e o risco
+  de golpe ficam em zero) e clima na mão (tempo forçado e horas somadas à hora
+  da luz, `FCityClock::SetHourOffset`, que vai no save). **O mundo não muda de
+  sandbox para carreira nem o contrário**: é o mais simples e evita começar com
+  tudo de graça e "virar" carreira com a cidade pronta.
+- **Save:** seção `MUND` versão 1 com as opções. Save sem ela abre como Normal e
+  carreira, com a semente dele. A conferência do tamanho do mapa usa os dados
+  com as opções do save (o tamanho do mapa é opção desde a 12.0.0).
+- **Tela:** a pausa mostra nome, dificuldade, modo e semente, só para ler; no
+  sandbox com clima, o botão "Clima e hora" ao lado de Mapas abre o painel.
+  `quadra.Mundo [facil|normal|dificil] [sandbox] [semente]` cria um mundo novo
+  pelo console (a cena `mundo` usa).

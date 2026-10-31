@@ -238,12 +238,25 @@ void UQuadraCitySubsystem::NewGame()
 	{
 		return;
 	}
-	const FCityData Data = Sim->GetData();
+	const FCityData Data = Sim->GetBaseData();
 	// Cada cidade nova do menu tem um mapa novo; os roteiros de teste usam a semente fixa do geral.json.
 	Sim->StartNewWithSeed(Data, FMath::Rand());
 	// Partida nova começa na velocidade inicial do geral.json, não na de antes do menu.
 	SpeedBeforeMenu = Sim->GetClock().GetSpeedIndex();
 	UE_LOG(LogCity, Log, TEXT("Partida nova pelo menu"));
+}
+
+void UQuadraCitySubsystem::NewWorld(const FWorldOptions& Options)
+{
+	if (!Sim.IsValid())
+	{
+		return;
+	}
+	const FCityData Data = Sim->GetBaseData();
+	Sim->StartNewWorld(Data, Options);
+	SpeedBeforeMenu = Sim->GetClock().GetSpeedIndex();
+	UE_LOG(LogCity, Log, TEXT("Mundo novo: %s, semente %d, dificuldade %s%s"), *Options.CityName, Options.Seed, *Options.Difficulty.Id,
+		Options.Sandbox.bEnabled ? TEXT(", sandbox") : TEXT(""));
 }
 
 TArray<FQuadraSaveInfo> UQuadraCitySubsystem::ListSaves() const

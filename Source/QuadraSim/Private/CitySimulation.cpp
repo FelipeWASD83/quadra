@@ -20,7 +20,18 @@ void FCitySimulation::StartNew(const FCityData& InData)
 
 void FCitySimulation::StartNewWithSeed(const FCityData& InData, int32 Seed)
 {
+	FWorldOptions NewOptions = FWorldOptions::Defaults(InData);
+	NewOptions.Seed = Seed;
+	StartNewWorld(InData, NewOptions);
+}
+
+void FCitySimulation::StartNewWorld(const FCityData& InData, const FWorldOptions& InOptions)
+{
+	BaseData = InData;
+	Options = InOptions;
 	Data = InData;
+	Options.ApplyTo(Data);
+	const int32 Seed = Options.Seed;
 	Data.General.Seed = Seed;
 	Plots.Reset(Data.Plots, Data.General, Seed);
 	Terrain.Generate(Data.Terrain, Data.General, Seed, Plots.MakeRegions(Data.Plots));
@@ -54,13 +65,32 @@ void FCitySimulation::StartNewWithSeed(const FCityData& InData, int32 Seed)
 	AppliedCount = 0;
 	RejectedCount = 0;
 	RecentCommands.Reset();
-	UE_LOG(LogCity, Log, TEXT("Partida nova: %s, dinheiro %lld, semente %d"), *Clock.GetDate().ToString(TEXT("%d/%m/%Y")), Money, Data.General.Seed);
+	// Sandbox (11.3): todos os terrenos, dinheiro parado lá em cima, a hora que o jogador escolher.
+	if (Options.Sandbox.AllPlots())
+	{
+		for (int32 Plot = 0; Plot < Plots.Num(); ++Plot)
+		{
+			Plots.SetOwned(Plot, true);
+		}
+		Zones.ForceFullSync();
+		SyncZones();
+	}
+	if (Options.Sandbox.InfiniteMoney())
+	{
+		Money = SandboxMoney;
+	}
+	Clock.SetHourOffset(Options.Sandbox.WeatherControl() ? Options.Sandbox.HourOffset : 0.0);
+	Economy.Refresh(Buildings, Roads, Data);
+	UE_LOG(LogCity, Log, TEXT("Partida nova: %s, dinheiro %lld, semente %d, dificuldade %s%s"), *Clock.GetDate().ToString(TEXT("%d/%m/%Y")), Money, Data.General.Seed,
+		*Options.Difficulty.Id, Options.Sandbox.bEnabled ? TEXT(", sandbox") : TEXT(""));
 }
 
 void FCitySimulation::ReplaceData(const FCityData& InData)
 {
 	const int32 OldDepth = Data.Zones.MaxDepthCells;
+	BaseData = InData;
 	Data = InData;
+	Options.ApplyTo(Data);
 	Clock.Configure(Data.General);
 	// A célula do índice espacial só muda numa partida nova; a amostra de curva vale para as próximas curvas.
 	Roads.SetCurveSample(Data.Roads.Rules.CurveSampleM);
@@ -119,6 +149,9 @@ void FCitySimulation::LinkParts()
 	Services.SetCondos(&Condos);
 	Economy.SetCondos(Data.Economy.bCondos ? &Condos : nullptr);
 	Economy.SetEducation(FEducationSystem::IsEnabled(Data) ? &Education : nullptr);
+	// Sandbox sem fim de jogo (11.3): ninguém se revolta, ninguém dá golpe, a cidade não fale.
+	Economy.SetBankruptcyAllowed(!Options.Sandbox.NoGameOver());
+	Politics.SetCalm(Options.Sandbox.NoGameOver());
 	Politics.SetTaxExtras(&Economy.GetExtras());
 	// O castigo do cemitério sai do estado da educação (que vai no save), não fica só na política.
 	Politics.SetCemeteryPenalty(FEducationSystem::IsEnabled(Data) && Education.GetStats().bCemeteryFull ? Data.Education.NoCemeteryHappiness : 0.0);
@@ -389,6 +422,26 @@ void FCitySimulation::OnNewDay()
 	// Desbloqueio por prédio funcionando (M14): trava liberado.
 	Unlocks.DailyUpdate(*this);
 	CountFreeLots();
+	if (Options.Sandbox.InfiniteMoney())
+	{
+		Money = SandboxMoney;
+	}
+}
+
+bool FCitySimulation::SandboxWeather(int32 State)
+{
+	return Options.Sandbox.WeatherControl() && Weather.Force(Data.Weather, State);
+}
+
+bool FCitySimulation::SandboxHourOffset(double Hours)
+{
+	if (!Options.Sandbox.WeatherControl())
+	{
+		return false;
+	}
+	Options.Sandbox.HourOffset = FMath::Fmod(Hours + 240.0, 24.0);
+	Clock.SetHourOffset(Options.Sandbox.HourOffset);
+	return true;
 }
 
 TArray<int32> FCitySimulation::ReachPopulation(int64 Population)
@@ -561,7 +614,7 @@ FCommandResult FCitySimulation::Preview(const FCityCommand& Command) const
 		return FCommandResult::Fail(LOCTEXT("Faliu", "a cidade faliu; carregue um save para continuar"));
 	}
 	FCommandResult Result = Command.Validate(*this);
-	if (Result.bOk && Result.Cost > 0 && Result.Cost > Money)
+	if (Result.bOk && Result.Cost > 0 && Result.Cost > Money && !Options.Sandbox.InfiniteMoney())
 	{
 		return FCommandResult::Fail(FText::Format(LOCTEXT("SemDinheiro", "dinheiro insuficiente (custa {0}, caixa {1})"), QuadraText::Number(Result.Cost), QuadraText::Number(Money)));
 	}
@@ -587,7 +640,10 @@ void FCitySimulation::ApplyPendingCommands()
 			LogCommand(false, FString::Printf(TEXT("%s: recusado, %s"), *Command->Describe(), *Result.Reason.ToString()));
 			continue;
 		}
-		Money -= Result.Cost;
+		if (!Options.Sandbox.InfiniteMoney())
+		{
+			Money -= Result.Cost;
+		}
 		Command->Apply(*this);
 		++AppliedCount;
 		LogCommand(true, Result.Cost > 0
@@ -846,6 +902,20 @@ void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 
 void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 {
+	// As opções do mundo vêm do save (11.3); save de antes, Normal e carreira com a semente dele.
+	if (City.bWorld)
+	{
+		Options = City.World;
+	}
+	else
+	{
+		Options = FWorldOptions::Defaults(BaseData);
+		Options.Seed = City.Seed;
+	}
+	Data = BaseData;
+	Options.ApplyTo(Data);
+	Clock.Configure(Data.General);
+	Clock.SetHourOffset(Options.Sandbox.WeatherControl() ? Options.Sandbox.HourOffset : 0.0);
 	Clock.RestoreProgress(City.StepIndex, City.DayIndex, City.StepInDay, City.SpeedIndex);
 	Money = City.Money;
 	Random.Initialize(City.Seed);

@@ -52,6 +52,8 @@ private:
 	TSharedRef<SWidget> MakeMain();
 	TSharedRef<SWidget> MakePause();
 	TSharedRef<SWidget> MakeGameOver();
+	/** Nome, dificuldade, modo e semente do mundo (11.3), na pausa. */
+	FText WorldSummary() const;
 	TSharedRef<SWidget> MakeSettings();
 	TSharedRef<SWidget> MakeLoad();
 	TSharedRef<SWidget> MakeSave();

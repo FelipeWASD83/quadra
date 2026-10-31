@@ -1708,6 +1708,20 @@ bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArr
 			FEducationConfig::Parse(EducationText, Loaded.Education, OutErrors);
 		}
 	}
+	// Dificuldade (11.3): opcional; sem o arquivo só existe a Normal (os dados como estão).
+	{
+		FString DifficultyText;
+		Loaded.Difficulty = FDifficultyConfig();
+		if (FFileHelper::LoadFileToString(DifficultyText, *FPaths::Combine(Directory, TEXT("dificuldade.json"))))
+		{
+			FDifficultyConfig::Parse(DifficultyText, Loaded.Difficulty, OutErrors);
+		}
+		if (Loaded.Difficulty.Presets.Num() == 0)
+		{
+			Loaded.Difficulty.Presets.Add(FDifficulty());
+			Loaded.Difficulty.Default = 0;
+		}
+	}
 
 	// Os marcos citam estradas e prédios públicos pelo id: só com os dois lidos sem erro.
 	FString ProgressionText;

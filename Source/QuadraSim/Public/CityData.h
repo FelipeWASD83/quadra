@@ -7,6 +7,7 @@
 #include "Politics.h"
 #include "Weather.h"
 #include "Unlocks.h"
+#include "WorldOptions.h"
 
 struct FSpeedDef
 {
@@ -766,6 +767,8 @@ struct QUADRASIM_API FCityData
 	/** Os itens liberáveis e o que cada um pede (M14): marcos, políticas e o desbloqueios.json. */
 	FUnlocksConfig Unlocks;
 	FEducationConfig Education;
+	/** As dificuldades da criação do mundo (11.3, dificuldade.json); sempre com pelo menos a Normal. */
+	FDifficultyConfig Difficulty;
 
 	/** Carrega os JSON da simulação de uma pasta. Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors);

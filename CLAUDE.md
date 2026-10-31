@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 11.2.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 11.3.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -21,7 +21,7 @@ serviços, ônibus, educação, prédios públicos com pedágio e condomínio,
 fechamento) e mandou fazer **tudo de uma vez**: do M13 ao M19 sem parar
 entre marcos, cada um fechando com compilação, testes, fotos, versão,
 changelog, commit e backup, e **um teste manual só no fim do M19**, com os
-roteiros de todos juntos. **M12 (5.2.0), M13 (6.0.0), M14 (7.0.0), M15 (8.0.0), M16 (9.0.0), M17 (10.0.0) e M18 (11.0.0) feitos.** Em 31/10/2026, depois de jogar, ele pediu sete ajustes de jogabilidade, em três entregas: A (11.2.0, feita), B (dificuldade e sandbox) e C (tela de criação do mundo); o M19 vem depois.
+roteiros de todos juntos. **M12 (5.2.0), M13 (6.0.0), M14 (7.0.0), M15 (8.0.0), M16 (9.0.0), M17 (10.0.0) e M18 (11.0.0) feitos.** Em 31/10/2026, depois de jogar, ele pediu sete ajustes de jogabilidade, em três entregas: A (11.2.0, feita), B (11.3.0, dificuldade e sandbox, feita) e C (tela de criação do mundo); o M19 vem depois.
 Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 `docs/DESIGN.md`; o que é gerado por código em `docs/ASSETS.md`.
 
@@ -286,6 +286,11 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   Com `Data/` a subida tem freio (40 dias por nível, um por quadrado de 128 m a
   cada 15 dias, 2% da cidade por dia) e o serviço vale menos longe dele: cena
   que espera subida rápida usa os dados de teste ou espera mais.
+- **Opções do mundo multiplicam uma cópia dos dados** (11.3,
+  `FWorldOptions::ApplyTo`): a simulação guarda os JSON como estão em
+  `GetBaseData()` e lê sempre `GetData()` (com dificuldade, clima e mapa).
+  Partida nova e recarga partem do `GetBaseData()`, senão a dificuldade
+  multiplica duas vezes. Sandbox não vira carreira nem o contrário.
 - **A cena `fps` mede à noite fechada** (11.2): duas horas depois do pôr do
   sol do `visual.json`. Com o pôr do sol às 21, medir às 21 pegava o
   crepúsculo (sol no horizonte e luzes acesas), uns 4 ms de GPU a mais
@@ -341,7 +346,7 @@ dados de verdade, de `Data/`).
 salvar), `FQuadraUi` (o sistema visual azul-marinho arredondado que os dois dividem, desde a 5.1.0),
 `FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
 (sons), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique|estradas2|classes|servicos2|onibus|educacao|governo`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique|estradas2|classes|servicos2|onibus|educacao|governo|mundo`), testes em `Tests/`.
 Prédios que liberam, pedágio e condomínio (M18): `Unlocks` ganhou o tipo
 recurso, `BankCommands` (empréstimo; a conta da parcela é do `FEconomy`), a
 cabine mora no `FTrafficSystem` (`ToggleToll`, `BoothSeconds`), `Condo`

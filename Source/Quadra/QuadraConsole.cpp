@@ -65,6 +65,43 @@ namespace
 		Report(true, FString::Printf(TEXT("quadra.Dinheiro: %lld na fila"), Amount));
 	}
 
+	void World(const TArray<FString>& Args, UWorld* InWorld)
+	{
+		UQuadraCitySubsystem* City = CityOf(InWorld);
+		if (!City || !City->IsReady())
+		{
+			Report(false, TEXT("quadra.Mundo: sem partida"));
+			return;
+		}
+		const FCityData& Data = City->GetSim().GetBaseData();
+		FWorldOptions Options = FWorldOptions::Defaults(Data);
+		Options.Seed = City->GetSim().GetOptions().Seed;
+		for (const FString& Arg : Args)
+		{
+			const int32 Preset = Data.Difficulty.Find(Arg);
+			int32 Seed = 0;
+			if (Preset != INDEX_NONE)
+			{
+				Options.Difficulty = Data.Difficulty.Presets[Preset];
+			}
+			else if (Arg == TEXT("sandbox"))
+			{
+				Options.Sandbox.bEnabled = true;
+			}
+			else if (LexTryParseString(Seed, *Arg))
+			{
+				Options.Seed = Seed;
+			}
+			else
+			{
+				Report(false, TEXT("uso: quadra.Mundo [facil|normal|dificil] [sandbox] [semente]: começa um mundo novo"));
+				return;
+			}
+		}
+		City->NewWorld(Options);
+		Report(true, FString::Printf(TEXT("quadra.Mundo: dificuldade %s%s, semente %d"), *Options.Difficulty.Id, Options.Sandbox.bEnabled ? TEXT(", sandbox") : TEXT(""), Options.Seed));
+	}
+
 	void Speed(const TArray<FString>& Args, UWorld* World)
 	{
 		UQuadraCitySubsystem* City = CityOf(World);
@@ -1433,6 +1470,9 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdMoney(TEXT("quadra.Dinheiro"),
 		TEXT("quadra.Dinheiro <valor>: põe (ou tira, se negativo) dinheiro do caixa, pela fila de comandos."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Money));
+	FAutoConsoleCommandWithWorldAndArgs CmdWorld(TEXT("quadra.Mundo"),
+		TEXT("quadra.Mundo [facil|normal|dificil] [sandbox] [semente]: começa um mundo novo com a dificuldade e o modo."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&World));
 	FAutoConsoleCommandWithWorldAndArgs CmdSpeed(TEXT("quadra.Velocidade"),
 		TEXT("quadra.Velocidade <id>: muda a velocidade do tempo (ids do geral.json: pausa, 1x, 2x, 4x)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Speed));

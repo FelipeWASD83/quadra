@@ -416,7 +416,7 @@ void FPolitics::DailyUpdate(const FBuildingSet& Buildings, const FLandValueGrid&
 	{
 		Unrest -= G.CalmPerDay;
 	}
-	Unrest = FMath::Clamp(Unrest, 0.0, 1.0);
+	Unrest = bCalm ? 0.0 : FMath::Clamp(Unrest, 0.0, 1.0);
 	UnrestTrend = Unrest - Before;
 	const int32 NewStage = Unrest >= C.StrikeAt ? 2 : (Unrest >= C.ProtestAt ? 1 : 0);
 	if (NewStage > Stage)
@@ -442,7 +442,7 @@ void FPolitics::DailyUpdate(const FBuildingSet& Buildings, const FLandValueGrid&
 	{
 		CoupRisk -= G.CoupPerDay;
 	}
-	CoupRisk = FMath::Clamp(CoupRisk, 0.0, 1.0);
+	CoupRisk = bCalm ? 0.0 : FMath::Clamp(CoupRisk, 0.0, 1.0);
 	if (CoupRisk >= C.CoupWarnAt && !bCoupWarned)
 	{
 		bCoupWarned = true;

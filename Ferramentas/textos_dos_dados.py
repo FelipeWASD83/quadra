@@ -30,6 +30,7 @@ LISTAS = [
     ("terrenos.json", "perfis", "terrenos"),
     ("politica.json", "governos", "governos"),
     ("politica.json", "politicas", "politicas"),
+    ("dificuldade.json", "predefinicoes", "dificuldades"),
 ]
 
 

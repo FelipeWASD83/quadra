@@ -548,7 +548,7 @@ void FEconomy::CloseMonth(int64& Money, const FDateTime& Today, int32 BankruptMo
 	UE_LOG(LogEconomy, Log, TEXT("Mês %02d/%d fechado: receita %lld, despesas %lld, saldo %lld, caixa %lld%s"),
 		LastMonth.Month, LastMonth.Year, LastMonth.Income(), LastMonth.Expenses(), LastMonth.Balance(), Money,
 		MonthsInRed > 0 ? *FString::Printf(TEXT(", %d mês(es) no vermelho"), MonthsInRed) : TEXT(""));
-	if (!bBankrupt && MonthsInRed >= BankruptMonths)
+	if (!bBankrupt && bBankruptcyAllowed && MonthsInRed >= BankruptMonths)
 	{
 		bBankrupt = true;
 		UE_LOG(LogEconomy, Warning, TEXT("A cidade faliu: %d meses seguidos no vermelho"), MonthsInRed);

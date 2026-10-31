@@ -1554,6 +1554,29 @@ na tela dizia que a energia estava no limite.
    demanda e nenhum lote livre".
 6. O dia dura uns 16 minutos em 1x, a noite um terço, e chove bem menos.
 
+### B: 11.3.0
+
+- [x] `dificuldade.json` com Fácil, Normal e Difícil; os dez multiplicadores
+      em `FWorldOptions::ApplyTo`, sobre uma cópia dos dados.
+- [x] Sandbox com cinco chaves (dinheiro infinito, tudo liberado, todos os
+      terrenos, sem fim de jogo, clima e hora); sandbox não vira carreira nem o
+      contrário (DESIGN seção 31).
+- [x] Seção `MUND` no save; save antigo abre Normal e carreira.
+- [x] Pausa com nome, dificuldade, modo e semente; painel de clima e hora;
+      `quadra.Mundo`.
+- [x] Testes (`Quadra.Sim.Mundo`): os multiplicadores sobre os dados, a
+      receita do mês em dobro e o dinheiro em triplo, o sandbox (caixa parado,
+      obra de graça, tudo liberado, todos os terrenos, sem falência depois de
+      meses no vermelho, clima e hora), e as opções no save e no save antigo.
+- [x] Cena `mundo` (difícil, sandbox, neve, painel aberto, pausa); menus e
+      idiomas em 1080 x 1920 sem texto cortado; 275 testes.
+
+**Roteiro de teste manual da 11.3.0:** no console, `quadra.Mundo dificil`: a
+rua custa mais, o caixa começa menor, a pausa diz "dificuldade Difícil, modo
+carreira". Depois `quadra.Mundo sandbox`: caixa "infinito", tudo liberado,
+todos os terrenos, e o botão "Clima e hora" muda o tempo e a hora. Salvar e
+carregar mantém tudo. (A tela de criação do mundo, na parte C, troca o console.)
+
 ---
 
 ## M19: Fechamento

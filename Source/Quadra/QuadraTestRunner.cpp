@@ -206,9 +206,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickGovernment();
 	}
+	else if (Scene == TEXT("mundo"))
+	{
+		TickWorld();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2, onibus, educacao, governo)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2, onibus, educacao, governo, mundo)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -1016,6 +1020,75 @@ void AQuadraTestRunner::TickEducation()
 		++Phase;
 	}
 	if (At(CheckPhase + 1, 5.5 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.8)) { Quit(); ++Phase; }
+}
+
+void AQuadraTestRunner::TickWorld()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraCameraPawn* Pawn = Camera();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || !Pawn)
+	{
+		return;
+	}
+	FCitySimulation& Sim = CitySubsystem->GetSim();
+	if (At(0, 1.0))
+	{
+		// Dificuldade e sandbox (11.3): mundo novo pelo console, como a tela de criação faz.
+		Console(TEXT("quadra.Mundo dificil sandbox 4242"));
+		++Phase;
+	}
+	if (At(1, 1.4))
+	{
+		const FWorldOptions& O = Sim.GetOptions();
+		Check(O.Sandbox.bEnabled && O.Difficulty.Id == TEXT("dificil") && O.Seed == 4242, TEXT("mundo novo difícil, sandbox, semente 4242"));
+		Check(Sim.GetMoney() == FCitySimulation::SandboxMoney, FString::Printf(TEXT("caixa do sandbox: %lld"), Sim.GetMoney()));
+		Check(Sim.GetPlots().NumOwned() == Sim.GetPlots().Num(), FString::Printf(TEXT("todos os terrenos: %d de %d"), Sim.GetPlots().NumOwned(), Sim.GetPlots().Num()));
+		Check(Sim.IsUnlocked(EUnlockKind::Road, Sim.GetData().Roads.FindType(TEXT("avenida_larga"))), TEXT("avenida larga liberada"));
+		Check(Sim.GetData().Roads.Types[0].CostPerM > Sim.GetBaseData().Roads.Types[0].CostPerM, TEXT("a obra custa mais no difícil"));
+		Console(TEXT("quadra.Estrada -160 0 160 0 avenida_larga"));
+		Console(TEXT("quadra.Estrada 0 -160 0 160"));
+		++Phase;
+	}
+	if (At(2, 1.8))
+	{
+		// A usina e a água na rua de cima (a avenida larga é larga demais para os 6 m de sempre).
+		Console(TEXT("quadra.Servico usina 6 -120"));
+		Console(TEXT("quadra.Servico estacao_agua 6 -64"));
+		Console(TEXT("quadra.Zona residencial -160 -160 -8 160"));
+		Console(TEXT("quadra.CrescerPredios 120"));
+		CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("10x")));
+		Sim.SandboxWeather(Sim.GetData().Weather.Find(TEXT("neve")));
+		Sim.SandboxHourOffset(Sim.GetOptions().Sandbox.HourOffset + 6.0);
+		CitySubsystem->SetSandboxPanelVisible(true);
+		Pawn->SetView(FVector2D(0.0, 60.0), 30.0, 320.0);
+		Pawn->SetPitch(45.0);
+		++Phase;
+	}
+	if (At(3, 6.0))
+	{
+		Check(Sim.GetBuildings().Num() > 20, FString::Printf(TEXT("cresceram casas: %d prédios"), Sim.GetBuildings().Num()));
+		Check(Sim.GetWeatherMix().Snow > 0.3, FString::Printf(TEXT("nevando: %.2f"), Sim.GetWeatherMix().Snow));
+		Check(Sim.GetMoney() == FCitySimulation::SandboxMoney, FString::Printf(TEXT("a obra não tirou dinheiro: %lld"), Sim.GetMoney()));
+		Photo(TEXT("m-sandbox"));
+		++Phase;
+	}
+	if (At(4, 6.3))
+	{
+		CitySubsystem->SetSandboxPanelVisible(false);
+		CitySubsystem->OpenMenu(EQuadraMenu::Pause);
+		++Phase;
+	}
+	if (At(5, 6.8))
+	{
+		Photo(TEXT("m-pausa"));
+		++Phase;
+	}
+	if (At(6, 7.2))
+	{
+		CitySubsystem->CloseMenu();
+		Quit();
+		++Phase;
+	}
 }
 
 void AQuadraTestRunner::TickGovernment()

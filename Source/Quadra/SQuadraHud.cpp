@@ -128,6 +128,17 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 									[this]() { return bMapPicker || (City.IsValid() && City->GetMapMode() != EQuadraMap::None); },
 									EQuadraButton::Normal, true, 0.f, Key(EQuadraAction::NextMap))
 							]
+							// Sandbox com clima (11.3): tempo e hora na mão.
+							+ SHorizontalBox::Slot().AutoWidth().Padding(FQuadraUi::S2, 0.f, 0.f, 0.f)
+							[
+								SNew(SBox)
+								.Visibility_Lambda([this]() { return City.IsValid() && City->IsReady() && City->GetSim().GetOptions().Sandbox.WeatherControl() ? EVisibility::Visible : EVisibility::Collapsed; })
+								[
+									U.Button(LOCTEXT("BotaoSandbox", "Clima e hora"),
+										[this]() { if (City.IsValid()) { City->SetSandboxPanelVisible(!City->IsSandboxPanelVisible()); } },
+										[this]() { return City.IsValid() && City->IsSandboxPanelVisible(); }, EQuadraButton::Normal, true)
+								]
+							]
 						]
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(FQuadraUi::S5, 0.f, 0.f, 0.f)
@@ -161,6 +172,17 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 				.Visibility_Lambda([this]() { return bMapPicker ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
 				[
 					bReady ? MakeMapPicker() : SNullWidget::NullWidget
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
+			[
+				SNew(SBox)
+				.Visibility_Lambda([this]()
+				{
+					return City.IsValid() && City->IsSandboxPanelVisible() && City->IsReady() && City->GetSim().GetOptions().Sandbox.WeatherControl() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
+				})
+				[
+					bReady ? MakeSandboxPanel() : SNullWidget::NullWidget
 				]
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
@@ -2079,7 +2101,67 @@ FText SQuadraHud::MoneyText() const
 		return FText::GetEmpty();
 	}
 	const FCitySimulation& Sim = City->GetSim();
+	if (Sim.GetOptions().Sandbox.InfiniteMoney())
+	{
+		return LOCTEXT("DinheiroInfinito", "infinito (sandbox)");
+	}
 	return QuadraFormat::Money(Sim.GetMoney(), Sim.GetData().General.Currency);
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeSandboxPanel()
+{
+	const FQuadraUi& U = *Ui;
+	const FCityData& Data = City->GetSim().GetData();
+	// Um botão por tempo do clima.json, com o nome traduzido aqui (os ids são fixos do jogo).
+	auto WeatherName = [](const FString& Id)
+	{
+		return Id == TEXT("limpo") ? LOCTEXT("TempoLimpo", "Limpo")
+			: Id == TEXT("nublado") ? LOCTEXT("TempoNublado", "Nublado")
+			: Id == TEXT("chuva") ? LOCTEXT("TempoChuva", "Chuva")
+			: Id == TEXT("tempestade") ? LOCTEXT("TempoTempestade", "Tempestade")
+			: Id == TEXT("neblina") ? LOCTEXT("TempoNeblina", "Neblina")
+			: Id == TEXT("neve") ? LOCTEXT("TempoNeve", "Neve")
+			: FText::AsCultureInvariant(Id);
+	};
+	TSharedRef<SWrapBox> Weathers = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(FQuadraUi::S1, FQuadraUi::S1));
+	for (int32 State = 0; State < Data.Weather.States.Num(); ++State)
+	{
+		Weathers->AddSlot()
+		[
+			U.Button(WeatherName(Data.Weather.States[State].Id), [this, State]() { if (City.IsValid()) { City->GetSim().SandboxWeather(State); } }, nullptr, EQuadraButton::Normal, true)
+		];
+	}
+	auto Shift = [this](double Hours)
+	{
+		if (City.IsValid())
+		{
+			City->GetSim().SandboxHourOffset(City->GetSim().GetOptions().Sandbox.HourOffset + Hours);
+		}
+	};
+	return U.Panel(SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)[U.Title(LOCTEXT("SandboxTitulo", "Clima e hora"))]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("SandboxTempo", "Tempo agora"))]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[SNew(SBox).WidthOverride(380.f)[Weathers]]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)
+		[
+			SNew(STextBlock)
+			.Font(U.Font(false, U.SmallSize))
+			.ColorAndOpacity(FSlateColor(U.Dim))
+			.Text_Lambda([this]()
+			{
+				const double Hour = City.IsValid() && City->IsReady() ? City->GetSim().GetClock().GetHourOfDay() : 0.0;
+				const int32 Minutes = FMath::FloorToInt32(Hour * 60.0);
+				return FText::Format(LOCTEXT("SandboxHora", "Hora: {0}:{1}"), FText::AsNumber(Minutes / 60), FText::AsCultureInvariant(FString::Printf(TEXT("%02d"), Minutes % 60)));
+			})
+		]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()[U.Button(LOCTEXT("MenosUmaHora", "-1 h"), [Shift]() { Shift(-1.0); }, nullptr, EQuadraButton::Normal, true)]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)[U.Button(LOCTEXT("MaisUmaHora", "+1 h"), [Shift]() { Shift(1.0); }, nullptr, EQuadraButton::Normal, true)]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)[U.Button(LOCTEXT("MaisSeisHoras", "+6 h"), [Shift]() { Shift(6.0); }, nullptr, EQuadraButton::Normal, true)]
+		],
+		FMargin(FQuadraUi::S4, FQuadraUi::S3));
 }
 
 FText SQuadraHud::PopulationText() const
@@ -2295,7 +2377,8 @@ bool SQuadraHud::IsToastVisible() const
 			continue;
 		}
 		SeenPopulationUnlocks.Add(Item.Key);
-		if (bSeenPopulationReady)
+		// No sandbox com tudo liberado não houve conquista nenhuma: sem aviso.
+		if (bSeenPopulationReady && !Sim.GetOptions().Sandbox.AllUnlocked())
 		{
 			const FText Name = Item.Kind == EUnlockKind::Road
 				? QuadraText::Name(TEXT("estradas"), Data.Roads.Types[Item.Index].Id, Data.Roads.Types[Item.Index].Name)

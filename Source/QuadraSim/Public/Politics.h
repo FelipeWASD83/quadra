@@ -190,10 +190,13 @@ public:
 	void SetTaxExtras(const struct FEconomyExtras* InExtras) { TaxExtras = InExtras; }
 	/** M17: sem cemitério com lugar, todo mundo fica menos feliz. */
 	void SetCemeteryPenalty(double Penalty) { CemeteryPenalty = Penalty; }
+	/** Sandbox sem fim de jogo (11.3): a agitação e o risco de golpe ficam em zero. */
+	void SetCalm(bool bInCalm) { bCalm = bInCalm; }
 
 private:
 	const struct FEconomyExtras* TaxExtras = nullptr;
 	double CemeteryPenalty = 0.0;
+	bool bCalm = false;
 	void ComputeHappiness(const FBuildingSet& Buildings, const FLandValueGrid& Land, const FCityStats& Stats, const TArray<int32>& Taxes, const int32 (&Brackets)[3],
 		const FCityData& Data);
 	void ComputeEffects(const FCityStats& Stats, const FCityData& Data);

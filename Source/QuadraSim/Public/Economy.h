@@ -246,6 +246,8 @@ public:
 	/** Política do dia (M9): entra na demanda e no mês. */
 	void SetPolicyEffects(const FPolicyEffects& Effects) { Extras.Policy = Effects; }
 	void SetLockedZones(const TArray<bool>& Locked) { Extras.LockedZones = Locked; }
+	/** Sandbox sem fim de jogo (11.3): os meses no vermelho contam, mas a cidade não fale. */
+	void SetBankruptcyAllowed(bool bAllowed) { bBankruptcyAllowed = bAllowed; }
 	const FEconomyExtras& GetExtras() const { return Extras; }
 	void SetBracketTax(int32 Bracket, int32 Points) { if (Bracket >= 0 && Bracket < 3) { Extras.Brackets[Bracket] = Points; } }
 	void SetImportTariff(int32 Points) { Extras.ImportTariff = Points; }
@@ -286,6 +288,7 @@ private:
 	double ShoppingEfficiency = 1.0;
 	FTradeFigures Trade;
 	FEconomyExtras Extras;
+	bool bBankruptcyAllowed = true;
 	FMigrationDay Migration;
 	double GarbageExportPerDay = 0.0;
 	double TransitFarePerDay = 0.0;

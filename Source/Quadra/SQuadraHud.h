@@ -93,6 +93,8 @@ private:
 	mutable double CondoCacheAt = -1.0;
 	TSharedRef<SWidget> MakeMapLegend();
 	TSharedRef<SWidget> MakeMapPicker();
+	/** Sandbox com clima (11.3): botões de tempo e de hora. */
+	TSharedRef<SWidget> MakeSandboxPanel();
 	void StepMap(int32 Delta);
 	TSharedRef<SWidget> MakeRuler();
 	TSharedRef<SWidget> MakeDatePanel(bool bReady);

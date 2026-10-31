@@ -74,6 +74,9 @@ struct FLoadedCity
 	/** Falso em save de antes do M14: nada travado por prédio nem liberado à mão. */
 	bool bUnlocks = false;
 	FUnlocks Unlocks;
+	/** Falso em save de antes da 11.3: Normal e carreira. */
+	bool bWorld = false;
+	FWorldOptions World;
 };
 
 struct FCommandLogEntry
@@ -98,8 +101,18 @@ public:
 	void StartNew(const FCityData& InData);
 	/** Partida nova com outra semente (o menu sorteia; mesma semente, mesmo mapa). */
 	void StartNewWithSeed(const FCityData& InData, int32 Seed);
-	/** Troca os dados sem perder o estado da partida (quadra.RecarregarDados). */
+	/** Mundo novo com as opções da criação (11.3): dificuldade, sandbox, clima, mapa, relevo. */
+	void StartNewWorld(const FCityData& InData, const FWorldOptions& InOptions);
+	/** Troca os dados sem perder o estado da partida (quadra.RecarregarDados); as opções do mundo continuam. */
 	void ReplaceData(const FCityData& InData);
+	const FWorldOptions& GetOptions() const { return Options; }
+	/** Os dados como os JSON dizem, sem as opções do mundo (partida nova e recarga partem daqui). */
+	const FCityData& GetBaseData() const { return BaseData; }
+	/** Sandbox com clima (11.3): força um tempo e soma horas à luz. Fora do sandbox, recusa. */
+	bool SandboxWeather(int32 State);
+	bool SandboxHourOffset(double Hours);
+	/** O caixa do sandbox de dinheiro infinito: grande e parado. */
+	static constexpr int64 SandboxMoney = 999999999999LL;
 
 	/** Aplica os comandos pendentes e roda os passos que couberem no tempo real. Devolve quantos passos rodou. */
 	int32 Advance(double RealSeconds);
@@ -170,11 +183,11 @@ public:
 	bool ForceWeather(int32 State) { return Weather.Force(Data.Weather, State); }
 	FPolitics& GetPoliticsMutable() { return Politics; }
 	/** Revolta ou golpe (M9): a partida acabou. */
-	bool IsGameOver() const { return Politics.GetGameOver() != EGameOver::None; }
+	bool IsGameOver() const { return !Options.Sandbox.NoGameOver() && Politics.GetGameOver() != EGameOver::None; }
 	/** Depois de mudar governo, política, exército ou imposto: refaz efeitos, felicidade e a projeção do mês. */
 	void RefreshPolitics();
 	/** Quantos terrenos o marco atual deixa ter. */
-	int32 GetPlotsAllowed() const { return Data.Progression.PlotsAllowed(Progression.GetReached()); }
+	int32 GetPlotsAllowed() const { return Options.Sandbox.AllPlots() ? Plots.Num() : Data.Progression.PlotsAllowed(Progression.GetReached()); }
 	/** Compra (ou o console dá) um terreno: as faixas de zona crescem para dentro dele. Não confere nada: quem confere é o comando. */
 	void GrantPlot(int32 Plot);
 	/** Testes: troca o relevo de uma partida recém-começada (antes de qualquer estrada). */
@@ -235,6 +248,9 @@ private:
 	void BuildConnection();
 
 	FCityData Data;
+	/** Os dados sem as opções do mundo, e as opções (11.3). Data = BaseData com Options.ApplyTo. */
+	FCityData BaseData;
+	FWorldOptions Options;
 	FCityClock Clock;
 	FRoadGraph Roads;
 	FZoneGrid Zones;

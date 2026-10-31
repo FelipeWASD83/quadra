@@ -46,8 +46,11 @@ public:
 	double GetHourOfDay(double Alpha = 0.0) const
 	{
 		const double Cycle = FMath::Max(1, LightCycleSteps);
-		return FMath::Fmod(StartHour + (StepIndex + Alpha) / Cycle * 24.0, 24.0);
+		return FMath::Fmod(StartHour + HourOffset + (StepIndex + Alpha) / Cycle * 24.0 + 240.0, 24.0);
 	}
+	/** Sandbox com clima (11.3): horas somadas à hora da luz (fica no save, nas opções do mundo). */
+	void SetHourOffset(double Hours) { HourOffset = FMath::Fmod(Hours, 24.0); }
+	double GetHourOffset() const { return HourOffset; }
 
 	bool IsLagging() const { return bLagging; }
 	int64 GetDroppedStepsTotal() const { return DroppedStepsTotal; }
@@ -62,6 +65,7 @@ private:
 	int32 StepsPerDay = 60;
 	int32 LightCycleSteps = 9600;
 	double StartHour = 9.0;
+	double HourOffset = 0.0;
 	int32 MaxStepsPerFrame = 8;
 	FDateTime StartDate = FDateTime(2000, 1, 1);
 	TArray<FSpeedDef> Speeds;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 11.3.0 (31/10/2026)
+
+**Novo**
+- Dificuldade do mundo: Fácil, Normal e Difícil mexem na receita dos impostos, na chegada e na saída de moradores, no custo de obra e de manutenção, no dinheiro do começo, no preço dos terrenos, em quanto a felicidade e a aprovação reagem, em quando a revolta começa e nos juros do banco.
+- Modo sandbox, com chaves separadas: dinheiro infinito, tudo liberado, todos os terrenos, sem revolta nem fim de jogo, e clima e hora na mão (botão "Clima e hora" ao lado de Mapas).
+- A pausa mostra a dificuldade, o modo e a semente do mundo.
+- A dificuldade e o modo ficam no save; save antigo abre como Normal e carreira.
+
 ## 11.2.0 (31/10/2026)
 
 **Novo**

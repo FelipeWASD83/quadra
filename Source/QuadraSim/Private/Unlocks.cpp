@@ -260,6 +260,11 @@ bool FUnlocks::Meets(const FUnlockRequirement& Requirement, const FUnlockItem& I
 
 bool FUnlocks::IsUnlocked(EUnlockKind Kind, int32 Index, const FCitySimulation& Sim) const
 {
+	// Sandbox com tudo liberado (11.3).
+	if (Sim.GetOptions().Sandbox.AllUnlocked())
+	{
+		return true;
+	}
 	const FUnlocksConfig& Config = Sim.GetData().Unlocks;
 	const int32 Found = Config.Find(Kind, Index);
 	if (Found == INDEX_NONE)

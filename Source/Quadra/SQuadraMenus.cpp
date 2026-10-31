@@ -1,5 +1,6 @@
 #include "SQuadraMenus.h"
 #include "QuadraFormat.h"
+#include "QuadraText.h"
 #include "QuadraUi.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -286,7 +287,11 @@ TSharedRef<SWidget> SQuadraMenus::MakePause()
 	[
 		U.Panel(SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("TempoParado", "O tempo está parado"))]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Title(LOCTEXT("Pausa", "Pausa"))]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)[U.Title(LOCTEXT("Pausa", "Pausa"))]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)
+			[
+				U.TextBlock(TAttribute<FText>::CreateLambda([this]() { return WorldSummary(); }), U.SmallSize, false, FSlateColor(U.Dim), MenuButtonWidth)
+			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Rule()]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Continuar", "Continuar"), [this]() { if (City.IsValid()) { City->CloseMenu(); } }, true)]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Salvar", "Salvar"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Save); } }, false)]
@@ -297,6 +302,24 @@ TSharedRef<SWidget> SQuadraMenus::MakePause()
 			+ SVerticalBox::Slot().AutoHeight()[MessageLine()],
 			FMargin(FQuadraUi::S6, FQuadraUi::S5))
 	];
+}
+
+FText SQuadraMenus::WorldSummary() const
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return FText::GetEmpty();
+	}
+	const FWorldOptions& Options = City->GetSim().GetOptions();
+	const FCityData& Data = City->GetSim().GetBaseData();
+	// Personalizado é qualquer dificuldade que não bate com uma predefinição (ou foi marcada assim).
+	const int32 Preset = Data.Difficulty.Find(Options.Difficulty.Id);
+	const bool bCustom = Preset == INDEX_NONE || !Data.Difficulty.Presets[Preset].SameValues(Options.Difficulty);
+	const FText Difficulty = bCustom ? LOCTEXT("Personalizado", "Personalizado")
+		: QuadraText::Name(TEXT("dificuldades"), Options.Difficulty.Id, Data.Difficulty.Presets[Preset].Name);
+	const FText Mode = Options.Sandbox.bEnabled ? LOCTEXT("ModoSandbox", "sandbox") : LOCTEXT("ModoCarreira", "carreira");
+	const FText Name = Options.CityName.IsEmpty() ? FText::GetEmpty() : FText::Format(LOCTEXT("NomeDaCidade", "{0}: "), FText::AsCultureInvariant(Options.CityName));
+	return FText::Format(LOCTEXT("ResumoMundo", "{0}dificuldade {1}, modo {2}, semente {3}"), Name, Difficulty, Mode, FText::AsCultureInvariant(FString::FromInt(Options.Seed)));
 }
 
 TSharedRef<SWidget> SQuadraMenus::MakeGameOver()

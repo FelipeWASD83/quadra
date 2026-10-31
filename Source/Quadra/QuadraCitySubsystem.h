@@ -94,6 +94,9 @@ public:
 
 	bool IsBudgetVisible() const { return bBudget; }
 	void SetBudgetVisible(bool bVisible) { bBudget = bVisible; }
+	/** Painel de clima e hora do sandbox (11.3). */
+	bool IsSandboxPanelVisible() const { return bSandboxPanel; }
+	void SetSandboxPanelVisible(bool bVisible) { bSandboxPanel = bVisible; }
 
 	EQuadraMap GetMapMode() const { return MapMode; }
 	void SetMapMode(EQuadraMap Map) { MapMode = Map; }
@@ -138,6 +141,8 @@ public:
 	void BackFromMenu();
 	/** Partida nova com os dados de agora. */
 	void NewGame();
+	/** Mundo novo com as opções da tela de criação (11.3); quadra.Mundo também usa. */
+	void NewWorld(const FWorldOptions& Options);
 	/** Botões dos menus: fecham o menu quando dá certo e a partida segue na velocidade de antes. */
 	void StartNewFromMenu();
 	bool LoadFromMenu(const FString& Slot, FText& OutMessage);
@@ -195,6 +200,7 @@ private:
 	bool bOverlay = false;
 	bool bDrawGraph = false;
 	bool bBudget = false;
+	bool bSandboxPanel = false;
 	bool bGraphicsPanel = false;
 	EQuadraMap MapMode = EQuadraMap::None;
 
