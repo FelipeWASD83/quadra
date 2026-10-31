@@ -1,0 +1,120 @@
+{
+	"dias_por_ano": 30,
+	"faixas_anos": [
+		6,
+		9,
+		3,
+		7,
+		40,
+		20
+	],
+	"nascimentos_por_adulto_ano": 0.03,
+	"mortes_por_ano": [
+		0.002,
+		0.0005,
+		0.0005,
+		0.001,
+		0.004,
+		0.05
+	],
+	"anos_de_estudo": [
+		9,
+		3,
+		4,
+		2
+	],
+	"chegada": {
+		"idades": [
+			0.12,
+			0.14,
+			0.05,
+			0.22,
+			0.42,
+			0.05
+		],
+		"educacao_por_classe": {
+			"baixa": [
+				0.2,
+				0.5,
+				0.25,
+				0.05,
+				0.0
+			],
+			"media": [
+				0.05,
+				0.25,
+				0.45,
+				0.22,
+				0.03
+			],
+			"alta": [
+				0.0,
+				0.05,
+				0.25,
+				0.5,
+				0.2
+			]
+		},
+		"puxa_para_vaga": 0.3
+	},
+	"trabalho": {
+		"educacao_minima": {
+			"comercial": [
+				1,
+				1,
+				1,
+				2,
+				2
+			],
+			"industrial": [
+				0,
+				0,
+				1,
+				1,
+				2
+			],
+			"escritorio": [
+				2,
+				2,
+				3,
+				3,
+				4
+			]
+		},
+		"produtividade_por_nivel": 0.08,
+		"emigra_por_dia": 0.01
+	},
+	"salario_por_nivel": [
+		0.6,
+		0.8,
+		1.0,
+		1.6,
+		2.2
+	],
+	"decisao": {
+		"k": 4,
+		"horizonte_anos": 30,
+		"mensalidade_em_salarios": [
+			0.05,
+			0.1,
+			0.25,
+			0.35
+		]
+	},
+	"privada": {
+		"raio_m": 600,
+		"minimo_sem_vaga": 40,
+		"dias_entre": 10,
+		"classe_minima": "media",
+		"indenizacao_meses": 6,
+		"mensalidade_mes": [
+			40,
+			60,
+			120,
+			160
+		]
+	},
+	"cemiterio": {
+		"felicidade_sem": 0.05
+	}
+}

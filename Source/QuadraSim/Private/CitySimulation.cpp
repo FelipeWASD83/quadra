@@ -35,6 +35,7 @@ void FCitySimulation::StartNewWithSeed(const FCityData& InData, int32 Seed)
 	Services.Reset();
 	Traffic.Reset(Data.General.Seed);
 	Transit.Reset();
+	Education.Reset();
 	Pedestrians.Reset(Data.General.Seed);
 	LandValue.Reset(Data);
 	Progression.Reset();
@@ -70,6 +71,8 @@ void FCitySimulation::ReplaceData(const FCityData& InData)
 	}
 	Economy.OnDataChanged(Data);
 	LandValue.OnDataChanged(Data);
+	// O educacao.json pode ter entrado ou saído (M17).
+	LinkParts();
 	RefreshServices();
 }
 
@@ -111,6 +114,32 @@ void FCitySimulation::LinkParts()
 	Buildings.SetTrade(&Trade);
 	LandValue.SetLotCoverage(&Zones, &Services.GetLotCoverageArray());
 	Traffic.SetTransit(&Transit);
+	Economy.SetEducation(FEducationSystem::IsEnabled(Data) ? &Education : nullptr);
+	Politics.SetTaxExtras(&Economy.GetExtras());
+	// O castigo do cemitério sai do estado da educação (que vai no save), não fica só na política.
+	Politics.SetCemeteryPenalty(FEducationSystem::IsEnabled(Data) && Education.GetStats().bCemeteryFull ? Data.Education.NoCemeteryHappiness : 0.0);
+}
+
+void FCitySimulation::AdvanceEducationDays(int32 Days)
+{
+	if (!FEducationSystem::IsEnabled(Data))
+	{
+		return;
+	}
+	const int64 Today = Clock.GetDayIndex();
+	for (int32 Day = 1; Day <= Days; ++Day)
+	{
+		Education.DailyUpdate(Buildings, Zones, Roads, Data, Economy.GetStats(), Economy.GetExtras(), GetHousingTax(), Today + Day);
+		// O emprego por nível muda com quem se forma: a decisão do dia seguinte vê o novo.
+		Economy.Refresh(Buildings, Roads, Data);
+	}
+	RefreshServices();
+}
+
+int32 FCitySimulation::GetHousingTax() const
+{
+	const int32 Zone = Data.Zones.Types.IndexOfByPredicate([](const FZoneType& Z) { return Z.Role == EZoneRole::Housing; });
+	return Economy.GetTaxes().IsValidIndex(Zone) ? Economy.GetTaxes()[Zone] : Data.Economy.DefaultTax;
 }
 
 void FCitySimulation::RefreshPolitics()
@@ -290,6 +319,13 @@ void FCitySimulation::OnNewDay()
 		{
 			Economy.Rehouse(Buildings, Data, Class, LevelRules.Displaced[Class], TSet<int32>());
 		}
+	}
+	// Idade e educação (M17): quem chegou ou saiu na migração, vida, escola, formatura, fuga de cérebros e escola privada.
+	if (FEducationSystem::IsEnabled(Data))
+	{
+		Education.DailyUpdate(Buildings, Zones, Roads, Data, Economy.GetStats(), Economy.GetExtras(), GetHousingTax(), Clock.GetDayIndex());
+		Politics.SetCemeteryPenalty(Education.GetStats().bCemeteryFull ? Data.Education.NoCemeteryHappiness : 0.0);
+		Economy.Refresh(Buildings, Roads, Data);
 	}
 	// Prédio que acabou de crescer já aparece com energia e água (sem prédio novo, nada muda).
 	if (Buildings.Num() != BuildingsBefore)
@@ -692,6 +728,8 @@ void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 	Out.Traffic.Reset(Data.General.Seed);
 	Out.Transit.Reset();
 	Out.bTransit = false;
+	Out.Education.Reset();
+	Out.bEducation = false;
 	Out.Pedestrians.Reset(Data.General.Seed);
 	Out.bPedestrians = false;
 	Out.LandValue.Reset(Data);
@@ -718,6 +756,14 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	else
 	{
 		Transit.Reset();
+	}
+	if (City.bEducation)
+	{
+		Education = MoveTemp(City.Education);
+	}
+	else
+	{
+		Education.Reset();
 	}
 	if (City.bPedestrians)
 	{
@@ -787,6 +833,8 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	{
 		Economy.Reset(Data, Clock.GetDate());
 	}
+	// A economia lida não sabe da educação (ponteiro): liga de novo.
+	LinkParts();
 	// As faixas e as rotas lidas já valem para o grafo lido: nada de refazer (a cidade seguiria outro caminho).
 	Zones.MarkSyncedWith(Roads);
 	Traffic.MarkSyncedWith(Roads);

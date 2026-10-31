@@ -69,6 +69,8 @@ private:
 	TSharedRef<SWidget> MakeDistrictOptions();
 	/** M16: as linhas de ônibus (números, menos e mais ônibus, apagar), embaixo do menu que tem a ferramenta Linha. */
 	TSharedRef<SWidget> MakeBusLines();
+	/** M17: educação da cidade e as escolas privadas (com desapropriar), embaixo do menu Educação. */
+	TSharedRef<SWidget> MakeEducationPanel();
 	FDistrictRequest* DistrictOptions() const;
 	TSharedRef<SWidget> MakeDemandBars();
 	TSharedRef<SWidget> MakeBudgetWindow();

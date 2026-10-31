@@ -116,6 +116,13 @@ enum class EQuadraMap : uint8
 	Library,
 	/** Onde se anda até um ponto de ônibus com linha (M16). */
 	Transit,
+	/** M17: educação média de quem mora, cobertura de cada etapa de escola e vagas de emprego abertas. */
+	Education,
+	SchoolPrimary,
+	SchoolSecondary,
+	SchoolHigher,
+	SchoolPost,
+	OpenJobs,
 	Count
 };
 constexpr int32 QuadraMapCount = static_cast<int32>(EQuadraMap::Count);

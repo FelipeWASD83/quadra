@@ -64,6 +64,8 @@ private:
 	void TickServices2();
 	/** Ônibus (M16): pontos, duas linhas, mapa dos pontos, ônibus na avenida, garagem e o painel das linhas. */
 	void TickBuses();
+	/** Educação (M17): escolas de cada etapa, privada, cemitério, mapas de educação, escola e vagas, e o painel. */
+	void TickEducation();
 	/**
 	 * Clica no meio do texto visível Label como o mouse faria: o Slate acha o widget de cima naquele ponto
 	 * e manda descer e subir o botão. Devolve o que estava por cima (vazio se não achou o texto).

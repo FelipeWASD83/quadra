@@ -1,4 +1,6 @@
 #include "Politics.h"
+#include "Economy.h"
+#include "Education.h"
 #include "BuildingSet.h"
 #include "CityData.h"
 #include "DataReader.h"
@@ -289,19 +291,20 @@ void FPolitics::ComputeHappiness(const FBuildingSet& Buildings, const FLandValue
 	double Total = 0.0, People = 0.0;
 	double ClassTotal[3] = { 0.0, 0.0, 0.0 }, ClassPeople[3] = { 0.0, 0.0, 0.0 };
 	const double Unemployment = Stats.UnemploymentRate();
-	Buildings.ForEach([&](int32, const FBuilding& B)
+	Buildings.ForEach([&](int32 Index, const FBuilding& B)
 	{
 		if (B.IsPublic() || B.bAbandoned || !Data.Zones.Types.IsValidIndex(B.Zone) || Data.Zones.Types[B.Zone].Role != EZoneRole::Housing || B.Occupants <= 0)
 		{
 			return;
 		}
-		// Desde o M14 a faixa de imposto e o desemprego são os da classe de quem mora.
+		// Desde o M14 a faixa de imposto e o desemprego são os da classe de quem mora; desde o M17, com educação, a faixa é a dos níveis.
 		const int32 Class = FMath::Clamp(B.Class, 0, 2);
-		const int32 Tax = (Taxes.IsValidIndex(B.Zone) ? Taxes[B.Zone] : Data.Economy.DefaultTax) + Brackets[Class];
+		const int32 Bracket = TaxExtras && TaxExtras->Education ? FMath::RoundToInt32(TaxExtras->Education->BracketPointsOf(Index, TaxExtras->EduBrackets)) : Brackets[Class];
+		const int32 Tax = (Taxes.IsValidIndex(B.Zone) ? Taxes[B.Zone] : Data.Economy.DefaultTax) + Bracket;
 		const double ClassUnemployment = Stats.WorkforceByClass[Class] > 0 ? Stats.UnemploymentRateOf(Class) : Unemployment;
 		// Sem esgoto (M15), quem mora fica menos feliz.
 		const double H = HouseHappiness(B.bPower, B.bWater, FMath::CountBits(B.Coverage), Land.PollutionAt(B.Center), ClassUnemployment, Tax - Data.Economy.DefaultTax,
-			Effects.Happiness - (B.bSewage ? 0.0 : Data.Services.NoSewageHappiness), Data);
+			Effects.Happiness - (B.bSewage ? 0.0 : Data.Services.NoSewageHappiness) - CemeteryPenalty, Data);
 		Total += H * B.Occupants;
 		People += B.Occupants;
 		ClassTotal[Class] += H * B.Occupants;

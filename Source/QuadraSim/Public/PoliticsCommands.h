@@ -53,7 +53,13 @@ enum class EExtraTax : uint8
 	MiddleIncome,
 	HighIncome,
 	Import,
-	Export
+	Export,
+	/** M17: faixa por nível de educação (sem estudo, fundamental, médio, superior, pós), no lugar das três de renda. */
+	EduNone,
+	EduPrimary,
+	EduSecondary,
+	EduHigher,
+	EduPost
 };
 
 /** Muda um imposto além do da zona (aba Impostos): faixa de renda, tarifa de importação, imposto de exportação. */

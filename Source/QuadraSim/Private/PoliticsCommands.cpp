@@ -95,6 +95,11 @@ int32 FCmdSetExtraTax::Current(const FCitySimulation& Sim, EExtraTax Kind)
 	{
 	case EExtraTax::Import: return X.ImportTariff;
 	case EExtraTax::Export: return X.ExportTax;
+	case EExtraTax::EduNone:
+	case EExtraTax::EduPrimary:
+	case EExtraTax::EduSecondary:
+	case EExtraTax::EduHigher:
+	case EExtraTax::EduPost: return X.EduBrackets[static_cast<int32>(Kind) - static_cast<int32>(EExtraTax::EduNone)];
 	default: return X.Brackets[static_cast<int32>(Kind)];
 	}
 }
@@ -119,6 +124,11 @@ void FCmdSetExtraTax::Apply(FCitySimulation& Sim) const
 	{
 	case EExtraTax::Import: Economy.SetImportTariff(Points); break;
 	case EExtraTax::Export: Economy.SetExportTax(Points); break;
+	case EExtraTax::EduNone:
+	case EExtraTax::EduPrimary:
+	case EExtraTax::EduSecondary:
+	case EExtraTax::EduHigher:
+	case EExtraTax::EduPost: Economy.SetEduBracketTax(static_cast<int32>(Kind) - static_cast<int32>(EExtraTax::EduNone), Points); break;
 	default: Economy.SetBracketTax(static_cast<int32>(Kind), Points); break;
 	}
 	Sim.RefreshPolitics();

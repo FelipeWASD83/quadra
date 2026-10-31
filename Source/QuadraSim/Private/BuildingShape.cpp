@@ -998,6 +998,132 @@ namespace
 			}
 		}
 
+		/** Escola (M17): prédio em L de dois andares, pátio com quadra pintada e o mastro da bandeira na frente. */
+		void School()
+		{
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.4, D - 0.4, 0.06);
+			const double Floors = FMath::Max(2.0, FMath::RoundToDouble(H / 4.0));
+			const double Wing = FMath::Min(8.0, D * 0.35);
+			// Ala dos fundos, de lado a lado, e a ala lateral à esquerda.
+			Body(0.0, Back() - Wing * 0.5 - 0.3, 0.0, W - 1.0, Wing, Floors * 3.4, 1.f);
+			Body(-W * 0.5 + Wing * 0.5 + 0.5, (Front() + Back() - Wing) * 0.5, 0.0, Wing, D - Wing - 1.6, Floors * 3.4 - 1.0, 1.f);
+			Solid(EShapeColor::Roof, 0.0, Back() - Wing * 0.5 - 0.3, Floors * 3.4, W - 0.8, Wing + 0.2, 0.3);
+			// Quadra no pátio: piso colorido com as linhas.
+			const double CourtW = FMath::Max(6.0, W - Wing - 4.0), CourtD = FMath::Max(5.0, D - Wing - 5.0);
+			const double CourtX = (-W * 0.5 + Wing + 1.0 + W * 0.5 - 1.0) * 0.5;
+			const double CourtY = (Front() + 1.5 + Back() - Wing - 1.0) * 0.5;
+			Solid(EShapeColor::Accent, CourtX, CourtY, 0.06, CourtW, CourtD, 0.04);
+			Solid(EShapeColor::Trim, CourtX, CourtY, 0.1, CourtW, 0.12, 0.02);
+			Solid(EShapeColor::Trim, CourtX - CourtW * 0.5 + 0.3, CourtY, 0.1, 0.12, CourtD, 0.02);
+			Solid(EShapeColor::Trim, CourtX + CourtW * 0.5 - 0.3, CourtY, 0.1, 0.12, CourtD, 0.02);
+			for (const double Side : { -1.0, 1.0 })
+			{
+				Solid(EShapeColor::Metal, CourtX + Side * (CourtW * 0.5 - 0.6), CourtY, 0.0, 0.12, 0.12, 2.8);
+				Solid(EShapeColor::Trim, CourtX + Side * (CourtW * 0.5 - 0.6), CourtY, 2.6, 0.1, 1.6, 1.0);
+			}
+			// Mastro com a bandeira.
+			Solid(EShapeColor::Metal, W * 0.5 - 1.2, Front() + 1.0, 0.0, 0.15, 0.15, 8.0);
+			Solid(EShapeColor::Accent, W * 0.5 - 1.2 + 0.6, Front() + 1.0, 6.8, 1.1, 0.05, 0.8);
+		}
+
+		/** Faculdade (M17): bloco largo com pórtico de colunas, escadaria e duas alas mais baixas. */
+		void College()
+		{
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.4, D - 0.4, 0.06);
+			const double MainW = W * 0.5, MainD = D * 0.55;
+			const double MainY = Back() - MainD * 0.5 - 1.0;
+			Body(0.0, MainY, 0.0, MainW, MainD, H, 1.f);
+			for (const double Side : { -1.0, 1.0 })
+			{
+				Body(Side * (MainW * 0.5 + W * 0.2 - 0.6), MainY + MainD * 0.1, 0.0, W * 0.4 - 1.2, MainD * 0.8, H * 0.6, 1.f);
+			}
+			// Pórtico: colunas, frontão e a escada.
+			const double FrontY = MainY - MainD * 0.5 - 1.6;
+			for (int32 c = 0; c < 6; ++c)
+			{
+				Cylinder(EShapeColor::Trim, -MainW * 0.4 + MainW * 0.8 * c / 5.0, FrontY, 0.6, 0.35, H * 0.7);
+			}
+			Solid(EShapeColor::Trim, 0.0, FrontY, H * 0.7 + 0.6, MainW * 0.9, 2.6, 1.0);
+			for (int32 Step = 0; Step < 3; ++Step)
+			{
+				Solid(EShapeColor::Pavement, 0.0, FrontY - 1.0 - Step * 0.6, 0.0, MainW * 0.7, 0.6 + (2 - Step) * 1.2, 0.2 * (Step + 1));
+			}
+			// Gramado na frente.
+			Solid(EShapeColor::Crop, 0.0, Front() + 2.5, 0.07, W * 0.8, 3.5, 0.03);
+		}
+
+		/** Universidade (M17): vários prédios em volta de um gramado central, com a torre do relógio. */
+		void University()
+		{
+			Solid(EShapeColor::Crop, 0.0, 0.0, 0.0, W - 0.4, D - 0.4, 0.05);
+			const double LawnW = W * 0.4, LawnD = D * 0.4;
+			// Caminhos em cruz no gramado.
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.06, 2.0, D - 1.0, 0.03);
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.06, W - 1.0, 2.0, 0.03);
+			const double BH = H * 0.65;
+			// Quatro prédios nos cantos e um comprido no fundo.
+			for (const double SX : { -1.0, 1.0 })
+			{
+				for (const double SY : { -1.0, 1.0 })
+				{
+					if (SY > 0.0)
+					{
+						continue;
+					}
+					Body(SX * (LawnW * 0.5 + (W * 0.5 - LawnW * 0.5) * 0.5), SY * (LawnD * 0.5 + (D * 0.5 - LawnD * 0.5) * 0.5), 0.0,
+						(W * 0.5 - LawnW * 0.5) - 2.0, (D * 0.5 - LawnD * 0.5) - 2.0, BH * Rand(0.8, 1.0), 1.f);
+				}
+				Body(SX * (LawnW * 0.5 + (W * 0.5 - LawnW * 0.5) * 0.5), 0.0, 0.0, (W * 0.5 - LawnW * 0.5) - 2.0, LawnD - 2.0, BH * 0.7, 1.f);
+			}
+			Body(0.0, Back() - (D * 0.5 - LawnD * 0.5) * 0.5 - 0.5, 0.0, W - 2.0, (D * 0.5 - LawnD * 0.5) - 1.5, BH, 1.f);
+			// Torre do relógio no meio do prédio do fundo.
+			const double TowerY = Back() - (D * 0.5 - LawnD * 0.5) * 0.5 - 0.5;
+			Solid(EShapeColor::Wall, 0.0, TowerY, 0.0, 4.0, 4.0, H);
+			Solid(EShapeColor::Trim, 0.0, TowerY - 2.05, H - 3.0, 2.2, 0.1, 2.2);
+			Solid(EShapeColor::Roof, 0.0, TowerY, H, 4.6, 4.6, 0.4);
+			Solid(EShapeColor::Roof, 0.0, TowerY, H + 0.4, 2.0, 2.0, 2.5);
+			// Árvores no gramado.
+			for (const double SX : { -1.0, 1.0 })
+			{
+				for (const double SY : { -1.0, 1.0 })
+				{
+					Cylinder(EShapeColor::Wood, SX * LawnW * 0.25, SY * LawnD * 0.25, 0.0, 0.25, 2.2);
+					Solid(EShapeColor::Crop, SX * LawnW * 0.25, SY * LawnD * 0.25, 2.0, 3.0, 3.0, 2.8);
+				}
+			}
+		}
+
+		/** Cemitério (M17): gramado murado, fileiras de túmulos, aleias e a capela. */
+		void Cemetery()
+		{
+			Solid(EShapeColor::Crop, 0.0, 0.0, 0.0, W - 0.4, D - 0.4, 0.05);
+			const double Wall = 0.3, WallH = 1.6;
+			Solid(EShapeColor::Wall, 0.0, Back() - 0.35, 0.0, W - 0.6, Wall, WallH);
+			for (const double Side : { -1.0, 1.0 })
+			{
+				Solid(EShapeColor::Wall, Side * (W * 0.5 - 0.35), 0.0, 0.0, Wall, D - 0.6, WallH);
+				Solid(EShapeColor::Wall, Side * (W * 0.25 + 1.0), Front() + 0.35, 0.0, W * 0.5 - 2.6, Wall, WallH);
+			}
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.06, 2.0, D - 1.0, 0.03);
+			// Capela no fundo, no fim da aleia.
+			Body(0.0, Back() - 3.5, 0.0, 4.0, 5.0, 4.5, 0.f);
+			Solid(EShapeColor::Roof, 0.0, Back() - 3.5, 4.5, 4.4, 5.4, 0.5);
+			Solid(EShapeColor::Trim, 0.0, Back() - 1.4, 5.0, 0.2, 0.2, 2.0);
+			Solid(EShapeColor::Trim, 0.0, Back() - 1.4, 6.3, 1.0, 0.2, 0.2);
+			// Túmulos em fileiras dos dois lados da aleia.
+			for (double Y = Front() + 2.0; Y < Back() - 7.0; Y += 2.2)
+			{
+				for (const double Side : { -1.0, 1.0 })
+				{
+					for (double X = 2.0; X < W * 0.5 - 1.2; X += 1.6)
+					{
+						Solid(EShapeColor::Metal, Side * X, Y, 0.05, 0.9, 1.6, 0.25);
+						Solid(EShapeColor::Trim, Side * X, Y + 0.7, 0.05, 0.8, 0.15, 0.8);
+					}
+				}
+			}
+		}
+
 		/** Praça: piso, chafariz no meio, bancos e canteiros. */
 		void Square()
 		{
@@ -1059,7 +1185,7 @@ namespace
 		TEXT("shopping"), TEXT("galpao"), TEXT("fabrica"), TEXT("fazenda"), TEXT("madeireira"), TEXT("mina"), TEXT("poco"), TEXT("publico"),
 		TEXT("cabana"), TEXT("mansao"), TEXT("conjunto"), TEXT("arranha_ceu"),
 		TEXT("usina"), TEXT("usina_carvao"), TEXT("solar"), TEXT("eolica"), TEXT("esgoto"), TEXT("hospital"), TEXT("aterro"), TEXT("parque"), TEXT("praca"),
-		TEXT("posto"), TEXT("garagem")
+		TEXT("posto"), TEXT("garagem"), TEXT("escola"), TEXT("faculdade"), TEXT("universidade"), TEXT("cemiterio")
 	};
 
 	void HashInt(uint32& Hash, int64 Value)
@@ -1155,6 +1281,10 @@ void FBuildingGrammar::Generate(const FShapeInput& Input, TArray<FShapePiece>& O
 	else if (Style == TEXT("praca")) { S.Square(); }
 	else if (Style == TEXT("posto")) { S.GasStation(); }
 	else if (Style == TEXT("garagem")) { S.BusDepot(); }
+	else if (Style == TEXT("escola")) { S.School(); }
+	else if (Style == TEXT("faculdade")) { S.College(); }
+	else if (Style == TEXT("universidade")) { S.University(); }
+	else if (Style == TEXT("cemiterio")) { S.Cemetery(); }
 	else { S.Box(); }
 }
 

@@ -186,7 +186,14 @@ public:
 	uint32 Hash() const;
 	void SerializeSave(FArchive& Ar);
 
+	/** M17: com educação, a faixa de imposto da casa é a dos níveis de quem mora (o pacote de faixas da economia). */
+	void SetTaxExtras(const struct FEconomyExtras* InExtras) { TaxExtras = InExtras; }
+	/** M17: sem cemitério com lugar, todo mundo fica menos feliz. */
+	void SetCemeteryPenalty(double Penalty) { CemeteryPenalty = Penalty; }
+
 private:
+	const struct FEconomyExtras* TaxExtras = nullptr;
+	double CemeteryPenalty = 0.0;
 	void ComputeHappiness(const FBuildingSet& Buildings, const FLandValueGrid& Land, const FCityStats& Stats, const TArray<int32>& Taxes, const int32 (&Brackets)[3],
 		const FCityData& Data);
 	void ComputeEffects(const FCityStats& Stats, const FCityData& Data);

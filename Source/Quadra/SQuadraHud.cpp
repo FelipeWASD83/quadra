@@ -1,6 +1,8 @@
 #include "SQuadraHud.h"
 #include "Transit.h"
 #include "TransitCommands.h"
+#include "Education.h"
+#include "EducationCommands.h"
 #include "PoliticsCommands.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SWrapBox.h"
@@ -479,6 +481,7 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 	}
 	const bool bDistrict = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::District; });
 	const bool bBusLines = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::BusLine; });
+	const bool bEducation = Cat.Id == TEXT("educacao");
 	return U.Panel(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
 		[
@@ -495,8 +498,137 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 		+ SVerticalBox::Slot().AutoHeight()[Row]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
 		[
-			bDistrict ? MakeDistrictOptions() : bBusLines ? MakeBusLines() : SNullWidget::NullWidget
+			bDistrict ? MakeDistrictOptions() : bBusLines ? MakeBusLines() : bEducation ? MakeEducationPanel() : SNullWidget::NullWidget
 		], FMargin(FQuadraUi::S3, FQuadraUi::S3));
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeEducationPanel()
+{
+	const FQuadraUi& U = *Ui;
+	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	auto Number = [](double V) { return FText::AsNumber(FMath::RoundToInt64(V)); };
+	// Resumo: gente por idade e educação, estudo por etapa, vagas abertas, fuga de cérebros e cemitério.
+	Rows->AddSlot().AutoHeight()
+	[
+		U.TextBlock(TAttribute<FText>::CreateLambda([this, Number]()
+		{
+			if (!City.IsValid() || !City->IsReady())
+			{
+				return FText::GetEmpty();
+			}
+			const FCitySimulation& Sim = City->GetSim();
+			if (!Sim.GetData().Education.bEnabled)
+			{
+				return LOCTEXT("EducacaoDesligada", "Esta partida não tem idade nem educação.");
+			}
+			const FEducationStats& S = Sim.GetEducation().GetStats();
+			const FCityStats& C = Sim.GetEconomy().GetStats();
+			FFormatNamedArguments A;
+			A.Add(TEXT("Criancas"), Number(S.PeopleByBand[0] + S.PeopleByBand[1]));
+			A.Add(TEXT("Jovens"), Number(S.PeopleByBand[2] + S.PeopleByBand[3]));
+			A.Add(TEXT("Adultos"), Number(S.PeopleByBand[4]));
+			A.Add(TEXT("Idosos"), Number(S.PeopleByBand[5]));
+			A.Add(TEXT("Nenhuma"), Number(S.Adults[0]));
+			A.Add(TEXT("Fund"), Number(S.Adults[1]));
+			A.Add(TEXT("Medio"), Number(S.Adults[2]));
+			A.Add(TEXT("Sup"), Number(S.Adults[3]));
+			A.Add(TEXT("Pos"), Number(S.Adults[4]));
+			A.Add(TEXT("V0"), FText::AsNumber(C.FreeJobsByLevel[0]));
+			A.Add(TEXT("V1"), FText::AsNumber(C.FreeJobsByLevel[1]));
+			A.Add(TEXT("V2"), FText::AsNumber(C.FreeJobsByLevel[2]));
+			A.Add(TEXT("V3"), FText::AsNumber(C.FreeJobsByLevel[3]));
+			A.Add(TEXT("V4"), FText::AsNumber(C.FreeJobsByLevel[4]));
+			A.Add(TEXT("Embora"), Number(S.Emigrated));
+			A.Add(TEXT("Nasceram"), Number(S.Born));
+			A.Add(TEXT("Morreram"), Number(S.Died));
+			A.Add(TEXT("Ocupados"), Number(S.Buried));
+			A.Add(TEXT("Lugares"), Number(S.Graves));
+			const FText Cemetery = S.bCemeteryFull ? LOCTEXT("CemiterioCheio", "falta lugar no cemitério (a felicidade cai)") : FText::Format(LOCTEXT("CemiterioOk", "cemitério {Ocupados} de {Lugares}"), A);
+			A.Add(TEXT("Cemiterio"), Cemetery);
+			return FText::Format(LOCTEXT("MapaNome", "{0}\n{1}"),
+				FText::Format(LOCTEXT("EducacaoResumoGente", "{Criancas} crianças, {Jovens} jovens, {Adultos} adultos e {Idosos} idosos. Adultos por estudo: {Nenhuma} sem, {Fund} fundamental, {Medio} médio, {Sup} superior, {Pos} pós."), A),
+				FText::Format(LOCTEXT("EducacaoResumoVagas", "Vagas de emprego abertas pela educação que pedem: {V0} sem exigência, {V1} fundamental, {V2} médio, {V3} superior, {V4} pós. Foram embora por falta de vaga: {Embora}. Nasceram {Nasceram}, morreram {Morreram}; {Cemiterio}."), A));
+		}), U.SmallSize, false, FSlateColor(U.Text), 1000.f)
+	];
+	const FText StageNames[SchoolStageCount] = { LOCTEXT("EtapaFundamental", "Fundamental"), LOCTEXT("EtapaMedio", "Médio"), LOCTEXT("EtapaSuperior", "Superior"), LOCTEXT("EtapaPos", "Pós") };
+	for (int32 Stage = 0; Stage < SchoolStageCount; ++Stage)
+	{
+		const FText Name = StageNames[Stage];
+		Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)
+		[
+			U.TextBlock(TAttribute<FText>::CreateLambda([this, Stage, Name, Number]()
+			{
+				if (!City.IsValid() || !City->IsReady() || !City->GetSim().GetData().Education.bEnabled)
+				{
+					return FText::GetEmpty();
+				}
+				const FEducationStats& S = City->GetSim().GetEducation().GetStats();
+				FFormatNamedArguments A;
+				A.Add(TEXT("Etapa"), Name);
+				A.Add(TEXT("Estudam"), Number(S.Enrolled[Stage]));
+				A.Add(TEXT("Querem"), Number(S.Wanting[Stage]));
+				A.Add(TEXT("Publicas"), Number(S.Seats[Stage]));
+				A.Add(TEXT("Privadas"), Number(S.PrivateSeats[Stage]));
+				A.Add(TEXT("NaPrivada"), Number(S.EnrolledPrivate[Stage]));
+				A.Add(TEXT("Chance"), QuadraFormat::Percent(S.Chance[Stage]));
+				return FText::Format(LOCTEXT("EducacaoEtapa", "{Etapa}: {Estudam} estudando ({NaPrivada} em privada) de {Querem} que querem; vagas {Publicas} públicas e {Privadas} privadas; seguem estudando {Chance}."), A);
+			}), U.SmallSize, false, FSlateColor(U.Dim), 1000.f)
+		];
+	}
+	// As escolas privadas: cada uma com o botão de desapropriar (paga a indenização e o lugar fica livre).
+	constexpr int32 MaxRows = 8;
+	auto PrivateAt = [this](int32 Row) -> int32
+	{
+		if (!City.IsValid() || !City->IsReady())
+		{
+			return INDEX_NONE;
+		}
+		const FCitySimulation& Sim = City->GetSim();
+		int32 Found = INDEX_NONE, Seen = 0;
+		Sim.GetBuildings().ForEach([&](int32 Index, const FBuilding& B)
+		{
+			if (Found == INDEX_NONE && B.IsPublic() && Sim.GetData().Services.Types[B.PublicType].bPrivateSchool && Seen++ == Row)
+			{
+				Found = Index;
+			}
+		});
+		return Found;
+	};
+	for (int32 Row = 0; Row < MaxRows; ++Row)
+	{
+		Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)
+		[
+			SNew(SHorizontalBox)
+			.Visibility_Lambda([PrivateAt, Row]() { return PrivateAt(Row) != INDEX_NONE ? EVisibility::Visible : EVisibility::Collapsed; })
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+			[
+				U.TextBlock(TAttribute<FText>::CreateLambda([this, PrivateAt, Row]()
+				{
+					const int32 School = PrivateAt(Row);
+					if (School == INDEX_NONE)
+					{
+						return FText::GetEmpty();
+					}
+					const FCitySimulation& Sim = City->GetSim();
+					const FPublicBuildingType& T = Sim.GetData().Services.Types[Sim.GetBuildings().Get(School).PublicType];
+					return FText::Format(LOCTEXT("PrivadaLinha", "{0}, {1} vagas: desapropriar custa {2}"), QuadraText::Name(TEXT("servicos"), T.Id, T.Name),
+						FText::AsNumber(FMath::RoundToInt64(T.Capacity)), QuadraFormat::Money(FCmdExpropriateSchool::Indemnity(Sim, School), Sim.GetData().General.Currency));
+				}), U.SmallSize, false, FSlateColor(U.Text), 760.f)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S2, 0.f, 0.f, 0.f)
+			[
+				U.Button(LOCTEXT("Desapropriar", "Desapropriar"), [this, PrivateAt, Row]()
+				{
+					const int32 School = PrivateAt(Row);
+					if (School != INDEX_NONE)
+					{
+						City->Enqueue(MakeUnique<FCmdExpropriateSchool>(School));
+					}
+				}, nullptr, EQuadraButton::Quiet)
+			]
+		];
+	}
+	return Rows;
 }
 
 TSharedRef<SWidget> SQuadraHud::MakeBusLines()
@@ -955,18 +1087,32 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetTaxes()
 	}
 
 	// M9: faixa de renda (soma ao imposto residencial pelo nível da casa) e comércio exterior.
+	// M17: com educação, a faixa é por nível de educação de quem mora, no lugar das três de renda.
+	const bool bEducation = City->GetSim().GetData().Education.bEnabled;
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S3, 0.f, FQuadraUi::S1)
 	[
-		U.TextBlock(LOCTEXT("ImpostoExtra", "Faixa de renda soma pontos ao imposto residencial pelo nível da casa. Tarifa e exportação valem para o que passa pela rodovia."),
+		U.TextBlock(bEducation
+			? LOCTEXT("ImpostoExtraEducacao", "A faixa por educação soma pontos ao imposto residencial pela educação dos adultos da casa; imposto baixo num nível faz mais gente estudar até ele. Tarifa e exportação valem para o que passa pela rodovia.")
+			: LOCTEXT("ImpostoExtra", "Faixa de renda soma pontos ao imposto residencial pelo nível da casa. Tarifa e exportação valem para o que passa pela rodovia."),
 			U.SmallSize, false, FSlateColor(U.Dim), BudgetWidth - FQuadraUi::S6)
 	];
-	const TPair<EExtraTax, FText> Extras[] = {
-		{ EExtraTax::LowIncome, LOCTEXT("FaixaBaixa", "Renda baixa (nível 1)") },
-		{ EExtraTax::MiddleIncome, LOCTEXT("FaixaMedia", "Renda média (nível 2)") },
-		{ EExtraTax::HighIncome, LOCTEXT("FaixaAlta", "Renda alta (nível 3)") },
-		{ EExtraTax::Import, LOCTEXT("TarifaImportacao", "Tarifa de importação") },
-		{ EExtraTax::Export, LOCTEXT("ImpostoExportacao", "Imposto de exportação") },
-	};
+	TArray<TPair<EExtraTax, FText>> Extras;
+	if (bEducation)
+	{
+		Extras.Add({ EExtraTax::EduNone, LOCTEXT("FaixaSemEstudo", "Sem estudo") });
+		Extras.Add({ EExtraTax::EduPrimary, LOCTEXT("FaixaFundamental", "Fundamental") });
+		Extras.Add({ EExtraTax::EduSecondary, LOCTEXT("FaixaMedioEdu", "Ensino médio") });
+		Extras.Add({ EExtraTax::EduHigher, LOCTEXT("FaixaSuperior", "Superior") });
+		Extras.Add({ EExtraTax::EduPost, LOCTEXT("FaixaPos", "Pós-graduação") });
+	}
+	else
+	{
+		Extras.Add({ EExtraTax::LowIncome, LOCTEXT("FaixaBaixa", "Renda baixa (nível 1)") });
+		Extras.Add({ EExtraTax::MiddleIncome, LOCTEXT("FaixaMedia", "Renda média (nível 2)") });
+		Extras.Add({ EExtraTax::HighIncome, LOCTEXT("FaixaAlta", "Renda alta (nível 3)") });
+	}
+	Extras.Add({ EExtraTax::Import, LOCTEXT("TarifaImportacao", "Tarifa de importação") });
+	Extras.Add({ EExtraTax::Export, LOCTEXT("ImpostoExportacao", "Imposto de exportação") });
 	for (const TPair<EExtraTax, FText>& Extra : Extras)
 	{
 		const EExtraTax Kind = Extra.Key;
@@ -1444,6 +1590,8 @@ TSharedRef<SWidget> SQuadraHud::MakeMapLegend()
 		case EQuadraMap::Power:
 		case EQuadraMap::Water:
 		case EQuadraMap::Sewage: return &Visual.UtilityRamp;
+		case EQuadraMap::Education: return &Visual.ValueRamp;
+		case EQuadraMap::OpenJobs: return &Visual.PollutionRamp;
 		case EQuadraMap::Traffic: return &Visual.TrafficRamp;
 		default: return nullptr;
 		}
@@ -1732,6 +1880,12 @@ FText SQuadraHud::MapLegendText() const
 	case EQuadraMap::Leisure:
 	case EQuadraMap::Post:
 	case EQuadraMap::Library: Help = LOCTEXT("AjudaCobertura", "Azul: aonde o serviço chega."); break;
+	case EQuadraMap::Education: Help = LOCTEXT("AjudaEducacao", "Educação média dos adultos de cada pedaço: vermelho sem estudo, verde com pós."); break;
+	case EQuadraMap::SchoolPrimary:
+	case EQuadraMap::SchoolSecondary:
+	case EQuadraMap::SchoolHigher:
+	case EQuadraMap::SchoolPost: Help = LOCTEXT("AjudaEscola", "Azul: há escola desta etapa ao alcance pelo caminho das ruas (pública ou privada)."); break;
+	case EQuadraMap::OpenJobs: Help = LOCTEXT("AjudaVagas", "Vagas abertas: forte onde o emprego não acha gente com a educação que pede."); break;
 	case EQuadraMap::Transit: Help = LOCTEXT("AjudaOnibus", "Azul: dá para ir a pé até um ponto com linha. Sem carro e longe disso, a pessoa não chega ao trabalho."); break;
 	case EQuadraMap::Sewage: Help = LOCTEXT("AjudaEsgoto", "Verde: prédios com esgoto. Vermelho: sem, poluindo e menos felizes."); break;
 	case EQuadraMap::Power:

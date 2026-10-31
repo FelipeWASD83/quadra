@@ -4,6 +4,7 @@
 
 #include "CitySimulation.h"
 #include "RoadCommands.h"
+#include "ServiceCommands.h"
 #include "ZoneCommands.h"
 #include "Misc/Paths.h"
 
@@ -68,6 +69,11 @@ void FQuadraBalanceSpec::Define()
 		}
 		const int64 AfterRoads = City.GetMoney();
 		QuadraTest::PlaceUtilities(City, FVector2D(-100.0, -126.0), FVector2D(-20.0, -126.0));
+		// M17: a escola fundamental, que é do primeiro marco (sem ela as crianças crescem sem estudo e a renda cai).
+		if (Data.Services.FindType(TEXT("escola_fundamental")) != INDEX_NONE)
+		{
+			Run(MakeUnique<FCmdPlacePublicBuilding>(FVector2D(60.0, -126.0), Data.Services.FindType(TEXT("escola_fundamental"))));
+		}
 		const int64 AfterUtilities = City.GetMoney();
 		Run(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(-130.0, -130.0), FVector2D(0.0, 130.0)), 0));
 		Run(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(0.0, 0.0), FVector2D(130.0, 130.0)), 1));
@@ -91,6 +97,16 @@ void FQuadraBalanceSpec::Define()
 				AddInfo(FString::Printf(TEXT("dia %3d: caixa %8lld, mês passado %+6lld, moradores %5lld, vagas %5lld, desemprego %3.0f%%, prédios %4d, marco %d"),
 					Day, City.GetMoney(), City.GetEconomy().GetLastMonth().Balance(), Stats.Residents, Stats.Jobs, Stats.UnemploymentRate() * 100.0,
 					City.GetBuildings().Num(), City.GetProgression().GetReached()));
+				const FEducationStats& Edu = City.GetEducation().GetStats();
+				const FMonthReport& Last = City.GetEconomy().GetLastMonth();
+				int64 Tax = 0;
+				for (const int64 V : Last.TaxIncome)
+				{
+					Tax += V;
+				}
+				AddInfo(FString::Printf(TEXT("         educação: adultos %.0f/%.0f/%.0f/%.0f/%.0f, alunos %.0f/%.0f/%.0f/%.0f, empregados %lld de %lld vagas, nível médio %.2f; mês: impostos %lld, trânsito -%lld, insumo -%lld, manutenção %lld+%lld+%lld"),
+					Edu.Adults[0], Edu.Adults[1], Edu.Adults[2], Edu.Adults[3], Edu.Adults[4], Edu.Enrolled[0], Edu.Enrolled[1], Edu.Enrolled[2], Edu.Enrolled[3],
+					Stats.Employed, Stats.Jobs, Stats.MeanEmployedEducation, Tax, Last.TrafficLoss, Last.IndustryLoss, Last.RoadUpkeep, Last.BuildingUpkeep, Last.ServiceUpkeep));
 				const FTradeFigures& Trade = City.GetEconomy().GetTrade();
 				AddInfo(FString::Printf(TEXT("         comércio: ligado %d, insumo atendido %3.0f%%, importado %5.0f/dia, exportado %5.0f/dia, extrativas %d, exportação %+lld/mês"),
 					Trade.bConnected, Trade.Satisfaction * 100.0, FTradeFigures::Sum(Trade.Imported), FTradeFigures::Sum(Trade.Exported), Trade.Extractors,

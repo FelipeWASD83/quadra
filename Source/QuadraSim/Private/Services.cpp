@@ -2,6 +2,7 @@
 #include "BuildingSet.h"
 #include "ZoneGrid.h"
 #include "QuadraSimLog.h"
+#include "RoadReach.h"
 
 namespace
 {
@@ -26,65 +27,6 @@ namespace
 			return Provider < Other.Provider;
 		}
 	};
-
-	/** Distância pela estrada de um ponto (com frente para Start) até cada nó do componente; para além de MaxDistance. */
-	void RoadDistances(const FRoadGraph& Roads, FRoadEdgeId Start, const FVector2D& From, int32 NodeSlots, TArray<double>& OutDistance,
-		double MaxDistance = TNumericLimits<double>::Max())
-	{
-		OutDistance.Init(TNumericLimits<double>::Max(), NodeSlots);
-		TArray<TPair<double, int32>> Heap;
-		const auto Less = [](const TPair<double, int32>& A, const TPair<double, int32>& B) { return A.Key < B.Key; };
-		const FRoadEdge& Edge = Roads.GetEdge(Start);
-		for (const FRoadNodeId End : { Edge.A, Edge.B })
-		{
-			const double Distance = FVector2D::Distance(From, Roads.GetNode(End).Position);
-			if (Distance < OutDistance[End.Index])
-			{
-				OutDistance[End.Index] = Distance;
-				Heap.HeapPush({ Distance, End.Index }, Less);
-			}
-		}
-		while (Heap.Num() > 0)
-		{
-			TPair<double, int32> Top;
-			Heap.HeapPop(Top, Less, EAllowShrinking::No);
-			if (Top.Key > OutDistance[Top.Value] || Top.Key > MaxDistance)
-			{
-				continue;
-			}
-			const FRoadNode& Node = Roads.GetNode(FRoadNodeId{ Top.Value, 0 });
-			const FRoadNodeId NodeId{ Top.Value, Node.Generation };
-			for (const FRoadEdgeId EdgeId : Node.Edges)
-			{
-				const FRoadNodeId Next = Roads.OtherEnd(EdgeId, NodeId);
-				const double Distance = Top.Key + Roads.GetEdge(EdgeId).Length;
-				if (Next.IsSet() && Distance < OutDistance[Next.Index])
-				{
-					OutDistance[Next.Index] = Distance;
-					Heap.HeapPush({ Distance, Next.Index }, Less);
-				}
-			}
-		}
-	}
-
-	double DistanceTo(const FRoadGraph& Roads, const TArray<double>& NodeDistance, FRoadEdgeId ProviderEdge, const FVector2D& ProviderCenter,
-		FRoadEdgeId Edge, const FVector2D& Center)
-	{
-		if (Edge == ProviderEdge)
-		{
-			return FVector2D::Distance(ProviderCenter, Center);
-		}
-		const FRoadEdge& E = Roads.GetEdge(Edge);
-		double Best = TNumericLimits<double>::Max();
-		for (const FRoadNodeId End : { E.A, E.B })
-		{
-			if (NodeDistance[End.Index] < TNumericLimits<double>::Max())
-			{
-				Best = FMath::Min(Best, NodeDistance[End.Index] + FVector2D::Distance(Roads.GetNode(End).Position, Center));
-			}
-		}
-		return Best;
-	}
 
 	/** Na primeira passada cada prédio só disputa as usinas mais perto dele. */
 	constexpr int32 NearestProviders = 4;
@@ -289,11 +231,11 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 			{
 				continue;
 			}
-			RoadDistances(Roads, Booster.Edge, Booster.Center, NodeSlots, BoostDistance, Booster.RadiusM);
+			RoadReach::NodeDistances(Roads, Booster.Edge, Booster.Center, NodeSlots, BoostDistance, Booster.RadiusM);
 			for (FPlace& Provider : Providers[Kind])
 			{
 				if (Provider.Component == Booster.Component
-					&& DistanceTo(Roads, BoostDistance, Booster.Edge, Booster.Center, Provider.Edge, Provider.Center) <= Booster.RadiusM)
+					&& RoadReach::DistanceTo(Roads, BoostDistance, Booster.Edge, Booster.Center, Provider.Edge, Provider.Center) <= Booster.RadiusM)
 				{
 					Provider.Capacity += Booster.Capacity;
 					Totals[Kind].Capacity += Booster.Capacity;
@@ -348,12 +290,12 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 				{
 					continue;
 				}
-				RoadDistances(Roads, Kinds[P].Edge, Kinds[P].Center, NodeSlots, NodeDistance);
+				RoadReach::NodeDistances(Roads, Kinds[P].Edge, Kinds[P].Center, NodeSlots, NodeDistance);
 				for (int32 C = 0; C < ConsumerCount; ++C)
 				{
 					if (Consumers[C].Component == Kinds[P].Component)
 					{
-						const double D = DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, Consumers[C].Edge, Consumers[C].Center);
+						const double D = RoadReach::DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, Consumers[C].Edge, Consumers[C].Center);
 						Distance[P * ConsumerCount + C] = D;
 						Nearest[C].Offer(D, P);
 					}
@@ -391,7 +333,7 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 				Allocate(Offers, Need, Remaining, Served[Kind]);
 			}
 		}
-		else if (Kind != static_cast<int32>(EServiceKind::Transport))
+		else if (IsReachService(static_cast<EServiceKind>(Kind)))
 		{
 			// Alcance andando pela rede (M15): rio sem ponte corta o atendimento.
 			TArray<bool> InReach;
@@ -402,7 +344,7 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 				{
 					continue;
 				}
-				RoadDistances(Roads, Kinds[P].Edge, Kinds[P].Center, NodeSlots, NodeDistance, Kinds[P].RadiusM);
+				RoadReach::NodeDistances(Roads, Kinds[P].Edge, Kinds[P].Center, NodeSlots, NodeDistance, Kinds[P].RadiusM);
 				int32 Reached = 0;
 				for (int32 C = 0; C < ConsumerCount; ++C)
 				{
@@ -410,7 +352,7 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 					{
 						continue;
 					}
-					const double D = DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, Consumers[C].Edge, Consumers[C].Center);
+					const double D = RoadReach::DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, Consumers[C].Edge, Consumers[C].Center);
 					if (D <= Kinds[P].RadiusM)
 					{
 						Offers.Add({ D, C, P });
@@ -422,7 +364,7 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 				for (int32 L = 0; L < LotIndex.Num(); ++L)
 				{
 					if (LotComponent[L] == Kinds[P].Component && !(LotCoverage[LotIndex[L]] & (1u << Kind))
-						&& DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, LotEdge[L], LotCenter[L]) <= Kinds[P].RadiusM)
+						&& RoadReach::DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, LotEdge[L], LotCenter[L]) <= Kinds[P].RadiusM)
 					{
 						LotCoverage[LotIndex[L]] |= static_cast<uint16>(1u << Kind);
 					}

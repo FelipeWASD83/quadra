@@ -593,6 +593,56 @@ def garagem_onibus(d):
     caixa(d, 30, 56, 66, 84, T // 2)
 
 
+
+# ---------------------------------------------------------------- M17: educação
+
+def educacao(d):
+    # Capelo de formatura.
+    cheio(d, [(48, 22), (88, 40), (48, 58), (8, 40)])
+    linha(d, [(26, 50), (26, 70), (48, 80), (70, 70), (70, 50)])
+    linha(d, [(84, 42), (84, 66)], T // 2)
+
+
+def escola_fundamental(d):
+    # Casinha da escola com o sino no telhado.
+    linha(d, [(14, 86), (14, 46), (48, 22), (82, 46), (82, 86), (14, 86)])
+    caixa(d, 40, 62, 56, 86, T // 2)
+    circulo(d, 48, 40, 5)
+
+
+def escola_media(d):
+    # Livro aberto.
+    linha(d, [(48, 30), (48, 80)])
+    linha(d, [(48, 30), (14, 24), (14, 74), (48, 80), (82, 74), (82, 24), (48, 30)])
+    for y in (40, 52):
+        linha(d, [(22, y - 6), (40, y)], T // 2)
+        linha(d, [(56, y), (74, y - 6)], T // 2)
+
+
+def faculdade(d):
+    # Frontão com colunas.
+    linha(d, [(12, 34), (48, 14), (84, 34), (12, 34)])
+    for x in (22, 38, 58, 74):
+        linha(d, [(x, 38), (x, 74)])
+    linha(d, [(10, 80), (86, 80)])
+
+
+def universidade(d):
+    # Torre do relógio entre dois prédios.
+    caixa(d, 36, 18, 60, 84)
+    circulo(d, 48, 34, 7)
+    caixa(d, 10, 46, 32, 84, T // 2)
+    caixa(d, 64, 46, 86, 84, T // 2)
+
+
+def cemiterio(d):
+    # Lápide com cruz e o chão.
+    linha(d, [(26, 84), (26, 38), (34, 26), (62, 26), (70, 38), (70, 84)])
+    linha(d, [(48, 40), (48, 70)])
+    linha(d, [(38, 50), (58, 50)])
+    linha(d, [(10, 84), (86, 84)])
+
+
 ICONES = {
     "selecionar": selecionar, "demolir": demolir,
     "rua_mao_unica": rua_mao_unica, "avenida_larga": avenida_larga, "rodovia_urbana": rodovia_urbana, "rampa": rampa,
@@ -603,7 +653,7 @@ ICONES = {
     "estradas": estradas, "rua": rua, "avenida": avenida, "curva": curva,
     "zoneamento": zoneamento, "residencial": residencial, "comercial": comercial, "industrial": industrial, "escritorio": escritorio, "apagar_zona": apagar_zona,
     "utilidades": utilidades, "usina": usina, "estacao_agua": estacao_agua, "usina_carvao": usina_carvao, "usina_solar": usina_solar, "usina_eolica": usina_eolica, "tratamento_esgoto": tratamento_esgoto,
-    "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo, "hospital": hospital, "cadeia": cadeia, "aterro": aterro, "reciclagem": reciclagem, "parque": parque, "praca": praca, "correios": correios, "biblioteca": biblioteca, "ponto_onibus": ponto_onibus, "linha_onibus": linha_onibus, "garagem_onibus": garagem_onibus,
+    "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo, "hospital": hospital, "cadeia": cadeia, "aterro": aterro, "reciclagem": reciclagem, "parque": parque, "praca": praca, "correios": correios, "biblioteca": biblioteca, "ponto_onibus": ponto_onibus, "linha_onibus": linha_onibus, "garagem_onibus": garagem_onibus, "educacao": educacao, "escola_fundamental": escola_fundamental, "escola_media": escola_media, "faculdade": faculdade, "universidade": universidade, "cemiterio": cemiterio,
     "terrenos": terrenos, "comprar_terreno": comprar_terreno,
     "transporte": transporte, "heliporto": heliporto, "estacao_trem": estacao_trem, "porto": porto, "aeroporto": aeroporto,
 }

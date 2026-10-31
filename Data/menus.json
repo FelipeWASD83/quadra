@@ -401,6 +401,43 @@
 					"icone": "biblioteca"
 				}
 			]
+		},
+		{
+			"id": "educacao",
+			"nome": "Educação",
+			"icone": "educacao",
+			"itens": [
+				{
+					"id": "escola_fundamental",
+					"ferramenta": "servico",
+					"tipo": "escola_fundamental",
+					"icone": "escola_fundamental"
+				},
+				{
+					"id": "escola_media",
+					"ferramenta": "servico",
+					"tipo": "escola_media",
+					"icone": "escola_media"
+				},
+				{
+					"id": "faculdade",
+					"ferramenta": "servico",
+					"tipo": "faculdade",
+					"icone": "faculdade"
+				},
+				{
+					"id": "universidade",
+					"ferramenta": "servico",
+					"tipo": "universidade",
+					"icone": "universidade"
+				},
+				{
+					"id": "cemiterio",
+					"ferramenta": "servico",
+					"tipo": "cemiterio",
+					"icone": "cemiterio"
+				}
+			]
 		}
 	]
 }

@@ -1,5 +1,6 @@
 #include "QuadraTestRunner.h"
 #include "Transit.h"
+#include "Education.h"
 #include "QuadraTransitRenderer.h"
 #include "QuadraCameraPawn.h"
 #include "QuadraCitySubsystem.h"
@@ -194,9 +195,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickBuses();
 	}
+	else if (Scene == TEXT("educacao"))
+	{
+		TickEducation();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2, onibus)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2, onibus, educacao)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -857,6 +862,153 @@ void AQuadraTestRunner::TickClasses()
 		++Phase;
 	}
 	if (At(CheckPhase + 1, 5.0 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.8)) { Quit(); ++Phase; }
+}
+
+void AQuadraTestRunner::TickEducation()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraCameraPawn* Pawn = Camera();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || !Pawn)
+	{
+		return;
+	}
+	FCitySimulation& Sim = CitySubsystem->GetSim();
+	const FCityData& Data = Sim.GetData();
+	auto Look = [Pawn](double X, double Y, double Yaw, double Distance, double Pitch)
+	{
+		Pawn->SetView(FVector2D(X, Y), Yaw, Distance);
+		Pawn->SetPitch(Pitch);
+	};
+	if (At(0, 1.0))
+	{
+		Check(Data.Education.bEnabled, TEXT("os dados de verdade ligam a educação"));
+		Sim.AddMoney(100000000);
+		Sim.ReachPopulation(TNumericLimits<int32>::Max());
+		CitySubsystem->Enqueue(MakeUnique<FCmdGrantPlots>(INDEX_NONE));
+		Console(TEXT("quadra.Estrada -400 0 400 0 avenida"));
+		Console(TEXT("quadra.Estrada -400 160 400 160"));
+		Console(TEXT("quadra.Estrada -400 -160 400 -160"));
+		for (const int32 X : { -400, -240, -80, 80, 240, 400 })
+		{
+			Console(*FString::Printf(TEXT("quadra.Estrada %d -160 %d 160"), X, X));
+		}
+		// A rua da vitrine das escolas, longe do resto.
+		Console(TEXT("quadra.Estrada -400 480 400 480"));
+		Console(TEXT("quadra.Liberar predio:faculdade"));
+		Console(TEXT("quadra.Liberar predio:universidade"));
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		Console(TEXT("quadra.Servico usina -360 -154"));
+		Console(TEXT("quadra.Servico estacao_agua -296 -154"));
+		Console(TEXT("quadra.Servico usina 296 -154"));
+		Console(TEXT("quadra.Servico estacao_agua 360 -154"));
+		Console(TEXT("quadra.Servico usina -56 -154"));
+		Console(TEXT("quadra.Servico estacao_agua 40 -154"));
+		Console(TEXT("quadra.Servico tratamento_esgoto -200 -154"));
+		Console(TEXT("quadra.Servico tratamento_esgoto 200 -154"));
+		// Escolas da cidade: uma de cada etapa e o cemitério, na rua de cima.
+		Console(TEXT("quadra.Servico escola_fundamental -330 166"));
+		Console(TEXT("quadra.Servico escola_fundamental 150 166"));
+		Console(TEXT("quadra.Servico escola_media -180 166"));
+		Console(TEXT("quadra.Servico faculdade 0 166"));
+		Console(TEXT("quadra.Servico cemiterio 280 166"));
+		Console(TEXT("quadra.Zona industrial -400 -220 400 -161"));
+		Console(TEXT("quadra.Zona comercial -400 -159 400 -0.1"));
+		Console(TEXT("quadra.Zona residencial -400 0.1 80 159"));
+		Console(TEXT("quadra.Zona escritorio 80 0.1 400 159"));
+		Console(TEXT("quadra.Zona residencial -400 161 400 220"));
+		++Phase;
+	}
+	if (At(2, 1.6)) { Console(TEXT("quadra.CrescerPredios 3000")); ++Phase; }
+	if (At(3, 2.0)) { Console(TEXT("quadra.Cidadaos 100000")); Console(TEXT("quadra.Veiculos 150")); ++Phase; }
+	if (At(4, 2.4)) { Console(TEXT("quadra.AvancarDias 10")); ++Phase; }
+	if (At(5, 3.6)) { Console(TEXT("quadra.AnosDeMatricula 8")); ++Phase; }
+	if (At(6, 4.6))
+	{
+		// Uma escola privada à mão perto do bairro de classe média (a de verdade nasce pela demanda, a cada dez dias).
+		Console(TEXT("quadra.EscolaPrivada -100 100 1"));
+		// A vitrine: um de cada prédio novo do M17, da esquerda para a direita, ao sul da rua.
+		const TCHAR* Ids[] = { TEXT("escola_fundamental"), TEXT("escola_media"), TEXT("faculdade"), TEXT("universidade"), TEXT("cemiterio") };
+		double X = -392.0;
+		for (const TCHAR* Id : Ids)
+		{
+			const int32 Type = Data.Services.FindType(Id);
+			if (Type != INDEX_NONE)
+			{
+				Console(*FString::Printf(TEXT("quadra.Servico %s %.0f 474"), Id, X + 4.0));
+				X += (Data.Services.Types[Type].WidthCells + 1) * 8.0;
+			}
+		}
+		Console(TEXT("quadra.Zona comercial 40 480.1 400 540"));
+		CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("1x")));
+		++Phase;
+	}
+	if (At(7, 4.9)) { Console(TEXT("quadra.EscolaPrivada 120 500 2")); ++Phase; }
+	struct FShot { const TCHAR* Name; double X, Y, Yaw, Distance, Pitch; EQuadraMap Map; bool bPanel; };
+	static const FShot Shots[] = {
+		{ TEXT("e-cidade"), 0.0, 0.0, 20.0, 520.0, 50.0, EQuadraMap::None, false },
+		{ TEXT("e-mapa-educacao"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::Education, false },
+		{ TEXT("e-mapa-fundamental"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::SchoolPrimary, false },
+		{ TEXT("e-mapa-superior"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::SchoolHigher, false },
+		{ TEXT("e-mapa-vagas"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::OpenJobs, false },
+		{ TEXT("e-vitrine-escolas"), -300.0, 462.0, 255.0, 170.0, 30.0, EQuadraMap::None, false },
+		{ TEXT("e-vitrine-universidade"), -170.0, 455.0, 255.0, 150.0, 32.0, EQuadraMap::None, false },
+		{ TEXT("e-painel"), 0.0, 0.0, 20.0, 520.0, 50.0, EQuadraMap::None, true },
+	};
+	for (int32 Shot = 0; Shot < UE_ARRAY_COUNT(Shots); ++Shot)
+	{
+		const FShot& S = Shots[Shot];
+		const int32 LookPhase = 8 + Shot * 2;
+		if (At(LookPhase, 5.5 + Shot * 1.5))
+		{
+			CitySubsystem->SetMapMode(S.Map);
+			Look(S.X, S.Y, S.Yaw, S.Distance, S.Pitch);
+			if (AQuadraPlayerController* PC = Controller())
+			{
+				if (S.bPanel)
+				{
+					// O painel de educação aparece com o menu Educação aberto (o item da escola fundamental escolhido).
+					for (const FQuadraMenuCategory& Category : CitySubsystem->GetPresentation().Menus.Categories)
+					{
+						if (Category.Id == TEXT("educacao") && Category.Items.Num() > 0)
+						{
+							PC->ChooseMenuItem(Category.Items[0]);
+						}
+					}
+				}
+				else
+				{
+					PC->SetActiveTool(EQuadraTool::Select);
+				}
+			}
+			++Phase;
+		}
+		if (At(LookPhase + 1, 6.4 + Shot * 1.5)) { Photo(S.Name); ++Phase; }
+	}
+	const int32 CheckPhase = 8 + UE_ARRAY_COUNT(Shots) * 2;
+	if (At(CheckPhase, 5.5 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.5))
+	{
+		CitySubsystem->SetMapMode(EQuadraMap::None);
+		if (AQuadraPlayerController* PC = Controller())
+		{
+			PC->SetActiveTool(EQuadraTool::Select);
+		}
+		const FEducationStats& S = Sim.GetEducation().GetStats();
+		Check(S.Adults[0] + S.Adults[1] + S.Adults[2] + S.Adults[3] + S.Adults[4] > 100.0, FString::Printf(TEXT("adultos por nível: %.0f/%.0f/%.0f/%.0f/%.0f"), S.Adults[0], S.Adults[1], S.Adults[2], S.Adults[3], S.Adults[4]));
+		Check(S.Enrolled[0] > 0.0 && S.Enrolled[1] > 0.0 && S.Enrolled[2] > 0.0, FString::Printf(TEXT("estudando por etapa: %.0f/%.0f/%.0f/%.0f"), S.Enrolled[0], S.Enrolled[1], S.Enrolled[2], S.Enrolled[3]));
+		Check(S.Graduated[0] > 0.0 && S.Graduated[1] > 0.0, FString::Printf(TEXT("formados por etapa: %.0f/%.0f/%.0f/%.0f"), S.Graduated[0], S.Graduated[1], S.Graduated[2], S.Graduated[3]));
+		Check(S.PrivateSchoolsOpened >= 1, FString::Printf(TEXT("%d escola(s) privada(s)"), S.PrivateSchoolsOpened));
+		Check(S.Graves > 0.0, FString::Printf(TEXT("cemitério: %.0f de %.0f"), S.Buried, S.Graves));
+		Check(Sim.GetEducation().Validate(Sim.GetBuildings()).Num() == 0, TEXT("as coortes somam os moradores"));
+		const FCityStats& C = Sim.GetEconomy().GetStats();
+		UE_LOG(LogCity, Display, TEXT("QUADRA: vagas abertas por nível %lld/%lld/%lld/%lld/%lld; nível médio de quem trabalha %.2f"),
+			C.FreeJobsByLevel[0], C.FreeJobsByLevel[1], C.FreeJobsByLevel[2], C.FreeJobsByLevel[3], C.FreeJobsByLevel[4], C.MeanEmployedEducation);
+		Console(TEXT("quadra.Educacao"));
+		++Phase;
+	}
+	if (At(CheckPhase + 1, 5.5 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.8)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickBuses()

@@ -102,6 +102,15 @@ namespace
 		const FText Name = PublicTypeName(Sim.GetData(), Building.PublicType);
 		const FText Used = FText::AsNumber(FMath::RoundToInt64(Building.UsedCapacity));
 		const FText Capacity = FText::AsNumber(FMath::RoundToInt64(Type.Capacity));
+		if (Type.Service == EServiceKind::Cemetery)
+		{
+			return FText::Format(LOCTEXT("CemiterioUso", "{0}: {1} de {2} lugares ocupados"), Name, FText::AsNumber(FMath::RoundToInt64(Building.Stored)), Capacity);
+		}
+		if (Type.Service == EServiceKind::Education)
+		{
+			return FText::Format(LOCTEXT("EscolaUso", "{0}: {1} vagas de aluno, até {2} pelo caminho das ruas{3}"), Name, Capacity, Meters(Type.RadiusM),
+				Type.bPrivateSchool ? LOCTEXT("EscolaPrivadaUso", " (particular: cobra mensalidade; dá para desapropriar no menu Educação)") : FText::GetEmpty());
+		}
 		return IsUtility(Type.Service)
 			? FText::Format(LOCTEXT("UtilidadeUso", "{0} ({1}), usa {2} de {3}"), Name, ServiceKindName(Type.Service), Used, Capacity)
 			: FText::Format(LOCTEXT("ServicoUso", "{0} ({1}), atende {2} de {3} prédios, raio {4}"), Name, ServiceKindName(Type.Service), Used, Capacity, Meters(Type.RadiusM));
@@ -813,8 +822,13 @@ namespace
 			}
 			else
 			{
+				// M17: escola conta alunos pelo caminho das ruas; cemitério conta lugares.
 				TypeText = IsUtility(Type.Service)
 					? FText::Format(LOCTEXT("UtilidadeInfo", "{0}, {1}, manutenção {2}/mês, capacidade {3}"), Name, Money, Upkeep, Capacity)
+					: Type.Service == EServiceKind::Education
+					? FText::Format(LOCTEXT("EscolaInfo", "{0}, {1}, manutenção {2}/mês, {3} alunos até {4} pelo caminho das ruas"), Name, Money, Upkeep, Capacity, Meters(Type.RadiusM))
+					: Type.Service == EServiceKind::Cemetery
+					? FText::Format(LOCTEXT("CemiterioInfo", "{0}, {1}, manutenção {2}/mês, {3} lugares"), Name, Money, Upkeep, Capacity)
 					: FText::Format(LOCTEXT("ServicoInfo", "{0}, {1}, manutenção {2}/mês, atende {3} prédios num raio de {4}"), Name, Money, Upkeep, Capacity, Meters(Type.RadiusM));
 			}
 			if (!Cursor.bOnGround)

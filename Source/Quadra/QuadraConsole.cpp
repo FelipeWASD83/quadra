@@ -10,6 +10,8 @@
 #include "District.h"
 #include "ClassCommands.h"
 #include "TransitCommands.h"
+#include "EducationCommands.h"
+#include "Education.h"
 #include "LandCommands.h"
 #include "QuadraWorldVisuals.h"
 #include "QuadraTreeRenderer.h"
@@ -885,6 +887,116 @@ namespace
 		Report(true, Text);
 	}
 
+	void EducationCmd(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		FCitySimulation& Sim = City->GetSim();
+		TArray<double> N;
+		if (Args.Num() == 0)
+		{
+			const FEducationStats& S = Sim.GetEducation().GetStats();
+			FString Text = FString::Printf(TEXT("quadra.Educacao: %s; adultos por nível %.0f/%.0f/%.0f/%.0f/%.0f; nasceram %.0f, morreram %.0f, foram embora %.0f; cemitério %.0f de %.0f%s; privadas abertas %d"),
+				Sim.GetData().Education.bEnabled ? TEXT("ligada") : TEXT("desligada nos dados"), S.Adults[0], S.Adults[1], S.Adults[2], S.Adults[3], S.Adults[4],
+				S.Born, S.Died, S.Emigrated, S.Buried, S.Graves, S.bCemeteryFull ? TEXT(" (sem lugar)") : TEXT(""), S.PrivateSchoolsOpened);
+			for (int32 s = 0; s < SchoolStageCount; ++s)
+			{
+				Text += FString::Printf(TEXT("\n  etapa %d: querem %.1f, estudam %.1f (%.1f em privada), vagas %.0f + %.0f privadas, seguem %.0f%%, formados %.1f"),
+					s + 1, S.Wanting[s], S.Enrolled[s], S.EnrolledPrivate[s], S.Seats[s], S.PrivateSeats[s], S.Chance[s] * 100.0, S.Graduated[s]);
+			}
+			Report(true, Text);
+			return;
+		}
+		if (!ParseNumbers(Args, 0, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.Educacao (resumo) | quadra.Educacao x y (a casa no ponto) | quadra.Educacao x y faixa nivel n (faixa 0 a 5, nivel 0 a 4)"));
+			return;
+		}
+		const int32 Building = FindZoneBuildingAt(Sim, FVector2D(N[0], N[1]));
+		if (Args.Num() >= 5 && ParseNumbers(Args, 0, 5, N))
+		{
+			const FCommandResult Check = Sim.Preview(FCmdSetCohort(Building, FMath::RoundToInt32(N[2]), FMath::RoundToInt32(N[3]), N[4]));
+			if (Check.bOk)
+			{
+				City->Enqueue(MakeUnique<FCmdSetCohort>(Building, FMath::RoundToInt32(N[2]), FMath::RoundToInt32(N[3]), N[4]));
+			}
+			Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Educacao: prédio %d; na fila"), Building) : FString::Printf(TEXT("quadra.Educacao: %s"), *Check.Reason.ToString()));
+			return;
+		}
+		const FCohort* C = Sim.GetEducation().Find(Building);
+		if (!C)
+		{
+			Report(false, TEXT("quadra.Educacao: nenhuma casa com gente nesse ponto"));
+			return;
+		}
+		FString Text = FString::Printf(TEXT("quadra.Educacao: prédio %d, %.1f pessoas (faixa: sem/fund/médio/sup/pós)"), Building, C->Total());
+		for (int32 b = 0; b < AgeBandCount; ++b)
+		{
+			Text += FString::Printf(TEXT("\n  %s: %.1f / %.1f / %.1f / %.1f / %.1f"), AgeBandId(b), C->N[b][0], C->N[b][1], C->N[b][2], C->N[b][3], C->N[b][4]);
+		}
+		Report(true, Text);
+	}
+
+	void PrivateSchool(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.EscolaPrivada x y [etapa 1 a 4] (abre uma perto) | quadra.EscolaPrivada x y desapropriar (a privada perto)"));
+			return;
+		}
+		FCitySimulation& Sim = City->GetSim();
+		if (Args.Num() >= 3 && Args[2] == TEXT("desapropriar"))
+		{
+			int32 Best = INDEX_NONE;
+			double BestDist = FMath::Square(80.0);
+			Sim.GetBuildings().ForEach([&](int32 Index, const FBuilding& B)
+			{
+				const double D = FVector2D::DistSquared(B.Center, FVector2D(N[0], N[1]));
+				if (B.IsPublic() && Sim.GetData().Services.Types[B.PublicType].bPrivateSchool && D < BestDist)
+				{
+					Best = Index;
+					BestDist = D;
+				}
+			});
+			const FCommandResult Check = Sim.Preview(FCmdExpropriateSchool(Best));
+			if (Check.bOk)
+			{
+				City->Enqueue(MakeUnique<FCmdExpropriateSchool>(Best));
+			}
+			Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.EscolaPrivada: desapropriar %d custa %lld; na fila"), Best, Check.Cost) : FString::Printf(TEXT("quadra.EscolaPrivada: %s"), *Check.Reason.ToString()));
+			return;
+		}
+		const int32 Stage = Args.Num() >= 3 ? FCString::Atoi(*Args[2]) : 1;
+		const FCommandResult Check = Sim.Preview(FCmdOpenPrivateSchool(FVector2D(N[0], N[1]), Stage));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdOpenPrivateSchool>(FVector2D(N[0], N[1]), Stage));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.EscolaPrivada: etapa %d perto de (%.0f, %.0f); na fila"), Stage, N[0], N[1]) : FString::Printf(TEXT("quadra.EscolaPrivada: %s"), *Check.Reason.ToString()));
+	}
+
+	void SchoolYears(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 1, N))
+		{
+			Report(false, TEXT("uso: quadra.AnosDeMatricula n (passa n anos de vida só na educação: nascer, envelhecer, estudar, formar)"));
+			return;
+		}
+		const FCommandResult Check = City->GetSim().Preview(FCmdAdvanceSchoolYears(FMath::RoundToInt32(N[0])));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdAdvanceSchoolYears>(FMath::RoundToInt32(N[0])));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.AnosDeMatricula: %d ano(s); na fila"), FMath::RoundToInt32(N[0])) : FString::Printf(TEXT("quadra.AnosDeMatricula: %s"), *Check.Reason.ToString()));
+	}
+
 	void LevelUp(const TArray<FString>& Args, UWorld* World)
 	{
 		UQuadraCitySubsystem* City = CityOf(World);
@@ -1269,6 +1381,15 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdPlaceBuilding(TEXT("quadra.Predio"),
 		TEXT("quadra.Predio x y tipo: põe um prédio de zona do tipo escolhido no ponto (para ver os estilos, M14)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&PlaceBuilding));
+	FAutoConsoleCommandWithWorldAndArgs CmdEducation(TEXT("quadra.Educacao"),
+		TEXT("quadra.Educacao [x y [faixa nivel n]]: resumo da educação; a coorte da casa no ponto; ou põe n pessoas da faixa e do nível nela (M17)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&EducationCmd));
+	FAutoConsoleCommandWithWorldAndArgs CmdPrivateSchool(TEXT("quadra.EscolaPrivada"),
+		TEXT("quadra.EscolaPrivada x y [etapa | desapropriar]: abre uma escola privada perto do ponto, ou desapropria a privada perto (M17)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&PrivateSchool));
+	FAutoConsoleCommandWithWorldAndArgs CmdSchoolYears(TEXT("quadra.AnosDeMatricula"),
+		TEXT("quadra.AnosDeMatricula n: passa n anos de vida só na educação (M17)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&SchoolYears));
 	FAutoConsoleCommandWithWorldAndArgs CmdBusStop(TEXT("quadra.Ponto"),
 		TEXT("quadra.Ponto x y: põe um ponto de ônibus na calçada perto (num ponto que já existe, tira) (M16)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&BusStop));

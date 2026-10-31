@@ -331,12 +331,15 @@ enum class EServiceKind : uint8
 	Leisure,
 	Post,
 	Library,
+	/** M17: escolas (a matrícula é do FEducationSystem, por vaga de aluno) e cemitério (guarda quem morre). */
+	Education,
+	Cemetery,
 	Count
 };
 constexpr int32 ServiceKindCount = static_cast<int32>(EServiceKind::Count);
 inline bool IsUtility(EServiceKind Kind) { return Kind == EServiceKind::Power || Kind == EServiceKind::Water || Kind == EServiceKind::Sewage; }
 /** Serviço que atende por alcance (a cobertura do prédio); o transporte não atende ninguém. */
-inline bool IsReachService(EServiceKind Kind) { return !IsUtility(Kind) && Kind != EServiceKind::Transport; }
+inline bool IsReachService(EServiceKind Kind) { return !IsUtility(Kind) && Kind != EServiceKind::Transport && Kind != EServiceKind::Education && Kind != EServiceKind::Cemetery; }
 
 /** O que um prédio do lixo faz com o que a coleta junta (M15). */
 enum class EGarbageRole : uint8
@@ -385,6 +388,62 @@ struct FPublicBuildingType
 	double RecyclePerDay = 0.0;
 	/** M16: garagem de ônibus (a capacidade é quantos ônibus ela guarda). */
 	bool bBusDepot = false;
+	/** M17: escola; o nível que ela ensina (1 fundamental, 2 médio, 3 faculdade, 4 universidade, que também forma pós) e se é privada. */
+	int32 SchoolLevel = 0;
+	bool bPrivateSchool = false;
+};
+
+/** Idade e educação (M17): seis faixas de idade e cinco níveis. */
+constexpr int32 AgeBandCount = 6;
+constexpr int32 EducationLevelCount = 5;
+/** Faixas de idade que trabalham e a que tem filhos (18 a 24 e 25 a 64). */
+constexpr int32 FirstAdultBand = 3;
+constexpr int32 LastAdultBand = 4;
+QUADRASIM_API const TCHAR* EducationLevelId(int32 Level);
+QUADRASIM_API FText EducationLevelName(int32 Level);
+QUADRASIM_API const TCHAR* AgeBandId(int32 Band);
+
+/** Data/educacao.json (M17). Sem o arquivo, a população não tem idade nem educação, como antes. */
+struct FEducationConfig
+{
+	bool bEnabled = false;
+	/** Quantos dias de jogo valem um ano de vida. */
+	double DaysPerYear = 30.0;
+	double BandYears[AgeBandCount] = { 6, 9, 3, 7, 40, 20 };
+	/** Nascimentos por adulto (18 a 64) por ano de vida, e mortes por pessoa por ano em cada faixa. */
+	double BirthsPerAdultYear = 0.03;
+	double DeathsPerYear[AgeBandCount] = { 0.002, 0.0005, 0.0005, 0.001, 0.004, 0.05 };
+	/** Anos de estudo para subir do nível n ao n+1 (fundamental, médio, superior, pós). */
+	double StageYears[EducationLevelCount - 1] = { 9, 3, 4, 2 };
+	/** Quem chega na migração: faixa de idade e, por classe, a educação; e o quanto puxa para o nível com vaga aberta. */
+	double ArrivalAges[AgeBandCount] = { 0.12, 0.14, 0.05, 0.22, 0.42, 0.05 };
+	double ArrivalEducation[CitizenClassCount][EducationLevelCount] = {
+		{ 0.2, 0.5, 0.25, 0.05, 0.0 }, { 0.05, 0.25, 0.45, 0.22, 0.03 }, { 0.0, 0.05, 0.25, 0.5, 0.2 } };
+	double ArrivalPullToJobs = 0.3;
+	/** Educação mínima da vaga por papel da zona (moradia, comércio, indústria, escritório) e nível do prédio (1 a 5). */
+	int32 MinEducation[4][5] = { { 0, 0, 0, 0, 0 }, { 1, 1, 1, 2, 2 }, { 0, 0, 1, 1, 2 }, { 2, 2, 3, 3, 4 } };
+	/** Quanto rende a mais a indústria e o escritório por nível médio de educação de quem trabalha, acima do fundamental. */
+	double ProductivityPerLevel = 0.08;
+	/** Educado (superior e pós) sem vaga do nível dele: parte que vai embora por dia, vezes o desemprego do nível. */
+	double EmigratePerDay = 0.01;
+	/** Salário relativo por nível (decisão de estudar e renda tributável da casa). */
+	double Salary[EducationLevelCount] = { 0.6, 0.8, 1.0, 1.6, 2.2 };
+	double DecisionK = 4.0;
+	double HorizonYears = 30.0;
+	/** Mensalidade da privada por nível de escola (1 a 4), em salários do nível de agora por ano, para a decisão. */
+	double Tuition[4] = { 0.05, 0.1, 0.25, 0.35 };
+	/** Escola privada: raio onde conta quem está sem vaga, quantos precisam estar, a cada quantos dias olha, classe mínima de quem paga, indenização. */
+	double PrivateRadiusM = 600.0;
+	double PrivateMinUnserved = 40.0;
+	int32 PrivateEveryDays = 10;
+	int32 PrivateMinClass = 1;
+	double ExpropriationMonths = 6.0;
+	/** Mensalidade por aluno por mês (o que a privada fatura; entra na indenização). */
+	double TuitionMoneyPerMonth[4] = { 40, 60, 120, 160 };
+	/** Sem cemitério com lugar, a felicidade cai isto. */
+	double NoCemeteryHappiness = 0.05;
+
+	static bool Parse(const FString& Text, FEducationConfig& Out, TArray<FString>& OutErrors);
 };
 
 /** Data/utilidades.json + Data/servicos.json */
@@ -657,6 +716,7 @@ struct QUADRASIM_API FCityData
 	FWeatherConfig Weather;
 	/** Os itens liberáveis e o que cada um pede (M14): marcos, políticas e o desbloqueios.json. */
 	FUnlocksConfig Unlocks;
+	FEducationConfig Education;
 
 	/** Carrega os JSON da simulação de uma pasta. Com qualquer erro devolve false e Out fica como estava. */
 	static bool LoadFromDirectory(const FString& Directory, FCityData& Out, TArray<FString>& OutErrors);

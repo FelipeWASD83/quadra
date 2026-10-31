@@ -118,7 +118,16 @@
 			"praca": "#B8B0A0",
 			"correios": "#E2B53C",
 			"biblioteca": "#9C6B4E",
-			"garagem_onibus": "#8A8F96"
+			"garagem_onibus": "#8A8F96",
+			"escola_fundamental": "#E8B04B",
+			"escola_media": "#D98C3F",
+			"faculdade": "#B5654A",
+			"universidade": "#8C3F3F",
+			"cemiterio": "#7E8C72",
+			"escola_privada_fundamental": "#6FA0C8",
+			"escola_privada_media": "#5B8DB8",
+			"faculdade_privada": "#4A7BA8",
+			"universidade_privada": "#3B6896"
 		},
 		"sem_energia": "#F2A33A",
 		"sem_agua": "#3AA0F2",
@@ -490,7 +499,16 @@
 			"aterro": "aterro",
 			"parque": "parque",
 			"praca": "praca",
-			"garagem_onibus": "garagem"
+			"garagem_onibus": "garagem",
+			"escola_fundamental": "escola",
+			"escola_media": "escola",
+			"faculdade": "faculdade",
+			"universidade": "universidade",
+			"cemiterio": "cemiterio",
+			"escola_privada_fundamental": "escola",
+			"escola_privada_media": "escola",
+			"faculdade_privada": "faculdade",
+			"universidade_privada": "universidade"
 		}
 	},
 	"arvores": {

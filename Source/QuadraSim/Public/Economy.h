@@ -5,6 +5,7 @@
 
 class FBuildingSet;
 class FRoadGraph;
+class FEducationSystem;
 class FZoneGrid;
 struct FRandomStream;
 struct FZoneCell;
@@ -34,6 +35,15 @@ struct FCityStats
 	int64 EmployedByClass[CitizenClassCount] = { 0, 0, 0 };
 	int64 FreeJobsByClass[CitizenClassCount] = { 0, 0, 0 };
 	int64 CarOwners = 0;
+	/**
+	 * Por nível de educação (M17, só com o educacao.json): trabalhadores, vagas cuja educação mínima é o nível,
+	 * empregados (ninguém pega vaga acima da classe nem da educação), vagas livres e o nível médio de quem trabalha.
+	 */
+	int64 WorkforceByLevel[EducationLevelCount] = { 0, 0, 0, 0, 0 };
+	int64 JobsByLevel[EducationLevelCount] = { 0, 0, 0, 0, 0 };
+	int64 EmployedByLevel[EducationLevelCount] = { 0, 0, 0, 0, 0 };
+	int64 FreeJobsByLevel[EducationLevelCount] = { 0, 0, 0, 0, 0 };
+	double MeanEmployedEducation = -1.0;
 
 	double UnemploymentRate() const { return Workforce > 0 ? static_cast<double>(Unemployed) / Workforce : 0.0; }
 	double UnemploymentRateOf(int32 Class) const
@@ -69,6 +79,19 @@ struct FEconomyExtras
 {
 	/** Pontos somados ao imposto residencial pela faixa de renda: a classe de quem mora (M14; até o M13 era o nível 1, 2 e 3). */
 	int32 Brackets[3] = { 0, 0, 0 };
+	/** M17: com educação, a faixa passa a ser o nível de educação de quem mora (pontos por nível, média dos adultos da casa). */
+	int32 EduBrackets[EducationLevelCount] = { 0, 0, 0, 0, 0 };
+	/** Quem sabe a idade e a educação de cada casa (M17); nulo sem o educacao.json. Não vai no save: a simulação liga. */
+	const FEducationSystem* Education = nullptr;
+	double EduBracketMean() const
+	{
+		double Sum = 0.0;
+		for (const int32 V : EduBrackets)
+		{
+			Sum += V;
+		}
+		return Sum / EducationLevelCount;
+	}
 	/** Tarifa sobre o que é importado e imposto sobre o que é exportado, em pontos. */
 	int32 ImportTariff = 0;
 	int32 ExportTax = 0;
@@ -133,7 +156,8 @@ public:
 	void OnDataChanged(const FCityData& Data);
 
 	/** Fórmulas puras, separadas para os testes. */
-	static FCityStats ComputeStats(const FBuildingSet& Buildings, const FCityData& Data);
+	/** Com Education, o emprego também pede educação mínima (M17). */
+	static FCityStats ComputeStats(const FBuildingSet& Buildings, const FCityData& Data, const FEducationSystem* Education = nullptr);
 	static void ComputeDemand(const FCityStats& Stats, const FCityData& Data, const TArray<int32>& Taxes, TArray<double>& OutDemandByZone, const FEconomyExtras* Extras = nullptr,
 		double* OutDemandByClass = nullptr);
 	/**
@@ -168,6 +192,10 @@ public:
 	void SetTrafficEfficiency(double Commute, double Shopping) { CommuteEfficiency = FMath::Clamp(Commute, 0.0, 1.0); ShoppingEfficiency = FMath::Clamp(Shopping, 0.0, 1.0); }
 	/** O comércio do dia (M8): entra no mês do jeito que o trânsito entra. */
 	void SetTrade(const FTradeFigures& Figures) { Trade = Figures; }
+	/** M17: a educação da cidade (nulo desliga). */
+	void SetEducation(const FEducationSystem* InEducation) { Extras.Education = InEducation; }
+	/** Faixa de imposto por nível de educação (M17), em pontos. */
+	void SetEduBracketTax(int32 Level, int32 Points) { if (Level >= 0 && Level < EducationLevelCount) { Extras.EduBrackets[Level] = Points; } }
 	/** Lixo levado para fora por dia (M15): entra no mês como despesa. */
 	void SetGarbageExport(double UnitsPerDay) { GarbageExportPerDay = UnitsPerDay; }
 	/** Ônibus (M16): tarifa do último dia e ônibus rodando; o mês projeta os dois. */
@@ -197,8 +225,8 @@ public:
 	/** Depois de carregar um save: a contagem de meses no vermelho recomeça. */
 	void ResetAfterLoad(const FDateTime& Today);
 	void WriteState(FArchive& Ar) const;
-	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 3 (M8) com o comércio, 5 (M15) com o lixo, 6 (M16) com o ônibus. */
-	void SerializeSave(FArchive& Ar, int32 Version = 6);
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 3 (M8) com o comércio, 5 (M15) com o lixo, 6 (M16) com o ônibus, 7 (M17) com o imposto por educação. */
+	void SerializeSave(FArchive& Ar, int32 Version = 7);
 
 private:
 	void CloseMonth(int64& Money, const FDateTime& Today, int32 BankruptMonths);

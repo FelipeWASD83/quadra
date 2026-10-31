@@ -1,5 +1,6 @@
 #include "QuadraMapRenderer.h"
 #include "Transit.h"
+#include "Education.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraTerrainRenderer.h"
 #include "QuadraWorldVisuals.h"
@@ -115,6 +116,55 @@ void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Ma
 			}
 			LevelSum[Cell] += Type.Level;
 			++LevelCount[Cell];
+		});
+	}
+	// Educação (M17): nível médio dos adultos por pedaço, vagas abertas por pedaço e escola ao alcance de cada lote.
+	TArray<double> EduSum, EduWeight, OpenJobs, AllJobs;
+	TArray<uint8> SchoolBits;
+	const bool bEducationMap = Map == EQuadraMap::Education || Map == EQuadraMap::OpenJobs
+		|| (Map >= EQuadraMap::SchoolPrimary && Map <= EQuadraMap::SchoolPost);
+	if (bEducationMap)
+	{
+		const FEducationSystem& Education = City.GetSim().GetEducation();
+		const FCityStats& Stats = City.GetSim().GetEconomy().GetStats();
+		EduSum.Init(0.0, Size * Size);
+		EduWeight.Init(0.0, Size * Size);
+		OpenJobs.Init(0.0, Size * Size);
+		AllJobs.Init(0.0, Size * Size);
+		SchoolBits.Init(0, Size * Size);
+		City.GetSim().GetBuildings().ForEach([&](int32 Index, const FBuilding& B)
+		{
+			const int32 Cell = Grid.CellOf(B.Center);
+			if (Cell == INDEX_NONE || B.IsPublic() || B.bAbandoned || !Data.Buildings.Types.IsValidIndex(B.Type))
+			{
+				return;
+			}
+			if (const FCohort* C = Education.Find(Index))
+			{
+				for (int32 l = 0; l < EducationLevelCount; ++l)
+				{
+					EduSum[Cell] += C->Adults(l) * l;
+					EduWeight[Cell] += C->Adults(l);
+				}
+			}
+			const FBuildingType& Type = Data.Buildings.Types[B.Type];
+			if (Type.Jobs > 0)
+			{
+				// A vaga aberta do prédio: a parte livre das vagas do nível que ele pede, na cidade.
+				const int32 Role = FMath::Clamp(static_cast<int32>(Data.Zones.Types.IsValidIndex(B.Zone) ? Data.Zones.Types[B.Zone].Role : EZoneRole::Housing), 0, 3);
+				const int32 Level = FMath::Clamp(Data.Education.MinEducation[Role][FMath::Clamp(Type.Level, 1, 5) - 1], 0, EducationLevelCount - 1);
+				const double Free = Stats.JobsByLevel[Level] > 0 ? static_cast<double>(Stats.FreeJobsByLevel[Level]) / Stats.JobsByLevel[Level] : 0.0;
+				OpenJobs[Cell] += Type.Jobs * Free;
+				AllJobs[Cell] += Type.Jobs;
+			}
+		});
+		City.GetSim().GetZones().ForEachCell([&](int32 Index, const FZoneCell& Lot)
+		{
+			const int32 Cell = Grid.CellOf(Lot.Center);
+			if (Cell != INDEX_NONE)
+			{
+				SchoolBits[Cell] |= Education.SchoolsAtLot(Index);
+			}
 		});
 	}
 	// Esgoto (M15): a parte dos prédios de zona de cada pedaço que tem a rede.
@@ -238,6 +288,30 @@ void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Ma
 			}
 			Color = Visual.CoverageColor;
 			Color.A = bNear && HasLots[Cell] ? 1.f : 0.f;
+			break;
+		}
+		case EQuadraMap::Education:
+		{
+			// Vermelho sem estudo, verde com pós: o nível médio dos adultos de 0 a 4.
+			Color = Visual.ValueRamp.Eval(EduWeight[Cell] > 0.0 ? EduSum[Cell] / EduWeight[Cell] / 4.0 : 0.0);
+			Color.A = EduWeight[Cell] > 0.0 ? 1.f : 0.f;
+			break;
+		}
+		case EQuadraMap::SchoolPrimary:
+		case EQuadraMap::SchoolSecondary:
+		case EQuadraMap::SchoolHigher:
+		case EQuadraMap::SchoolPost:
+		{
+			const int32 Stage = static_cast<int32>(Map) - static_cast<int32>(EQuadraMap::SchoolPrimary);
+			Color = Visual.CoverageColor;
+			Color.A = (SchoolBits[Cell] & (1u << Stage)) ? 1.f : 0.f;
+			break;
+		}
+		case EQuadraMap::OpenJobs:
+		{
+			// Vagas abertas por pedaço: forte onde a vaga não acha gente com a educação que pede.
+			Color = Visual.PollutionRamp.Eval(AllJobs[Cell] > 0.0 ? FMath::Clamp(OpenJobs[Cell] / AllJobs[Cell], 0.0, 1.0) : 0.0);
+			Color.A = AllJobs[Cell] > 0.0 ? 1.f : 0.f;
 			break;
 		}
 		case EQuadraMap::Sewage:

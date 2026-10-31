@@ -1323,36 +1323,38 @@ errado (apareciam em pé ao lado da torre). Corrigido.
 
 ---
 
-## M17: Educação
+## M17: Educação (feito, 10.0.0)
 
 Substitui qualquer escola ou exigência de educação anterior (hoje não há
 nenhuma). Desenho: `DESIGN.md` seção 27.
 
-- [ ] **Coortes:** cada prédio residencial guarda quantos moradores tem por
+- [x] **Coortes:** cada prédio residencial guarda quantos moradores tem por
       faixa de idade e nível de educação (nenhuma, fundamental, médio,
       superior, pós). Nascimento, envelhecimento e morte em ritmo de jogo em
       dados; cemitério.
-- [ ] **Imigrante chega com educação** sorteada por conexão de origem, classe e
-      oferta da cidade, na migração que já existe (sem segundo sistema).
-- [ ] **Escolas:** fundamental, médio, faculdade e universidade (só ela forma
+- [x] **Imigrante chega com educação** sorteada por classe e oferta da cidade,
+      na migração que já existe (sem segundo sistema). **A conexão de origem
+      não entrou:** a migração do M10 não sabe por qual conexão cada um chega.
+- [x] **Escolas:** fundamental, médio, faculdade e universidade (só ela forma
       pós), com capacidade, alcance por caminho, custo, manutenção, empregos e
       tráfego. Públicas (o jogador constrói, gratuitas) e privadas (nascem
       sozinhas onde há demanda sem vaga e renda para pagar, cobram
       mensalidade). Matrícula na mais perto com vaga dentro do alcance; a
       viagem é a pé ou de ônibus.
-- [ ] **Vaga com educação mínima** além da classe mínima; vaga sem gente
+- [x] **Vaga com educação mínima** além da classe mínima; vaga sem gente
       qualificada fica aberta e custa produtividade; produtividade de
       escritório e indústria sobe com a educação média; educado sem vaga
       emigra com o tempo.
-- [ ] **Imposto de renda por nível de educação** no Orçamento, substituindo a
+- [x] **Imposto de renda por nível de educação** no Orçamento, substituindo a
       faixa de renda pelo nível da casa. Decisão de estudar pelo ganho líquido
       esperado contra o custo e o tempo, só com vaga ao alcance.
-- [ ] Overlays: educação predominante, cobertura de cada tipo de escola, vagas
+- [x] Overlays: educação predominante, cobertura de cada tipo de escola, vagas
       livres. Painel de educação (população por nível, matrícula, vagas,
       empregos abertos por nível, emigração de educados).
-- [ ] Assets: escolas por nível, públicas e privadas, cemitério, ícones.
-- [ ] Console: `quadra.Educacao <prédio> <faixa> <nível> <n>`,
-      `quadra.EscolaPrivada`, `quadra.AnosDeMatricula <n>`.
+- [x] Assets: escolas por nível, públicas e privadas, cemitério, ícones.
+- [x] Console: `quadra.Educacao x y faixa nivel n` (sem nada, o resumo; com
+      x y, a coorte da casa), `quadra.EscolaPrivada x y [etapa | desapropriar]`
+      e `quadra.AnosDeMatricula n`.
 
 **Testes:** alcance por caminho; capacidade e matrícula; envelhecimento e
 formatura nos números certos; decisão de estudar com elasticidade ao imposto
@@ -1360,6 +1362,50 @@ formatura nos números certos; decisão de estudar com elasticidade ao imposto
 e, com o tempo, a educação média e a receita; imposto alto demais ou falta de
 vaga derrubam); escola privada nasce só com demanda e renda; fuga de cérebros;
 save; fps com coortes na cidade grande.
+
+**Feito (todos passando, 259 no total):** `Quadra.Sim.Education` (9): o
+alcance da escola anda pela rede, a matrícula para na capacidade,
+envelhecer e formar dão os números certos (conta fechada de um dia e de um
+ano), a decisão de estudar responde ao imposto (chance de 0,82 neutra, 0,89
+com -10 e 0,59 com +20 no superior; em quatro anos, 94 formados contra 70),
+sem escola ninguém forma e a privada só nasce com demanda e renda (e
+desapropriar paga a indenização e tira o prédio), fuga de cérebros, a vaga
+pede educação, cemitério (cheio volta a faltar) e save com coortes e
+matrícula volta igual e segue igual. Sonda de balanço de dois anos com
+educação: no azul (+1.489 no começo, +250 no fim; a cidade de teste só tem
+escola fundamental, então a geração com médio vai rareando). Roteiro
+escondido `educacao` (escolas de cada etapa, privada, cemitério, mapas de
+educação, escola e vagas, vitrine e o painel).
+
+**Regressão e fps:** todas as cenas nas duas resoluções passam. Fps da cidade
+grande com coortes (trânsito, pedestres, chuva e noite), 3440 x 1440, RTX
+3060 livre: média 88,8, pior 1% em 39 ms.
+
+**O que mudou no balanço:** a renda da casa é relativa ao salário do
+fundamental e a produtividade conta acima do fundamental (relativo ao médio,
+toda cidade começava perdendo); a vaga que aceita qualquer um não puxa
+imigrante sem estudo.
+
+**Roteiro de teste manual (fica para o fim do M19):**
+
+1. Cidade nova: o menu Educação tem Escola fundamental e Cemitério; médio no
+   Povoado; faculdade com Cidade e uma biblioteca; universidade com Cidade
+   grande e uma faculdade.
+2. Com o menu Educação aberto, o painel mostra crianças, jovens, adultos e
+   idosos, os adultos por estudo, as vagas abertas por educação, quem foi
+   embora e o cemitério; e cada etapa com quem estuda, quem quer e as vagas.
+3. Mapas: Educação de quem mora, Escola fundamental, Ensino médio, Faculdade
+   e universidade, Pós-graduação e Vagas abertas.
+4. Sem cemitério, o painel avisa "falta lugar" e a felicidade cai; com ele,
+   some.
+5. Orçamento (B), Impostos: as três faixas de renda viraram cinco faixas por
+   educação. Imposto baixo no superior: no painel, "seguem estudando" do
+   superior sobe.
+6. `quadra.AnosDeMatricula 10`: a educação dos adultos sobe onde há escola.
+7. Bairro de classe média com muita criança e sem escola: em uns dias nasce
+   uma escola particular sozinha; no painel, "Desapropriar" paga e tira.
+8. Abrir um save da 9.0.0: abre; a idade e a educação de cada casa saem da
+   chegada no primeiro dia.
 
 ---
 

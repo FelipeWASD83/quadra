@@ -16,7 +16,8 @@ const TCHAR* QuadraMapId(EQuadraMap Map)
 	static const TCHAR* Ids[QuadraMapCount] = { TEXT("nenhum"), TEXT("valor"), TEXT("poluicao"), TEXT("ruido"), TEXT("policia"), TEXT("bombeiro"),
 		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("felicidade"), TEXT("aprovacao"), TEXT("classe"), TEXT("nivel"), TEXT("terrenos"), TEXT("fertilidade"),
 		TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"), TEXT("agua_subterranea"), TEXT("trafego"),
-		TEXT("esgoto"), TEXT("lazer"), TEXT("correio"), TEXT("biblioteca"), TEXT("onibus") };
+		TEXT("esgoto"), TEXT("lazer"), TEXT("correio"), TEXT("biblioteca"), TEXT("onibus"),
+		TEXT("educacao"), TEXT("escola_fundamental"), TEXT("escola_media"), TEXT("escola_superior"), TEXT("escola_pos"), TEXT("vagas_livres") };
 	return Ids[static_cast<int32>(Map)];
 }
 
@@ -49,6 +50,12 @@ FText QuadraMapName(EQuadraMap Map)
 	case EQuadraMap::Post: return LOCTEXT("MapaCorreio", "Correio");
 	case EQuadraMap::Library: return LOCTEXT("MapaBiblioteca", "Biblioteca");
 	case EQuadraMap::Transit: return LOCTEXT("MapaOnibus", "Pontos de ônibus");
+	case EQuadraMap::Education: return LOCTEXT("MapaEducacao", "Educação de quem mora");
+	case EQuadraMap::SchoolPrimary: return LOCTEXT("MapaEscolaFundamental", "Escola fundamental");
+	case EQuadraMap::SchoolSecondary: return LOCTEXT("MapaEscolaMedia", "Ensino médio");
+	case EQuadraMap::SchoolHigher: return LOCTEXT("MapaEscolaSuperior", "Faculdade e universidade");
+	case EQuadraMap::SchoolPost: return LOCTEXT("MapaEscolaPos", "Pós-graduação");
+	case EQuadraMap::OpenJobs: return LOCTEXT("MapaVagasLivres", "Vagas abertas");
 	default: return LOCTEXT("MapaNenhum", "Nenhum");
 	}
 }

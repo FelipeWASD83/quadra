@@ -169,6 +169,9 @@ por hardware ligado no Windows.
 | `quadra.Predio 0 40 arranha_ceu` | põe um prédio do tipo escolhido (id do `predios.json`) na zona dele, para ver os estilos |
 | `quadra.Comercio 0 -6` / `quadra.Comercio shopping` | o peso de cada tipo de comércio na célula comercial perto do ponto, ou o resumo de um tipo (clientes, avenida, quantos há) |
 | `quadra.Alcance -200 166` / `quadra.Alcance` | quantos prédios o prédio público perto do ponto (ou de índice dado) alcança pela rede e atende; sem nada, o caminho do lixo de ontem |
+| `quadra.Educacao` / `quadra.Educacao 0 40` / `quadra.Educacao 0 40 1 0 30` | resumo da educação; a idade e o estudo da casa no ponto; ou põe 30 pessoas da faixa 1 (6 a 14) sem estudo nela |
+| `quadra.EscolaPrivada 0 40 2` / `quadra.EscolaPrivada 0 40 desapropriar` | abre uma escola particular da etapa perto do ponto, ou desapropria a particular perto |
+| `quadra.AnosDeMatricula 10` | passa dez anos de vida só na educação (nascer, envelhecer, estudar, formar) |
 | `quadra.Ponto -160 6` | põe um ponto de ônibus na calçada perto (num ponto que já existe, tira) |
 | `quadra.Linha -160 6 160 6 3` | cria a linha pelos pontos perto de cada par, na ordem; o último número sozinho é quantos ônibus |
 | `quadra.Onibus 0 5` / `quadra.Linhas` | muda quantos ônibus a linha tem (0 apaga); lista pontos, linhas e como as viagens foram |

@@ -1715,6 +1715,70 @@ ou falta de vaga derrubam.
 | faculdade | cidade (2.000 hab.) e uma biblioteca funcionando |
 | universidade | cidade grande (12.000 hab.) e uma faculdade funcionando |
 
+**Como ficou (10.0.0).**
+
+- **Onde mora:** `FEducationSystem` (`Education.h`): a coorte de cada prédio
+  de moradia (6 faixas x 5 níveis, em fração), a matrícula de cada prédio por
+  etapa (e quanto dela em privada), as etapas com escola ao alcance de cada
+  lote (para o mapa) e os números da cidade. Seção própria no save (`EDUC`);
+  a economia foi para a versão 7 (faixa por educação). Comandos em
+  `EducationCommands`. Liga só com o `Data/educacao.json`; sem ele (dados de
+  teste antigos), tudo funciona como antes.
+- **Quem manda em quantos moram continua sendo a economia** (migração,
+  realojamento, `quadra.Cidadaos`). A educação acerta a coorte no começo do
+  dia: chegou gente, entra pela distribuição de chegada (idade e, por classe,
+  educação); saiu, a coorte encolhe na proporção. Os moradores são inteiros e
+  a coorte é fração (o dia de vida mexe em décimos): o acerto só age fora do
+  arredondamento, senão o nascimento se perderia todo dia.
+- **Vida:** morte por faixa, envelhecer (de cima para baixo, para ninguém
+  pular duas faixas num dia) e nascer dos adultos até a casa encher. Nascer e
+  morrer mudam os moradores do prédio. Quem morre vai para o cemitério com
+  lugar (`Stored` do prédio, como o aterro); sem lugar, cai a felicidade de
+  todo mundo (`felicidade_sem`).
+- **Matrícula pela rede:** um Dijkstra por escola por dia, limitado ao
+  alcance dela, a partir do trecho da frente (o mesmo `RoadReach` dos
+  serviços do M15, que virou módulo próprio). Do mais perto para o mais
+  longe, cada prédio põe seus alunos na escola com vaga; pós primeiro (só a
+  universidade, e a vaga dela também serve o superior), depois superior,
+  médio e fundamental; pública primeiro, a privada fica com quem sobrou e é
+  de classe que paga. A viagem até a escola **não** vira veículo no trânsito:
+  o alcance pela rede é a caminhada.
+- **Formatura:** quem estuda numa etapa sobe de nível numa fração por dia (1
+  sobre os anos da etapa vezes os dias por ano). Fundamental vem da faixa de
+  6 a 14, médio da de 15 a 17, superior da de 18 a 24, pós das duas adultas.
+- **Decisão de estudar** (médio, superior e pós): a fórmula da seção acima,
+  com o imposto da zona de moradia mais a faixa do nível, o emprego de cada
+  nível (sem trabalhador do nível, 0,8) e a parte privada das vagas da etapa.
+  Teste: com imposto -10 no superior formam 94 em quatro anos; com +20, 70.
+- **Emprego:** a vaga tem classe mínima (M14) e educação mínima (papel da
+  zona e nível do prédio, `trabalho.educacao_minima`). A força de trabalho de
+  cada classe se divide pela educação dos adultos dela (maior resto, porque
+  arredondar nível a nível zerava a cidade pequena), e a contratação vai da
+  vaga mais exigente para a menos, com quem tem o mínimo mais perto. Vaga
+  sem gente qualificada fica aberta e o prédio rende menos (a parte
+  preenchida, como antes). A indústria e o escritório rendem a mais pelo
+  nível médio de quem trabalha acima do fundamental.
+- **Imposto por educação:** a faixa da casa passa a ser a média das faixas
+  dos níveis dos adultos dela (no lugar da faixa da classe), e a renda
+  tributável da casa acompanha o salário médio dos adultos em relação ao do
+  fundamental. A felicidade usa a mesma faixa.
+- **Chegada:** educação por classe, puxada (30%) para o nível das vagas
+  abertas que pedem estudo. Vaga que aceita qualquer um não puxa ninguém sem
+  estudo: com ela puxando, metade dos imigrantes chegava sem estudo. A
+  **conexão de origem não entrou**: a migração do M10 não sabe por qual
+  conexão cada um chega.
+- **Fuga de cérebros:** superior e pós vão embora numa fração por dia do
+  desemprego do nível deles.
+- **Escola privada:** a cada `dias_entre` dias, por etapa, o prédio de classe
+  que paga com mais gente sem vaga; se a vizinhança dele soma
+  `minimo_sem_vaga`, nasce uma privada na célula livre de comércio ou moradia
+  mais perto que comporta o prédio. Desapropriar paga meses da mensalidade
+  das vagas ocupadas dela e tira o prédio (o lugar fica livre).
+- **Desbloqueio:** fundamental e cemitério desde a vila, médio no povoado,
+  faculdade na cidade com biblioteca funcionando, universidade na cidade
+  grande com faculdade funcionando. A universidade é 6 x 4 (o lote tem no
+  máximo 4 células de fundo).
+
 ## 28. Desbloqueio unificado (motor no M14, conteúdo no M18)
 
 **Hoje há dois sistemas:** marcos por população (liberam estradas e prédios

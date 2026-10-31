@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 9.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 10.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -21,7 +21,7 @@ serviços, ônibus, educação, prédios públicos com pedágio e condomínio,
 fechamento) e mandou fazer **tudo de uma vez**: do M13 ao M19 sem parar
 entre marcos, cada um fechando com compilação, testes, fotos, versão,
 changelog, commit e backup, e **um teste manual só no fim do M19**, com os
-roteiros de todos juntos. **M12 (5.2.0), M13 (6.0.0), M14 (7.0.0), M15 (8.0.0) e M16 (9.0.0) feitos.**
+roteiros de todos juntos. **M12 (5.2.0), M13 (6.0.0), M14 (7.0.0), M15 (8.0.0), M16 (9.0.0) e M17 (10.0.0) feitos.**
 Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 `docs/DESIGN.md`; o que é gerado por código em `docs/ASSETS.md`.
 
@@ -248,6 +248,16 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 - **Célula de zona começa na beira da via** (largura do tipo): o que fica na
   calçada (abrigo do ponto, poste) cabe em 1,3 m da beira, senão entra na
   fachada.
+- **Educação só existe com o `Data/educacao.json`** (M17). Os dados de teste
+  não têm; teste de educação liga no próprio `FCityData` e põe as escolas nos
+  prédios públicos (`EducationSpec`). A economia continua dona de quantos
+  moram; a educação acerta a coorte no começo do dia e muda os moradores só
+  por nascer, morrer e fuga de cérebros.
+- **Escola privada não tem marco** (M17): o leitor dos marcos aceita prédio
+  público com `"privada": true` sem nenhum marco liberando; ela nasce
+  sozinha (`OpenPrivateSchool`) e nunca está no menu.
+- **Lote tem no máximo 4 células de fundo**: prédio público com
+  `profundidade_celulas` acima disso nunca cabe (foi a universidade 6 x 6).
 - **Prédio público tem `Zone = INDEX_NONE`** e `Type` sem sentido: quem
   desenha prédio confere os dois (o crash do M11 foi indexar a zona dele).
 - **Hora da luz não é o dia da simulação** (o dia tem 3 s): segue
@@ -292,7 +302,7 @@ dados de verdade, de `Data/`).
 salvar), `FQuadraUi` (o sistema visual azul-marinho arredondado que os dois dividem, desde a 5.1.0),
 `FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
 (sons), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique|estradas2|classes|servicos2|onibus`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique|estradas2|classes|servicos2|onibus|educacao`), testes em `Tests/`.
 Estradas 2 (M13), na simulação: `RoadJunction` (recuo do cruzamento e anel da
 rotatória, a mesma conta para a malha, a zona e os postes), `Pedestrians`
 (pedestres em arrays), `District` (bairro inteiro e os comandos de sentido,

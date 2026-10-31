@@ -31,13 +31,14 @@ namespace QuadraSave
 		constexpr uint32 TagPedestrians = Tag('P', 'E', 'D', 'S');
 		constexpr uint32 TagUnlocks = Tag('U', 'N', 'L', 'K');
 		constexpr uint32 TagTransit = Tag('O', 'N', 'B', 'S');
+		constexpr uint32 TagEducation = Tag('E', 'D', 'U', 'C');
 		/** Relevo: 2 (M8) com as regiões dos terrenos. Prédios: 2 (M8) com os dias sem recurso. */
 		constexpr int32 TerrainVersion = 2;
 		constexpr int32 BuildingsVersion = 4;
 		constexpr int32 LandVersion = 2;
 		constexpr int32 MaxVersionLength = 64;
 		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia; 3 (M8) com o comércio; 4 (M9) com impostos novos e política. */
-		constexpr int32 EconomyVersion = 6;
+		constexpr int32 EconomyVersion = 7;
 		/** Trânsito: 2 (M13) com a classe do veículo. */
 		constexpr int32 TrafficVersion = 3;
 
@@ -107,6 +108,7 @@ namespace QuadraSave
 			Section(Ar, TagPedestrians, 1, [&Sim](FArchive& W) { const_cast<FPedestrianSystem&>(Sim.GetPedestrians()).SerializeSave(W); });
 			Section(Ar, TagUnlocks, 1, [&Sim](FArchive& W) { const_cast<FUnlocks&>(Sim.GetUnlocks()).SerializeSave(W); });
 			Section(Ar, TagTransit, 1, [&Sim](FArchive& W) { const_cast<FTransitSystem&>(Sim.GetTransit()).SerializeSave(W); });
+			Section(Ar, TagEducation, 1, [&Sim](FArchive& W) { const_cast<FEducationSystem&>(Sim.GetEducation()).SerializeSave(W); });
 		}
 
 		void WriteShortString(FArchive& Ar, const FString& Text)
@@ -284,6 +286,12 @@ namespace QuadraSave
 				if (!Expect(1, TEXT("pedestres"))) { return false; }
 				City.Pedestrians.SerializeSave(Ar);
 				City.bPedestrians = !Ar.IsError();
+			}
+			else if (SectionTag == TagEducation)
+			{
+				if (!Expect(1, TEXT("educação"))) { return false; }
+				City.Education.SerializeSave(Ar);
+				City.bEducation = !Ar.IsError();
 			}
 			else if (SectionTag == TagTransit)
 			{

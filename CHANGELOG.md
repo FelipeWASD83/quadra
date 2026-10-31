@@ -1,5 +1,21 @@
 # Changelog
 
+## 10.0.0 (30/10/2026)
+
+**Novo**
+- Idade e educação: cada casa sabe quantos moradores tem de cada idade (criança, jovem, adulto, idoso) e de cada estudo (sem estudo, fundamental, médio, superior, pós). Gente nasce, envelhece e morre.
+- Escolas: fundamental, ensino médio, faculdade e universidade (só ela forma pós), cada uma com vagas de aluno e alcance pelo caminho das ruas. Quem tem idade e vaga estuda e se forma com o tempo.
+- Escolas particulares nascem sozinhas onde há criança sem vaga e família que pode pagar; dá para desapropriar pagando indenização.
+- Cemitério: quem morre precisa de lugar; sem lugar, a cidade fica menos feliz.
+- Emprego pede estudo: cada vaga tem o estudo mínimo, e a vaga sem gente qualificada fica aberta. Indústria e escritório rendem mais com gente mais estudada.
+- Quem tem faculdade e não acha vaga do nível dele vai embora com o tempo.
+- Imposto por educação: no Orçamento, cinco faixas por estudo no lugar das três de renda. Imposto baixo num nível faz mais gente estudar até ele.
+- Menu Educação com o painel da educação da cidade e das escolas particulares.
+- Mapas novos: educação de quem mora, alcance de cada etapa de escola e vagas abertas.
+
+**Mudou**
+- A renda de cada casa acompanha o estudo de quem mora nela.
+
 ## 9.0.0 (30/10/2026)
 
 **Novo**

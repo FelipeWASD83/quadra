@@ -14,6 +14,7 @@
 #include "Economy.h"
 #include "Services.h"
 #include "Transit.h"
+#include "Education.h"
 #include "Traffic.h"
 #include "Pedestrians.h"
 #include "District.h"
@@ -43,6 +44,9 @@ struct FLoadedCity
 	/** Falso em save de antes do M16: sem pontos nem linhas. */
 	bool bTransit = false;
 	FTransitSystem Transit;
+	/** Falso em save de antes do M17: a idade e a educação de cada casa saem da chegada no primeiro dia. */
+	bool bEducation = false;
+	FEducationSystem Education;
 	/** Falso em save de antes do M13: ninguém andando a pé. */
 	bool bPedestrians = false;
 	FPedestrianSystem Pedestrians;
@@ -137,6 +141,11 @@ public:
 	const FTransitSystem& GetTransit() const { return Transit; }
 	/** Os comandos de ônibus (M16) mexem no transporte e no trânsito juntos. */
 	FTransitSystem& GetTransitMutable() { return Transit; }
+	const FEducationSystem& GetEducation() const { return Education; }
+	/** Comandos de educação (M17): mexem na coorte, nos prédios e nas zonas juntos. */
+	FEducationSystem& GetEducationMutable() { return Education; }
+	/** O imposto da zona de moradia agora (a decisão de estudar usa). */
+	int32 GetHousingTax() const;
 	/** Comandos, console e testes (rota e veículos de teste). */
 	FTrafficSystem& GetTrafficMutable() { return Traffic; }
 	const FPedestrianSystem& GetPedestrians() const { return Pedestrians; }
@@ -178,6 +187,8 @@ public:
 	int32 PickClassAt(int32 Zone, const FVector2D& PointM);
 	/** Depois de mexer em prédio público fora de comando (testes): refaz o atendimento. */
 	void RefreshServices();
+	/** quadra.AnosDeMatricula (M17): passa dias só da educação (vida, escola, formatura), com a economia de agora. */
+	void AdvanceEducationDays(int32 Days);
 
 	int32 GetPendingCount() const { return Pending.Num(); }
 	int64 GetAppliedCount() const { return AppliedCount; }
@@ -216,6 +227,7 @@ private:
 	FCityServices Services;
 	FTrafficSystem Traffic;
 	FTransitSystem Transit;
+	FEducationSystem Education;
 	FPedestrianSystem Pedestrians;
 	FDistrictRecord LastDistrict;
 	FLandValueGrid LandValue;

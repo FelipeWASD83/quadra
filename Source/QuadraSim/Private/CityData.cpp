@@ -21,7 +21,7 @@ namespace
 	const TCHAR* PoliticsFile = TEXT("politica.json");
 	const TCHAR* WeatherFile = TEXT("clima.json");
 	const TCHAR* ServiceIds[ServiceKindCount] = { TEXT("energia"), TEXT("agua"), TEXT("policia"), TEXT("bombeiro"), TEXT("saude"), TEXT("lixo"), TEXT("transporte"),
-		TEXT("esgoto"), TEXT("lazer"), TEXT("correio"), TEXT("biblioteca") };
+		TEXT("esgoto"), TEXT("lazer"), TEXT("correio"), TEXT("biblioteca"), TEXT("educacao"), TEXT("cemiterio") };
 
 	/** Lê a lista "predios" de um dos dois arquivos de prédio público. */
 	void ReadPublicBuildings(FDataReader& R, const TSharedPtr<FJsonObject>& Root, bool bUtilities, FServicesConfig& Out)
@@ -50,7 +50,7 @@ namespace
 				R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("servico"), TEXT("largura_celulas"), TEXT("profundidade_celulas"),
 					TEXT("altura_m"), TEXT("custo"), TEXT("manutencao_mes"), TEXT("capacidade"), TEXT("raio_m"), TEXT("comercio_dia"), TEXT("migracao_dia"), TEXT("na_margem"),
 					TEXT("poluicao_dia"), TEXT("ruido_dia"), TEXT("reforco_raio_m"), TEXT("reforco_capacidade"), TEXT("lixo"), TEXT("armazena"), TEXT("recicla_dia"),
-					TEXT("garagem") });
+					TEXT("garagem"), TEXT("escola"), TEXT("privada") });
 			}
 			FPublicBuildingType Type;
 			R.String(Item, ItemPath, TEXT("id"), Type.Id);
@@ -92,6 +92,24 @@ namespace
 			{
 				R.Bool(Item, ItemPath, TEXT("garagem"), Type.bBusDepot);
 			}
+			if (Item->HasField(TEXT("escola")))
+			{
+				FString School;
+				R.String(Item, ItemPath, TEXT("escola"), School);
+				const TCHAR* Schools[] = { TEXT("fundamental"), TEXT("medio"), TEXT("faculdade"), TEXT("universidade") };
+				for (int32 s = 0; s < UE_ARRAY_COUNT(Schools); ++s)
+				{
+					Type.SchoolLevel = School == Schools[s] ? s + 1 : Type.SchoolLevel;
+				}
+				if (Type.SchoolLevel == 0)
+				{
+					R.Error(FDataReader::Join(ItemPath, TEXT("escola")), FString::Printf(TEXT("\"%s\" não é fundamental, medio, faculdade nem universidade"), *School));
+				}
+			}
+			if (Item->HasField(TEXT("privada")))
+			{
+				R.Bool(Item, ItemPath, TEXT("privada"), Type.bPrivateSchool);
+			}
 			if (Item->HasField(TEXT("lixo")))
 			{
 				FString Role;
@@ -110,7 +128,7 @@ namespace
 				{
 					R.Error(FDataReader::Join(ItemPath, TEXT("servico")), bUtilities
 						? FString::Printf(TEXT("\"%s\" não é energia, agua nem esgoto"), *Kind)
-						: FString::Printf(TEXT("\"%s\" não é policia, bombeiro, saude, lixo, transporte, lazer, correio nem biblioteca"), *Kind));
+						: FString::Printf(TEXT("\"%s\" não é policia, bombeiro, saude, lixo, transporte, lazer, correio, biblioteca, educacao nem cemiterio"), *Kind));
 				}
 				else
 				{
@@ -231,6 +249,8 @@ FText ServiceKindName(EServiceKind Kind)
 	case EServiceKind::Leisure: return NSLOCTEXT("Quadra.Servicos", "TipoLazer", "lazer");
 	case EServiceKind::Post: return NSLOCTEXT("Quadra.Servicos", "TipoCorreio", "correio");
 	case EServiceKind::Library: return NSLOCTEXT("Quadra.Servicos", "TipoBiblioteca", "biblioteca");
+	case EServiceKind::Education: return NSLOCTEXT("Quadra.Servicos", "TipoEducacao", "educação");
+	case EServiceKind::Cemetery: return NSLOCTEXT("Quadra.Servicos", "TipoCemiterio", "cemitério");
 	default: return NSLOCTEXT("Quadra.Servicos", "TipoLixo", "lixo");
 	}
 }
@@ -1305,7 +1325,8 @@ bool FCityData::ParseProgression(const FString& Text, const FRoadsConfig& Roads,
 	}
 	for (int32 Type = 0; Type < Services.Types.Num(); ++Type)
 	{
-		if (C.PublicMilestone[Type] == INDEX_NONE)
+		// A escola privada (M17) nasce sozinha: o jogador nunca constrói, então nenhum marco a libera.
+		if (C.PublicMilestone[Type] == INDEX_NONE && !Services.Types[Type].bPrivateSchool)
 		{
 			R.Error(TEXT("marcos"), FString::Printf(TEXT("nenhum marco libera o prédio \"%s\""), *Services.Types[Type].Id));
 		}
@@ -1573,6 +1594,15 @@ bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArr
 		}
 	}
 
+	// Educação (M17): opcional; sem o arquivo a população não tem idade nem educação.
+	{
+		FString EducationText;
+		if (FFileHelper::LoadFileToString(EducationText, *FPaths::Combine(Directory, TEXT("educacao.json"))))
+		{
+			FEducationConfig::Parse(EducationText, Loaded.Education, OutErrors);
+		}
+	}
+
 	// Os marcos citam estradas e prédios públicos pelo id: só com os dois lidos sem erro.
 	FString ProgressionText;
 	if (ReadFile(ProgressionFile, ProgressionText) && OutErrors.Num() == ErrorsBefore)
@@ -1600,5 +1630,160 @@ bool FCityData::LoadFromDirectory(const FString& Directory, FCityData& Out, TArr
 		return false;
 	}
 	Out = MoveTemp(Loaded);
+	return true;
+}
+
+const TCHAR* EducationLevelId(int32 Level)
+{
+	static const TCHAR* Ids[EducationLevelCount] = { TEXT("nenhuma"), TEXT("fundamental"), TEXT("medio"), TEXT("superior"), TEXT("pos") };
+	return Ids[FMath::Clamp(Level, 0, EducationLevelCount - 1)];
+}
+
+FText EducationLevelName(int32 Level)
+{
+	switch (FMath::Clamp(Level, 0, EducationLevelCount - 1))
+	{
+	case 0: return NSLOCTEXT("Quadra.Educacao", "NivelNenhuma", "sem estudo");
+	case 1: return NSLOCTEXT("Quadra.Educacao", "NivelFundamental", "fundamental");
+	case 2: return NSLOCTEXT("Quadra.Educacao", "NivelMedio", "médio");
+	case 3: return NSLOCTEXT("Quadra.Educacao", "NivelSuperior", "superior");
+	default: return NSLOCTEXT("Quadra.Educacao", "NivelPos", "pós");
+	}
+}
+
+const TCHAR* AgeBandId(int32 Band)
+{
+	static const TCHAR* Ids[AgeBandCount] = { TEXT("0_5"), TEXT("6_14"), TEXT("15_17"), TEXT("18_24"), TEXT("25_64"), TEXT("65") };
+	return Ids[FMath::Clamp(Band, 0, AgeBandCount - 1)];
+}
+
+bool FEducationConfig::Parse(const FString& Text, FEducationConfig& Out, TArray<FString>& OutErrors)
+{
+	FDataReader R(TEXT("educacao.json"), OutErrors);
+	const int32 ErrorsBefore = OutErrors.Num();
+	const TSharedPtr<FJsonObject> Root = R.ParseText(Text);
+	if (!Root.IsValid())
+	{
+		return false;
+	}
+	FEducationConfig C;
+	C.bEnabled = true;
+	R.OnlyFields(Root, TEXT(""), { TEXT("dias_por_ano"), TEXT("faixas_anos"), TEXT("nascimentos_por_adulto_ano"), TEXT("mortes_por_ano"), TEXT("anos_de_estudo"),
+		TEXT("chegada"), TEXT("trabalho"), TEXT("salario_por_nivel"), TEXT("decisao"), TEXT("privada"), TEXT("cemiterio") });
+	R.Number(Root, TEXT(""), TEXT("dias_por_ano"), 1.0, 10000.0, C.DaysPerYear);
+	R.Number(Root, TEXT(""), TEXT("nascimentos_por_adulto_ano"), 0.0, 1.0, C.BirthsPerAdultYear);
+	// Uma lista de números com o tamanho certo.
+	auto Numbers = [&R](const TSharedPtr<FJsonObject>& Parent, const FString& Path, const TCHAR* Field, int32 Count, double Min, double Max, double* Target)
+	{
+		TArray<TSharedPtr<FJsonValue>> Values;
+		if (!R.Array(Parent, Path, Field, Count, Count, Values))
+		{
+			return;
+		}
+		for (int32 i = 0; i < Count; ++i)
+		{
+			double V = 0.0;
+			if (!Values[i].IsValid() || !Values[i]->TryGetNumber(V) || V < Min || V > Max)
+			{
+				R.Error(FString::Printf(TEXT("%s%s%s[%d]"), *Path, Path.IsEmpty() ? TEXT("") : TEXT("."), Field, i), FString::Printf(TEXT("esperado número de %g a %g"), Min, Max));
+				continue;
+			}
+			Target[i] = V;
+		}
+	};
+	Numbers(Root, TEXT(""), TEXT("faixas_anos"), AgeBandCount, 1.0, 200.0, C.BandYears);
+	Numbers(Root, TEXT(""), TEXT("mortes_por_ano"), AgeBandCount, 0.0, 1.0, C.DeathsPerYear);
+	Numbers(Root, TEXT(""), TEXT("anos_de_estudo"), EducationLevelCount - 1, 0.1, 100.0, C.StageYears);
+	Numbers(Root, TEXT(""), TEXT("salario_por_nivel"), EducationLevelCount, 0.0, 100.0, C.Salary);
+
+	TSharedPtr<FJsonObject> Arrival;
+	if (R.Object(Root, TEXT(""), TEXT("chegada"), Arrival))
+	{
+		const FString P = TEXT("chegada");
+		R.OnlyFields(Arrival, P, { TEXT("idades"), TEXT("educacao_por_classe"), TEXT("puxa_para_vaga") });
+		Numbers(Arrival, P, TEXT("idades"), AgeBandCount, 0.0, 1.0, C.ArrivalAges);
+		R.Number(Arrival, P, TEXT("puxa_para_vaga"), 0.0, 1.0, C.ArrivalPullToJobs);
+		TSharedPtr<FJsonObject> ByClass;
+		if (R.Object(Arrival, P, TEXT("educacao_por_classe"), ByClass))
+		{
+			R.OnlyFields(ByClass, TEXT("chegada.educacao_por_classe"), { TEXT("baixa"), TEXT("media"), TEXT("alta") });
+			for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+			{
+				Numbers(ByClass, TEXT("chegada.educacao_por_classe"), CitizenClassId(Class), EducationLevelCount, 0.0, 1.0, C.ArrivalEducation[Class]);
+			}
+		}
+	}
+
+	TSharedPtr<FJsonObject> Work;
+	if (R.Object(Root, TEXT(""), TEXT("trabalho"), Work))
+	{
+		const FString P = TEXT("trabalho");
+		R.OnlyFields(Work, P, { TEXT("educacao_minima"), TEXT("produtividade_por_nivel"), TEXT("emigra_por_dia") });
+		R.Number(Work, P, TEXT("produtividade_por_nivel"), 0.0, 1.0, C.ProductivityPerLevel);
+		R.Number(Work, P, TEXT("emigra_por_dia"), 0.0, 1.0, C.EmigratePerDay);
+		TSharedPtr<FJsonObject> Minimum;
+		if (R.Object(Work, P, TEXT("educacao_minima"), Minimum))
+		{
+			const TCHAR* Roles[] = { TEXT("comercial"), TEXT("industrial"), TEXT("escritorio") };
+			R.OnlyFields(Minimum, TEXT("trabalho.educacao_minima"), { Roles[0], Roles[1], Roles[2] });
+			for (int32 r = 0; r < 3; ++r)
+			{
+				double Levels[5];
+				for (int32 l = 0; l < 5; ++l)
+				{
+					Levels[l] = C.MinEducation[r + 1][l];
+				}
+				Numbers(Minimum, TEXT("trabalho.educacao_minima"), Roles[r], 5, 0.0, EducationLevelCount - 1, Levels);
+				for (int32 l = 0; l < 5; ++l)
+				{
+					C.MinEducation[r + 1][l] = FMath::RoundToInt32(Levels[l]);
+				}
+			}
+		}
+	}
+
+	TSharedPtr<FJsonObject> Decision;
+	if (R.Object(Root, TEXT(""), TEXT("decisao"), Decision))
+	{
+		const FString P = TEXT("decisao");
+		R.OnlyFields(Decision, P, { TEXT("k"), TEXT("horizonte_anos"), TEXT("mensalidade_em_salarios") });
+		R.Number(Decision, P, TEXT("k"), 0.0, 100.0, C.DecisionK);
+		R.Number(Decision, P, TEXT("horizonte_anos"), 1.0, 200.0, C.HorizonYears);
+		Numbers(Decision, P, TEXT("mensalidade_em_salarios"), 4, 0.0, 10.0, C.Tuition);
+	}
+
+	TSharedPtr<FJsonObject> Private;
+	if (R.Object(Root, TEXT(""), TEXT("privada"), Private))
+	{
+		const FString P = TEXT("privada");
+		R.OnlyFields(Private, P, { TEXT("raio_m"), TEXT("minimo_sem_vaga"), TEXT("dias_entre"), TEXT("classe_minima"), TEXT("indenizacao_meses"), TEXT("mensalidade_mes") });
+		R.Number(Private, P, TEXT("raio_m"), 10.0, 10000.0, C.PrivateRadiusM);
+		R.Number(Private, P, TEXT("minimo_sem_vaga"), 1.0, 1e6, C.PrivateMinUnserved);
+		R.Integer32(Private, P, TEXT("dias_entre"), 1, 1000, C.PrivateEveryDays);
+		FString ClassId;
+		if (R.String(Private, P, TEXT("classe_minima"), ClassId))
+		{
+			C.PrivateMinClass = FindCitizenClass(ClassId);
+			if (C.PrivateMinClass == INDEX_NONE)
+			{
+				R.Error(TEXT("privada.classe_minima"), FString::Printf(TEXT("\"%s\" não é baixa, media nem alta"), *ClassId));
+				C.PrivateMinClass = 1;
+			}
+		}
+		R.Number(Private, P, TEXT("indenizacao_meses"), 0.0, 1000.0, C.ExpropriationMonths);
+		Numbers(Private, P, TEXT("mensalidade_mes"), 4, 0.0, 1e6, C.TuitionMoneyPerMonth);
+	}
+
+	TSharedPtr<FJsonObject> Cemetery;
+	if (R.Object(Root, TEXT(""), TEXT("cemiterio"), Cemetery))
+	{
+		R.OnlyFields(Cemetery, TEXT("cemiterio"), { TEXT("felicidade_sem") });
+		R.Number(Cemetery, TEXT("cemiterio"), TEXT("felicidade_sem"), 0.0, 1.0, C.NoCemeteryHappiness);
+	}
+	if (OutErrors.Num() > ErrorsBefore)
+	{
+		return false;
+	}
+	Out = C;
 	return true;
 }

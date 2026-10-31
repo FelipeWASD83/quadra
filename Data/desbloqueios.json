@@ -1,5 +1,37 @@
 {
 	"itens": [
-		{ "tipo": "zona", "id": "escritorio", "requisitos": [{ "marco": "cidade" }] }
+		{
+			"tipo": "zona",
+			"id": "escritorio",
+			"requisitos": [
+				{
+					"marco": "cidade"
+				}
+			]
+		},
+		{
+			"tipo": "predio",
+			"id": "faculdade",
+			"requisitos": [
+				{
+					"marco": "cidade"
+				},
+				{
+					"predio": "biblioteca"
+				}
+			]
+		},
+		{
+			"tipo": "predio",
+			"id": "universidade",
+			"requisitos": [
+				{
+					"marco": "cidade_grande"
+				},
+				{
+					"predio": "faculdade"
+				}
+			]
+		}
 	]
 }
