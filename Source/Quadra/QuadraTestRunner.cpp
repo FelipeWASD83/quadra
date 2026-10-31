@@ -215,9 +215,17 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickCreation();
 	}
+	else if (Scene == TEXT("robo"))
+	{
+		TickRobot();
+	}
+	else if (Scene == TEXT("fpsrobo"))
+	{
+		TickRobotFps(DeltaSeconds);
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2, onibus, educacao, governo, mundo, criacao)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2, onibus, educacao, governo, mundo, criacao, robo, fpsrobo)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -3579,14 +3587,7 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 	}
 	if (Clock > 4.0 && Clock <= 19.0)
 	{
-		FrameSeconds.Add(DeltaSeconds);
-		GameThreadMs.Add(FPlatformTime::ToMilliseconds(GGameThreadTime));
-		RenderThreadMs.Add(FPlatformTime::ToMilliseconds(GRenderThreadTime));
-		GpuMs.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0)));
-		if (const UQuadraCitySubsystem* CitySubsystem = City(); CitySubsystem && CitySubsystem->IsReady())
-		{
-			TrafficMs.Add(static_cast<float>(CitySubsystem->GetSim().GetTraffic().GetStats().LastStepMs));
-		}
+		RecordFrame(DeltaSeconds);
 	}
 	if (At(4, 19.0))
 	{
@@ -3602,32 +3603,211 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 				FString::Printf(TEXT("velocidade no HUD honesta: pedida %.0fx, de verdade %.1fx, mostra a real: %s"), SimClock.GetMultiplier(), Real,
 					Widget.IsValid() && Widget->IsShowingRealSpeed() ? TEXT("sim") : TEXT("não")));
 		}
-		TArray<float> Sorted = FrameSeconds;
-		Sorted.Sort();
-		// Média = quadros / tempo. No modo escondido os quadros alternam curto e longo, e a mediana engana.
-		double TotalSeconds = 0.0;
-		for (const float Frame : FrameSeconds)
-		{
-			TotalSeconds += Frame;
-		}
-		const double MeanFps = TotalSeconds > 0.0 ? FrameSeconds.Num() / TotalSeconds : 0.0;
-		const float Worst1 = Sorted.Num() ? Sorted[FMath::Min(Sorted.Num() - 1, static_cast<int32>(Sorted.Num() * 0.99f))] : 0.f;
-		const FIntPoint Size = GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport ? GEngine->GameViewport->Viewport->GetSizeXY() : FIntPoint::ZeroValue;
-		const IConsoleVariable* ScreenPercentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
-		const UQuadraCitySubsystem* CitySubsystem = City();
-		const FString Report = FString::Printf(
-			TEXT("resolucao=%dx%d quadros=%d fps_media=%.1f ms_pior1=%.1f ms_jogo=%.2f ms_render=%.2f ms_gpu=%.2f ms_simulacao=%.3f tela=%.0f%% veiculos=%d ms_passo_trafego=%.3f velocidade=%s passos_por_s=%.0f\n"),
-			Size.X, Size.Y, Sorted.Num(), MeanFps, Worst1 * 1000.f,
-			Median(GameThreadMs), Median(RenderThreadMs), Median(GpuMs), CitySubsystem ? CitySubsystem->GetSimMsPerFrame() : 0.0,
-			ScreenPercentage ? ScreenPercentage->GetFloat() : 0.f,
-			CitySubsystem ? CitySubsystem->GetSim().GetTraffic().Num() : 0, Median(TrafficMs),
-			CitySubsystem ? *CitySubsystem->GetSim().GetClock().GetSpeed(CitySubsystem->GetSim().GetClock().GetSpeedIndex()).Id : TEXT("-"),
-			CitySubsystem ? CitySubsystem->GetStepsPerSecond() : 0.0);
-		FFileHelper::SaveStringToFile(Report, *FPaths::Combine(OutputDirectory(), TEXT("fps.txt")));
-		UE_LOG(LogCity, Display, TEXT("QUADRA: %s"), *Report.TrimEnd());
+		WriteFpsReport(TEXT("fps.txt"));
 		++Phase;
 	}
 	if (At(5, 20.0))
+	{
+		Quit();
+		++Phase;
+	}
+}
+
+void AQuadraTestRunner::RecordFrame(float DeltaSeconds)
+{
+	FrameSeconds.Add(DeltaSeconds);
+	GameThreadMs.Add(FPlatformTime::ToMilliseconds(GGameThreadTime));
+	RenderThreadMs.Add(FPlatformTime::ToMilliseconds(GRenderThreadTime));
+	GpuMs.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0)));
+	if (const UQuadraCitySubsystem* CitySubsystem = City(); CitySubsystem && CitySubsystem->IsReady())
+	{
+		TrafficMs.Add(static_cast<float>(CitySubsystem->GetSim().GetTraffic().GetStats().LastStepMs));
+	}
+}
+
+void AQuadraTestRunner::WriteFpsReport(const FString& FileName)
+{
+	TArray<float> Sorted = FrameSeconds;
+	Sorted.Sort();
+	// Média = quadros / tempo. No modo escondido os quadros alternam curto e longo, e a mediana engana.
+	double TotalSeconds = 0.0;
+	for (const float Frame : FrameSeconds)
+	{
+		TotalSeconds += Frame;
+	}
+	const double MeanFps = TotalSeconds > 0.0 ? FrameSeconds.Num() / TotalSeconds : 0.0;
+	const float Worst1 = Sorted.Num() ? Sorted[FMath::Min(Sorted.Num() - 1, static_cast<int32>(Sorted.Num() * 0.99f))] : 0.f;
+	const FIntPoint Size = GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport ? GEngine->GameViewport->Viewport->GetSizeXY() : FIntPoint::ZeroValue;
+	const IConsoleVariable* ScreenPercentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
+	const UQuadraCitySubsystem* CitySubsystem = City();
+	const FString Report = FString::Printf(
+		TEXT("resolucao=%dx%d quadros=%d fps_media=%.1f ms_pior1=%.1f ms_jogo=%.2f ms_render=%.2f ms_gpu=%.2f ms_simulacao=%.3f tela=%.0f%% veiculos=%d ms_passo_trafego=%.3f velocidade=%s passos_por_s=%.0f populacao=%lld predios=%d\n"),
+		Size.X, Size.Y, Sorted.Num(), MeanFps, Worst1 * 1000.f,
+		Median(GameThreadMs), Median(RenderThreadMs), Median(GpuMs), CitySubsystem ? CitySubsystem->GetSimMsPerFrame() : 0.0,
+		ScreenPercentage ? ScreenPercentage->GetFloat() : 0.f,
+		CitySubsystem ? CitySubsystem->GetSim().GetTraffic().Num() : 0, Median(TrafficMs),
+		CitySubsystem ? *CitySubsystem->GetSim().GetClock().GetSpeed(CitySubsystem->GetSim().GetClock().GetSpeedIndex()).Id : TEXT("-"),
+		CitySubsystem ? CitySubsystem->GetStepsPerSecond() : 0.0,
+		CitySubsystem ? CitySubsystem->GetSim().GetPopulation() : 0, CitySubsystem ? CitySubsystem->GetSim().GetBuildings().Num() : 0);
+	FFileHelper::SaveStringToFile(Report, *FPaths::Combine(OutputDirectory(), FileName));
+	UE_LOG(LogCity, Display, TEXT("QUADRA: %s"), *Report.TrimEnd());
+}
+
+bool AQuadraTestRunner::LoadRobotCity(UQuadraCitySubsystem& CitySubsystem)
+{
+	FString Scenario = TEXT("grande-sandbox");
+	FParse::Value(FCommandLine::Get(), TEXT("QuadraRoboCenario="), Scenario);
+	const FString From = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("QuadraRobo"), TEXT("atual"), Scenario + TEXT(".quadra"));
+	const FString To = FPaths::Combine(UQuadraCitySubsystem::SaveDirectory(), TEXT("_roteiro-robo.quadra"));
+	IFileManager::Get().MakeDirectory(*UQuadraCitySubsystem::SaveDirectory(), true);
+	if (IFileManager::Get().Copy(*To, *From) != COPY_OK)
+	{
+		Check(false, FString::Printf(TEXT("save do robô em %s (rode Ferramentas\\robo.ps1 antes)"), *From));
+		return false;
+	}
+	FText Message;
+	const bool bLoaded = CitySubsystem.LoadGame(TEXT("_roteiro-robo"), Message);
+	CitySubsystem.DeleteSave(TEXT("_roteiro-robo"), Message);
+	Check(bLoaded, FString::Printf(TEXT("cidade do robô (%s) carregada: %lld moradores, %d prédios"), *Scenario, CitySubsystem.GetSim().GetPopulation(),
+		CitySubsystem.GetSim().GetBuildings().Num()));
+	return bLoaded;
+}
+
+void AQuadraTestRunner::TickRobot()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraCameraPawn* Pawn = Camera();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || !Pawn)
+	{
+		return;
+	}
+	if (Phase != RobotPhase)
+	{
+		RobotPhase = Phase;
+		RobotPhaseStart = Clock;
+	}
+	auto After = [this](int32 Index, double Seconds) { return Phase == Index && PhaseAtTickStart == Index && Clock - RobotPhaseStart >= Seconds; };
+	const FVector2D Home = CitySubsystem->GetSim().GetHomeCenter();
+	// Posições fixas: a cidade inteira, um bairro de lado e uma rua de perto (as mesmas em todo ciclo, para comparar).
+	struct FView { FVector2D Offset; double Yaw; double Distance; double Pitch; const TCHAR* Name; };
+	static const FView Views[] = {
+		{ FVector2D(0.0, 0.0), 35.0, 1900.0, 55.0, TEXT("geral") },
+		{ FVector2D(160.0, 120.0), 130.0, 520.0, 40.0, TEXT("bairro") },
+		{ FVector2D(40.0, -40.0), 215.0, 160.0, 28.0, TEXT("rua") },
+	};
+	constexpr int32 ViewCount = UE_ARRAY_COUNT(Views);
+	// Três luzes: dia limpo, noite e dia de chuva; em cada uma, as três câmeras.
+	static const TCHAR* Looks[] = { TEXT("dia"), TEXT("noite"), TEXT("chuva") };
+	constexpr int32 LookCount = UE_ARRAY_COUNT(Looks);
+	if (After(0, 1.0))
+	{
+		if (!LoadRobotCity(*CitySubsystem))
+		{
+			Quit();
+			Phase = 999;
+			return;
+		}
+		CitySubsystem->SetSpeedIndex(CitySubsystem->GetSim().GetClock().FindSpeed(TEXT("1x")));
+		++Phase;
+		return;
+	}
+	// Cada luz: uma fase para acertar hora e clima, e duas por câmera (posiciona; fotografa no quadro de depois).
+	const int32 PerLook = 1 + ViewCount * 2;
+	for (int32 Look = 0; Look < LookCount; ++Look)
+	{
+		const int32 Base = 1 + Look * PerLook;
+		if (After(Base, Look == 0 ? 8.0 : 1.0))
+		{
+			const double Sunset = CitySubsystem->GetPresentation().Visual.SunsetHour;
+			Console(*FString::Printf(TEXT("quadra.Hora %.1f"), Look == 1 ? FMath::Fmod(Sunset + 2.0, 24.0) : 11.0));
+			Console(Look == 2 ? TEXT("quadra.Clima chuva") : TEXT("quadra.Clima limpo"));
+			++Phase;
+			return;
+		}
+		for (int32 View = 0; View < ViewCount; ++View)
+		{
+			const int32 Place = Base + 1 + View * 2;
+			if (After(Place, View == 0 ? 3.0 : 0.5))
+			{
+				const FView& V = Views[View];
+				Pawn->SetView(Home + V.Offset, V.Yaw, V.Distance);
+				Pawn->SetPitch(V.Pitch);
+				++Phase;
+				return;
+			}
+			if (After(Place + 1, 2.5))
+			{
+				Photo(FString::Printf(TEXT("r-%s-%s"), Looks[Look], Views[View].Name));
+				++Phase;
+				return;
+			}
+		}
+	}
+	if (After(1 + LookCount * PerLook, 1.5))
+	{
+		Quit();
+		++Phase;
+	}
+}
+
+void AQuadraTestRunner::TickRobotFps(float DeltaSeconds)
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraCameraPawn* Pawn = Camera();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || !Pawn)
+	{
+		return;
+	}
+	if (Phase != RobotPhase)
+	{
+		RobotPhase = Phase;
+		RobotPhaseStart = Clock;
+	}
+	auto After = [this](int32 Index, double Seconds) { return Phase == Index && PhaseAtTickStart == Index && Clock - RobotPhaseStart >= Seconds; };
+	if (After(0, 1.0))
+	{
+		if (GEngine)
+		{
+			GEngine->bSmoothFrameRate = false;
+			GEngine->SetMaxFPS(0.f);
+			GEngine->Exec(GetWorld(), TEXT("r.VSync 0"));
+			GEngine->Exec(GetWorld(), TEXT("t.MaxFPS 0"));
+		}
+		if (!LoadRobotCity(*CitySubsystem))
+		{
+			Quit();
+			Phase = 999;
+			return;
+		}
+		CitySubsystem->SetOverlayVisible(true);
+		CitySubsystem->SetSpeedIndex(CitySubsystem->GetSim().GetClock().FindSpeed(TEXT("4x")));
+		Console(TEXT("quadra.Clima chuva"));
+		Console(*FString::Printf(TEXT("quadra.Hora %.1f"), FMath::Fmod(CitySubsystem->GetPresentation().Visual.SunsetHour + 2.0, 24.0)));
+		++Phase;
+		return;
+	}
+	const double PhaseClock = Clock - RobotPhaseStart;
+	if (Phase == 1)
+	{
+		// A câmera passeia sobre a cidade como na cena fps: gira, anda em círculo e muda o zoom.
+		const FVector2D Home = CitySubsystem->GetSim().GetHomeCenter();
+		const double Angle = PhaseClock * 0.25;
+		const double Distance = FMath::Exp(FMath::Lerp(FMath::Loge(150.0), FMath::Loge(2500.0), 0.5 + 0.5 * FMath::Sin(PhaseClock * 0.6)));
+		Pawn->SetView(Home + FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * 500.0, PhaseClock * 20.0, Distance);
+		// Seis segundos para o mundo montar (pedaços de malha, árvores, carros), quinze de medição.
+		if (PhaseClock > 6.0 && PhaseClock <= 21.0)
+		{
+			RecordFrame(DeltaSeconds);
+		}
+	}
+	if (After(1, 21.0))
+	{
+		Photo(TEXT("fpsrobo"));
+		WriteFpsReport(TEXT("fpsrobo.txt"));
+		++Phase;
+		return;
+	}
+	if (After(2, 1.5))
 	{
 		Quit();
 		++Phase;

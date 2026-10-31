@@ -1,0 +1,97 @@
+# Ciclos de melhoria
+
+Pedido dele em 31/10/2026: cobrir o que um city builder do porte dos maiores
+do gênero tem e depois seguir melhorando sozinho, em ciclos, até ele mandar
+parar ("para", "parar", "chega"). Durante os ciclos a escolha é minha (está
+delegado): sem plano aprovado e sem parar para o teste manual a cada item.
+
+**Se a conversa for retomada ou compactada:** reler este arquivo,
+`LACUNAS.md` e `PERGUNTAS.md` e continuar do último ciclo.
+
+## Como cada ciclo roda
+
+1. **Avaliar:** `Ferramentas\robo.ps1 -Ciclo N` (jogador-robô nos seis
+   cenários, fotos fixas da cidade grande dele, benchmark de fps nela) e ler
+   `docs\metricas\ciclo-NNN.md`, que compara com o ciclo anterior. Olhar as
+   fotos em `Saved\QuadraRobo\ciclo-NNN\`. Procurar trava de progressão,
+   crescimento parado, número absurdo, coisa visualmente quebrada, regressão de
+   fps e lacuna da lista.
+2. **Escolher** pela ordem: bug e travamento > trava de progressão ou balanço
+   quebrado > fps abaixo de 60 > lacuna de prioridade alta > polimento.
+3. **Implementar** só esse item, pequeno e completo. Refatoração grande de
+   sistema que funciona vai para `PERGUNTAS.md`.
+4. **Testar:** `compilar.ps1` sem warning novo, `testar.ps1`, robô e benchmark
+   de novo. Piorou métrica ou fps: corrigir ou desfazer antes de seguir.
+5. **Fechar:** versão, changelog, commit, backup; registrar aqui (o que
+   avaliou, o que escolheu e por quê, o que mudou, métricas antes e depois) e
+   atualizar `LACUNAS.md`.
+
+## Ferramentas
+
+- **Jogador-robô** (`Source/QuadraSim/.../Robot.h`, `FQuadraRobot`): joga só
+  por comandos, como o jogador. Grade de quarteirões de 80 m em anéis em
+  volta do terreno inicial, rua por rua conforme o caixa; zona por quarteirão
+  quando as quatro ruas ficam prontas (indústria numa cunha a leste, o resto
+  pela demanda); energia, água e esgoto com folga de 25%; serviços onde a
+  cobertura passa de 85% para baixo; aterro antes de encher; escolas pelas
+  vagas; prefeitura, banco, tribunal e uma linha de ônibus quando liberam;
+  imposto pelo saldo do mês; compra de terreno quando o anel passa da divisa.
+  Não gasta em serviço se o saldo previsto, com a manutenção nova, comer o
+  caixa em dois anos.
+- **Cenários** (`FRobotScenario::All`): pequena (3 anos, até 3 anéis),
+  média (6 anos, 6 anéis) em Fácil, Normal e Difícil, grande (10 anos, até 14
+  anéis) e grande sandbox (6 anos). Semente 42, terreno do meio.
+- **Métricas** por mês em CSV (`Saved\QuadraRobo\ciclo-NNN\<cenário>.csv`):
+  população, demanda por zona e classe, desemprego, vagas, lotes livres,
+  caixa, receita e despesa, felicidade, aprovação, tempo de viagem,
+  congestionamento, cobertura de cada serviço, energia, água, esgoto, lixo,
+  prédios por nível, abandonados, anel, terrenos, marco, migração, avisos do
+  log, tempo de simulação por dia. Resumo por cenário em `.json` (com os
+  primeiros avisos e os prédios públicos postos) e save do fim em `.quadra`.
+- **Fotos** (cena `robo`): a cidade grande do robô em três câmeras fixas
+  (geral, bairro, rua), de dia, de noite e com chuva, em 3440 x 1440. A
+  interface nas duas telas sai das cenas que já existiam (`hud`, `menus`,
+  `idiomas`, `clique`), rodadas quando o ciclo mexe em interface.
+- **Benchmark** (cena `fpsrobo`): a cidade grande do robô à noite, com chuva
+  e a câmera passeando, 15 s medidos na 3060. A cena `fps` antiga continua
+  (grade sintética de 21 x 21 ruas).
+
+## Ciclos
+
+### Ciclo 0 (31/10/2026): as ferramentas e a referência
+
+**O que fiz:** o jogador-robô, os cenários, as métricas, as cenas `robo` e
+`fpsrobo`, o `robo.ps1` e o `resumo_robo.py`; o perfil do dia da simulação
+(`FCitySimulation::GetDayProfile`, quanto cada parte leva, vai para o resumo do
+robô). O `testar.ps1` passou a rodar só `Quadra.` por padrão (o robô leva uns
+5 minutos e roda pelo `robo.ps1`).
+
+**O que o robô achou na primeira rodada:**
+
+- **Normal quebra no lixo.** As três cidades do Normal faliram no dia 273: o
+  primeiro aterro (20 mil de espaço) enche em uns 5 meses numa vila de mil
+  pessoas, e o lixo levado para fora custa 4 por unidade, mais que o imposto
+  do prédio. Mesmo pondo aterro novo antes de encher, a média do Fácil gastou
+  78 aterros em 6 anos e a sandbox 139.
+- **Golpe sem aviso suficiente.** Antes de o robô aprender a pôr o quartel,
+  o Fácil e o Normal acabavam em golpe com aprovação acima de 70%: sem
+  quartel não há como pagar o exército, e o golpe chega uns 4 meses depois de
+  8 mil habitantes. O robô agora põe o quartel e paga o nível mais barato.
+- **Difícil não cresce.** Com 60% do caixa e obra mais cara, a vila fica em
+  uns 400 habitantes em 6 anos: a usina a gás (800 de capacidade) custa caro
+  demais para o tamanho da vila, e o saldo do mês fica perto de zero.
+- **Engasgo na cidade grande.** A sandbox de 33 mil habitantes leva 255 ms
+  por dia de simulação, feito num quadro só: no benchmark a média é 71,5 fps,
+  mas o pior 1% dos quadros leva 245 ms.
+
+Métricas: `docs/metricas/ciclo-000.md`.
+
+| cenário | população | fim |
+|---|---|---|
+| pequena, média e grande Normal | 907 | falência no dia 273 |
+| média Fácil | 14.188 | 6 anos |
+| média Difícil | 423 | 6 anos |
+| grande sandbox | 33.559 | 6 anos |
+
+Benchmark (sandbox, 33,9 mil, noite com chuva, 3440 x 1440): 71,5 fps de
+média, pior 1% em 245 ms.

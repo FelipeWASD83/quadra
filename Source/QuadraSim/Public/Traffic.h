@@ -70,6 +70,10 @@ struct FTrafficStats
 	/** Fração das viagens recentes que chegaram a tempo (1 = trânsito não atrapalha). */
 	double CommuteEfficiency = 1.0;
 	double ShoppingEfficiency = 1.0;
+	/** Viagens que chegaram (menos ônibus e teste): quantas, a soma do tempo e a do tempo com a rua livre (não entram no estado; o robô mede o congestionamento). */
+	int64 TimedTrips = 0;
+	double TripSeconds = 0.0;
+	double TripFreeSeconds = 0.0;
 };
 
 /**

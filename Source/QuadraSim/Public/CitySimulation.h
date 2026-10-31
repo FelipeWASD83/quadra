@@ -195,6 +195,14 @@ public:
 	/** Testes: troca o relevo de uma partida recém-começada (antes de qualquer estrada). */
 	void ReplaceTerrainForTests(FTerrain InTerrain) { Terrain = MoveTemp(InTerrain); Zones.SetTerrain(&Terrain); Trade.Reset(Data, Terrain); Trade.SetSources(&Terrain, &LandValue); }
 	const FProgression& GetProgression() const { return Progression; }
+	/** Quanto cada parte do último dia levou (ms de parede; não entra no estado nem no save): o robô mede onde pesa. */
+	struct FDayProfile
+	{
+		enum ESection : int32 { Pedestrians, Traffic, Transit, Services, LandValue, Trade, Politics, Economy, Education, ServicesAgain, Rest, Count };
+		double Ms[Count] = {};
+		static const TCHAR* Name(int32 Section);
+	};
+	const FDayProfile& GetDayProfile() const { return LastDayProfile; }
 	/** quadra.Populacao: conta como se a cidade já tivesse chegado a Population habitantes. */
 	TArray<int32> ReachPopulation(int64 Population);
 	/**
@@ -275,6 +283,8 @@ private:
 	FUnlocks Unlocks;
 	int64 Money = 0;
 	FRandomStream Random;
+	FDayProfile DayProfile;
+	FDayProfile LastDayProfile;
 
 	TArray<TUniquePtr<FCityCommand>> Pending;
 	int64 AppliedCount = 0;

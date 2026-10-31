@@ -2,8 +2,9 @@
 # (-nullrhi) e resume o relatório. Sai com 1 se algum teste falhou ou se
 # nenhum teste rodou.
 # Uso: powershell -ExecutionPolicy Bypass -File .\Ferramentas\testar.ps1 [-Filtro Quadra.Sim]
+# O padrao "Quadra." deixa de fora a sonda (QuadraDiag) e o jogador-robo (QuadraRobo, uns 5 minutos).
 param(
-	[string]$Filtro = "Quadra",
+	[string]$Filtro = "Quadra.",
 	[string]$Engine = "C:\Program Files\Epic Games\UE_5.8"
 )
 

@@ -784,6 +784,12 @@ void FTrafficSystem::FinishTrip(int32 Slot, bool bArrived, const FCityData& Data
 	if (bArrived)
 	{
 		++Stats.Arrived;
+		if (VKind[Slot] != ETripKind::Test && VKind[Slot] != ETripKind::Bus)
+		{
+			++Stats.TimedTrips;
+			Stats.TripSeconds += VAge[Slot];
+			Stats.TripFreeSeconds += VFree[Slot];
+		}
 		const bool bLate = VAge[Slot] > VFree[Slot] * Data.Traffic.LateFactor + Data.Traffic.LateAllowanceS;
 		Stats.Late += bLate ? 1 : 0;
 		bSuccess = !bLate;

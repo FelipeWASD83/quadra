@@ -300,6 +300,24 @@ void FCitySimulation::BuildConnection()
 	UE_LOG(LogCity, Warning, TEXT("Rodovia de fora: nenhum caminho deu certo"));
 }
 
+const TCHAR* FCitySimulation::FDayProfile::Name(int32 Section)
+{
+	static const TCHAR* Names[Count] = { TEXT("pedestres"), TEXT("trafego"), TEXT("transporte"), TEXT("servicos"), TEXT("valor_e_niveis"), TEXT("comercio"),
+		TEXT("politica"), TEXT("economia"), TEXT("educacao"), TEXT("servicos_de_novo"), TEXT("resto") };
+	return Section >= 0 && Section < Count ? Names[Section] : TEXT("?");
+}
+
+namespace
+{
+	/** Soma o tempo desde o último marco na seção e anda o marco. */
+	void Lap(double& Mark, double& Into)
+	{
+		const double Now = FPlatformTime::Seconds();
+		Into += (Now - Mark) * 1000.0;
+		Mark = Now;
+	}
+}
+
 void FCitySimulation::Step()
 {
 	const bool bNewDay = Clock.CompleteStep();
@@ -308,10 +326,14 @@ void FCitySimulation::Step()
 	Weather.Step(Data.Weather, Clock.GetDate().GetMonth());
 	Traffic.SetWeatherSpeed(Weather.GetMix(Data.Weather).TrafficSpeed);
 	// Pedestres antes: quem está na faixa agora segura os carros neste mesmo passo.
+	double Mark = FPlatformTime::Seconds();
 	Pedestrians.Step(Clock.GetStepSeconds(), Roads, Buildings, Zones, Data, Traffic, Stats.Residents, Clock.GetHourOfDay());
+	Lap(Mark, DayProfile.Ms[FDayProfile::Pedestrians]);
 	Traffic.SetCrossingBlocks(Pedestrians.GetBlockedArms(), Pedestrians.GetBlockedMid());
 	Traffic.Step(Clock.GetStepSeconds(), Roads, Buildings, Zones, Data, Stats.Employed, Stats.Residents);
+	Lap(Mark, DayProfile.Ms[FDayProfile::Traffic]);
 	Transit.Step(Clock.GetStepSeconds(), Roads, Buildings, Zones, Data, Traffic);
+	Lap(Mark, DayProfile.Ms[FDayProfile::Transit]);
 	if (bNewDay)
 	{
 		UE_LOG(LogCity, Verbose, TEXT("Dia %lld (%s)"), Clock.GetDayIndex(), *Clock.GetDate().ToString(TEXT("%d/%m/%Y")));
@@ -322,10 +344,12 @@ void FCitySimulation::Step()
 void FCitySimulation::OnNewDay()
 {
 	// Atendimento do dia, depois os prazos de abandono, depois o crescimento só onde a rede tem folga.
+	double Mark = FPlatformTime::Seconds();
 	Economy.SetTrafficEfficiency(Traffic.GetStats().CommuteEfficiency, Traffic.GetStats().ShoppingEfficiency);
 	UpdateLockedZones();
 	Services.Update(Buildings, Zones, Roads, Data);
 	Services.DailyUpdate(Buildings, Zones, Data);
+	Lap(Mark, DayProfile.Ms[FDayProfile::Services]);
 	// Poluição, ruído, valor do terreno e níveis, com a cobertura de serviço do dia. Desde o M14 o prédio que
 	// sobe de nível pode reconstruir maior (só com demanda da classe e dentro do nível que o marco deixa).
 	FLevelRules LevelRules;
@@ -347,6 +371,7 @@ void FCitySimulation::OnNewDay()
 		}
 	}
 	LandValue.DailyUpdate(Buildings, Data, Politics.GetEffects().PollutionScale, &LevelRules);
+	Lap(Mark, DayProfile.Ms[FDayProfile::LandValue]);
 	// Conexões externas (M10) funcionando: somam carga e gente.
 	double ExtraTrade = 0.0, ExtraPeople = 0.0;
 	Buildings.ForEach([&](int32, const FBuilding& B)
@@ -361,6 +386,7 @@ void FCitySimulation::OnNewDay()
 	const FCityStats& Stats = Economy.GetStats();
 	Trade.DailyUpdate(Buildings, Zones, Roads, Data, Stats.Jobs > 0 ? static_cast<double>(Stats.Employed) / Stats.Jobs : 0.0, ExtraTrade);
 	Economy.SetTrade(Trade.GetFigures());
+	Lap(Mark, DayProfile.Ms[FDayProfile::Trade]);
 	// Lixo sem aterro nem reciclagem (M15): a cidade paga para levar embora.
 	Economy.SetGarbageExport(Services.GetGarbage().Exported);
 	// Ônibus (M16): a tarifa do dia que fechou e os ônibus rodando entram no mês.
@@ -372,6 +398,7 @@ void FCitySimulation::OnNewDay()
 	// Política do dia (M9): felicidade, aprovação, agitação; os efeitos valem para o crescimento e o mês.
 	Politics.DailyUpdate(Buildings, LandValue, Stats, Economy.GetTaxes(), Economy.GetExtras().Brackets, Economy.GetMonthsInRed(), Data);
 	Economy.SetPolicyEffects(Politics.GetEffects());
+	Lap(Mark, DayProfile.Ms[FDayProfile::Politics]);
 	// Migração (M10): vem quem cabe se a cidade é feliz e tem emprego, sai quem não aguenta, tudo pelo limite das conexões.
 	{
 		const FEconomyConfig& E = Data.Economy;
@@ -408,6 +435,7 @@ void FCitySimulation::OnNewDay()
 	const FGrowRules Rules = MakeGrowRules();
 	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
 		[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); }, &Rules);
+	Lap(Mark, DayProfile.Ms[FDayProfile::Economy]);
 	// Idade e educação (M17): quem chegou ou saiu na migração, vida, escola, formatura, fuga de cérebros e escola privada.
 	if (FEducationSystem::IsEnabled(Data))
 	{
@@ -415,11 +443,13 @@ void FCitySimulation::OnNewDay()
 		Politics.SetCemeteryPenalty(Education.GetStats().bCemeteryFull ? Data.Education.NoCemeteryHappiness : 0.0);
 		Economy.Refresh(Buildings, Roads, Data);
 	}
+	Lap(Mark, DayProfile.Ms[FDayProfile::Education]);
 	// Prédio que acabou de crescer já aparece com energia e água (sem prédio novo, nada muda).
 	if (Buildings.Num() != BuildingsBefore)
 	{
 		Services.Update(Buildings, Zones, Roads, Data);
 	}
+	Lap(Mark, DayProfile.Ms[FDayProfile::ServicesAgain]);
 	Progression.Update(Economy.GetStats().Residents, Data);
 	// Desbloqueio por prédio funcionando (M14): trava liberado.
 	Unlocks.DailyUpdate(*this);
@@ -428,6 +458,9 @@ void FCitySimulation::OnNewDay()
 	{
 		Money = SandboxMoney;
 	}
+	Lap(Mark, DayProfile.Ms[FDayProfile::Rest]);
+	LastDayProfile = DayProfile;
+	DayProfile = FDayProfile();
 }
 
 bool FCitySimulation::SandboxWeather(int32 State)

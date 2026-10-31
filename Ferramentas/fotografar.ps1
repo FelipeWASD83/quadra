@@ -74,7 +74,7 @@ foreach ($resolucao in $Resolucoes) {
 	New-Item -ItemType Directory -Force $destino | Out-Null
 	foreach ($cena in $Cenas) {
 		$log = "foto-$cena-$resolucao.log"
-		$naNvidia = $Placa -eq "nvidia" -or ($Placa -eq "auto" -and ($cena -eq "fps" -or $cena -eq "ultra"))
+		$naNvidia = $Placa -eq "nvidia" -or ($Placa -eq "auto" -and ($cena -eq "fps" -or $cena -eq "fpsrobo" -or $cena -eq "ultra"))
 		if ($naNvidia -and -not (NvidiaLivre)) {
 			Write-Host "== $cena ($resolucao): pulada, a RTX 3060 esta ocupada (ela so entra livre)"
 			$falhou = $true
