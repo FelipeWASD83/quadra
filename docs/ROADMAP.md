@@ -1486,6 +1486,76 @@ encaixe da borda do condomínio na calçada (`CivicSpec`, 6 testes). Total:
 
 ---
 
+## Ajustes de jogabilidade (pedido dele em 31/10/2026)
+
+Depois de jogar a 11.1.0 ele mandou sete itens. Plano aprovado em três
+entregas, nesta ordem, cada uma com commit e backup: **A** (itens 1, 2, 3 e 7:
+trava, avenida, subida de nível e dia e noite, 11.2.0), **B** (itens 4 e 5:
+dificuldade e sandbox, 11.3.0) e **C** (item 6: tela de criação do mundo,
+12.0.0). O M19 (fechamento) fica para depois delas.
+
+### Diagnóstico da trava (item 1)
+
+A sonda `QuadraDiag.Trava` (`Tests/DiagnosticSpec.cpp`, fora da suíte normal;
+`testar.ps1 -Filtro QuadraDiag`) monta 6 x 6 quarteirões com os dados de
+verdade e roda quatro anos, gravando o dia a dia em
+`Saved/QuadraDebug/diagnostico-*.csv`. Como na partida dele (uma usina, uma
+estação de água, sem esgoto, os serviços do bairro de uma vez): no dia 90, 157
+prédios subiram no mesmo dia, a energia foi de 622 para 984 (capacidade 800),
+181 prédios foram abandonados e a população caiu de 1181 para 593, parando em
+uns 1300. O log da partida dele mostra o mesmo (113 subidas num dia, depois 96 e
+36 abandonos). O escritório travado mostrava demanda 1,00 o tempo todo, mas a
+trava era energia e água. Vagas livres em zero em toda classe e nível, como ele
+viu. Também: 35 extrativas esgotaram em uns 5 minutos de jogo, e nenhum aviso
+na tela dizia que a energia estava no limite.
+
+### A: 11.2.0
+
+- [x] Subida de nível só com folga de energia e água na rede para o consumo
+      novo; prédio novo também (o vai e vem de abandonos sumiu).
+- [x] Freio: um nível por vez, 40 dias em cada nível, um por quadrado de 128 m
+      a cada 15 dias, 2% da cidade por dia; nível máximo por marco (Povoado e
+      Bairro 2, Cidade 3, Cidade média e grande 4, Metrópole 5); a Torre virou
+      nível 4.
+- [x] Valor do serviço cheio até 40% do alcance e caindo suave até a borda.
+- [x] Desalojado procura casa antes da migração, de qualquer classe se não
+      houver da dele.
+- [x] Lote com peso (área densa atrai menos) e casa baixa na borda rala.
+- [x] Zona travada sem demanda, o escritório travado passa as vagas ao comércio
+      e à indústria, e a HUD mostra o que falta para liberar. Escritório no
+      Bairro (800).
+- [x] Avenida com 1000 habitantes (aviso quando libera).
+- [x] Avisos de energia, água e esgoto, e de zona com demanda e sem lote livre.
+- [x] Extrativas com estoque dez vezes maior.
+- [x] Ciclo de luz dobrado, noite com um terço, chance de chuva e neve pela
+      metade (peso recalculado mês a mês).
+- [x] Testes (`Quadra.Sim.Jogabilidade`): a trava da partida dele (uma usina,
+      escritório travado perto de 1000, serviços de uma vez: a população não cai,
+      nenhum abandono, energia dentro da capacidade, nenhum desalojado vai
+      embora), a demanda do escritório travado, a subida um nível por vez com
+      prazo e freio por quadrado, e o desalojado achando casa de outra classe.
+- [x] Sonda depois: como na partida dele, 0 abandonos e a energia em 800 de
+      800 (o aviso de energia no limite aparece); com o jogador atento a cidade
+      cresce até encher a área pintada (2463 moradores em 6 x 4 quarteirões de
+      moradia), e o aviso de falta de lote aparece.
+- [x] Regressão: 271 testes; as 26 cenas em 3440 x 1440 e as de interface em 1080 x 1920 na 3060; fps da cidade
+      grande 82,9 de média à noite fechada (pior 1% em 28,7 ms), igual à 11.1.0 (82,2). A cena ps media às 21h, que era noite com o pôr do sol às 18 e agora é o crepúsculo (sol no horizonte e luzes acesas, 63 fps); ela passou a medir duas horas depois do pôr do sol do isual.json. O crepúsculo fica acima dos 60 e entra na passada de otimização do M19.
+
+**Roteiro de teste manual da 11.2.0** (o dele):
+1. Cidade nova, uma usina e uma estação de água, bairro grande pintado. Perto
+   dos 800 moradores, a barra de avisos diz "Energia no limite" e nada mais
+   nasce até pôr outra usina; nenhum prédio é abandonado.
+2. Embaixo das barras de demanda, "Escritório: liberado no marco Bairro";
+   no Bairro o aviso de marco cita a zona escritório.
+3. Com 1000 habitantes, aviso "Avenida com 1000 habitantes".
+4. Pôr delegacia, bombeiros, saúde e lixo de uma vez num bairro cheio: as
+   casas sobem aos poucos, uma por quarteirão de cada vez, sem demolir a área.
+5. Pintar só um pedaço de moradia e esperar encher: aviso "Residencial tem
+   demanda e nenhum lote livre".
+6. O dia dura uns 16 minutos em 1x, a noite um terço, e chove bem menos.
+
+---
+
 ## M19: Fechamento
 
 O antigo M12, com o estado de todos os marcos.

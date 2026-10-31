@@ -28,7 +28,7 @@
 			"nuvens": 0.9,
 			"raios_por_minuto": 0,
 			"velocidade_transito": 0.9,
-			"peso_por_mes": [4, 4, 3, 2, 1, 0.5, 0.5, 0.5, 1, 2, 3, 4]
+			"peso_por_mes": [1.317, 1.317, 1.1, 0.848, 0.467, 0.236, 0.231, 0.235, 0.465, 0.839, 1.089, 1.317]
 		},
 		{
 			"id": "tempestade",
@@ -38,7 +38,7 @@
 			"nuvens": 1.0,
 			"raios_por_minuto": 6,
 			"velocidade_transito": 0.82,
-			"peso_por_mes": [1.5, 1.5, 1, 0.5, 0.2, 0, 0, 0, 0.2, 0.5, 1, 1.5]
+			"peso_por_mes": [0.494, 0.494, 0.367, 0.212, 0.093, 0, 0, 0, 0.093, 0.21, 0.363, 0.494]
 		},
 		{
 			"id": "neblina",
@@ -58,7 +58,7 @@
 			"nuvens": 0.9,
 			"raios_por_minuto": 0,
 			"velocidade_transito": 0.7,
-			"peso_por_mes": [0, 0, 0, 0, 0, 0.6, 1, 0.6, 0, 0, 0, 0]
+			"peso_por_mes": [0, 0, 0, 0, 0, 0.283, 0.462, 0.282, 0, 0, 0, 0]
 		}
 	],
 	"inicial": "limpo",

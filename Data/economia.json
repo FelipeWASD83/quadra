@@ -27,6 +27,10 @@
 		"fracao_das_vagas_no_escritorio": 0.35,
 		"escala_minima": 20,
 		"predios_por_dia_com_demanda_cheia": 6,
+		"espalhamento": {
+			"densidade_meia": 60,
+			"borda_peso_por_domicilio": 0.3
+		},
 		"comercio": {
 			"raio_dos_clientes_m": 800,
 			"peso_do_mesmo_tipo_perto": 1.0,

@@ -67,6 +67,17 @@ struct FGrowRules
 	TFunction<double(const FVector2D& Point)> ValueAt;
 	/** Peso de um tipo nesse lugar (M15: comércio pelo cliente em volta); 0 não nasce ali. Sem a função, todos iguais. */
 	TFunction<double(int32 Type, const FZoneCell& Front)> TypeWeight;
+	/**
+	 * Quanto o lote atrai prédio novo (11.2): menos onde já é denso, para a ocupação se espalhar. Sem a função, todos
+	 * iguais (sorteio puro, como antes).
+	 */
+	TFunction<double(const FZoneCell& Front)> FrontWeight;
+	/**
+	 * Folga de energia e água para o tipo (11.2): antes, um ponto de folga deixava nascer o dia inteiro de prédios, a
+	 * rede estourava e os do fim eram abandonados. HasRoom confere, OnPlaced desconta o que o prédio novo pede.
+	 */
+	TFunction<bool(const FZoneCell& Front, int32 Type)> HasRoom;
+	TFunction<void(const FZoneCell& Front, int32 Type)> OnPlaced;
 };
 
 /**

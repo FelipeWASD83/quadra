@@ -113,7 +113,7 @@ void FCitySimulation::LinkParts()
 	Zones.SetPlots(&Plots);
 	Trade.SetSources(&Terrain, &LandValue);
 	Buildings.SetTrade(&Trade);
-	LandValue.SetLotCoverage(&Zones, &Services.GetLotCoverageArray());
+	LandValue.SetLotCoverage(&Zones, &Services.GetLotCoverageArray(), &Services.GetLotStrengthArray());
 	Traffic.SetTransit(&Transit);
 	Traffic.SetCondos(&Condos);
 	Services.SetCondos(&Condos);
@@ -122,6 +122,49 @@ void FCitySimulation::LinkParts()
 	Politics.SetTaxExtras(&Economy.GetExtras());
 	// O castigo do cemitério sai do estado da educação (que vai no save), não fica só na política.
 	Politics.SetCemeteryPenalty(FEducationSystem::IsEnabled(Data) && Education.GetStats().bCemeteryFull ? Data.Education.NoCemeteryHappiness : 0.0);
+	UpdateLockedZones();
+}
+
+void FCitySimulation::UpdateLockedZones()
+{
+	TArray<bool> Locked;
+	Locked.Init(false, Data.Zones.Types.Num());
+	for (int32 Zone = 0; Zone < Locked.Num(); ++Zone)
+	{
+		Locked[Zone] = !Unlocks.IsUnlocked(EUnlockKind::Zone, Zone, *this);
+	}
+	Economy.SetLockedZones(Locked);
+}
+
+void FCitySimulation::CountFreeLots()
+{
+	FreeLots.Init(0, Data.Zones.Types.Num());
+	// Só conta a frente onde cabe o prédio mais raso da zona: pedaço de uma célula de fundo (perto de esquina) não serve.
+	TArray<int32> MinDepth;
+	MinDepth.Init(TNumericLimits<int32>::Max(), Data.Zones.Types.Num());
+	for (const FBuildingType& Type : Data.Buildings.Types)
+	{
+		if (MinDepth.IsValidIndex(Type.Zone))
+		{
+			MinDepth[Type.Zone] = FMath::Min(MinDepth[Type.Zone], Type.DepthCells);
+		}
+	}
+	Zones.ForEachCell([this, &MinDepth](int32, const FZoneCell& Cell)
+	{
+		if (!FreeLots.IsValidIndex(Cell.Zone) || Cell.Building != INDEX_NONE || Cell.Depth != 0 || MinDepth[Cell.Zone] == TNumericLimits<int32>::Max())
+		{
+			return;
+		}
+		for (int32 Depth = 1; Depth < MinDepth[Cell.Zone]; ++Depth)
+		{
+			const int32 Behind = Zones.FindCell(Cell.Edge, Cell.Side, Cell.Column, Depth);
+			if (Behind == INDEX_NONE || Zones.GetCell(Behind).Zone != Cell.Zone || Zones.GetCell(Behind).Building != INDEX_NONE)
+			{
+				return;
+			}
+		}
+		++FreeLots[Cell.Zone];
+	});
 }
 
 void FCitySimulation::AdvanceEducationDays(int32 Days)
@@ -245,6 +288,7 @@ void FCitySimulation::OnNewDay()
 {
 	// Atendimento do dia, depois os prazos de abandono, depois o crescimento só onde a rede tem folga.
 	Economy.SetTrafficEfficiency(Traffic.GetStats().CommuteEfficiency, Traffic.GetStats().ShoppingEfficiency);
+	UpdateLockedZones();
 	Services.Update(Buildings, Zones, Roads, Data);
 	Services.DailyUpdate(Buildings, Zones, Data);
 	// Poluição, ruído, valor do terreno e níveis, com a cobertura de serviço do dia. Desde o M14 o prédio que
@@ -252,6 +296,7 @@ void FCitySimulation::OnNewDay()
 	FLevelRules LevelRules;
 	LevelRules.Zones = &Zones;
 	LevelRules.MaxLevel = Data.Progression.MaxLevelAt(Progression.GetReached());
+	LevelRules.Services = &Services;
 	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
 	{
 		LevelRules.ClassDemand[Class] = Economy.GetClassDemand(Class);
@@ -315,11 +360,8 @@ void FCitySimulation::OnNewDay()
 		Day.Leaving = Stats.Residents * E.LeavePerDay * FMath::Max(Unhappy, Jobless);
 		Economy.SetMigration(Day);
 	}
-	const int32 BuildingsBefore = Buildings.Num();
-	const FGrowRules Rules = MakeGrowRules();
-	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
-		[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); }, &Rules);
-	// Quem morava num prédio reconstruído (M14) procura outra casa da classe; sem casa, vai embora.
+	// Quem morava num prédio reconstruído (M14) procura outra casa antes de quem chega de fora (11.2): primeiro da
+	// classe, depois qualquer uma; sem casa, vai embora.
 	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
 	{
 		if (LevelRules.Displaced[Class] > 0)
@@ -327,6 +369,10 @@ void FCitySimulation::OnNewDay()
 			Economy.Rehouse(Buildings, Data, Class, LevelRules.Displaced[Class], TSet<int32>());
 		}
 	}
+	const int32 BuildingsBefore = Buildings.Num();
+	const FGrowRules Rules = MakeGrowRules();
+	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
+		[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); }, &Rules);
 	// Idade e educação (M17): quem chegou ou saiu na migração, vida, escola, formatura, fuga de cérebros e escola privada.
 	if (FEducationSystem::IsEnabled(Data))
 	{
@@ -342,6 +388,7 @@ void FCitySimulation::OnNewDay()
 	Progression.Update(Economy.GetStats().Residents, Data);
 	// Desbloqueio por prédio funcionando (M14): trava liberado.
 	Unlocks.DailyUpdate(*this);
+	CountFreeLots();
 }
 
 TArray<int32> FCitySimulation::ReachPopulation(int64 Population)
@@ -412,11 +459,39 @@ FGrowRules FCitySimulation::MakeGrowRules()
 			SameType->FindOrAdd(B.Type).Add(B.Center);
 		}
 	});
-	Rules.TypeWeight = [this, ClientRadius, SameType](int32 TypeIndex, const FZoneCell& Front) -> double
+	// Espalhamento (11.2): quanto da célula de 64 m em volta já está ocupado (1 vazia, perto de 0 densa).
+	auto Sparse = [this](const FVector2D& Point)
+	{
+		const int32 Cell = LandValue.CellOf(Point);
+		double People = LandValue.GetIndustryJobs(Cell) + LandValue.GetCommerceJobs(Cell);
+		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+		{
+			People += LandValue.GetResidents(Cell, Class);
+		}
+		return Data.Economy.SpreadDensityHalf / (Data.Economy.SpreadDensityHalf + People);
+	};
+	if (Data.Economy.SpreadDensityHalf > 0.0)
+	{
+		Rules.FrontWeight = [Sparse](const FZoneCell& Front) { return Sparse(Front.Center); };
+	}
+	Rules.HasRoom = [this](const FZoneCell& Front, int32 Type)
+	{
+		return Services.HasRoomAt(Front, FCityServices::ConsumptionOf(Data.Buildings.Types[Type], Data.Services));
+	};
+	Rules.OnPlaced = [this](const FZoneCell& Front, int32 Type)
+	{
+		Services.Consume(Front, FCityServices::ConsumptionOf(Data.Buildings.Types[Type], Data.Services));
+	};
+	Rules.TypeWeight = [this, ClientRadius, SameType, Sparse](int32 TypeIndex, const FZoneCell& Front) -> double
 	{
 		const FBuildingType& Type = Data.Buildings.Types[TypeIndex];
 		if (!Data.Zones.Types.IsValidIndex(Type.Zone) || Data.Zones.Types[Type.Zone].Role != EZoneRole::Commerce)
 		{
+			// Moradia rala na borda: onde a cidade ainda é vazia, o tipo de mais domicílios pesa menos.
+			if (Type.Households > 0 && Data.Economy.SpreadDensityHalf > 0.0 && Data.Economy.EdgePenaltyPerHousehold > 0.0)
+			{
+				return 1.0 / (1.0 + Type.Households * Data.Economy.EdgePenaltyPerHousehold * Sparse(Front.Center));
+			}
 			return 1.0;
 		}
 		if (Type.bNeedsAvenue)
@@ -456,10 +531,12 @@ FGrowRules FCitySimulation::MakeGrowRules()
 
 void FCitySimulation::RefreshServices()
 {
+	UpdateLockedZones();
 	Services.Update(Buildings, Zones, Roads, Data);
 	LandValue.RefreshValues(Buildings, Data);
 	Economy.Refresh(Buildings, Roads, Data);
 	Progression.Update(Economy.GetStats().Residents, Data);
+	CountFreeLots();
 }
 
 void FCitySimulation::SyncZones()
@@ -881,6 +958,7 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	LandValue.RefreshGrid(Buildings, Data);
 	// A grade de felicidade não vai no save: sai dos prédios, como a do valor.
 	Politics.RebuildGrid(Buildings, LandValue, Economy.GetStats(), Economy.GetTaxes(), Economy.GetExtras().Brackets, Data);
+	CountFreeLots();
 }
 
 #undef LOCTEXT_NAMESPACE

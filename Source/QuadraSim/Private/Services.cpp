@@ -87,6 +87,7 @@ void FCityServices::Reset()
 	}
 	Abandoned = 0;
 	LotCoverage.Reset();
+	LotStrength.Reset();
 	Reach.Reset();
 	Garbage = FGarbageDay();
 }
@@ -118,6 +119,22 @@ bool FCityServices::CanGrowAt(const FZoneCell& Front) const
 {
 	const int32 Component = ComponentOf(Front.Edge);
 	return Component != INDEX_NONE && SparePower[Component] > 0.0 && SpareWater[Component] > 0.0;
+}
+
+bool FCityServices::HasRoomAt(const FZoneCell& Front, double Amount) const
+{
+	const int32 Component = ComponentOf(Front.Edge);
+	return Component != INDEX_NONE && SparePower[Component] >= Amount && SpareWater[Component] >= Amount;
+}
+
+void FCityServices::Consume(const FZoneCell& Front, double Amount)
+{
+	const int32 Component = ComponentOf(Front.Edge);
+	if (Component != INDEX_NONE)
+	{
+		SparePower[Component] -= Amount;
+		SpareWater[Component] -= Amount;
+	}
 }
 
 void FCityServices::BuildComponents(const FRoadGraph& Roads)
@@ -259,6 +276,22 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 		LotSlots = FMath::Max(LotSlots, Index + 1);
 	});
 	LotCoverage.Init(0, LotSlots);
+	// Queda do valor com a distância (11.2): cheio até FullReach do alcance, depois uma curva suave até zero na borda.
+	const double FullReach = Data.LandValue.FullReachShare;
+	const bool bFalloff = FullReach < 1.0;
+	if (bFalloff)
+	{
+		LotStrength.Init(0, LotSlots * ServiceKindCount);
+	}
+	else
+	{
+		LotStrength.Reset();
+	}
+	auto Strength = [FullReach](double Distance, double Radius) -> uint8
+	{
+		const double T = FMath::Clamp((Distance / FMath::Max(Radius, 1.0) - FullReach) / FMath::Max(1.0 - FullReach, 1e-6), 0.0, 1.0);
+		return static_cast<uint8>(FMath::RoundToInt32(255.0 * (1.0 - T * T * (3.0 - 2.0 * T))));
+	};
 	Reach.Reset();
 
 	TArray<bool> Served[ServiceKindCount];
@@ -364,10 +397,25 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 				Reach.Add(Kinds[P].Building, TPair<int32, int32>(Reached, 0));
 				for (int32 L = 0; L < LotIndex.Num(); ++L)
 				{
-					if (LotComponent[L] == Kinds[P].Component && !(LotCoverage[LotIndex[L]] & (1u << Kind))
-						&& RoadReach::DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, LotEdge[L], LotCenter[L]) <= Kinds[P].RadiusM)
+					if (LotComponent[L] != Kinds[P].Component)
+					{
+						continue;
+					}
+					// Sem a queda, basta um serviço chegar; com ela, vale o mais perto, então só pula quem já está cheio.
+					const bool bCovered = (LotCoverage[LotIndex[L]] & (1u << Kind)) != 0;
+					if (bCovered && (!bFalloff || LotStrength[LotIndex[L] * ServiceKindCount + Kind] == 255))
+					{
+						continue;
+					}
+					const double D = RoadReach::DistanceTo(Roads, NodeDistance, Kinds[P].Edge, Kinds[P].Center, LotEdge[L], LotCenter[L]);
+					if (D <= Kinds[P].RadiusM)
 					{
 						LotCoverage[LotIndex[L]] |= static_cast<uint16>(1u << Kind);
+						if (bFalloff)
+						{
+							uint8& S = LotStrength[LotIndex[L] * ServiceKindCount + Kind];
+							S = FMath::Max(S, Strength(D, Kinds[P].RadiusM));
+						}
 					}
 				}
 			}
@@ -410,6 +458,11 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 			if (Condo != INDEX_NONE && Condos->IsFunded(Condo, Data))
 			{
 				LotCoverage[LotIndex[L]] |= static_cast<uint16>((1u << static_cast<int32>(EServiceKind::Police)) | (1u << static_cast<int32>(EServiceKind::Garbage)));
+				if (bFalloff)
+				{
+					LotStrength[LotIndex[L] * ServiceKindCount + static_cast<int32>(EServiceKind::Police)] = 255;
+					LotStrength[LotIndex[L] * ServiceKindCount + static_cast<int32>(EServiceKind::Garbage)] = 255;
+				}
 			}
 		}
 	}

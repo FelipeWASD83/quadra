@@ -5,7 +5,16 @@
 			"id": "escritorio",
 			"requisitos": [
 				{
-					"marco": "cidade"
+					"marco": "bairro"
+				}
+			]
+		},
+		{
+			"tipo": "estrada",
+			"id": "avenida",
+			"requisitos": [
+				{
+					"populacao": 1000
 				}
 			]
 		},

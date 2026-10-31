@@ -3096,7 +3096,8 @@ void AQuadraTestRunner::TickProgression()
 	}
 	if (At(7, 2.4))
 	{
-		Console(TEXT("quadra.AvancarDias 25"));
+		// Desde a 11.2 o prédio fica 40 dias em cada nível antes de subir (valor_terreno.json).
+		Console(*FString::Printf(TEXT("quadra.AvancarDias %d"), Sim.GetData().LandValue.DaysToLevelUp + 5));
 		++Phase;
 	}
 	if (At(8, 3.4))
@@ -3385,7 +3386,11 @@ void AQuadraTestRunner::TickFps(float DeltaSeconds)
 		}
 		if (!Without.Contains(TEXT("noite")))
 		{
-			Console(TEXT("quadra.Hora 21"));
+			// Noite fechada: duas horas depois do pôr do sol do visual.json (desde a 11.2 ele é às 21; na hora dele o sol
+			// ainda está no horizonte e a cena mediria o crepúsculo).
+			const UQuadraCitySubsystem* Sub = City();
+			const double Night = FMath::Fmod((Sub ? Sub->GetPresentation().Visual.SunsetHour : 21.0) + 2.0, 24.0);
+			Console(*FString::Printf(TEXT("quadra.Hora %.1f"), Night));
 		}
 		++Phase;
 	}

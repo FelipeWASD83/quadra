@@ -42,14 +42,39 @@ FText FProgression::DescribeUnlocks(const FCityData& Data, int32 Milestone)
 		return FText::GetEmpty();
 	}
 	const FMilestone& M = Data.Progression.Milestones[Milestone];
+	// O que pede mais gente que o marco (a avenida, desde a 11.2) avisa sozinho quando chega lá, não aqui.
+	auto WaitsForPopulation = [&Data, &M](EUnlockKind Kind, int32 Index)
+	{
+		const int32 Found = Data.Unlocks.Find(Kind, Index);
+		return Found != INDEX_NONE && Data.Unlocks.Items[Found].Requirements.ContainsByPredicate([&M](const FUnlockRequirement& R)
+		{
+			return R.Type == FUnlockRequirement::EType::Population && R.Value > M.Population;
+		});
+	};
 	TArray<FText> Names;
 	for (const int32 Type : M.RoadTypes)
 	{
-		Names.Add(QuadraText::Name(TEXT("estradas"), Data.Roads.Types[Type].Id, Data.Roads.Types[Type].Name));
+		if (!WaitsForPopulation(EUnlockKind::Road, Type))
+		{
+			Names.Add(QuadraText::Name(TEXT("estradas"), Data.Roads.Types[Type].Id, Data.Roads.Types[Type].Name));
+		}
 	}
 	for (const int32 Type : M.PublicTypes)
 	{
-		Names.Add(QuadraText::Name(TEXT("servicos"), Data.Services.Types[Type].Id, Data.Services.Types[Type].Name));
+		if (!WaitsForPopulation(EUnlockKind::Public, Type))
+		{
+			Names.Add(QuadraText::Name(TEXT("servicos"), Data.Services.Types[Type].Id, Data.Services.Types[Type].Name));
+		}
+	}
+	// Zona liberada só por este marco (o escritório): também entra no aviso.
+	for (const FUnlockItem& Item : Data.Unlocks.Items)
+	{
+		if (Item.Kind == EUnlockKind::Zone && Data.Zones.Types.IsValidIndex(Item.Index) && Item.Requirements.Num() == 1
+			&& Item.Requirements[0].Type == FUnlockRequirement::EType::Milestone && Item.Requirements[0].Indices.Num() > 0 && Item.Requirements[0].Indices[0] == Milestone)
+		{
+			const FZoneType& Zone = Data.Zones.Types[Item.Index];
+			Names.Add(FText::Format(LOCTEXT("ZonaLiberada", "a zona {0}"), QuadraText::Name(TEXT("zonas"), Zone.Id, Zone.Name)));
+		}
 	}
 	return Names.Num() == 0 ? LOCTEXT("NadaNovo", "nada novo") : QuadraText::JoinAnd(Names);
 }

@@ -38,7 +38,8 @@
 			"biblioteca": 4
 		},
 		"por_poluicao": 1.5,
-		"maximo": 80
+		"maximo": 80,
+		"alcance_cheio_fracao": 0.4
 	},
 	"niveis": {
 		"valor_minimo": [
@@ -55,8 +56,11 @@
 			2,
 			3
 		],
-		"dias_para_subir": 10,
+		"dias_para_subir": 40,
 		"dias_para_descer": 20,
-		"folga_para_descer": 5
+		"folga_para_descer": 5,
+		"freio_area_m": 128,
+		"freio_area_dias": 15,
+		"freio_dia_fracao": 0.02
 	}
 }

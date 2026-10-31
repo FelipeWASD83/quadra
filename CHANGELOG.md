@@ -1,5 +1,28 @@
 # Changelog
 
+## 11.2.0 (31/10/2026)
+
+**Novo**
+- Avisos na tela quando a energia ou a água faltam ou passam de 90% da capacidade, quando não tem tratamento de esgoto e quando uma zona tem demanda mas nenhum lote livre.
+- Embaixo das barras de demanda, a zona ainda travada e o que falta para liberar.
+- Aviso quando a avenida libera, com 1000 habitantes.
+
+**Mudou**
+- A subida de nível tem freio: um nível por vez, pelo menos 40 dias em cada nível, uma subida a cada 15 dias num mesmo quarteirão e no máximo 2% dos prédios da cidade por dia. O bairro não vira torre de uma vez.
+- Prédio só sobe de nível e só nasce se a rede tem energia e água sobrando para ele.
+- O nível máximo cresce com a cidade: nível 2 no Povoado, 3 na Cidade, 4 na Cidade média e o 5 (arranha-céu) só na Metrópole. A Torre passou a ser nível 4.
+- O valor que um serviço dá ao terreno cai aos poucos com a distância, em vez de ser igual no alcance todo.
+- A cidade cresce mais espalhada: lugar já denso atrai menos prédio novo, e na borda nascem mais casas baixas.
+- Quem perde a casa numa reconstrução procura outra antes de quem chega de fora, de qualquer classe se não houver da dele.
+- Escritório libera no Bairro (800 habitantes); enquanto está travado, a demanda dele passa para o comércio e a indústria.
+- Avenida libera com 1000 habitantes.
+- As minas, madeireiras e poços duram dez vezes mais.
+- O dia dura o dobro, com a noite em um terço do ciclo, e chove metade do que chovia.
+
+**Corrigido**
+- Depois de pôr os serviços do bairro, centenas de prédios subiam no mesmo dia, a energia estourava e a cidade perdia metade dos moradores.
+- Com a energia no limite, nasciam prédios demais no mesmo dia e os últimos eram abandonados, num vai e vem sem fim.
+
 ## 11.1.0 (31/10/2026)
 
 **Novo**

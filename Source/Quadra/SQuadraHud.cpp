@@ -135,6 +135,16 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("Demanda", "Demanda"))]
 						+ SVerticalBox::Slot().AutoHeight()[bReady ? MakeDemandBars() : SNullWidget::NullWidget]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)
+						[
+							SNew(STextBlock)
+							.Text(Text(&SQuadraHud::LockedZonesText))
+							.Font(U.Font(false, U.SmallSize))
+							.ColorAndOpacity(FSlateColor(U.Dim))
+							.AutoWrapText(true)
+							.WrapTextAt(200.f)
+							.Visibility_Lambda([this]() { return LockedZonesText().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+						]
 					])
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
@@ -2180,12 +2190,75 @@ FText SQuadraHud::WarningText() const
 			: Days > 0 ? FText::Format(LOCTEXT("AvisoProtesto", "Protestos: o comércio rende menos. No ritmo de hoje, greve em uns {0} dias."), Days)
 			: LOCTEXT("AvisoProtestoParado", "Protestos: o comércio rende menos. A agitação parou de subir.");
 	}
+	auto Add = [&Text](const FText& More)
+	{
+		Text = Text.IsEmpty() ? More : FText::Format(LOCTEXT("DoisAvisos", "{0}\n{1}"), Text, More);
+	};
 	if (P.GetCoupRisk() >= Sim.GetData().Politics.CoupWarnAt)
 	{
-		const FText Coup = LOCTEXT("AvisoGolpe", "O exército está insatisfeito com o pagamento: risco de golpe.");
-		Text = Text.IsEmpty() ? Coup : FText::Format(LOCTEXT("DoisAvisos", "{0}\n{1}"), Text, Coup);
+		Add(LOCTEXT("AvisoGolpe", "O exército está insatisfeito com o pagamento: risco de golpe."));
+	}
+	// Energia e água (11.2): sem folga nada novo cresce nem sobe de nível; faltando, o prédio é abandonado.
+	const FCityServices& Services = Sim.GetServices();
+	for (const EServiceKind Kind : { EServiceKind::Power, EServiceKind::Water })
+	{
+		const FServiceTotals& T = Services.GetTotals(Kind);
+		const FText Asked = FText::AsNumber(FMath::RoundToInt64(T.Demand));
+		const FText Given = FText::AsNumber(FMath::RoundToInt64(T.Capacity));
+		const bool bPower = Kind == EServiceKind::Power;
+		if (T.Demand > 0.0 && T.Unserved > 0)
+		{
+			Add(FText::Format(bPower
+				? LOCTEXT("AvisoFaltaEnergia", "Falta energia: a cidade pede {0} e as usinas dão {1}. Prédio sem energia por 10 dias é abandonado.")
+				: LOCTEXT("AvisoFaltaAgua", "Falta água: a cidade pede {0} e as estações dão {1}. Prédio sem água por 10 dias é abandonado."), Asked, Given));
+		}
+		else if (T.Capacity > 0.0 && T.Demand > T.Capacity * 0.9)
+		{
+			Add(FText::Format(bPower
+				? LOCTEXT("AvisoEnergiaNoLimite", "Energia no limite ({0} de {1}): sem folga, nada novo cresce e ninguém sobe de nível.")
+				: LOCTEXT("AvisoAguaNoLimite", "Água no limite ({0} de {1}): sem folga, nada novo cresce e ninguém sobe de nível."), Asked, Given));
+		}
+	}
+	const FServiceTotals& Sewage = Services.GetTotals(EServiceKind::Sewage);
+	if (Sim.GetData().Services.SewagePollutionPerConsumption > 0.0 && Sewage.Unserved > 0 && Sim.GetEconomy().GetStats().Residents > 0)
+	{
+		Add(Sewage.Providers == 0
+			? LOCTEXT("AvisoSemEsgoto", "Sem tratamento de esgoto: a cidade polui e fica menos feliz.")
+			: FText::Format(LOCTEXT("AvisoFaltaEsgoto", "Esgoto no limite ({0} de {1}): o que passa polui e deixa a cidade menos feliz."),
+				FText::AsNumber(FMath::RoundToInt64(Sewage.Demand)), FText::AsNumber(FMath::RoundToInt64(Sewage.Capacity))));
+	}
+	// Demanda sem lugar para crescer: a zona pede e não tem lote livre pintado (zona que ainda nem começou não avisa).
+	const FCityData& Data = Sim.GetData();
+	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+	{
+		if (Sim.GetEconomy().GetDemand(Zone) > 0.3 && Sim.GetFreeLots(Zone) == 0 && Sim.GetBuildings().CountInZone(Zone) > 0 && Sim.IsUnlocked(EUnlockKind::Zone, Zone))
+		{
+			Add(FText::Format(LOCTEXT("AvisoSemLote", "{0} tem demanda e nenhum lote livre: pinte mais área dessa zona."),
+				QuadraText::Name(TEXT("zonas"), Data.Zones.Types[Zone].Id, Data.Zones.Types[Zone].Name)));
+		}
 	}
 	return Text;
+}
+
+FText SQuadraHud::LockedZonesText() const
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return FText::GetEmpty();
+	}
+	// A zona travada não tem demanda (11.2): embaixo das barras, o que falta para liberar.
+	const FCitySimulation& Sim = City->GetSim();
+	const FCityData& Data = Sim.GetData();
+	TArray<FText> Lines;
+	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+	{
+		if (!Sim.IsUnlocked(EUnlockKind::Zone, Zone))
+		{
+			Lines.Add(FText::Format(LOCTEXT("ZonaTravada", "{0}: {1}"), QuadraText::Name(TEXT("zonas"), Data.Zones.Types[Zone].Id, Data.Zones.Types[Zone].Name),
+				Sim.GetUnlocks().MissingReason(EUnlockKind::Zone, Zone, Sim)));
+		}
+	}
+	return FText::Join(FText::AsCultureInvariant(TEXT("\n")), Lines);
 }
 
 bool SQuadraHud::IsToastVisible() const
@@ -2210,6 +2283,34 @@ bool SQuadraHud::IsToastVisible() const
 		ToastTitle = LOCTEXT("MarcoAlcancado", "Marco alcançado");
 		SeenMilestone = Reached;
 	}
+	// O que libera por população (a avenida com 1000 habitantes, 11.2) avisa quando abre; o que já estava aberto ao
+	// carregar a cidade não avisa.
+	const FCityData& Data = Sim.GetData();
+	for (const FUnlockItem& Item : Data.Unlocks.Items)
+	{
+		if ((Item.Kind != EUnlockKind::Road && Item.Kind != EUnlockKind::Public)
+			|| !Item.Requirements.ContainsByPredicate([](const FUnlockRequirement& R) { return R.Type == FUnlockRequirement::EType::Population; })
+			|| SeenPopulationUnlocks.Contains(Item.Key) || !Sim.IsUnlocked(Item.Kind, Item.Index))
+		{
+			continue;
+		}
+		SeenPopulationUnlocks.Add(Item.Key);
+		if (bSeenPopulationReady)
+		{
+			const FText Name = Item.Kind == EUnlockKind::Road
+				? QuadraText::Name(TEXT("estradas"), Data.Roads.Types[Item.Index].Id, Data.Roads.Types[Item.Index].Name)
+				: QuadraText::Name(TEXT("servicos"), Data.Services.Types[Item.Index].Id, Data.Services.Types[Item.Index].Name);
+			int64 Population = 0;
+			for (const FUnlockRequirement& R : Item.Requirements)
+			{
+				Population = R.Type == FUnlockRequirement::EType::Population ? FMath::Max(Population, R.Value) : Population;
+			}
+			ToastTitle = LOCTEXT("Liberado", "Liberado");
+			ToastMessage = FText::Format(LOCTEXT("LiberadoPorPopulacao", "{0} com {1} habitantes."), Name, QuadraText::Number(Population));
+			ToastUntil = FPlatformTime::Seconds() + 6.0;
+		}
+	}
+	bSeenPopulationReady = true;
 	return FPlatformTime::Seconds() < ToastUntil;
 }
 

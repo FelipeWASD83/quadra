@@ -61,6 +61,11 @@ public:
 	/** Cobertura (bits de EServiceKind) de cada célula de zona pelo alcance pela rede, do último cálculo. */
 	uint16 GetLotCoverage(int32 Cell) const { return LotCoverage.IsValidIndex(Cell) ? LotCoverage[Cell] : 0; }
 	const TArray<uint16>& GetLotCoverageArray() const { return LotCoverage; }
+	/**
+	 * Força de cada serviço de raio em cada célula de zona (11.2), de 0 a 255, índice Cell * ServiceKindCount + Kind:
+	 * cheia até a fração do alcance do valor_terreno.json e caindo suave até zero na borda. Vazio sem a queda.
+	 */
+	const TArray<uint8>& GetLotStrengthArray() const { return LotStrength; }
 	/** O lixo do último dia (M15). */
 	const FGarbageDay& GetGarbage() const { return Garbage; }
 	/** quadra.Alcance: quantos prédios um prédio público alcança pela rede e quantos atende, do último cálculo. */
@@ -70,6 +75,9 @@ public:
 	void SetCondos(const class FCondominiums* InCondos) { Condos = InCondos; }
 	/** Prédio novo só cresce onde a rede da estrada tem energia e água sobrando. */
 	bool CanGrowAt(const FZoneCell& Front) const;
+	/** Folga na rede do lote para mais Amount de energia e de água (11.2), e o desconto quando o prédio nasce. */
+	bool HasRoomAt(const FZoneCell& Front, double Amount) const;
+	void Consume(const FZoneCell& Front, double Amount);
 
 	const FServiceTotals& GetTotals(EServiceKind Kind) const { return Totals[static_cast<int32>(Kind)]; }
 	int32 GetAbandoned() const { return Abandoned; }
@@ -88,6 +96,7 @@ private:
 
 	TMap<FRoadEdgeId, int32> EdgeComponent;
 	TArray<uint16> LotCoverage;
+	TArray<uint8> LotStrength;
 	TMap<int32, TPair<int32, int32>> Reach;
 	FGarbageDay Garbage;
 	const class FCondominiums* Condos = nullptr;

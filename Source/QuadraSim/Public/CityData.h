@@ -639,6 +639,15 @@ struct FLandValueConfig
 	int32 DaysToLevelUp = 10;
 	int32 DaysToLevelDown = 20;
 	double LevelDownMargin = 5.0;
+	/** O serviço vale cheio até esta fração do alcance e cai suave até zero na borda (1: cheio no alcance todo, como até a 11.1). */
+	double FullReachShare = 1.0;
+	/**
+	 * Freio da subida de nível (11.2): num quadrado de AreaLimitM de lado, uma subida a cada AreaLimitDays dias; na
+	 * cidade, no máximo DailyLimitShare dos prédios por dia (pelo menos um). Zero desliga cada um.
+	 */
+	double AreaLimitM = 0.0;
+	int32 AreaLimitDays = 0;
+	double DailyLimitShare = 0.0;
 };
 
 /** Data/economia.json */
@@ -675,6 +684,12 @@ struct FEconomyConfig
 	/** Divisor mínimo das contas de demanda, para cidade minúscula não oscilar de -1 a 1. */
 	double MinScale = 20.0;
 	double BuildingsPerDayAtFullDemand = 6.0;
+	/**
+	 * Espalhamento (11.2): pessoas (moradores e vagas) na célula de 64 m em que o lote atrai a metade, e quanto cada
+	 * domicílio do tipo pesa contra ele onde a cidade é rala (a casa baixa nasce na borda). Zero desliga.
+	 */
+	double SpreadDensityHalf = 0.0;
+	double EdgePenaltyPerHousehold = 0.0;
 
 	int32 DefaultTax = 9;
 	int32 MinTax = 0;

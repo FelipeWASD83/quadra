@@ -73,7 +73,26 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 		return Out;
 	};
 
-	Shuffle(Fronts, Random);
+	if (Rules && Rules->FrontWeight)
+	{
+		// Sorteio com peso (chave U^(1/peso), maior primeiro): o lote atraente sai antes, mas qualquer um pode sair.
+		TArray<TPair<double, int32>> Keyed;
+		Keyed.Reserve(Fronts.Num());
+		for (const int32 Front : Fronts)
+		{
+			const double Weight = FMath::Max(1e-6, Rules->FrontWeight(Zones.GetCell(Front)));
+			Keyed.Add({ FMath::Pow(FMath::Max(Random.GetFraction(), 1e-12), 1.0 / Weight), Front });
+		}
+		Keyed.StableSort([](const TPair<double, int32>& A, const TPair<double, int32>& B) { return A.Key > B.Key; });
+		for (int32 i = 0; i < Keyed.Num(); ++i)
+		{
+			Fronts[i] = Keyed[i].Value;
+		}
+	}
+	else
+	{
+		Shuffle(Fronts, Random);
+	}
 	int32 Placed = 0;
 	for (const int32 Front : Fronts)
 	{
@@ -110,6 +129,15 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 			Types = Candidates(1, INDEX_NONE, Resource, TNumericLimits<double>::Max());
 		}
 		Shuffle(Types, Random);
+		auto Fits = [&](int32 Type) { return !Rules || !Rules->HasRoom || Rules->HasRoom(Cell, Type); };
+		auto Commit = [&](int32 Type)
+		{
+			if (Rules && Rules->OnPlaced)
+			{
+				Rules->OnPlaced(Cell, Type);
+			}
+			return 1;
+		};
 		if (Rules && Rules->TypeWeight)
 		{
 			// Sorteio pelo peso de cada tipo no lugar; o que não cabe sai do sorteio e a vez passa ao próximo.
@@ -136,9 +164,9 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 					Roll -= Weights[Pick];
 					++Pick;
 				}
-				if (TryPlace(Zones, Data, Front, Types[Pick]))
+				if (Fits(Types[Pick]) && TryPlace(Zones, Data, Front, Types[Pick]))
 				{
-					++Placed;
+					Placed += Commit(Types[Pick]);
 					break;
 				}
 				Types.RemoveAt(Pick);
@@ -148,9 +176,9 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 		}
 		for (const int32 Type : Types)
 		{
-			if (TryPlace(Zones, Data, Front, Type))
+			if (Fits(Type) && TryPlace(Zones, Data, Front, Type))
 			{
-				++Placed;
+				Placed += Commit(Type);
 				break;
 			}
 		}

@@ -1,6 +1,7 @@
 #include "LandValue.h"
 #include "BuildingSet.h"
 #include "ZoneGrid.h"
+#include "Services.h"
 #include "QuadraSimLog.h"
 #include "Serialization/Archive.h"
 
@@ -22,6 +23,7 @@ void FLandValueGrid::Reset(const FCityData& Data)
 	WaterShare.Init(-1.f, Count);
 	LevelUps = 0;
 	LevelDowns = 0;
+	AreaWait.Reset();
 	++Version;
 }
 
@@ -207,10 +209,29 @@ double FLandValueGrid::BuildingValue(const FBuilding& Building, const FCityData&
 	double V = L.BaseValue;
 	for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
 	{
-		V += Building.HasCoverage(Kind) ? L.ServiceValue[Kind] : 0.0;
+		V += Building.HasCoverage(Kind) ? L.ServiceValue[Kind] * StrengthOf(Building, Kind) : 0.0;
 	}
 	V -= L.ValuePerPollution * PollutionAt(Building.Center);
 	return FMath::Clamp(V, 0.0, L.MaxValue);
+}
+
+double FLandValueGrid::StrengthOf(const FBuilding& Building, int32 Kind) const
+{
+	if (!LotStrength || LotStrength->Num() == 0)
+	{
+		return 1.0;
+	}
+	// O lote mais perto do serviço manda: o prédio grande que encosta no alcance cheio vale cheio.
+	int32 Best = -1;
+	for (const int32 Cell : Building.Cells)
+	{
+		const int32 Index = Cell * ServiceKindCount + Kind;
+		if (LotStrength->IsValidIndex(Index))
+		{
+			Best = FMath::Max(Best, static_cast<int32>((*LotStrength)[Index]));
+		}
+	}
+	return Best < 0 ? 1.0 : Best / 255.0;
 }
 
 void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData& Data)
@@ -219,6 +240,13 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 	Coverage.Init(0, Size * Size);
 	// M15: com o alcance pela rede de cada célula de zona, a grade é a soma delas; o raio em linha reta fica para quem não tem.
 	const bool bFromLots = LotZones && Lots && Lots->Num() > 0;
+	// Com a queda (11.2), cada célula da grade fica com o lote mais forte dela em cada serviço.
+	const bool bStrength = bFromLots && LotStrength && LotStrength->Num() > 0;
+	TArray<uint8> GridStrength;
+	if (bStrength)
+	{
+		GridStrength.Init(0, Size * Size * ServiceKindCount);
+	}
 	if (bFromLots)
 	{
 		LotZones->ForEachCell([&](int32 Index, const FZoneCell& Lot)
@@ -227,6 +255,14 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 			if (Cell != INDEX_NONE && Lots->IsValidIndex(Index))
 			{
 				Coverage[Cell] |= (*Lots)[Index];
+				if (bStrength && LotStrength->IsValidIndex(Index * ServiceKindCount + ServiceKindCount - 1))
+				{
+					for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
+					{
+						uint8& S = GridStrength[Cell * ServiceKindCount + Kind];
+						S = FMath::Max(S, (*LotStrength)[Index * ServiceKindCount + Kind]);
+					}
+				}
 			}
 		});
 	}
@@ -290,9 +326,10 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 		double V = L.BaseValue;
 		for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
 		{
-			V += (Coverage[Cell] & (1u << Kind)) ? L.ServiceValue[Kind] : 0.0;
+			const double S = bStrength ? GridStrength[Cell * ServiceKindCount + Kind] / 255.0 : 1.0;
+			V += (Coverage[Cell] & (1u << Kind)) ? L.ServiceValue[Kind] * S : 0.0;
 		}
-		Value[Cell] = FMath::Clamp(V - L.ValuePerPollution * Pollution[Cell], 0.0, L.MaxValue);
+		Value[Cell] =FMath::Clamp(V - L.ValuePerPollution * Pollution[Cell], 0.0, L.MaxValue);
 		PowerShare[Cell] = Total[Cell] > 0 ? static_cast<float>(Powered[Cell]) / Total[Cell] : -1.f;
 		WaterShare[Cell] = Total[Cell] > 0 ? static_cast<float>(Watered[Cell]) / Total[Cell] : -1.f;
 	}
@@ -436,6 +473,65 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 		}
 		Changes.Add(Change);
 	});
+	// Freio da subida (11.2): quem está pronto sobe do lugar mais valorizado para o menos, um por quadrado a cada
+	// AreaLimitDays dias, até a parte do dia da cidade, e só com folga de energia e água na rede dele. Quem fica
+	// esperando continua pronto (o prazo não volta a zero). Descer não tem freio.
+	for (auto It = AreaWait.CreateIterator(); It; ++It)
+	{
+		if (--It.Value() <= 0)
+		{
+			It.RemoveCurrent();
+		}
+	}
+	const int32 DayCap = L.DailyLimitShare > 0.0 ? FMath::Max(1, FMath::CeilToInt32(Changes.Num() * L.DailyLimitShare)) : TNumericLimits<int32>::Max();
+	int32 UpsToday = 0;
+	TMap<int32, double> SparePower, SpareWater;
+	auto IsUp = [&](const FChange& Change)
+	{
+		return Change.NewType != INDEX_NONE && Data.Buildings.Types[Change.NewType].Level > Data.Buildings.Types[Buildings.Get(Change.Building).Type].Level;
+	};
+	Changes.StableSort([&](const FChange& A, const FChange& B)
+	{
+		const bool bA = IsUp(A), bB = IsUp(B);
+		return bA != bB ? bA : (bA && A.Value > B.Value);
+	});
+	auto Held = [&](const FChange& Change)
+	{
+		const FBuilding& Building = Buildings.Get(Change.Building);
+		const FIntPoint Area = L.AreaLimitM > 0.0
+			? FIntPoint(FMath::FloorToInt32(Building.Center.X / L.AreaLimitM), FMath::FloorToInt32(Building.Center.Y / L.AreaLimitM)) : FIntPoint::ZeroValue;
+		if (UpsToday >= DayCap || (L.AreaLimitM > 0.0 && AreaWait.Contains(Area)))
+		{
+			return true;
+		}
+		if (Rules && Rules->Services && Rules->Zones)
+		{
+			const double Extra = FCityServices::ConsumptionOf(Data.Buildings.Types[Change.NewType], Data.Services)
+				- FCityServices::ConsumptionOf(Data.Buildings.Types[Building.Type], Data.Services);
+			if (Extra > 0.0)
+			{
+				const int32 Component = Rules->Services->ComponentOf(FCityServices::AccessEdgeOf(Building, *Rules->Zones));
+				if (Component == INDEX_NONE)
+				{
+					return true;
+				}
+				double& Power = SparePower.FindOrAdd(Component, Rules->Services->GetSpare(Component, EServiceKind::Power));
+				double& Water = SpareWater.FindOrAdd(Component, Rules->Services->GetSpare(Component, EServiceKind::Water));
+				if (Power < Extra || Water < Extra)
+				{
+					return true;
+				}
+				Power -= Extra;
+				Water -= Extra;
+			}
+		}
+		if (L.AreaLimitM > 0.0 && L.AreaLimitDays > 0)
+		{
+			AreaWait.Add(Area, L.AreaLimitDays);
+		}
+		++UpsToday;
+		return false;
+	};
 	int32 Changed = 0;
 	for (const FChange& Change : Changes)
 	{
@@ -446,6 +542,11 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 		if (Change.NewType == INDEX_NONE)
 		{
 			Buildings.SetLandState(Change.Building, Change.Value, Change.DaysUp, Change.DaysDown);
+			continue;
+		}
+		if (IsUp(Change) && Held(Change))
+		{
+			Buildings.SetLandState(Change.Building, Change.Value, FMath::Min(Change.DaysUp, L.DaysToLevelUp), Change.DaysDown);
 			continue;
 		}
 		const FBuilding& Building = Buildings.Get(Change.Building);
@@ -490,6 +591,14 @@ void FLandValueGrid::WriteState(FArchive& Ar) const
 	int64 Ups = LevelUps;
 	int64 Downs = LevelDowns;
 	Ar << P << N << Ups << Downs;
+	TArray<FIntPoint> Keys;
+	AreaWait.GenerateKeyArray(Keys);
+	Keys.Sort([](const FIntPoint& A, const FIntPoint& B) { return A.Y != B.Y ? A.Y < B.Y : A.X < B.X; });
+	for (FIntPoint Key : Keys)
+	{
+		int32 Days = AreaWait[Key];
+		Ar << Key << Days;
+	}
 }
 
 void FLandValueGrid::SerializeSave(FArchive& Ar, int32 InVersion)
@@ -502,6 +611,34 @@ void FLandValueGrid::SerializeSave(FArchive& Ar, int32 InVersion)
 	else if (Ar.IsLoading())
 	{
 		Noise.Init(0.0, Size * Size);
+	}
+	if (InVersion >= 3)
+	{
+		// Em ordem, para o save sair igual byte a byte.
+		TArray<FIntPoint> Keys;
+		TArray<int32> Days;
+		if (Ar.IsSaving())
+		{
+			AreaWait.GenerateKeyArray(Keys);
+			Keys.Sort([](const FIntPoint& A, const FIntPoint& B) { return A.Y != B.Y ? A.Y < B.Y : A.X < B.X; });
+			for (const FIntPoint& Key : Keys)
+			{
+				Days.Add(AreaWait[Key]);
+			}
+		}
+		Ar << Keys << Days;
+		if (Ar.IsLoading())
+		{
+			AreaWait.Reset();
+			for (int32 i = 0; i < Keys.Num() && i < Days.Num(); ++i)
+			{
+				AreaWait.Add(Keys[i], Days[i]);
+			}
+		}
+	}
+	else if (Ar.IsLoading())
+	{
+		AreaWait.Reset();
 	}
 	if (Ar.IsLoading())
 	{

@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 11.1.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 11.2.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -21,7 +21,7 @@ serviços, ônibus, educação, prédios públicos com pedágio e condomínio,
 fechamento) e mandou fazer **tudo de uma vez**: do M13 ao M19 sem parar
 entre marcos, cada um fechando com compilação, testes, fotos, versão,
 changelog, commit e backup, e **um teste manual só no fim do M19**, com os
-roteiros de todos juntos. **M12 (5.2.0), M13 (6.0.0), M14 (7.0.0), M15 (8.0.0), M16 (9.0.0), M17 (10.0.0) e M18 (11.0.0) feitos.**
+roteiros de todos juntos. **M12 (5.2.0), M13 (6.0.0), M14 (7.0.0), M15 (8.0.0), M16 (9.0.0), M17 (10.0.0) e M18 (11.0.0) feitos.** Em 31/10/2026, depois de jogar, ele pediu sete ajustes de jogabilidade, em três entregas: A (11.2.0, feita), B (dificuldade e sandbox) e C (tela de criação do mundo); o M19 vem depois.
 Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 `docs/DESIGN.md`; o que é gerado por código em `docs/ASSETS.md`.
 
@@ -279,6 +279,21 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   fica longe da esquina (o `ServicesSpec` passou a usina de -120 para -140).
   Célula com prédio, ou refeita no lugar de uma que tinha prédio, nunca é
   tomada (`KeepCells`, só durante a sincronia).
+- **Folga antes de subir e de nascer** (11.2): prédio só sobe de nível ou
+  nasce com energia e água sobrando na rede para o que o tipo pede
+  (`FLevelRules::Services`, `FGrowRules::HasRoom`). Teste ou roteiro de nível
+  ou de crescimento com os dados de verdade precisa de usina e água com folga.
+  Com `Data/` a subida tem freio (40 dias por nível, um por quadrado de 128 m a
+  cada 15 dias, 2% da cidade por dia) e o serviço vale menos longe dele: cena
+  que espera subida rápida usa os dados de teste ou espera mais.
+- **A cena `fps` mede à noite fechada** (11.2): duas horas depois do pôr do
+  sol do `visual.json`. Com o pôr do sol às 21, medir às 21 pegava o
+  crepúsculo (sol no horizonte e luzes acesas), uns 4 ms de GPU a mais
+  (63 fps contra 83).
+- **Lote sorteado com peso** (11.2, `FrontWeight`): a ordem em que as casas
+  nascem não é mais a da lista. Teste que mede "a casa do meio" escolhe a casa
+  pelo lugar (o `Services2Spec` passou a medir a mais longe da usina e da
+  estação).
 - **A borda do condomínio encaixa na calçada** (M18,
   `FCmdCreateCondo::Snap`): o que vale é a área encaixada, não a desenhada.
   Teste que confere quem está dentro usa `GetCondos().Get(i).Box`. O muro não

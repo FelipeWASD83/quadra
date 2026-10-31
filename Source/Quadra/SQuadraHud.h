@@ -118,6 +118,8 @@ private:
 	FText MigrationText() const;
 	float NarrowLift() const;
 	FText WarningText() const;
+	/** Zonas travadas e o que falta para cada uma (11.2), embaixo das barras de demanda. */
+	FText LockedZonesText() const;
 	int32 SeenWarnings = 0;
 	FText MilestoneToastText() const;
 	FText ToastTitleText() const { return ToastTitle; }
@@ -137,6 +139,9 @@ private:
 	mutable double SmoothedFrameSeconds = 1.0 / 60.0;
 	/** Marco que o HUD já mostrou; quando a simulação passa dele, aparece o aviso. */
 	mutable int32 SeenMilestone = INDEX_NONE;
+	/** Itens que pedem população além do marco (a avenida) já avisados; vazio até a primeira olhada. */
+	mutable TSet<FString> SeenPopulationUnlocks;
+	mutable bool bSeenPopulationReady = false;
 	mutable double ToastUntil = 0.0;
 	mutable FText ToastMessage;
 	mutable FText ToastTitle;

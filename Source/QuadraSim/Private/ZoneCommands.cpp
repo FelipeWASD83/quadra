@@ -94,8 +94,11 @@ FCommandResult FCmdGrowBuildings::Validate(const FCitySimulation& Sim) const
 void FCmdGrowBuildings::Apply(FCitySimulation& Sim) const
 {
 	int32 Placed = 0;
-	// As mesmas regras do crescimento do dia (M14): classe pelo lugar, nível de nascer do marco.
-	const FGrowRules Rules = Sim.MakeGrowRules();
+	// As mesmas regras do crescimento do dia (M14): classe pelo lugar, nível de nascer do marco. A rede fica de fora
+	// de propósito, também a folga (11.2).
+	FGrowRules Rules = Sim.MakeGrowRules();
+	Rules.HasRoom = nullptr;
+	Rules.OnPlaced = nullptr;
 	for (int32 Z = 0; Z < Sim.GetData().Zones.Types.Num(); ++Z)
 	{
 		if (Zone == INDEX_NONE || Zone == Z)

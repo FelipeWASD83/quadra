@@ -1887,3 +1887,64 @@ Regras:
   desenhado pelo `AQuadraCivicRenderer`: rua paralela empurra o muro para a
   calçada, rua que atravessa abre a portaria com dois pilares. Save: seção
   `COND`, versão 1.
+
+## 30. Jogabilidade 2: freio, folga e espalhamento (11.2)
+
+Pedido dele em 31/10/2026, depois de jogar: a cidade parava em uns 1000 e, logo
+depois dos serviços do bairro, as casas de uma área inteira sumiam e viravam
+torres. A sonda `QuadraDiag.Trava` (fora da suíte normal, CSV em
+`Saved/QuadraDebug/`) mostrou a causa: uma usina e uma estação de água só, os
+serviços postos de uma vez, uns 150 prédios subindo no mesmo dia (o prazo de
+todos começou junto), a energia estourando e uns 180 abandonados. O escritório
+travado mostrava demanda cheia, mas não era a trava.
+
+- **Folga antes de subir.** A troca de nível do dia (`FLandValueGrid`) recebe o
+  atendimento (`FLevelRules::Services`): o prédio só sobe se a rede dele tem
+  energia e água sobrando para o que o tipo novo pede a mais
+  (`FCityServices::ConsumptionOf`). Sem folga, espera pronto (o prazo para no
+  limite, não volta a zero).
+- **Folga antes de nascer.** O crescimento do dia descontava nada: um ponto de
+  folga deixava nascer os seis prédios do dia, a rede estourava e os do fim eram
+  abandonados (o vai e vem que a sonda mostrou). `FGrowRules::HasRoom` confere
+  o consumo do tipo e `OnPlaced` desconta. O `quadra.CrescerPredios` continua
+  ignorando a rede.
+- **Freio da subida.** Um nível por vez (já era) com 40 dias seguidos em
+  condição em cada nível; num quadrado de 128 m, uma subida a cada 15 dias; na
+  cidade, no máximo 2% dos prédios por dia. Quem está pronto sobe do lugar mais
+  valorizado para o menos. O quadrado esperando vai no save (`LAND` versão 3).
+  Tudo no `valor_terreno.json`; sem os campos (dados de teste), sem freio.
+- **Valor com queda suave.** O serviço vale cheio até 40% do alcance e cai numa
+  curva suave (smoothstep) até zero na borda, pela distância na rede que o
+  alcance já calcula. A força fica por célula de zona
+  (`FCityServices::GetLotStrengthArray`, 0 a 255); o prédio usa a célula dele
+  mais forte; a grade do mapa, o lote mais forte da célula. Sem a queda
+  (`alcance_cheio_fracao` 1, ou dados de teste), cheio no alcance todo.
+- **Nível máximo por marco** (`progressao.json`): Vila 1, Povoado e Bairro 2,
+  Cidade 3, Cidade média e Cidade grande 4, Metrópole 5. A Torre (52 m) passou
+  do nível 3 para o 4.
+- **Zona travada sem demanda.** A simulação passa as zonas travadas à economia a
+  cada recálculo (`FEconomyExtras::LockedZones`, fora do save). A demanda delas
+  fica em zero, e o escritório travado passa metade das vagas que faltam nele
+  para o comércio e metade para a indústria. A HUD mostra embaixo das barras o
+  que falta para liberar.
+- **Desalojado antes de quem chega.** Quem morava num prédio reconstruído
+  procura casa antes da migração do dia (antes, a migração enchia o prédio novo
+  e ele ia embora); primeiro da classe, depois qualquer uma.
+- **Espalhamento.** O lote é sorteado com peso (`FGrowRules::FrontWeight`,
+  chave U^(1/peso)): metade / (metade + gente na célula de 64 m), com metade 60.
+  Na borda rala, o tipo de moradia pesa 1 / (1 + domicílios x 0,3 x raridade):
+  a casa baixa nasce na borda, o predinho no meio.
+- **Avisos.** Energia ou água faltando ou acima de 90%, esgoto faltando, e zona
+  com demanda sem lote livre onde caiba o prédio mais raso dela
+  (`FCitySimulation::GetFreeLots`).
+- **Desbloqueios:** escritório no Bairro (800); avenida no Bairro com mais um
+  requisito de 1000 habitantes (todo tipo de estrada precisa de um marco), e a
+  HUD avisa quando ela abre. O aviso do marco não cita o que ainda espera
+  população e passa a citar a zona que o marco libera.
+- **Extrativas:** o estoque por célula subiu dez vezes (`comercio.json`): a mina
+  esgotava em uns 250 dias, uns 12 minutos em 1x.
+- **Dia, noite e chuva:** ciclo de luz dobrado (19200 passos, 16 minutos em
+  1x), nascer às 5 e pôr do sol às 21 (noite com um terço do ciclo). O peso da
+  chuva, da tempestade e da neve foi recalculado mês a mês para a chance de
+  tempo molhado cair pela metade. O trânsito e as janelas seguem a hora da luz,
+  então acompanham sozinhos.

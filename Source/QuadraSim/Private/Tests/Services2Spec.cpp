@@ -229,7 +229,26 @@ void FQuadraServices2Spec::Define()
 			return;
 		}
 		TestEqual(TEXT("nenhuma casa tem esgoto"), City.CountWith([](const FBuilding& B) { return B.bSewage; }), 0);
-		const FVector2D House = City.Sim->GetBuildings().Get(Houses[Houses.Num() / 2]).Center;
+		// A casa mais longe da usina, da água e da estação de tratamento que vem depois (que poluem também). Desde a 11.2 a
+		// ordem em que as casas nascem tem peso, e a "do meio da lista" pode cair do lado da estação.
+		TArray<FVector2D> Polluters = { FVector2D(-200, -6) };
+		City.Sim->GetBuildings().ForEach([&Polluters](int32, const FBuilding& B) { if (B.IsPublic()) { Polluters.Add(B.Center); } });
+		FVector2D House = FVector2D::ZeroVector;
+		double Farthest = -1.0;
+		for (const int32 Index : Houses)
+		{
+			const FVector2D At = City.Sim->GetBuildings().Get(Index).Center;
+			double Nearest = TNumericLimits<double>::Max();
+			for (const FVector2D& P : Polluters)
+			{
+				Nearest = FMath::Min(Nearest, FVector2D::Distance(P, At));
+			}
+			if (Nearest > Farthest)
+			{
+				Farthest = Nearest;
+				House = At;
+			}
+		}
 		const double Dirty = City.Sim->GetLandValue().PollutionAt(House);
 		TestTrue(FString::Printf(TEXT("a casa polui sem esgoto (%.3f)"), Dirty), Dirty > 0.0);
 		TestTrue(TEXT("estação de tratamento na rua"), City.Place(FVector2D(-200, -6), TEXT("tratamento_esgoto")) != INDEX_NONE);

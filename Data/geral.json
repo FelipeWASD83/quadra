@@ -6,7 +6,7 @@
 	"tempo": {
 		"passo_s": 0.05,
 		"passos_por_dia": 60,
-		"passos_por_ciclo_de_luz": 9600,
+		"passos_por_ciclo_de_luz": 19200,
 		"hora_inicial": 9,
 		"max_passos_por_quadro": 40,
 		"orcamento_ms_por_quadro": 6,

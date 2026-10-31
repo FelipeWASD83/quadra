@@ -18,6 +18,11 @@ struct FLevelRules
 	double ClassDemand[CitizenClassCount] = { 1.0, 1.0, 1.0 };
 	/** Fontes de ruído do trânsito no dia: ponto e quanto. */
 	TArray<TPair<FVector2D, double>> NoiseSources;
+	/**
+	 * Com o atendimento do dia (11.2), o prédio só sobe se a rede dele tem energia e água sobrando para o que o
+	 * prédio novo pede a mais; sem folga, espera pronto para subir (senão a cidade inteira subia e ficava sem luz).
+	 */
+	const class FCityServices* Services = nullptr;
 	/** Saída: quantos moravam nos prédios reconstruídos, por classe (voltam para a fila de moradia). */
 	int32 Displaced[CitizenClassCount] = { 0, 0, 0 };
 };
@@ -89,7 +94,16 @@ public:
 	 * M15: a cobertura da grade sai do alcance pela rede de cada célula de zona (FCityServices), não mais do raio
 	 * em linha reta. Sem isso (testes antigos que montam a grade sozinha), continua a linha reta.
 	 */
-	void SetLotCoverage(const FZoneGrid* InZones, const TArray<uint16>* InLots) { LotZones = InZones; Lots = InLots; }
+	void SetLotCoverage(const FZoneGrid* InZones, const TArray<uint16>* InLots, const TArray<uint8>* InStrength = nullptr)
+	{
+		LotZones = InZones;
+		Lots = InLots;
+		LotStrength = InStrength;
+	}
+	/** Quanto (0 a 1) o serviço vale no prédio pela distância (11.2); 1 sem a queda ou sem o cálculo do dia. */
+	double StrengthOf(const FBuilding& Building, int32 Kind) const;
+	/** Quadrados do freio de subida de nível ainda esperando (para os testes). */
+	int32 NumAreasWaiting() const { return AreaWait.Num(); }
 	/** Fração dos prédios da célula com energia (ou água); negativo = célula sem prédio. */
 	float GetPowerShare(int32 Cell) const { return PowerShare.IsValidIndex(Cell) ? PowerShare[Cell] : -1.f; }
 	float GetWaterShare(int32 Cell) const { return WaterShare.IsValidIndex(Cell) ? WaterShare[Cell] : -1.f; }
@@ -103,8 +117,8 @@ public:
 	int64 GetVersion() const { return Version; }
 
 	void WriteState(FArchive& Ar) const;
-	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 2 (M14) com o ruído. */
-	void SerializeSave(FArchive& Ar, int32 Version = 2);
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 2 (M14) com o ruído, 3 (11.2) com o freio. */
+	void SerializeSave(FArchive& Ar, int32 Version = 3);
 
 private:
 	void ComputeGrid(const FBuildingSet& Buildings, const FCityData& Data);
@@ -121,6 +135,9 @@ private:
 	TArray<uint16> Coverage;
 	const FZoneGrid* LotZones = nullptr;
 	const TArray<uint16>* Lots = nullptr;
+	const TArray<uint8>* LotStrength = nullptr;
+	/** Freio (11.2): quadrado (pelo lado do valor_terreno.json) que teve subida e quantos dias ainda espera. */
+	TMap<FIntPoint, int32> AreaWait;
 	TArray<float> PowerShare;
 	TArray<float> WaterShare;
 	int64 LevelUps = 0;

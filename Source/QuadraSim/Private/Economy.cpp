@@ -235,21 +235,33 @@ void FEconomy::ComputeDemand(const FCityStats& S, const FCityData& Data, const T
 	const double Unemployment = S.Unemployed / FMath::Max(static_cast<double>(S.Workforce), E.MinScale);
 	const double FreeJobs = S.FreeJobs / FMath::Max(static_cast<double>(S.Jobs), E.MinScale);
 
+	// Zona travada (11.2): o papel dela não tem demanda; o escritório travado passa as vagas dele pela metade ao
+	// comércio e à indústria, senão a demanda apontava só para o que não dá para pintar e a cidade parava.
+	bool bOfficeLocked = false;
+	if (Extras)
+	{
+		for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+		{
+			bOfficeLocked |= Data.Zones.Types[Zone].Role == EZoneRole::Office && Extras->LockedZones.IsValidIndex(Zone) && Extras->LockedZones[Zone];
+		}
+	}
+	const double UpperWorkforce = static_cast<double>(S.WorkforceByClass[1] + S.WorkforceByClass[2]);
+	const double UpperUnemployed = UpperWorkforce - (S.EmployedByClass[1] + S.EmployedByClass[2]);
+	const double WantedOfficeJobs = UpperWorkforce * E.OfficeShareOfJobs;
+	const double MovedFromOffice = bOfficeLocked ? FMath::Max(0.0, WantedOfficeJobs - S.JobsByRole[3]) * 0.5 : 0.0;
+
 	// Moradia: sobe com vaga sobrando, cai com desemprego.
 	double ByRole[ZoneRoleCount];
 	ByRole[0] = E.DemandBase[0] + E.FreeJobsWeight * FreeJobs - E.UnemploymentWeight * Unemployment;
 	// Comércio: falta de loja para os moradores, e emprego para quem está sem.
-	const double WantedCommerceJobs = S.Residents / E.ResidentsPerCommercialJob;
+	const double WantedCommerceJobs = S.Residents / E.ResidentsPerCommercialJob + MovedFromOffice;
 	const double CommerceGap = (WantedCommerceJobs - S.JobsByRole[1]) / FMath::Max(WantedCommerceJobs, E.MinScale);
 	ByRole[1] = E.DemandBase[1] + CommerceGap + E.UnemploymentWeight * Unemployment - E.FreeJobsWeight * FreeJobs;
 	// Indústria: a parte das vagas que a força de trabalho quer na indústria.
-	const double WantedIndustryJobs = S.Workforce * E.IndustryShareOfJobs;
+	const double WantedIndustryJobs = S.Workforce * E.IndustryShareOfJobs + MovedFromOffice;
 	const double IndustryGap = (WantedIndustryJobs - S.JobsByRole[2]) / FMath::Max(WantedIndustryJobs, E.MinScale);
 	ByRole[2] = E.DemandBase[2] + IndustryGap + E.UnemploymentWeight * Unemployment - E.FreeJobsWeight * FreeJobs;
 	// Escritório (M14): a parte das vagas que a média e a alta querem nele, e quem delas está sem vaga.
-	const double UpperWorkforce = static_cast<double>(S.WorkforceByClass[1] + S.WorkforceByClass[2]);
-	const double UpperUnemployed = UpperWorkforce - (S.EmployedByClass[1] + S.EmployedByClass[2]);
-	const double WantedOfficeJobs = UpperWorkforce * E.OfficeShareOfJobs;
 	const double OfficeGap = (WantedOfficeJobs - S.JobsByRole[3]) / FMath::Max(WantedOfficeJobs, E.MinScale);
 	ByRole[3] = E.DemandBase[3] + OfficeGap + E.UnemploymentWeight * UpperUnemployed / FMath::Max(UpperWorkforce, E.MinScale);
 
@@ -299,7 +311,8 @@ void FEconomy::ComputeDemand(const FCityStats& S, const FCityData& Data, const T
 	{
 		const int32 Tax = InTaxes.IsValidIndex(Zone) ? InTaxes[Zone] : E.DefaultTax;
 		const double TaxEffect = (Tax - E.DefaultTax) * E.DemandPerTaxPoint;
-		OutDemand[Zone] = FMath::Clamp(ByRole[static_cast<int32>(RoleOf(Data, Zone))] - TaxEffect, -1.0, 1.0);
+		const bool bLocked = Extras && Extras->LockedZones.IsValidIndex(Zone) && Extras->LockedZones[Zone];
+		OutDemand[Zone] = bLocked ? 0.0 : FMath::Clamp(ByRole[static_cast<int32>(RoleOf(Data, Zone))] - TaxEffect, -1.0, 1.0);
 	}
 }
 
@@ -439,7 +452,9 @@ void FEconomy::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, const FRoa
 	// até a capacidade das conexões no dia. Depois, quem quer ir embora sai, também até a capacidade.
 	TArray<TPair<int32, int32>> MoveIns;
 	double Budget = Migration.Capacity;
-	Migration.Arrived = Migration.Left = 0;
+	// Os desalojados do dia já procuraram casa antes da migração (11.2); quem não achou já conta como saída.
+	Migration.Arrived = 0;
+	Migration.Left = Migration.Displaced;
 	if (Migration.Attraction > 0.0)
 	{
 		Buildings.ForEach([&](int32 Index, const FBuilding& Building)
@@ -572,24 +587,28 @@ int32 FEconomy::AddResidents(FBuildingSet& Buildings, const FCityData& Data, int
 int32 FEconomy::Rehouse(FBuildingSet& Buildings, const FCityData& Data, int32 Class, int32 Count, const TSet<int32>& Except)
 {
 	int32 Placed = 0;
-	TArray<TPair<int32, int32>> Changes;
-	Buildings.ForEach([&](int32 Index, const FBuilding& Building)
+	// Primeiro uma casa da classe; quem sobra (11.2) pega qualquer casa vaga da cidade antes de ir embora.
+	for (const bool bSameClass : { true, false })
 	{
-		if (Placed >= Count || Building.IsPublic() || Building.bAbandoned || Building.Class != Class || Except.Contains(Index))
+		TArray<TPair<int32, int32>> Changes;
+		Buildings.ForEach([&](int32 Index, const FBuilding& Building)
 		{
-			return;
-		}
-		const int32 Free = CapacityOf(Data.Buildings.Types[Building.Type], Data.Economy) - Building.Occupants;
-		if (Free > 0)
+			if (Placed >= Count || Building.IsPublic() || Building.bAbandoned || (bSameClass && Building.Class != Class) || Except.Contains(Index))
+			{
+				return;
+			}
+			const int32 Free = CapacityOf(Data.Buildings.Types[Building.Type], Data.Economy) - Building.Occupants;
+			if (Free > 0)
+			{
+				const int32 Moving = FMath::Min(Free, Count - Placed);
+				Changes.Add({ Index, Building.Occupants + Moving });
+				Placed += Moving;
+			}
+		});
+		for (const TPair<int32, int32>& Change : Changes)
 		{
-			const int32 Moving = FMath::Min(Free, Count - Placed);
-			Changes.Add({ Index, Building.Occupants + Moving });
-			Placed += Moving;
+			Buildings.SetOccupants(Change.Key, Change.Value);
 		}
-	});
-	for (const TPair<int32, int32>& Change : Changes)
-	{
-		Buildings.SetOccupants(Change.Key, Change.Value);
 	}
 	Migration.Left += Count - Placed;
 	Migration.Displaced += Count - Placed;

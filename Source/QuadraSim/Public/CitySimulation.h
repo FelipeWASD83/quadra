@@ -191,6 +191,8 @@ public:
 	bool IsUnlocked(EUnlockKind Kind, int32 Index) const { return Unlocks.IsUnlocked(Kind, Index, *this); }
 	FText UnlockReason(EUnlockKind Kind, int32 Index) const { return Unlocks.MissingReason(Kind, Index, *this); }
 	const FUnlocks& GetUnlocks() const { return Unlocks; }
+	/** Células de frente livres da zona, sem prédio (do último recálculo; 11.2). */
+	int32 GetFreeLots(int32 Zone) const { return FreeLots.IsValidIndex(Zone) ? FreeLots[Zone] : 0; }
 	FUnlocks& GetUnlocksMutable() { return Unlocks; }
 	/** Classe sorteada para morar perto de um ponto da zona (o mesmo sorteio do crescimento). */
 	int32 PickClassAt(int32 Zone, const FVector2D& PointM, bool bInCondo = false);
@@ -224,6 +226,11 @@ private:
 	void OnNewDay();
 	/** Aponta terreno, terrenos e comércio para quem lê deles (depois de partida nova e de carga). */
 	void LinkParts();
+	/** As zonas travadas de hoje para a demanda (11.2). */
+	void UpdateLockedZones();
+	/** Lotes livres de frente por zona (11.2), para o aviso de falta de área. */
+	void CountFreeLots();
+	TArray<int32> FreeLots;
 	/** A rodovia de fora (M8): do terreno do meio até a borda do mapa, por onde o relevo deixar. */
 	void BuildConnection();
 

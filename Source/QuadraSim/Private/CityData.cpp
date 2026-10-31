@@ -875,7 +875,16 @@ bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FS
 		const FString P = TEXT("demanda");
 		R.OnlyFields(Demand, P, { TEXT("base"), TEXT("peso_vagas_livres"), TEXT("peso_desemprego"), TEXT("moradores_por_vaga_comercial"),
 			TEXT("fracao_das_vagas_na_industria"), TEXT("fracao_das_vagas_no_escritorio"), TEXT("escala_minima"), TEXT("predios_por_dia_com_demanda_cheia"),
-			TEXT("comercio") });
+			TEXT("comercio"), TEXT("espalhamento") });
+		// Espalhamento (11.2), opcional: sem o bloco, o lote é sorteado sem peso, como antes.
+		TSharedPtr<FJsonObject> Spread;
+		if (Demand->HasField(TEXT("espalhamento")) && R.Object(Demand, P, TEXT("espalhamento"), Spread))
+		{
+			const FString SP = TEXT("demanda.espalhamento");
+			R.OnlyFields(Spread, SP, { TEXT("densidade_meia"), TEXT("borda_peso_por_domicilio") });
+			R.Number(Spread, SP, TEXT("densidade_meia"), 1.0, 100000.0, C.SpreadDensityHalf);
+			R.Number(Spread, SP, TEXT("borda_peso_por_domicilio"), 0.0, 100.0, C.EdgePenaltyPerHousehold);
+		}
 		// Comércio por tipo (M15), opcional.
 		TSharedPtr<FJsonObject> Commerce;
 		if (Demand->HasField(TEXT("comercio")) && R.Object(Demand, P, TEXT("comercio"), Commerce))
@@ -1512,8 +1521,12 @@ bool FCityData::ParseLandValue(const FString& Text, FLandValueConfig& Out, TArra
 	if (R.Object(Root, TEXT(""), TEXT("valor"), Value))
 	{
 		const FString P = TEXT("valor");
-		R.OnlyFields(Value, P, { TEXT("base"), TEXT("por_servico"), TEXT("por_poluicao"), TEXT("maximo") });
+		R.OnlyFields(Value, P, { TEXT("base"), TEXT("por_servico"), TEXT("por_poluicao"), TEXT("maximo"), TEXT("alcance_cheio_fracao") });
 		R.Number(Value, P, TEXT("base"), 0.0, 1000.0, C.BaseValue);
+		if (Value->HasField(TEXT("alcance_cheio_fracao")))
+		{
+			R.Number(Value, P, TEXT("alcance_cheio_fracao"), 0.0, 1.0, C.FullReachShare);
+		}
 		R.Number(Value, P, TEXT("por_poluicao"), 0.0, 1000.0, C.ValuePerPollution);
 		R.Number(Value, P, TEXT("maximo"), 1.0, 10000.0, C.MaxValue);
 		TSharedPtr<FJsonObject> PerService;
@@ -1536,7 +1549,17 @@ bool FCityData::ParseLandValue(const FString& Text, FLandValueConfig& Out, TArra
 	if (R.Object(Root, TEXT(""), TEXT("niveis"), Levels))
 	{
 		const FString P = TEXT("niveis");
-		R.OnlyFields(Levels, P, { TEXT("valor_minimo"), TEXT("dias_para_subir"), TEXT("dias_para_descer"), TEXT("folga_para_descer"), TEXT("servicos_minimos") });
+		R.OnlyFields(Levels, P, { TEXT("valor_minimo"), TEXT("dias_para_subir"), TEXT("dias_para_descer"), TEXT("folga_para_descer"), TEXT("servicos_minimos"),
+			TEXT("freio_area_m"), TEXT("freio_area_dias"), TEXT("freio_dia_fracao") });
+		if (Levels->HasField(TEXT("freio_area_m")) || Levels->HasField(TEXT("freio_area_dias")))
+		{
+			R.Number(Levels, P, TEXT("freio_area_m"), 8.0, 10000.0, C.AreaLimitM);
+			R.Integer32(Levels, P, TEXT("freio_area_dias"), 1, 3650, C.AreaLimitDays);
+		}
+		if (Levels->HasField(TEXT("freio_dia_fracao")))
+		{
+			R.Number(Levels, P, TEXT("freio_dia_fracao"), 0.0001, 1.0, C.DailyLimitShare);
+		}
 		TArray<TSharedPtr<FJsonValue>> Services;
 		if (Levels->HasField(TEXT("servicos_minimos")) && R.Array(Levels, P, TEXT("servicos_minimos"), 1, 5, Services))
 		{

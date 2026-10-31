@@ -96,6 +96,11 @@ struct FEconomyExtras
 		}
 		return Sum / EducationLevelCount;
 	}
+	/**
+	 * Zonas ainda travadas (11.2, índice do zonas.json; a simulação liga a cada recálculo, não vai no save): a demanda
+	 * delas fica em zero e o emprego que o escritório travado daria passa para o comércio e a indústria.
+	 */
+	TArray<bool> LockedZones;
 	/** Tarifa sobre o que é importado e imposto sobre o que é exportado, em pontos. */
 	int32 ImportTariff = 0;
 	int32 ExportTax = 0;
@@ -240,6 +245,7 @@ public:
 	const FMigrationDay& GetMigration() const { return Migration; }
 	/** Política do dia (M9): entra na demanda e no mês. */
 	void SetPolicyEffects(const FPolicyEffects& Effects) { Extras.Policy = Effects; }
+	void SetLockedZones(const TArray<bool>& Locked) { Extras.LockedZones = Locked; }
 	const FEconomyExtras& GetExtras() const { return Extras; }
 	void SetBracketTax(int32 Bracket, int32 Points) { if (Bracket >= 0 && Bracket < 3) { Extras.Brackets[Bracket] = Points; } }
 	void SetImportTariff(int32 Points) { Extras.ImportTariff = Points; }
