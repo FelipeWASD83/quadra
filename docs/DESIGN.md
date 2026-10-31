@@ -1983,3 +1983,40 @@ que existe dificuldade: o custo que a HUD mostra já é o multiplicado.
   sandbox com clima, o botão "Clima e hora" ao lado de Mapas abre o painel.
   `quadra.Mundo [facil|normal|dificil] [sandbox] [semente]` cria um mundo novo
   pelo console (a cena `mundo` usa).
+
+## 32. Criação do mundo (12.0)
+
+"Cidade nova" (menu principal e fim de jogo) abre a tela de criação
+(`EQuadraMenu::NewWorld`). O rascunho mora no subsistema (`GetWorldDraft`,
+começa no padrão com semente sorteada) e a tela só edita ele: nome, semente
+(sortear e copiar), tamanho do mapa, relevo, recursos, clima, dificuldade (com
+os dez números do Personalizado) e modo (com as cinco chaves do sandbox). Cada
+opção é uma linha de setas (`StepperRow`). "Começar" chama `NewWorld` com o
+rascunho; com partida em andamento, pede o segundo clique.
+
+- **Prévia** (`FQuadraWorldPreview`): o mesmo `FTerrain::Generate` da partida,
+  com o rascunho aplicado a uma cópia dos dados, numa thread do pool; pronta,
+  vira uma textura de 512 x 512 (altura, sombra do relevo, água, divisas dos
+  terrenos, o inicial marcado). Só gera de novo quando muda semente, tamanho,
+  relevo, recursos ou terreno inicial; pedido no meio de uma geração espera e
+  roda em seguida. O mapa inteiro sai em uns 0,4 s, então a prévia é o mapa
+  de verdade, não uma versão reduzida. Clique na prévia escolhe o terreno
+  inicial (o norte fica em cima).
+- **Tamanho do mapa:** 3 x 3, 5 x 5 ou 7 x 7 terrenos, cada um do tamanho de
+  sempre (1,6 km); as células por lado acompanham (`FWorldOptions::ApplyTo`).
+- **Relevo:** o que o gerador já faz. Planície (altura máxima x 0,3),
+  montanhoso (x 1,7), com rio (vazão mínima do rio x 0,6) e com lagos (lago
+  menor e mais raso). Litoral e ilhas não entram: o gerador não tem mar.
+- **Recursos:** estoque por célula x 0,5, 1 ou 2, e o recurso mínimo para
+  extrair cai com a raiz da abundância.
+- **Clima:** duração do ciclo (x 0,5, 1 ou 2, junto com a duração de cada
+  tempo), parte da noite (um quarto, um terço ou metade: vira o nascer e o
+  pôr do sol em volta da uma da tarde, na apresentação) e chuva e neve (o peso
+  delas no sorteio).
+- **Terreno inicial** (`FLandPlots::Reset(..., HomePlot)`): o planalto, a área
+  seca sem rio e a falta de vilarejo vão para ele (`FTerrainRegions::HomePlot`,
+  só na geração), a rodovia de fora sai dele para a borda mais perto, e a
+  câmera começa nele (`FCitySimulation::GetHomeCenter`). Ele não vai no save:
+  quem carrega pega das opções do mundo (`MUND`).
+- **Mundo novo e save carregado** sobem `GetWorldSerial`; o controle refaz a
+  câmera, o chão e o céu (tamanho do mapa e noite do mundo).

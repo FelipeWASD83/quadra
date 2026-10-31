@@ -115,6 +115,7 @@ private:
 
 	/** Pawn que já recebeu a configuração da câmera (o pawn chega depois do BeginPlay). */
 	TWeakObjectPtr<AQuadraCameraPawn> ConfiguredPawn;
+	int32 SeenWorldSerial = -1;
 
 	TArray<TUniquePtr<FQuadraTool>> Tools;
 	EQuadraTool ActiveTool = EQuadraTool::Select;

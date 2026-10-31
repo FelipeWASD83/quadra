@@ -199,6 +199,11 @@ FVector2D FTerrainRegions::PlotCenter(int32 X, int32 Y) const
 	return FVector2D((X + 0.5) * PlotSizeM - Half, (Y + 0.5) * PlotSizeM - Half);
 }
 
+FVector2D FTerrainRegions::HomeCenter() const
+{
+	return IsSet() && HomePlot >= 0 && HomePlot < Side * Side ? PlotCenter(HomePlot % Side, HomePlot / Side) : FVector2D::ZeroVector;
+}
+
 double FTerrainRegions::Blend(const FVector2D& PointM, TFunctionRef<double(int32 Plot)> Value) const
 {
 	if (!IsSet())
@@ -241,7 +246,8 @@ bool FTerrainRegions::InVillage(const FVector2D& PointM, FVector2D* OutCenter) c
 	const double Half = Side * PlotSizeM * 0.5;
 	const int32 X = FMath::Clamp(FMath::FloorToInt32((PointM.X + Half) / PlotSizeM), 0, Side - 1);
 	const int32 Y = FMath::Clamp(FMath::FloorToInt32((PointM.Y + Half) / PlotSizeM), 0, Side - 1);
-	if (X == Side / 2 && Y == Side / 2)
+	const int32 Home = HomePlot >= 0 && HomePlot < Side * Side ? HomePlot : (Side / 2) * Side + Side / 2;
+	if (Y * Side + X == Home)
 	{
 		return false;
 	}
@@ -261,7 +267,7 @@ FArchive& operator<<(FArchive& Ar, FTerrainRegions& R)
 
 bool FTerrain::InDryZone(const FVector2D& PointM, double CenterRadiusM) const
 {
-	return PointM.Size() < CenterRadiusM || Regions.InVillage(PointM);
+	return (PointM - Regions.HomeCenter()).Size() < CenterRadiusM || Regions.InVillage(PointM);
 }
 
 void FTerrain::Generate(const FTerrainConfig& Config, const FGeneralConfig& General, int32 InSeed, const FTerrainRegions& InRegions)
@@ -315,6 +321,8 @@ void FTerrain::ShapeHeights(const FTerrainConfig& C, int32 InSeed)
 	FGradientNoise Base{ static_cast<uint32>(InSeed) };
 	FGradientNoise Ridges{ static_cast<uint32>(InSeed) ^ 0x9E3779B9u };
 	TArray<float> Ring;
+	// O planalto fica em volta do terreno inicial (12.0); a queda para a borda continua pela distância do meio do mapa.
+	const FVector2D Home = Regions.HomeCenter();
 	for (int32 Y = 0; Y < PointsPerSide; ++Y)
 	{
 		for (int32 X = 0; X < PointsPerSide; ++X)
@@ -329,7 +337,8 @@ void FTerrain::ShapeHeights(const FTerrainConfig& C, int32 InSeed)
 			const double Drop = C.MaxHeightM > 0.0 ? C.EdgeDropM / C.MaxHeightM * FMath::Min(D / HalfSizeM, 1.0) : 0.0;
 			const double H = FMath::Pow(FMath::Clamp(FMath::Lerp(Hills, Ridge, C.RidgeMix), 0.0, 1.0), 1.35) - Drop;
 			Heights[PointIndex(X, Y)] = static_cast<float>(H);
-			if (D > C.PlateauRadiusM * 1.6 && D < C.PlateauRadiusM * 1.8)
+			const double FromHome = (P - Home).Size();
+			if (FromHome > C.PlateauRadiusM * 1.6 && FromHome < C.PlateauRadiusM * 1.8)
 			{
 				Ring.Add(static_cast<float>(H));
 			}
@@ -369,7 +378,7 @@ void FTerrain::ShapeHeights(const FTerrainConfig& C, int32 InSeed)
 		for (int32 X = 0; X < PointsPerSide; ++X)
 		{
 			const FVector2D P = PointPosition(X, Y);
-			const double D = P.Size();
+			const double D = (P - Home).Size();
 			const double Outside = SmoothStep(C.PlateauRadiusM, C.PlateauRadiusM * 1.8, D);
 			const double Keep = C.PlateauRelief + (1.0 - C.PlateauRelief) * Outside;
 			double H = Level + (Heights[PointIndex(X, Y)] - Level) * Keep;

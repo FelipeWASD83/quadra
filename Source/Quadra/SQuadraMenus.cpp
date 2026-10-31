@@ -1,6 +1,9 @@
 #include "SQuadraMenus.h"
 #include "QuadraFormat.h"
 #include "QuadraText.h"
+#include "QuadraWorldPreview.h"
+#include "HAL/PlatformApplicationMisc.h"
+#include "Widgets/Layout/SWrapBox.h"
 #include "QuadraUi.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -40,6 +43,7 @@ namespace
 		case EQuadraMenu::Load: return 3;
 		case EQuadraMenu::Save: return 4;
 		case EQuadraMenu::GameOver: return 5;
+		case EQuadraMenu::NewWorld: return 6;
 		default: return 1;
 		}
 	}
@@ -140,6 +144,7 @@ void SQuadraMenus::Construct(const FArguments& InArgs)
 			+ SWidgetSwitcher::Slot()[MakeLoad()]
 			+ SWidgetSwitcher::Slot()[MakeSave()]
 			+ SWidgetSwitcher::Slot()[MakeGameOver()]
+			+ SWidgetSwitcher::Slot()[MakeNewWorld()]
 		]
 	];
 	// Refeito no meio de um menu (troca de idioma): a lista de saves precisa aparecer já cheia.
@@ -169,6 +174,11 @@ void SQuadraMenus::Tick(const FGeometry& AllottedGeometry, const double InCurren
 	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
 	bTallScreen = AllottedGeometry.GetLocalSize().Y > AllottedGeometry.GetLocalSize().X;
 	const EQuadraMenu Now = City.IsValid() ? City->GetMenu() : EQuadraMenu::None;
+	// As caixas de nome e semente seguem o rascunho (troca de idioma refaz a tela; a do outro formato fica igual).
+	if (Now == EQuadraMenu::NewWorld)
+	{
+		RefreshWorldBoxes();
+	}
 	if (Now == LastMenu)
 	{
 		return;
@@ -266,11 +276,11 @@ TSharedRef<SWidget> SQuadraMenus::MakeMain()
 			]
 			+ SVerticalBox::Slot().AutoHeight()
 			[
-				// Com partida em andamento, cidade nova joga a atual fora: pede o segundo clique.
+				// Cidade nova abre a criação do mundo (12.0); com partida em andamento, quem pede o segundo clique é o Começar de lá.
 				SNew(SWidgetSwitcher)
 				.WidgetIndex_Lambda([this]() { return City.IsValid() && City->HasSessionStarted() ? 1 : 0; })
-				+ SWidgetSwitcher::Slot()[MenuButton(LOCTEXT("CidadeNova", "Cidade nova"), [this]() { if (City.IsValid()) { City->StartNewFromMenu(); } }, true)]
-				+ SWidgetSwitcher::Slot()[MenuButton(LOCTEXT("CidadeNova", "Cidade nova"), [this]() { if (City.IsValid()) { City->StartNewFromMenu(); } }, false, TEXT("nova"))]
+				+ SWidgetSwitcher::Slot()[MenuButton(LOCTEXT("CidadeNova", "Cidade nova"), [this]() { if (City.IsValid()) { City->OpenWorldCreation(); } }, true)]
+				+ SWidgetSwitcher::Slot()[MenuButton(LOCTEXT("CidadeNova", "Cidade nova"), [this]() { if (City.IsValid()) { City->OpenWorldCreation(); } }, false)]
 			]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Carregar", "Carregar"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Load); } }, false)]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Configuracoes", "Configurações"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Settings); } }, false)]
@@ -351,7 +361,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeGameOver()
 				}), U.FontSize, false, FSlateColor(U.Text), 520.f)
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Rule()]
-			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("CidadeNova", "Cidade nova"), [this]() { if (City.IsValid()) { City->StartNewFromMenu(); } }, true)]
+			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("CidadeNova", "Cidade nova"), [this]() { if (City.IsValid()) { City->OpenWorldCreation(); } }, true)]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Carregar", "Carregar"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Load); } }, false)]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("MenuPrincipal", "Sair para o menu"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Main); } }, false)]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("SairDoJogo", "Sair do jogo"), [this]() { Quit(); }, false, TEXT("sair"))],
@@ -922,6 +932,440 @@ FReply SQuadraMenus::OnMouseWheel(const FGeometry& MyGeometry, const FPointerEve
 	}
 	FinishCapture(MouseEvent.GetWheelDelta() > 0.f ? EKeys::MouseScrollUp : EKeys::MouseScrollDown);
 	return FReply::Handled();
+}
+
+// ---------------------------------------------------------------- criação do mundo (12.0)
+
+namespace
+{
+	constexpr float WorldLabelWidth = 230.f;
+	constexpr float WorldValueWidth = 260.f;
+	constexpr float PreviewSize = 560.f;
+	const int32 MapSides[] = { 3, 5, 7 };
+	const double ResourceSteps[] = { 0.5, 1.0, 2.0 };
+	const double DaySteps[] = { 0.5, 1.0, 2.0 };
+	const double NightSteps[] = { 0.25, -1.0, 0.5 };
+	const double RainSteps[] = { 0.5, 1.0, 2.0 };
+	const double SnowSteps[] = { 0.0, 1.0, 2.0 };
+
+	/** Índice do valor mais perto numa lista de escolhas (o rascunho pode ter vindo do padrão). */
+	template <typename T, int32 N>
+	int32 NearestOf(const T (&Steps)[N], T Value)
+	{
+		int32 Best = 0;
+		for (int32 i = 1; i < N; ++i)
+		{
+			Best = FMath::Abs(static_cast<double>(Steps[i] - Value)) < FMath::Abs(static_cast<double>(Steps[Best] - Value)) ? i : Best;
+		}
+		return Best;
+	}
+
+	template <typename T, int32 N>
+	T StepOf(const T (&Steps)[N], T Value, int32 Delta)
+	{
+		return Steps[FMath::Clamp(NearestOf(Steps, Value) + Delta, 0, N - 1)];
+	}
+
+	FText ReliefName(EReliefKind Kind)
+	{
+		switch (Kind)
+		{
+		case EReliefKind::Plains: return LOCTEXT("RelevoPlanicie", "Planície");
+		case EReliefKind::Mountains: return LOCTEXT("RelevoMontanhoso", "Montanhoso");
+		case EReliefKind::River: return LOCTEXT("RelevoRio", "Com rio");
+		case EReliefKind::Lakes: return LOCTEXT("RelevoLagos", "Com lagos");
+		default: return LOCTEXT("RelevoNormal", "Normal");
+		}
+	}
+
+	FText DifficultyFieldName(int32 Field)
+	{
+		switch (Field)
+		{
+		case 0: return LOCTEXT("DifReceita", "Receita de impostos");
+		case 1: return LOCTEXT("DifImigracao", "Imigração");
+		case 2: return LOCTEXT("DifEmigracao", "Emigração");
+		case 3: return LOCTEXT("DifObra", "Custo de construção");
+		case 4: return LOCTEXT("DifManutencao", "Custo de manutenção");
+		case 5: return LOCTEXT("DifDinheiro", "Dinheiro inicial");
+		case 6: return LOCTEXT("DifTerrenos", "Custo dos terrenos");
+		case 7: return LOCTEXT("DifFelicidade", "Sensibilidade da felicidade");
+		case 8: return LOCTEXT("DifRevolta", "Limiar de revolta");
+		default: return LOCTEXT("DifJuros", "Juros de empréstimo");
+		}
+	}
+
+	FText YesNo(bool bYes) { return bYes ? LOCTEXT("Sim", "sim") : LOCTEXT("Nao", "não"); }
+	FText Times(double Value) { return FText::Format(LOCTEXT("Vezes", "x {0}"), FText::AsNumber(Value, &FNumberFormattingOptions().SetMaximumFractionalDigits(2))); }
+}
+
+bool SQuadraMenus::IsCustomDifficulty() const
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return false;
+	}
+	const FDifficulty& D = City->GetWorldDraft().Difficulty;
+	const FDifficultyConfig& Config = City->GetSim().GetBaseData().Difficulty;
+	const int32 Preset = Config.Find(D.Id);
+	return Preset == INDEX_NONE || !Config.Presets[Preset].SameValues(D);
+}
+
+void SQuadraMenus::EditDraft(TFunction<void(FWorldOptions&)> Edit)
+{
+	if (City.IsValid() && City->IsReady())
+	{
+		Edit(City->GetWorldDraft());
+	}
+}
+
+TSharedRef<SWidget> SQuadraMenus::MakeNewWorld()
+{
+	// Lado a lado na tela larga; empilhada no monitor em pé (a prévia em cima, as opções embaixo).
+	return SNew(SWidgetSwitcher)
+		.WidgetIndex_Lambda([this]() { return bTallScreen ? 1 : 0; })
+		+ SWidgetSwitcher::Slot()[MakeNewWorldLayout(false)]
+		+ SWidgetSwitcher::Slot()[MakeNewWorldLayout(true)];
+}
+
+TSharedRef<SWidget> SQuadraMenus::MakeNewWorldLayout(bool bTall)
+{
+	const FQuadraUi& U = *Ui;
+	auto Draft = [this]() -> const FWorldOptions* { return City.IsValid() && City->IsReady() ? &City->GetWorldDraft() : nullptr; };
+	auto Base = [this]() -> const FCityData* { return City.IsValid() && City->IsReady() ? &City->GetSim().GetBaseData() : nullptr; };
+	auto Row = [&U](const FText& Label, TFunction<FText()> Value, TFunction<void(int32)> Change)
+	{
+		return SNew(SBox).Padding(0.f, 2.f)[U.StepperRow(Label, MoveTemp(Value), MoveTemp(Change), nullptr, WorldLabelWidth, WorldValueWidth)];
+	};
+	TSharedRef<SVerticalBox> Options = SNew(SVerticalBox);
+
+	// Nome e semente.
+	Options->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(WorldLabelWidth)[U.TextBlock(LOCTEXT("NomeCidade", "Nome da cidade"), U.FontSize, false, FSlateColor(U.Text))]]
+		+ SHorizontalBox::Slot().FillWidth(1.f)
+		[
+			SAssignNew(CityNameBoxes.AddDefaulted_GetRef(), SEditableTextBox)
+			.Style(&U.TextBoxStyle())
+			.HintText(LOCTEXT("NomeCidadeDica", "sem nome"))
+			.OnTextChanged_Lambda([this](const FText& Text) { EditDraft([&Text](FWorldOptions& O) { O.CityName = Text.ToString().Left(40); }); })
+		]
+	];
+	Options->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(WorldLabelWidth)[U.TextBlock(LOCTEXT("Semente", "Semente"), U.FontSize, false, FSlateColor(U.Text))]]
+		+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, FQuadraUi::S2, 0.f)
+		[
+			SAssignNew(SeedBoxes.AddDefaulted_GetRef(), SEditableTextBox)
+			.Style(&U.TextBoxStyle())
+			.OnTextCommitted_Lambda([this](const FText& Text, ETextCommit::Type)
+			{
+				int32 Seed = 0;
+				if (LexTryParseString(Seed, *Text.ToString().TrimStartAndEnd()))
+				{
+					EditDraft([Seed](FWorldOptions& O) { O.Seed = Seed; });
+				}
+				RefreshWorldBoxes();
+			})
+		]
+		+ SHorizontalBox::Slot().AutoWidth()[U.Button(LOCTEXT("Sortear", "Sortear"), [this]()
+		{
+			EditDraft([](FWorldOptions& O) { O.Seed = FMath::RandRange(1, 99999999); });
+			RefreshWorldBoxes();
+		})]
+		+ SHorizontalBox::Slot().AutoWidth().Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)[U.Button(LOCTEXT("Copiar", "Copiar"), [this, Draft]()
+		{
+			if (const FWorldOptions* O = Draft())
+			{
+				FPlatformApplicationMisc::ClipboardCopy(*FString::FromInt(O->Seed));
+				ShowMessage(LOCTEXT("SementeCopiada", "semente copiada"), true);
+			}
+		})]
+	];
+
+	// Mapa.
+	Options->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("Mapa", "Mapa"))];
+	Options->AddSlot().AutoHeight()[Row(LOCTEXT("TamanhoMapa", "Tamanho"), [Draft, Base]()
+	{
+		const FWorldOptions* O = Draft();
+		const FCityData* B = Base();
+		const int32 Sides = O && B ? (O->PlotsPerSide > 0 ? O->PlotsPerSide : B->Plots.Side) : 5;
+		const double Km = B ? B->General.MapSizeM() / FMath::Max(1, B->Plots.Side) * Sides / 1000.0 : 0.0;
+		const FText Size = Sides <= 3 ? LOCTEXT("MapaPequeno", "Pequeno") : Sides >= 7 ? LOCTEXT("MapaGrande", "Grande") : LOCTEXT("MapaMedio", "Médio");
+		return FText::Format(LOCTEXT("TamanhoValor", "{0}, {1} x {1} terrenos ({2} km)"), Size, Sides, FText::AsNumber(Km, &FNumberFormattingOptions().SetMaximumFractionalDigits(1)));
+	}, [this, Base](int32 Delta)
+	{
+		const int32 Default = Base() ? Base()->Plots.Side : 5;
+		EditDraft([Delta, Default](FWorldOptions& O)
+		{
+			// Trocar o tamanho muda a grade: o terreno inicial volta para o do meio.
+			O.PlotsPerSide = StepOf(MapSides, O.PlotsPerSide > 0 ? O.PlotsPerSide : Default, Delta);
+			O.StartPlot = INDEX_NONE;
+		});
+	})];
+	Options->AddSlot().AutoHeight()[Row(LOCTEXT("Relevo", "Relevo"), [Draft]() { return Draft() ? ReliefName(Draft()->Relief) : FText::GetEmpty(); }, [this](int32 Delta)
+	{
+		EditDraft([Delta](FWorldOptions& O) { O.Relief = static_cast<EReliefKind>(FMath::Clamp(static_cast<int32>(O.Relief) + Delta, 0, static_cast<int32>(EReliefKind::Count) - 1)); });
+	})];
+	Options->AddSlot().AutoHeight()[Row(LOCTEXT("Recursos", "Recursos"), [Draft]()
+	{
+		const int32 i = Draft() ? NearestOf(ResourceSteps, Draft()->Resources) : 1;
+		return i == 0 ? LOCTEXT("RecursosPoucos", "Poucos") : i == 2 ? LOCTEXT("RecursosMuitos", "Muitos") : LOCTEXT("RecursosNormal", "Normal");
+	}, [this](int32 Delta) { EditDraft([Delta](FWorldOptions& O) { O.Resources = StepOf(ResourceSteps, O.Resources, Delta); }); })];
+
+	// Clima.
+	Options->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("Clima", "Clima"))];
+	Options->AddSlot().AutoHeight()[Row(LOCTEXT("DuracaoDia", "Dia e noite"), [Draft, Base]()
+	{
+		const double Scale = Draft() ? Draft()->DayLength : 1.0;
+		const double Minutes = Base() ? Base()->General.LightCycleSteps * Base()->General.StepSeconds * Scale / 60.0 : 0.0;
+		return FText::Format(LOCTEXT("DuracaoDiaValor", "{0} min em 1x"), FText::AsNumber(FMath::RoundToInt32(Minutes)));
+	}, [this](int32 Delta) { EditDraft([Delta](FWorldOptions& O) { O.DayLength = StepOf(DaySteps, O.DayLength, Delta); }); })];
+	Options->AddSlot().AutoHeight()[Row(LOCTEXT("Noite", "Noite"), [Draft]()
+	{
+		const int32 i = Draft() ? NearestOf(NightSteps, Draft()->NightShare) : 1;
+		return i == 0 ? LOCTEXT("NoiteCurta", "Curta (um quarto)") : i == 2 ? LOCTEXT("NoiteLonga", "Longa (metade)") : LOCTEXT("NoiteNormal", "Normal (um terço)");
+	}, [this](int32 Delta) { EditDraft([Delta](FWorldOptions& O) { O.NightShare = StepOf(NightSteps, O.NightShare, Delta); }); })];
+	Options->AddSlot().AutoHeight()[Row(LOCTEXT("Chuva", "Chuva"), [Draft]()
+	{
+		const int32 i = Draft() ? NearestOf(RainSteps, Draft()->Rain) : 1;
+		return i == 0 ? LOCTEXT("Pouca", "Pouca") : i == 2 ? LOCTEXT("Muita", "Muita") : LOCTEXT("ChuvaNormal", "Normal");
+	}, [this](int32 Delta) { EditDraft([Delta](FWorldOptions& O) { O.Rain = StepOf(RainSteps, O.Rain, Delta); }); })];
+	Options->AddSlot().AutoHeight()[Row(LOCTEXT("Neve", "Neve"), [Draft]()
+	{
+		const int32 i = Draft() ? NearestOf(SnowSteps, Draft()->Snow) : 1;
+		return i == 0 ? LOCTEXT("Nenhuma", "Nenhuma") : i == 2 ? LOCTEXT("MuitaNeve", "Muita") : LOCTEXT("NeveNormal", "Normal");
+	}, [this](int32 Delta) { EditDraft([Delta](FWorldOptions& O) { O.Snow = StepOf(SnowSteps, O.Snow, Delta); }); })];
+
+	// Dificuldade: as predefinições e o Personalizado, que abre os dez números.
+	Options->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("DificuldadeEModo", "Dificuldade e modo"))];
+	Options->AddSlot().AutoHeight()[Row(LOCTEXT("Dificuldade", "Dificuldade"), [this, Draft, Base]()
+	{
+		if (!Draft() || !Base() || IsCustomDifficulty())
+		{
+			return LOCTEXT("Personalizado", "Personalizado");
+		}
+		const FDifficultyConfig& Config = Base()->Difficulty;
+		const FDifficulty& P = Config.Presets[Config.Find(Draft()->Difficulty.Id)];
+		return QuadraText::Name(TEXT("dificuldades"), P.Id, P.Name);
+	}, [this, Base](int32 Delta)
+	{
+		if (!Base())
+		{
+			return;
+		}
+		const FDifficultyConfig& Config = Base()->Difficulty;
+		// Ordem: as predefinições e, no fim, o Personalizado (começa da que estava).
+		const int32 Count = Config.Presets.Num() + 1;
+		const int32 Now = IsCustomDifficulty() ? Count - 1 : Config.Find(City->GetWorldDraft().Difficulty.Id);
+		const int32 Next = FMath::Clamp(Now + Delta, 0, Count - 1);
+		EditDraft([&Config, Next, Count](FWorldOptions& O)
+		{
+			if (Next < Count - 1)
+			{
+				O.Difficulty = Config.Presets[Next];
+			}
+			else
+			{
+				O.Difficulty.Id = TEXT("personalizado");
+			}
+		});
+	})];
+	for (int32 Field = 0; Field < FDifficulty::FieldCount; ++Field)
+	{
+		Options->AddSlot().AutoHeight()
+		[
+			SNew(SBox)
+			.Visibility_Lambda([this]() { return IsCustomDifficulty() ? EVisibility::Visible : EVisibility::Collapsed; })
+			[
+				Row(DifficultyFieldName(Field), [Draft, Base, Field]()
+				{
+					if (!Draft())
+					{
+						return FText::GetEmpty();
+					}
+					const double Value = Draft()->Difficulty.Field(Field);
+					// O dinheiro mostra também quanto dá em dinheiro.
+					if (Field == 5 && Base())
+					{
+						return FText::Format(LOCTEXT("VezesDinheiro", "{0} ({1})"), Times(Value), QuadraFormat::Money(FMath::RoundToInt64(Base()->General.StartMoney * Value), Base()->General.Currency));
+					}
+					return Times(Value);
+				}, [this, Field](int32 Delta)
+				{
+					EditDraft([Field, Delta](FWorldOptions& O)
+					{
+						const double Step = Field == 5 ? 0.25 : 0.05;
+						double& Value = O.Difficulty.Field(Field);
+						Value = FMath::Clamp(FMath::RoundToDouble((Value + Delta * Step) / Step) * Step, FDifficulty::FieldMin(Field), FDifficulty::FieldMax(Field));
+						O.Difficulty.Id = TEXT("personalizado");
+					});
+				})
+			]
+		];
+	}
+	Options->AddSlot().AutoHeight()[Row(LOCTEXT("Modo", "Modo"), [Draft]()
+	{
+		return Draft() && Draft()->Sandbox.bEnabled ? LOCTEXT("ModoSandboxNome", "Sandbox") : LOCTEXT("ModoCarreiraNome", "Carreira");
+	}, [this](int32 Delta) { EditDraft([Delta](FWorldOptions& O) { O.Sandbox.bEnabled = Delta > 0; }); })];
+	auto Switch = [&](const FText& Label, bool FSandboxOptions::* Member)
+	{
+		Options->AddSlot().AutoHeight()
+		[
+			SNew(SBox)
+			.Visibility_Lambda([Draft]() { return Draft() && Draft()->Sandbox.bEnabled ? EVisibility::Visible : EVisibility::Collapsed; })
+			[
+				Row(Label, [Draft, Member]() { return Draft() ? YesNo(Draft()->Sandbox.*Member) : FText::GetEmpty(); },
+					[this, Member](int32 Delta) { EditDraft([Member, Delta](FWorldOptions& O) { O.Sandbox.*Member = Delta > 0; }); })
+			]
+		];
+	};
+	Switch(LOCTEXT("SandboxDinheiro", "Dinheiro infinito"), &FSandboxOptions::bInfiniteMoney);
+	Switch(LOCTEXT("SandboxLiberado", "Tudo liberado"), &FSandboxOptions::bAllUnlocked);
+	Switch(LOCTEXT("SandboxTerrenos", "Todos os terrenos"), &FSandboxOptions::bAllPlots);
+	Switch(LOCTEXT("SandboxSemFim", "Sem revolta nem fim de jogo"), &FSandboxOptions::bNoGameOver);
+	Switch(LOCTEXT("SandboxClima", "Clima e hora na mão"), &FSandboxOptions::bWeatherControl);
+
+	// Prévia: o mapa da semente, com o terreno inicial marcado; clique escolhe outro.
+	TSharedRef<SWidget> Preview = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("Previa", "Prévia do mapa"))]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(SBox).WidthOverride(PreviewSize).HeightOverride(PreviewSize)
+			[
+				SNew(SOverlay)
+				+ SOverlay::Slot()[SNew(SImage).Image(U.Solid()).ColorAndOpacity(FSlateColor(U.Border))]
+				+ SOverlay::Slot()
+				[
+					SNew(SImage)
+					.Image_Lambda([this]() -> const FSlateBrush* { return City.IsValid() && City->GetWorldPreview() ? City->GetWorldPreview()->GetBrush() : nullptr; })
+					.OnMouseButtonDown_Lambda([this](const FGeometry& Geometry, const FPointerEvent& Event)
+					{
+						const FQuadraWorldPreview* P = City.IsValid() ? City->GetWorldPreview() : nullptr;
+						if (!P || Event.GetEffectingButton() != EKeys::LeftMouseButton)
+						{
+							return FReply::Unhandled();
+						}
+						const FVector2D Local = Geometry.AbsoluteToLocal(Event.GetScreenSpacePosition());
+						const FVector2D Size = Geometry.GetLocalSize();
+						const int32 Plot = P->PlotAtUv(FVector2D(Local.X / FMath::Max(Size.X, 1.0), Local.Y / FMath::Max(Size.Y, 1.0)));
+						if (Plot != INDEX_NONE)
+						{
+							EditDraft([Plot](FWorldOptions& O) { O.StartPlot = Plot; });
+						}
+						return FReply::Handled();
+					})
+				]
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+				[
+					SNew(SBox)
+					.Visibility_Lambda([this]() { return City.IsValid() && City->GetWorldPreview() && City->GetWorldPreview()->IsBusy() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+					[
+						U.Panel(U.TextBlock(LOCTEXT("GerandoPrevia", "Gerando o mapa..."), U.FontSize, true, FSlateColor(U.Text)))
+					]
+				]
+			]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)
+		[
+			U.TextBlock(TAttribute<FText>::CreateLambda([this, Draft]()
+			{
+				const FQuadraWorldPreview* P = City.IsValid() ? City->GetWorldPreview() : nullptr;
+				const FWorldOptions* O = Draft();
+				if (!P || !O)
+				{
+					return FText::GetEmpty();
+				}
+				const int32 Side = FMath::Max(1, P->GetSide());
+				const int32 Plot = O->StartPlot >= 0 && O->StartPlot < Side * Side ? O->StartPlot : (Side / 2) * Side + Side / 2;
+				return FText::Format(LOCTEXT("TerrenoInicial", "Terreno inicial: coluna {0}, linha {1}. Clique em outro terreno para começar nele."),
+					Plot % Side + 1, Side - Plot / Side);
+			}), U.SmallSize, false, FSlateColor(U.Dim), PreviewSize)
+		];
+
+	return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FQuadraUi::S4)
+	[
+		U.Panel(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("CidadeNovaLegenda", "Cidade nova"))]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Title(LOCTEXT("CriarMundo", "Criar o mundo"))]
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				bTall
+				? StaticCastSharedRef<SWidget>(SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[Preview]
+					+ SVerticalBox::Slot().AutoHeight()
+					[
+						SNew(SBox).WidthOverride(WorldLabelWidth + WorldValueWidth + 130.f).MaxDesiredHeight(760.f)
+						[
+							SNew(SScrollBox).ScrollBarStyle(&U.ScrollStyle())
+							+ SScrollBox::Slot()[Options]
+						]
+					])
+				: StaticCastSharedRef<SWidget>(SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, FQuadraUi::S5, 0.f)
+					[
+						SNew(SBox).WidthOverride(WorldLabelWidth + WorldValueWidth + 130.f).MaxDesiredHeight(PreviewSize + 70.f)
+						[
+							SNew(SScrollBox).ScrollBarStyle(&U.ScrollStyle())
+							+ SScrollBox::Slot()[Options]
+						]
+					]
+					+ SHorizontalBox::Slot().AutoWidth()[Preview])
+			]
+			+ SVerticalBox::Slot().AutoHeight()[MessageLine()]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S3, 0.f, 0.f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f)
+				+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, FQuadraUi::S2, 0.f)
+				[
+					U.Button(LOCTEXT("Voltar", "Voltar  Esc"), [this]() { if (City.IsValid()) { City->BackFromMenu(); } }, nullptr, EQuadraButton::Normal, true, 120.f)
+				]
+				+ SHorizontalBox::Slot().AutoWidth()
+				[
+					// Com partida em andamento, começar joga a atual fora: pede o segundo clique.
+					U.Button(TAttribute<FText>::CreateLambda([this]()
+					{
+						const bool bArmed = ArmedConfirm == TEXT("comecar") && FPlatformTime::Seconds() < ArmedUntil;
+						return bArmed ? LOCTEXT("ComecarConfirma", "Começar? clique de novo") : LOCTEXT("Comecar", "Começar");
+					}), [this]()
+					{
+						if (City.IsValid() && (!City->HasSessionStarted() || Confirm(TEXT("comecar"))))
+						{
+							City->StartWorldFromDraft();
+						}
+					}, nullptr, EQuadraButton::Primary, true, 200.f)
+				]
+			],
+			FMargin(FQuadraUi::S5, FQuadraUi::S4))
+	];
+}
+
+void SQuadraMenus::RefreshWorldBoxes()
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return;
+	}
+	const FWorldOptions& O = City->GetWorldDraft();
+	// Quem está sendo editada não é reescrita (o cursor pularia no meio da digitação).
+	const FString Seed = FString::FromInt(O.Seed);
+	for (const TSharedPtr<SEditableTextBox>& Box : SeedBoxes)
+	{
+		if (Box.IsValid() && !Box->HasKeyboardFocus() && Box->GetText().ToString() != Seed)
+		{
+			Box->SetText(FText::AsCultureInvariant(Seed));
+		}
+	}
+	for (const TSharedPtr<SEditableTextBox>& Box : CityNameBoxes)
+	{
+		if (Box.IsValid() && !Box->HasKeyboardFocus() && Box->GetText().ToString() != O.CityName)
+		{
+			Box->SetText(FText::AsCultureInvariant(O.CityName));
+		}
+	}
 }
 
 #undef LOCTEXT_NAMESPACE

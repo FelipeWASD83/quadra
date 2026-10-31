@@ -54,6 +54,12 @@ private:
 	TSharedRef<SWidget> MakeGameOver();
 	/** Nome, dificuldade, modo e semente do mundo (11.3), na pausa. */
 	FText WorldSummary() const;
+	/** Criação do mundo (12.0): as opções do rascunho do subsistema, a prévia e o Começar. */
+	TSharedRef<SWidget> MakeNewWorld();
+	TSharedRef<SWidget> MakeNewWorldLayout(bool bTall);
+	void RefreshWorldBoxes();
+	bool IsCustomDifficulty() const;
+	void EditDraft(TFunction<void(FWorldOptions&)> Edit);
 	TSharedRef<SWidget> MakeSettings();
 	TSharedRef<SWidget> MakeLoad();
 	TSharedRef<SWidget> MakeSave();
@@ -83,6 +89,9 @@ private:
 	TSharedPtr<SVerticalBox> LoadList;
 	TSharedPtr<SVerticalBox> SaveList;
 	TSharedPtr<SEditableTextBox> SaveName;
+	/** Uma caixa de cada na tela larga e na alta. */
+	TArray<TSharedPtr<SEditableTextBox>> CityNameBoxes;
+	TArray<TSharedPtr<SEditableTextBox>> SeedBoxes;
 	/** Enquanto espera a tecla, a lista não come a rodinha (ela pode ser a tecla nova). */
 	TSharedPtr<class SScrollBox> KeysScroll;
 

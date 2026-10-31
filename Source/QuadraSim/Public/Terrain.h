@@ -85,12 +85,18 @@ struct QUADRASIM_API FTerrainRegions
 	TArray<float> Relief;
 	/** Por terreno e recurso: [Plot * ResourceCount + Recurso]. */
 	TArray<float> ResourceScale;
+	/**
+	 * O terreno inicial (12.0, escolhido na criação do mundo): o planalto e a área seca ficam em volta dele, e ele
+	 * não tem vilarejo. INDEX_NONE = o do meio. Só vale para gerar: não vai no save (o relevo salvo já está pronto).
+	 */
+	int32 HomePlot = INDEX_NONE;
+	FVector2D HomeCenter() const;
 
 	bool IsSet() const { return Side > 0 && Relief.Num() == Side * Side; }
 	FVector2D PlotCenter(int32 X, int32 Y) const;
 	double ReliefAt(const FVector2D& PointM) const;
 	double ResourceScaleAt(int32 Resource, const FVector2D& PointM) const;
-	/** Dentro do vilarejo de algum terreno (o do meio do mapa não conta: lá é o planalto). */
+	/** Dentro do vilarejo de algum terreno (o inicial não conta: lá é o planalto). */
 	bool InVillage(const FVector2D& PointM, FVector2D* OutCenter = nullptr) const;
 	friend FArchive& operator<<(FArchive& Ar, FTerrainRegions& R);
 

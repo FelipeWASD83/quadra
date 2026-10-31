@@ -1,4 +1,5 @@
 #include "QuadraTestRunner.h"
+#include "QuadraWorldPreview.h"
 #include "Transit.h"
 #include "Education.h"
 #include "QuadraTransitRenderer.h"
@@ -210,9 +211,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickWorld();
 	}
+	else if (Scene == TEXT("criacao"))
+	{
+		TickCreation();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2, onibus, educacao, governo, mundo)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2, onibus, educacao, governo, mundo, criacao)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -1020,6 +1025,97 @@ void AQuadraTestRunner::TickEducation()
 		++Phase;
 	}
 	if (At(CheckPhase + 1, 5.5 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.8)) { Quit(); ++Phase; }
+}
+
+void AQuadraTestRunner::TickCreation()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraCameraPawn* Pawn = Camera();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || !Pawn)
+	{
+		return;
+	}
+	const FQuadraWorldPreview* Preview = CitySubsystem->GetWorldPreview();
+	// Tempo de cada fase (o At conta desde o começo da cena).
+	if (Phase != CreationPhase)
+	{
+		CreationPhase = Phase;
+		CreationPhaseStart = Clock;
+	}
+	auto After = [this](int32 Index, double Seconds) { return Phase == Index && PhaseAtTickStart == Index && Clock - CreationPhaseStart >= Seconds; };
+	auto PhaseSeconds = [this]() { return Clock - CreationPhaseStart; };
+	// Espera a prévia (gerada em segundo plano) antes da foto, até 30 s.
+	auto PreviewReady = [&]() { return Preview && !Preview->IsBusy() && Preview->GetBrush(); };
+	if (After(0, 1.0))
+	{
+		CitySubsystem->OpenWorldCreation();
+		FWorldOptions& Draft = CitySubsystem->GetWorldDraft();
+		Draft.CityName = TEXT("Vila Prévia");
+		Draft.Seed = 777;
+		Draft.Relief = EReliefKind::River;
+		Draft.StartPlot = 11;
+		++Phase;
+	}
+	if (Phase == 1 && (PreviewReady() || PhaseSeconds() > 30.0))
+	{
+		Check(PreviewReady(), FString::Printf(TEXT("prévia pronta em %.0f ms"), Preview ? Preview->GetLastMs() : -1.0));
+		Check(Preview && Preview->GetSide() == CitySubsystem->GetSim().GetBaseData().Plots.Side, TEXT("prévia na grade do mapa padrão"));
+		++Phase;
+	}
+	if (After(2, 0.3)) { Photo(TEXT("c-criacao")); ++Phase; }
+	if (After(3, 0.3))
+	{
+		// Em alemão (os textos mais compridos), com as linhas do Personalizado e do sandbox abertas.
+		CitySubsystem->SetLanguageForTest(TEXT("de"));
+		CitySubsystem->GetWorldDraft().Difficulty.Id = TEXT("personalizado");
+		CitySubsystem->GetWorldDraft().Difficulty.StartMoney = 1.5;
+		CitySubsystem->GetWorldDraft().Sandbox.bEnabled = true;
+		++Phase;
+	}
+	if (After(4, 0.5)) { Photo(TEXT("c-criacao-de")); ++Phase; }
+	if (After(5, 0.3))
+	{
+		CitySubsystem->SetLanguageForTest(TEXT("pt-BR"));
+		// Mapa pequeno, planície, com o terreno inicial no canto de baixo à esquerda (o primeiro da grade); carreira e Normal de novo.
+		FWorldOptions& Draft = CitySubsystem->GetWorldDraft();
+		Draft.Difficulty = CitySubsystem->GetSim().GetBaseData().Difficulty.DefaultPreset();
+		Draft.Sandbox.bEnabled = false;
+		Draft.PlotsPerSide = 3;
+		Draft.Relief = EReliefKind::Plains;
+		Draft.StartPlot = 0;
+		++Phase;
+	}
+	if (Phase == 6 && (PreviewReady() && Preview->GetSide() == 3 || PhaseSeconds() > 30.0))
+	{
+		Check(PreviewReady() && Preview->GetSide() == 3, TEXT("prévia do mapa pequeno: 3 x 3"));
+		++Phase;
+	}
+	if (After(7, 0.3)) { Photo(TEXT("c-criacao-pequeno")); ++Phase; }
+	if (After(8, 0.3))
+	{
+		CitySubsystem->StartWorldFromDraft();
+		++Phase;
+	}
+	if (After(9, 2.0))
+	{
+		const FCitySimulation& Sim = CitySubsystem->GetSim();
+		const FLandPlots& Plots = Sim.GetPlots();
+		Check(!CitySubsystem->IsMenuOpen(), TEXT("o Começar fechou o menu"));
+		Check(Sim.GetOptions().CityName == TEXT("Vila Prévia") && Sim.GetOptions().Seed == 777, TEXT("nome e semente do rascunho"));
+		Check(Plots.GetSide() == 3 && Plots.NumOwned() == 1 && Plots.IsOwned(0), FString::Printf(TEXT("mapa 3 x 3 com o terreno do canto: %d x %d, %d seu(s)"), Plots.GetSide(), Plots.GetSide(), Plots.NumOwned()));
+		Check(Sim.GetTerrain().GetPointsPerSide() == Sim.GetData().General.CellsPerSide + 1 && Sim.GetData().General.CellsPerSide == 600,
+			FString::Printf(TEXT("relevo do tamanho do mapa: %d células por lado"), Sim.GetData().General.CellsPerSide));
+		const FVector2D Home = Sim.GetHomeCenter();
+		Check(Home.Equals(Plots.Center(0), 1.0), FString::Printf(TEXT("o inicial é o do canto: (%.0f, %.0f)"), Home.X, Home.Y));
+		Check(Sim.GetTrade().HasConnection() && Plots.PlotAt(Sim.GetTrade().GetConnectionInner()) == 0,
+			TEXT("a rodovia de fora chega no terreno inicial"));
+		Check(FVector2D::Distance(Pawn->GetPivotM(), Home) < 50.0, FString::Printf(TEXT("a câmera começa nele: (%.0f, %.0f)"), Pawn->GetPivotM().X, Pawn->GetPivotM().Y));
+		Pawn->SetView(Home, 30.0, 900.0);
+		Pawn->SetPitch(55.0);
+		++Phase;
+	}
+	if (After(10, 1.5)) { Photo(TEXT("c-cidade")); ++Phase; }
+	if (After(11, 0.5)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickWorld()

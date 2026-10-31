@@ -1,4 +1,5 @@
 #include "QuadraCitySubsystem.h"
+#include "QuadraWorldPreview.h"
 #include "CitySave.h"
 #include "QuadraSimLog.h"
 #include "QuadraTestRunner.h"
@@ -226,6 +227,12 @@ void UQuadraCitySubsystem::BackFromMenu()
 	{
 		return;
 	}
+	// Da criação do mundo volta para onde veio (o menu principal ou a tela de fim de jogo).
+	if (Menu == EQuadraMenu::NewWorld)
+	{
+		Menu = Sim.IsValid() && Sim->IsGameOver() ? EQuadraMenu::GameOver : EQuadraMenu::Main;
+		return;
+	}
 	if (Menu == EQuadraMenu::Pause)
 	{
 		CloseMenu();
@@ -241,9 +248,32 @@ void UQuadraCitySubsystem::NewGame()
 	const FCityData Data = Sim->GetBaseData();
 	// Cada cidade nova do menu tem um mapa novo; os roteiros de teste usam a semente fixa do geral.json.
 	Sim->StartNewWithSeed(Data, FMath::Rand());
+	++WorldSerial;
 	// Partida nova começa na velocidade inicial do geral.json, não na de antes do menu.
 	SpeedBeforeMenu = Sim->GetClock().GetSpeedIndex();
 	UE_LOG(LogCity, Log, TEXT("Partida nova pelo menu"));
+}
+
+void UQuadraCitySubsystem::OpenWorldCreation()
+{
+	if (!Sim.IsValid())
+	{
+		return;
+	}
+	WorldDraft = FWorldOptions::Defaults(Sim->GetBaseData());
+	WorldDraft.Seed = FMath::RandRange(1, 99999999);
+	if (!WorldPreview.IsValid())
+	{
+		WorldPreview = MakeShared<FQuadraWorldPreview>();
+	}
+	OpenMenu(EQuadraMenu::NewWorld);
+}
+
+void UQuadraCitySubsystem::StartWorldFromDraft()
+{
+	NewWorld(WorldDraft);
+	bSessionStarted = true;
+	CloseMenu();
 }
 
 void UQuadraCitySubsystem::NewWorld(const FWorldOptions& Options)
@@ -254,6 +284,7 @@ void UQuadraCitySubsystem::NewWorld(const FWorldOptions& Options)
 	}
 	const FCityData Data = Sim->GetBaseData();
 	Sim->StartNewWorld(Data, Options);
+	++WorldSerial;
 	SpeedBeforeMenu = Sim->GetClock().GetSpeedIndex();
 	UE_LOG(LogCity, Log, TEXT("Mundo novo: %s, semente %d, dificuldade %s%s"), *Options.CityName, Options.Seed, *Options.Difficulty.Id,
 		Options.Sandbox.bEnabled ? TEXT(", sandbox") : TEXT(""));
@@ -338,6 +369,15 @@ void UQuadraCitySubsystem::Tick(float DeltaTime)
 	if (!Sim.IsValid())
 	{
 		return;
+	}
+	// Prévia da criação do mundo: pede de novo a cada quadro (só gera quando o rascunho muda o mapa).
+	if (WorldPreview.IsValid() && Menu == EQuadraMenu::NewWorld)
+	{
+		WorldPreview->Request(Sim->GetBaseData(), WorldDraft);
+	}
+	if (WorldPreview.IsValid())
+	{
+		WorldPreview->Tick();
 	}
 
 	const double Start = FPlatformTime::Seconds();
@@ -464,6 +504,7 @@ bool UQuadraCitySubsystem::LoadGame(const FString& Slot, FText& OutMessage)
 		return false;
 	}
 	OutMessage = FText::Format(LOCTEXT("CarregadoDe", "carregado de {0}"), FText::AsCultureInvariant(SlotPath(Slot)));
+	++WorldSerial;
 	return true;
 }
 

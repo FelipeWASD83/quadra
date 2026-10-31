@@ -15,6 +15,7 @@ public class Quadra : ModuleRules
 			"EnhancedInput",
 			"Slate",
 			"SlateCore",
+			"ApplicationCore",
 			"Json",
 			"ProceduralMeshComponent",
 			"QuadraSim"

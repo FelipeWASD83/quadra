@@ -82,25 +82,26 @@ bool FPlotsConfig::Parse(const FString& Text, FPlotsConfig& Out, TArray<FString>
 	return true;
 }
 
-void FLandPlots::Reset(const FPlotsConfig& Config, const FGeneralConfig& General, int32 Seed)
+void FLandPlots::Reset(const FPlotsConfig& Config, const FGeneralConfig& General, int32 Seed, int32 InHomePlot)
 {
 	Side = FMath::Max(1, Config.Side);
 	HalfSizeM = General.MapSizeM() * 0.5;
 	PlotSizeM = General.MapSizeM() / Side;
 	Owned.Init(0, Side * Side);
 	Profiles.Init(Config.CenterProfile, Side * Side);
+	HomePlot = InHomePlot >= 0 && InHomePlot < Side * Side ? InHomePlot : CenterPlot();
 	// Perfil de cada terreno pela semente da partida (o do meio é sempre o mesmo).
 	FRandomStream Random(Seed ^ 0x7E44A105);
 	for (int32 Plot = 0; Plot < Num(); ++Plot)
 	{
-		if (Plot != CenterPlot() && Config.Profiles.Num() > 0)
+		if (Plot != HomePlot && Config.Profiles.Num() > 0)
 		{
 			Profiles[Plot] = Random.RandRange(0, Config.Profiles.Num() - 1);
 		}
 	}
 	OwnedCount = 0;
 	// Um terreno só (dados de teste): o mapa inteiro já é seu.
-	SetOwned(CenterPlot(), true);
+	SetOwned(HomePlot, true);
 	++Version;
 }
 
@@ -199,6 +200,7 @@ FTerrainRegions FLandPlots::MakeRegions(const FPlotsConfig& Config) const
 	R.PlotSizeM = PlotSizeM;
 	R.VillageRadiusM = Config.VillageRadiusM;
 	R.VillageRelief = Config.VillageRelief;
+	R.HomePlot = GetHomePlot();
 	R.Relief.Init(1.f, Num());
 	R.ResourceScale.Init(1.f, Num() * ResourceCount);
 	for (int32 Plot = 0; Plot < Num(); ++Plot)

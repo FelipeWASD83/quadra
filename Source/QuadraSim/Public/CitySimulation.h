@@ -175,6 +175,8 @@ public:
 	const FLandValueGrid& GetLandValue() const { return LandValue; }
 	const FTerrain& GetTerrain() const { return Terrain; }
 	const FLandPlots& GetPlots() const { return Plots; }
+	/** Centro do terreno inicial (12.0): onde a câmera começa e de onde sai a rodovia de fora. */
+	FVector2D GetHomeCenter() const { return Plots.Num() > 1 ? Plots.Center(Plots.GetHomePlot()) : FVector2D::ZeroVector; }
 	const FTrade& GetTrade() const { return Trade; }
 	const FPolitics& GetPolitics() const { return Politics; }
 	/** Tempo (M11): chuva, neve, neblina; a apresentação desenha, o trânsito sente. */

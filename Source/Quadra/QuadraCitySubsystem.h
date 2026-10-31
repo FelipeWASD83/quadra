@@ -19,7 +19,9 @@ enum class EQuadraMenu : uint8
 	Load,
 	Save,
 	/** Revolta ou golpe (M9): a partida acabou. */
-	GameOver
+	GameOver,
+	/** Criação do mundo (12.0): opções, prévia do mapa e o terreno inicial. */
+	NewWorld
 };
 
 /** Sons de interface e da cidade (Content/Quadra/Sons, gerados pelo preparar.ps1). */
@@ -143,6 +145,16 @@ public:
 	void NewGame();
 	/** Mundo novo com as opções da tela de criação (11.3); quadra.Mundo também usa. */
 	void NewWorld(const FWorldOptions& Options);
+	/** Tela de criação (12.0): rascunho novo (padrão, semente sorteada) e a tela aberta. */
+	void OpenWorldCreation();
+	FWorldOptions& GetWorldDraft() { return WorldDraft; }
+	const FWorldOptions& GetWorldDraft() const { return WorldDraft; }
+	/** Começa o mundo do rascunho e fecha o menu. */
+	void StartWorldFromDraft();
+	/** A prévia do mapa do rascunho (gerada em segundo plano enquanto a tela está aberta). */
+	const class FQuadraWorldPreview* GetWorldPreview() const { return WorldPreview.Get(); }
+	/** Sobe a cada partida nova, mundo novo ou save carregado: quem desenha refaz câmera e céu. */
+	int32 GetWorldSerial() const { return WorldSerial; }
 	/** Botões dos menus: fecham o menu quando dá certo e a partida segue na velocidade de antes. */
 	void StartNewFromMenu();
 	bool LoadFromMenu(const FString& Slot, FText& OutMessage);
@@ -189,6 +201,9 @@ private:
 	EQuadraMenu MenuReturn = EQuadraMenu::None;
 	int32 SpeedBeforeMenu = INDEX_NONE;
 	bool bSessionStarted = false;
+	FWorldOptions WorldDraft;
+	TSharedPtr<class FQuadraWorldPreview> WorldPreview;
+	int32 WorldSerial = 0;
 	int32 SettingsTab = 0;
 	FString AppliedCulture;
 	TWeakObjectPtr<AQuadraAudio> Audio;

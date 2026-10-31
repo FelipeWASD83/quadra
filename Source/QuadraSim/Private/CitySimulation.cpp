@@ -33,7 +33,7 @@ void FCitySimulation::StartNewWorld(const FCityData& InData, const FWorldOptions
 	Options.ApplyTo(Data);
 	const int32 Seed = Options.Seed;
 	Data.General.Seed = Seed;
-	Plots.Reset(Data.Plots, Data.General, Seed);
+	Plots.Reset(Data.Plots, Data.General, Seed, Options.StartPlot);
 	Terrain.Generate(Data.Terrain, Data.General, Seed, Plots.MakeRegions(Data.Plots));
 	Clock.Configure(Data.General);
 	Clock.ResetProgress();
@@ -252,6 +252,8 @@ void FCitySimulation::BuildConnection()
 	}
 	const double Half = Data.General.MapSizeM() * 0.5 - Data.General.CellSizeM;
 	const double End = Data.Trade.ConnectionEndFromCenterM;
+	// Do terreno inicial (12.0; o do meio por padrão) até a borda do mapa naquela direção.
+	const FVector2D Home = GetHomeCenter();
 	// Quatro direções e alguns desvios para os lados: a primeira que o relevo deixa (com ponte, se precisar).
 	const FVector2D Directions[4] = { FVector2D(1, 0), FVector2D(0, 1), FVector2D(-1, 0), FVector2D(0, -1) };
 	const double Offsets[] = { 0.0, 160.0, -160.0, 320.0, -320.0, 480.0, -480.0 };
@@ -263,8 +265,8 @@ void FCitySimulation::BuildConnection()
 			{
 				const FVector2D Dir = Directions[(d + Data.General.Seed) & 3];
 				const FVector2D Side(-Dir.Y, Dir.X);
-				const FVector2D Inner = Dir * End + Side * Offset;
-				const FVector2D Outer = Dir * Half + Side * Offset;
+				const FVector2D Inner = Home + Dir * End + Side * Offset;
+				const FVector2D Outer(Dir.X != 0.0 ? Dir.X * Half : Inner.X, Dir.Y != 0.0 ? Dir.Y * Half : Inner.Y);
 				// Em pedaços que caibam no comprimento máximo de um trecho.
 				const int32 Pieces = FMath::Max(1, FMath::CeilToInt32(FVector2D::Distance(Inner, Outer) / (Data.Roads.Rules.MaxLengthM * 0.9)));
 				TArray<FRoadPlan> PlansToApply;
@@ -963,11 +965,12 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	if (City.bPlots)
 	{
 		Plots = MoveTemp(City.Plots);
+		Plots.SetHomePlot(Options.StartPlot);
 	}
 	else
 	{
 		// Save de antes do M8: a cidade já podia estar em qualquer lugar, então o mapa todo fica dela.
-		Plots.Reset(Data.Plots, Data.General, City.Seed);
+		Plots.Reset(Data.Plots, Data.General, City.Seed, Options.StartPlot);
 		for (int32 Plot = 0; Plot < Plots.Num(); ++Plot)
 		{
 			Plots.SetOwned(Plot, true);

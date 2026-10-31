@@ -25,7 +25,7 @@ public:
 	virtual void Tick(float DeltaTime) override;
 
 	/** Limites e velocidades da câmera; MapHalfSizeM prende o pivô dentro do mapa. */
-	void ApplyConfig(const FQuadraCameraConfig& InConfig, double InMapHalfSizeM, bool bResetView);
+	void ApplyConfig(const FQuadraCameraConfig& InConfig, double InMapHalfSizeM, bool bResetView, const FVector2D& HomeM = FVector2D::ZeroVector);
 
 	/** Direção no plano da câmera: X para frente, Y para a direita, cada um de -1 a 1. */
 	void Pan(const FVector2D& Direction, float DeltaTime);

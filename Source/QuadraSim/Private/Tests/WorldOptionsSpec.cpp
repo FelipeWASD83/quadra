@@ -153,6 +153,50 @@ void FQuadraWorldOptionsSpec::Define()
 		TestFalse(TEXT("na carreira o clima não obedece"), Career.SandboxWeather(0));
 	});
 
+	It(TEXT("mapa 3 x 3 com o terreno do canto: o planalto, a rodovia e o save vão com ele"), [this]()
+	{
+		FCityData Data;
+		if (!LoadReal(Data))
+		{
+			return;
+		}
+		FWorldOptions Options = FWorldOptions::Defaults(Data);
+		Options.Seed = 4321;
+		Options.PlotsPerSide = 3;
+		Options.StartPlot = 8;
+		Options.Relief = EReliefKind::Mountains;
+		FCitySimulation City;
+		City.StartNewWorld(Data, Options);
+		const FLandPlots& Plots = City.GetPlots();
+		TestEqual(TEXT("3 x 3 terrenos"), Plots.GetSide(), 3);
+		TestEqual(TEXT("mesmo tamanho de terreno"), Plots.GetPlotSizeM(), Data.General.MapSizeM() / Data.Plots.Side, 1e-6);
+		TestTrue(TEXT("só o do canto é seu"), Plots.NumOwned() == 1 && Plots.IsOwned(8));
+		TestTrue(TEXT("o centro do terreno inicial é o do canto"), City.GetHomeCenter().Equals(Plots.Center(8), 1e-3));
+		TestTrue(TEXT("a rodovia de fora chega nele"), City.GetTrade().HasConnection() && Plots.PlotAt(City.GetTrade().GetConnectionInner()) == 8);
+		// Planalto em volta dele: o relevo perto do centro do terreno inicial varia pouco, mesmo montanhoso.
+		const FTerrain& T = City.GetTerrain();
+		const FVector2D Home = City.GetHomeCenter();
+		double Low = TNumericLimits<double>::Max(), High = TNumericLimits<double>::Lowest();
+		for (int32 i = 0; i < 16; ++i)
+		{
+			const double H = T.HeightAt(Home + FVector2D(FMath::Cos(i * 0.39), FMath::Sin(i * 0.39)) * 150.0);
+			Low = FMath::Min(Low, H);
+			High = FMath::Max(High, H);
+		}
+		AddInfo(FString::Printf(TEXT("planalto em volta do inicial: %.1f m de diferença em 150 m"), High - Low));
+		TestTrue(FString::Printf(TEXT("planalto perto do inicial (%.1f m)"), High - Low), High - Low < 25.0);
+
+		TArray<uint8> Bytes;
+		QuadraSave::Write(City, TEXT("teste"), Bytes);
+		FCitySimulation Loaded;
+		Loaded.StartNew(Data);
+		FText Error;
+		TestTrue(FString::Printf(TEXT("leu o save do mapa 3 x 3 (%s)"), *Error.ToString()), QuadraSave::Read(Loaded, Bytes, Error));
+		TestEqual(TEXT("o mapa lido é 3 x 3"), Loaded.GetPlots().GetSide(), 3);
+		TestTrue(TEXT("e começa no canto"), Loaded.GetHomeCenter().Equals(Plots.Center(8), 1e-3));
+		TestEqual(TEXT("mesmo estado"), QuadraSave::HashState(Loaded), QuadraSave::HashState(City));
+	});
+
 	It(TEXT("as opções do mundo vão no save; save antigo abre como Normal e carreira"), [this]()
 	{
 		const FCityData Data = QuadraTest::LoadFixture(*this);

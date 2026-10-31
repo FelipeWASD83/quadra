@@ -70,6 +70,10 @@ private:
 	void TickGovernment();
 	/** Dificuldade e sandbox (11.3): mundo novo pelo console, painel de clima e hora, resumo na pausa. */
 	void TickWorld();
+	/** Criação do mundo (12.0): prévia, alemão, mapa pequeno com o terreno do canto, e a cidade começando nele. */
+	void TickCreation();
+	int32 CreationPhase = -1;
+	double CreationPhaseStart = 0.0;
 	/**
 	 * Clica no meio do texto visível Label como o mouse faria: o Slate acha o widget de cima naquele ponto
 	 * e manda descer e subir o botão. Devolve o que estava por cima (vazio se não achou o texto).

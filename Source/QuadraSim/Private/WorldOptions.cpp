@@ -232,7 +232,7 @@ void FWorldOptions::ApplyTo(FCityData& D) const
 		Terrain.MaxHeightM *= 1.7;
 		break;
 	case EReliefKind::River:
-		Terrain.RiverMinFlow = FMath::Max(1, FMath::RoundToInt32(Terrain.RiverMinFlow * 0.25));
+		Terrain.RiverMinFlow = FMath::Max(1, FMath::RoundToInt32(Terrain.RiverMinFlow * 0.6));
 		break;
 	case EReliefKind::Lakes:
 		Terrain.LakeMinCells = FMath::Max(1, FMath::RoundToInt32(Terrain.LakeMinCells * 0.25));

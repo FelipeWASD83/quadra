@@ -17,7 +17,7 @@ AQuadraCameraPawn::AQuadraCameraPawn()
 	Camera->bConstrainAspectRatio = false;
 }
 
-void AQuadraCameraPawn::ApplyConfig(const FQuadraCameraConfig& InConfig, double InMapHalfSizeM, bool bResetView)
+void AQuadraCameraPawn::ApplyConfig(const FQuadraCameraConfig& InConfig, double InMapHalfSizeM, bool bResetView, const FVector2D& HomeM)
 {
 	Config = InConfig;
 	MapHalfSizeM = InMapHalfSizeM;
@@ -25,7 +25,7 @@ void AQuadraCameraPawn::ApplyConfig(const FQuadraCameraConfig& InConfig, double 
 	if (bResetView)
 	{
 		PitchDeg = Config.StartPitchDeg;
-		SetView(FVector2D::ZeroVector, Config.StartYawDeg, Config.StartDistanceM);
+		SetView(HomeM, Config.StartYawDeg, Config.StartDistanceM);
 	}
 	else
 	{

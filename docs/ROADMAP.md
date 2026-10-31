@@ -1577,6 +1577,31 @@ carreira". Depois `quadra.Mundo sandbox`: caixa "infinito", tudo liberado,
 todos os terrenos, e o botão "Clima e hora" muda o tempo e a hora. Salvar e
 carregar mantém tudo. (A tela de criação do mundo, na parte C, troca o console.)
 
+### C: 12.0.0
+
+- [x] Tela de criação do mundo no lugar do "novo jogo direto": nome, semente
+      (sortear, copiar), tamanho do mapa (3, 5 ou 7 terrenos por lado), relevo
+      (normal, planície, montanhoso, com rio, com lagos; litoral e ilhas
+      ficaram de fora porque o gerador não tem mar), recursos, clima (duração
+      do ciclo, parte da noite, chuva, neve), dificuldade com Personalizado e
+      modo com as chaves do sandbox.
+- [x] Prévia do mapa gerada em segundo plano (o mapa inteiro em uns 0,4 s) e
+      atualizada quando as opções mudam; clique escolhe o terreno inicial.
+- [x] Terreno inicial em qualquer lugar da grade: planalto, área seca,
+      rodovia de fora e câmera vão com ele; vai no save pelas opções.
+- [x] Lado a lado na tela larga, empilhada no monitor em pé; alemão sem corte.
+- [x] Testes: mapa 3 x 3 com o terreno do canto (planalto, rodovia, save);
+      cena `criacao` (prévia, alemão com Personalizado e sandbox abertos,
+      mapa pequeno, a cidade começando no canto). 276 testes; menus, clique e
+      idiomas nas duas telas; fps da cidade grande 81,5.
+
+**Roteiro de teste manual da 12.0.0:** menu principal, "Cidade nova". Mudar a
+semente e ver a prévia trocar; "Copiar" e colar em outro lugar; mapa pequeno e
+grande; relevo montanhoso e planície; clicar num terreno do canto da prévia e
+"Começar": a câmera abre nele e a rodovia de fora chega nele. Dificuldade
+Personalizado e mudar o dinheiro inicial; modo Sandbox e desligar uma chave.
+Salvar, carregar e ver a pausa dizer o nome, a dificuldade e o modo.
+
 ---
 
 ## M19: Fechamento

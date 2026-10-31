@@ -1,5 +1,13 @@
 # Changelog
 
+## 12.0.0 (31/10/2026)
+
+**Novo**
+- Tela de criação do mundo: "Cidade nova" agora abre uma tela para escolher o nome da cidade, a semente (sortear e copiar), o tamanho do mapa (3 x 3, 5 x 5 ou 7 x 7 terrenos), o relevo (normal, planície, montanhoso, com rio, com lagos), a quantidade de recursos, a duração do dia, a parte da noite, a chuva, a neve, a dificuldade (com o Personalizado, número por número) e o modo carreira ou sandbox.
+- Prévia do mapa na própria tela, gerada a partir da semente e atualizada quando as opções mudam; clique num terreno da prévia para começar a cidade nele.
+- A cidade pode começar em qualquer terreno da grade: o planalto, a rodovia de fora e a câmera vão para ele.
+- Tudo isso fica salvo no mundo.
+
 ## 11.3.0 (31/10/2026)
 
 **Novo**

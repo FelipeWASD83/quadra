@@ -41,7 +41,10 @@ struct FPlotsConfig
 class QUADRASIM_API FLandPlots
 {
 public:
-	void Reset(const FPlotsConfig& Config, const FGeneralConfig& General, int32 Seed);
+	/** HomePlot (12.0): o terreno inicial, escolhido na criação do mundo; INDEX_NONE ou fora da grade = o do meio. */
+	void Reset(const FPlotsConfig& Config, const FGeneralConfig& General, int32 Seed, int32 HomePlot = INDEX_NONE);
+	int32 GetHomePlot() const { return HomePlot >= 0 && HomePlot < Num() ? HomePlot : CenterPlot(); }
+	void SetHomePlot(int32 Plot) { HomePlot = Plot; }
 
 	int32 GetSide() const { return Side; }
 	double GetPlotSizeM() const { return PlotSizeM; }
@@ -76,6 +79,8 @@ private:
 	int32 Side = 1;
 	double PlotSizeM = 0.0;
 	double HalfSizeM = 0.0;
+	/** O terreno inicial (12.0); fora do save: quem carrega um save chama Reset com o das opções do mundo antes. */
+	int32 HomePlot = INDEX_NONE;
 	TArray<uint8> Owned;
 	TArray<int32> Profiles;
 	int32 OwnedCount = 0;

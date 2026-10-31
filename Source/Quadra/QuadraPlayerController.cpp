@@ -117,14 +117,24 @@ void AQuadraPlayerController::ApplyConfig(bool bResetView)
 		return;
 	}
 	const FGeneralConfig& General = CitySubsystem->GetSim().GetData().General;
+	SeenWorldSerial = CitySubsystem->GetWorldSerial();
 	if (AQuadraCameraPawn* CamPawn = CameraPawn())
 	{
-		CamPawn->ApplyConfig(CitySubsystem->GetCameraConfig(), General.MapSizeM() * 0.5, bResetView);
+		// Começa no terreno inicial do mundo (12.0; o do meio por padrão).
+		CamPawn->ApplyConfig(CitySubsystem->GetCameraConfig(), General.MapSizeM() * 0.5, bResetView, CitySubsystem->GetSim().GetHomeCenter());
 		ConfiguredPawn = CamPawn;
 	}
 	if (Visuals)
 	{
-		Visuals->ApplyConfig(CitySubsystem->GetPresentation().Visual, General.CellSizeM, General.CellsPerSide);
+		// A parte da noite escolhida na criação (12.0) vira o nascer e o pôr do sol, em volta da uma da tarde.
+		FQuadraVisualConfig Visual = CitySubsystem->GetPresentation().Visual;
+		const double Night = CitySubsystem->GetSim().GetOptions().NightShare;
+		if (Night > 0.0 && Night < 1.0)
+		{
+			Visual.SunriseHour = 13.0 - 12.0 * (1.0 - Night);
+			Visual.SunsetHour = 13.0 + 12.0 * (1.0 - Night);
+		}
+		Visuals->ApplyConfig(Visual, General.CellSizeM, General.CellsPerSide);
 	}
 }
 
@@ -180,6 +190,11 @@ void AQuadraPlayerController::PlayerTick(float DeltaTime)
 		}
 	}
 	if (CameraPawn() && ConfiguredPawn.Get() != CameraPawn())
+	{
+		ApplyConfig(true);
+	}
+	// Mundo novo ou save carregado: câmera no terreno inicial, chão e céu do tamanho e da noite do mundo.
+	if (const UQuadraCitySubsystem* CitySubsystem = City(); CitySubsystem && CitySubsystem->IsReady() && CitySubsystem->GetWorldSerial() != SeenWorldSerial)
 	{
 		ApplyConfig(true);
 	}
