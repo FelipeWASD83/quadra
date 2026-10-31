@@ -15,6 +15,7 @@
 #include "Services.h"
 #include "Transit.h"
 #include "Education.h"
+#include "Condo.h"
 #include "Traffic.h"
 #include "Pedestrians.h"
 #include "District.h"
@@ -47,6 +48,9 @@ struct FLoadedCity
 	/** Falso em save de antes do M17: a idade e a educação de cada casa saem da chegada no primeiro dia. */
 	bool bEducation = false;
 	FEducationSystem Education;
+	/** Falso em save de antes do M18: sem condomínio. */
+	bool bCondos = false;
+	FCondominiums Condos;
 	/** Falso em save de antes do M13: ninguém andando a pé. */
 	bool bPedestrians = false;
 	FPedestrianSystem Pedestrians;
@@ -124,6 +128,8 @@ public:
 
 	int64 GetMoney() const { return Money; }
 	void AddMoney(int64 Amount);
+	/** Refaz os números da economia agora (empréstimo pego ou quitado aparece na projeção do mês na hora). */
+	void RefreshEconomy() { Economy.Refresh(Buildings, Roads, Data); }
 	/** O último bairro construído (M13), para o desfazer; não vai no save. */
 	struct FDistrictRecord
 	{
@@ -144,6 +150,9 @@ public:
 	const FEducationSystem& GetEducation() const { return Education; }
 	/** Comandos de educação (M17): mexem na coorte, nos prédios e nas zonas juntos. */
 	FEducationSystem& GetEducationMutable() { return Education; }
+	const FCondominiums& GetCondos() const { return Condos; }
+	/** Comandos de condomínio (M18): os serviços refazem a cobertura depois. */
+	FCondominiums& GetCondosMutable() { return Condos; }
 	/** O imposto da zona de moradia agora (a decisão de estudar usa). */
 	int32 GetHousingTax() const;
 	/** Comandos, console e testes (rota e veículos de teste). */
@@ -184,7 +193,7 @@ public:
 	const FUnlocks& GetUnlocks() const { return Unlocks; }
 	FUnlocks& GetUnlocksMutable() { return Unlocks; }
 	/** Classe sorteada para morar perto de um ponto da zona (o mesmo sorteio do crescimento). */
-	int32 PickClassAt(int32 Zone, const FVector2D& PointM);
+	int32 PickClassAt(int32 Zone, const FVector2D& PointM, bool bInCondo = false);
 	/** Depois de mexer em prédio público fora de comando (testes): refaz o atendimento. */
 	void RefreshServices();
 	/** quadra.AnosDeMatricula (M17): passa dias só da educação (vida, escola, formatura), com a economia de agora. */
@@ -228,6 +237,7 @@ private:
 	FTrafficSystem Traffic;
 	FTransitSystem Transit;
 	FEducationSystem Education;
+	FCondominiums Condos;
 	FPedestrianSystem Pedestrians;
 	FDistrictRecord LastDistrict;
 	FLandValueGrid LandValue;

@@ -1124,6 +1124,71 @@ namespace
 			}
 		}
 
+		/** Prefeitura (M18): bloco simétrico com escadaria, colunas, relógio no frontão e a torre com a bandeira. */
+		void CityHall()
+		{
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.4, D - 0.4, 0.06);
+			const double BW = W - 2.0, BD = D * 0.6;
+			const double BY = Back() - BD * 0.5 - 0.8;
+			Body(0.0, BY, 0.0, BW, BD, H * 0.65, 1.f);
+			Solid(EShapeColor::Trim, 0.0, BY, H * 0.65, BW + 0.4, BD + 0.4, 0.4);
+			// Torre central com relógio e bandeira.
+			Solid(EShapeColor::Wall, 0.0, BY, H * 0.65, 4.5, 4.5, H * 0.35);
+			Solid(EShapeColor::Trim, 0.0, BY - 2.3, H * 0.85, 2.0, 0.1, 2.0);
+			Solid(EShapeColor::Roof, 0.0, BY, H, 5.0, 5.0, 0.5);
+			Solid(EShapeColor::Metal, 0.0, BY, H + 0.5, 0.12, 0.12, 4.0);
+			Solid(EShapeColor::Accent, 0.6, BY, H + 3.6, 1.2, 0.05, 0.8);
+			// Colunas e escadaria na frente.
+			const double FrontY = BY - BD * 0.5 - 1.2;
+			for (int32 c = 0; c < 4; ++c)
+			{
+				Cylinder(EShapeColor::Trim, -BW * 0.25 + BW * 0.5 * c / 3.0, FrontY, 0.6, 0.4, H * 0.5);
+			}
+			Solid(EShapeColor::Trim, 0.0, FrontY, H * 0.5 + 0.6, BW * 0.6, 2.0, 0.6);
+			for (int32 Step = 0; Step < 3; ++Step)
+			{
+				Solid(EShapeColor::Pavement, 0.0, FrontY - 0.8 - Step * 0.6, 0.0, BW * 0.5, 0.6 + (2 - Step) * 1.2, 0.2 * (Step + 1));
+			}
+		}
+
+		/** Banco (M18): prédio de vidro escuro com a faixa da marca e a porta giratória. */
+		void Bank()
+		{
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.4, D - 0.4, 0.06);
+			const double BW = W - 1.6, BD = D - 2.6;
+			const double BY = Back() - BD * 0.5 - 0.6;
+			Body(0.0, BY, 0.0, BW, BD, 4.0, 0.f, EShapeColor::Trim);
+			Solid(EShapeColor::Glass, 0.0, BY, 4.0, BW, BD, H - 4.0);
+			Solid(EShapeColor::Accent, 0.0, BY - BD * 0.5 - 0.05, 3.2, BW, 0.1, 0.7);
+			Cylinder(EShapeColor::Glass, 0.0, BY - BD * 0.5 - 0.6, 0.0, 2.0, 2.6);
+			Solid(EShapeColor::Roof, 0.0, BY, H, BW + 0.2, BD + 0.2, 0.3);
+		}
+
+		/** Quartel (M18): muro em volta, pátio de formatura com mastro, alojamento comprido e a guarita. */
+		void Barracks()
+		{
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.4, D - 0.4, 0.06);
+			for (const double Side : { -1.0, 1.0 })
+			{
+				Solid(EShapeColor::Wall, Side * (W * 0.5 - 0.35), 0.0, 0.0, 0.3, D - 0.6, 2.2);
+				Solid(EShapeColor::Wall, Side * (W * 0.25 + 1.5), Front() + 0.35, 0.0, W * 0.5 - 3.6, 0.3, 2.2);
+			}
+			Solid(EShapeColor::Wall, 0.0, Back() - 0.35, 0.0, W - 0.6, 0.3, 2.2);
+			// Alojamentos no fundo.
+			for (const double Side : { -1.0, 1.0 })
+			{
+				Body(Side * W * 0.22, Back() - 4.5, 0.0, W * 0.38, 6.0, H, 1.f);
+				Solid(EShapeColor::Roof, Side * W * 0.22, Back() - 4.5, H, W * 0.38 + 0.4, 6.4, 0.4);
+			}
+			// Pátio e mastro.
+			Solid(EShapeColor::Crop, 0.0, 0.0, 0.07, W * 0.6, D * 0.35, 0.03);
+			Solid(EShapeColor::Metal, 0.0, 0.0, 0.0, 0.15, 0.15, 10.0);
+			Solid(EShapeColor::Accent, 0.6, 0.0, 8.8, 1.2, 0.05, 0.8);
+			// Guarita no portão.
+			Solid(EShapeColor::Wall, 2.6, Front() + 1.4, 0.0, 1.6, 1.6, 2.6);
+			Solid(EShapeColor::Roof, 2.6, Front() + 1.4, 2.6, 2.0, 2.0, 0.2);
+		}
+
 		/** Praça: piso, chafariz no meio, bancos e canteiros. */
 		void Square()
 		{
@@ -1185,7 +1250,7 @@ namespace
 		TEXT("shopping"), TEXT("galpao"), TEXT("fabrica"), TEXT("fazenda"), TEXT("madeireira"), TEXT("mina"), TEXT("poco"), TEXT("publico"),
 		TEXT("cabana"), TEXT("mansao"), TEXT("conjunto"), TEXT("arranha_ceu"),
 		TEXT("usina"), TEXT("usina_carvao"), TEXT("solar"), TEXT("eolica"), TEXT("esgoto"), TEXT("hospital"), TEXT("aterro"), TEXT("parque"), TEXT("praca"),
-		TEXT("posto"), TEXT("garagem"), TEXT("escola"), TEXT("faculdade"), TEXT("universidade"), TEXT("cemiterio")
+		TEXT("posto"), TEXT("garagem"), TEXT("escola"), TEXT("faculdade"), TEXT("universidade"), TEXT("cemiterio"), TEXT("prefeitura"), TEXT("banco"), TEXT("quartel")
 	};
 
 	void HashInt(uint32& Hash, int64 Value)
@@ -1285,6 +1350,9 @@ void FBuildingGrammar::Generate(const FShapeInput& Input, TArray<FShapePiece>& O
 	else if (Style == TEXT("faculdade")) { S.College(); }
 	else if (Style == TEXT("universidade")) { S.University(); }
 	else if (Style == TEXT("cemiterio")) { S.Cemetery(); }
+	else if (Style == TEXT("prefeitura")) { S.CityHall(); }
+	else if (Style == TEXT("banco")) { S.Bank(); }
+	else if (Style == TEXT("quartel")) { S.Barracks(); }
 	else { S.Box(); }
 }
 

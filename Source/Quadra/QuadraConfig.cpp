@@ -302,7 +302,7 @@ int32 QuadraFindTool(const FString& Id)
 const TCHAR* QuadraToolId(EQuadraTool Tool)
 {
 	static const TCHAR* Ids[QuadraToolCount] = { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("terreno"),
-		TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro"), TEXT("ponto_onibus"), TEXT("linha_onibus") };
+		TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro"), TEXT("ponto_onibus"), TEXT("linha_onibus"), TEXT("pedagio"), TEXT("condominio") };
 	return Ids[static_cast<int32>(Tool)];
 }
 
@@ -428,7 +428,7 @@ namespace
 
 	void ReadVisual(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraVisualConfig& C)
 	{
-		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("terreno"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("servicos"), TEXT("veiculos"), TEXT("mapas"), TEXT("cursor"), TEXT("hud"), TEXT("formas"), TEXT("arvores"), TEXT("pedestres"), TEXT("clima"), TEXT("onibus") });
+		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("terreno"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("servicos"), TEXT("veiculos"), TEXT("mapas"), TEXT("cursor"), TEXT("hud"), TEXT("formas"), TEXT("arvores"), TEXT("pedestres"), TEXT("clima"), TEXT("onibus"), TEXT("civico") });
 
 		TSharedPtr<FJsonObject> Ground;
 		if (R.Object(Root, TEXT(""), TEXT("chao"), Ground))
@@ -736,6 +736,23 @@ namespace
 			}
 		}
 
+		if (Root->HasField(TEXT("civico")))
+		{
+			TSharedPtr<FJsonObject> Civic;
+			if (R.Object(Root, TEXT(""), TEXT("civico"), Civic))
+			{
+				const FString P = TEXT("civico");
+				R.OnlyFields(Civic, P, { TEXT("cabine"), TEXT("faixa_pedagio"), TEXT("vidro_cabine"), TEXT("muro"), TEXT("portaria"), TEXT("altura_muro_m"), TEXT("pedaco_muro_m") });
+				R.Color(Civic, P, TEXT("cabine"), C.TollFrameColor);
+				R.Color(Civic, P, TEXT("faixa_pedagio"), C.TollStripeColor);
+				R.Color(Civic, P, TEXT("vidro_cabine"), C.TollGlassColor);
+				R.Color(Civic, P, TEXT("muro"), C.CondoWallColor);
+				R.Color(Civic, P, TEXT("portaria"), C.CondoGateColor);
+				R.Number(Civic, P, TEXT("altura_muro_m"), 0.5, 10.0, C.CondoWallHeightM);
+				R.Number(Civic, P, TEXT("pedaco_muro_m"), 1.0, 20.0, C.CondoWallStepM);
+			}
+		}
+
 		TSharedPtr<FJsonObject> Vehicles;
 		if (R.Object(Root, TEXT(""), TEXT("veiculos"), Vehicles))
 		{
@@ -922,7 +939,7 @@ namespace
 		if (R.Object(Root, TEXT(""), TEXT("cursor"), Cursor))
 		{
 			R.OnlyFields(Cursor, TEXT("cursor"), { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("terreno"),
-				TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro"), TEXT("ponto_onibus"), TEXT("linha_onibus"), TEXT("altura_m") });
+				TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro"), TEXT("ponto_onibus"), TEXT("linha_onibus"), TEXT("pedagio"), TEXT("condominio"), TEXT("altura_m") });
 			for (int32 i = 0; i < QuadraToolCount; ++i)
 			{
 				R.Color(Cursor, TEXT("cursor"), QuadraToolId(static_cast<EQuadraTool>(i)), C.CursorColors[i]);
@@ -1067,7 +1084,8 @@ namespace
 					const bool bType = ItemObject->HasField(TEXT("tipo"));
 					const bool bToggle = ItemObject->HasField(TEXT("alterna"));
 					// Sentido e faixa de pedestres (M13), ponto e linha de ônibus (M16) não têm tipo: o item só escolhe a ferramenta.
-					const bool bUntyped = Item.Tool == EQuadraTool::Oneway || Item.Tool == EQuadraTool::Crossing || Item.Tool == EQuadraTool::BusStop || Item.Tool == EQuadraTool::BusLine;
+					const bool bUntyped = Item.Tool == EQuadraTool::Oneway || Item.Tool == EQuadraTool::Crossing || Item.Tool == EQuadraTool::BusStop || Item.Tool == EQuadraTool::BusLine
+						|| Item.Tool == EQuadraTool::Toll || Item.Tool == EQuadraTool::Condo;
 					if (bUntyped)
 					{
 						if (bType || bToggle)

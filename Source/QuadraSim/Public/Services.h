@@ -66,6 +66,8 @@ public:
 	/** quadra.Alcance: quantos prédios um prédio público alcança pela rede e quantos atende, do último cálculo. */
 	TPair<int32, int32> GetReach(int32 Building) const { const TPair<int32, int32>* Found = Reach.Find(Building); return Found ? *Found : TPair<int32, int32>(0, 0); }
 
+	/** M18: condomínio pago tem segurança e coleta próprias (cobertura de polícia e lixo dentro). */
+	void SetCondos(const class FCondominiums* InCondos) { Condos = InCondos; }
 	/** Prédio novo só cresce onde a rede da estrada tem energia e água sobrando. */
 	bool CanGrowAt(const FZoneCell& Front) const;
 
@@ -88,6 +90,7 @@ private:
 	TArray<uint16> LotCoverage;
 	TMap<int32, TPair<int32, int32>> Reach;
 	FGarbageDay Garbage;
+	const class FCondominiums* Condos = nullptr;
 	TArray<double> SparePower;
 	TArray<double> SpareWater;
 	FServiceTotals Totals[ServiceKindCount];

@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 10.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 11.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -21,7 +21,7 @@ serviços, ônibus, educação, prédios públicos com pedágio e condomínio,
 fechamento) e mandou fazer **tudo de uma vez**: do M13 ao M19 sem parar
 entre marcos, cada um fechando com compilação, testes, fotos, versão,
 changelog, commit e backup, e **um teste manual só no fim do M19**, com os
-roteiros de todos juntos. **M12 (5.2.0), M13 (6.0.0), M14 (7.0.0), M15 (8.0.0), M16 (9.0.0) e M17 (10.0.0) feitos.**
+roteiros de todos juntos. **M12 (5.2.0), M13 (6.0.0), M14 (7.0.0), M15 (8.0.0), M16 (9.0.0), M17 (10.0.0) e M18 (11.0.0) feitos.**
 Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 `docs/DESIGN.md`; o que é gerado por código em `docs/ASSETS.md`.
 
@@ -260,6 +260,22 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   `profundidade_celulas` acima disso nunca cabe (foi a universidade 6 x 6).
 - **Prédio público tem `Zone = INDEX_NONE`** e `Type` sem sentido: quem
   desenha prédio confere os dois (o crash do M11 foi indexar a zona dele).
+- **Recursos travados por prédio (M18):** com `Data/`, governo, políticas,
+  exército, impostos extras e empréstimo pedem prefeitura, quartel ou banco
+  funcionando (`desbloqueios.json`, `"tipo": "recurso"`). Os dados de teste
+  não pedem nada (recurso sem requisito fica liberado). Roteiro ou teste com
+  `Data/` que mexe nisso põe o prédio (com energia e água) ou usa
+  `quadra.Liberar recurso:<id>`; a cadeia pede o tribunal
+  (`predio:cadeia`).
+- **Pedágio só rende onde não há desvio** (M18): a tarifa vira segundos pelo
+  valor do tempo da classe (3 de tarifa são uns 6 minutos para a média).
+  Roteiro que espera arrecadação põe a cabine numa ligação sem alternativa
+  (a cena `governo` usa a única rua até a vitrine).
+- **A borda do condomínio encaixa na calçada** (M18,
+  `FCmdCreateCondo::Snap`): o que vale é a área encaixada, não a desenhada.
+  Teste que confere quem está dentro usa `GetCondos().Get(i).Box`. O muro não
+  pode passar por dentro dos lotes: desenhado por cima, ficou invisível,
+  enterrado nas casas.
 - **Hora da luz não é o dia da simulação** (o dia tem 3 s): segue
   `passos_por_ciclo_de_luz` do `geral.json`; o tempo (clima) dura em passos
   pelo `clima.json`. Nos dados de teste o clima é sempre limpo.
@@ -302,7 +318,13 @@ dados de verdade, de `Data/`).
 salvar), `FQuadraUi` (o sistema visual azul-marinho arredondado que os dois dividem, desde a 5.1.0),
 `FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
 (sons), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique|estradas2|classes|servicos2|onibus|educacao`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique|estradas2|classes|servicos2|onibus|educacao|governo`), testes em `Tests/`.
+Prédios que liberam, pedágio e condomínio (M18): `Unlocks` ganhou o tipo
+recurso, `BankCommands` (empréstimo; a conta da parcela é do `FEconomy`), a
+cabine mora no `FTrafficSystem` (`ToggleToll`, `BoothSeconds`), `Condo`
+(`FCondominiums`), `CivicCommands` (pedágio e condomínio, com o encaixe na
+calçada); na apresentação, `AQuadraCivicRenderer` (cabine e muro) e as
+ferramentas `FTollTool` e `FCondoTool`.
 Estradas 2 (M13), na simulação: `RoadJunction` (recuo do cruzamento e anel da
 rotatória, a mesma conta para a malha, a zona e os postes), `Pedestrians`
 (pedestres em arrays), `District` (bairro inteiro e os comandos de sentido,

@@ -11,6 +11,10 @@
 #include "ClassCommands.h"
 #include "TransitCommands.h"
 #include "EducationCommands.h"
+#include "BankCommands.h"
+#include "CivicCommands.h"
+#include "Condo.h"
+#include "Unlocks.h"
 #include "Education.h"
 #include "LandCommands.h"
 #include "QuadraWorldVisuals.h"
@@ -887,6 +891,138 @@ namespace
 		Report(true, Text);
 	}
 
+	void Toll(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		const FCitySimulation& Sim = City->GetSim();
+		TArray<double> N;
+		if (Args.Num() == 0)
+		{
+			const FTrafficSystem& Traffic = Sim.GetTraffic();
+			FString Text = FString::Printf(TEXT("quadra.Pedagio: %s; %d cabine(s), %.0f por dia, %.0f desde o começo"),
+				Sim.GetData().Traffic.Toll.bEnabled ? TEXT("pedágio ligado") : TEXT("pedágio desligado nos dados"), Traffic.GetBooths().Num(), Traffic.GetTollPerDay(), Traffic.GetTollTotal());
+			for (const TPair<int32, FTrafficSystem::FTollBooth>& B : Traffic.GetBooths())
+			{
+				Text += FString::Printf(TEXT("\n  trecho %d em (%.0f, %.0f): %lld passagem(ns)"), B.Key, B.Value.Point.X, B.Value.Point.Y, B.Value.Passages);
+			}
+			Report(true, Text);
+			return;
+		}
+		if (!ParseNumbers(Args, 0, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.Pedagio [x y] (sem nada lista; com x y põe a cabine no trecho perto, ou tira se já tem)"));
+			return;
+		}
+		const FVector2D At(N[0], N[1]);
+		const FCommandResult Check = Sim.Preview(FCmdToggleToll(At));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdToggleToll>(At));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Pedagio: cabine em (%.0f, %.0f) %s, custa %lld; na fila"), N[0], N[1], Check.Cost > 0 ? TEXT("posta") : TEXT("tirada"), Check.Cost)
+			: FString::Printf(TEXT("quadra.Pedagio: %s"), *Check.Reason.ToString()));
+	}
+
+	void Loan(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		const FCitySimulation& Sim = City->GetSim();
+		const FEconomyConfig& E = Sim.GetData().Economy;
+		if (Args.Num() == 0)
+		{
+			FString Text = FString::Printf(TEXT("quadra.Emprestimo: banco %s; %d de %d ativo(s)"),
+				Sim.IsUnlocked(EUnlockKind::Feature, static_cast<int32>(EUnlockFeature::Loans)) ? TEXT("aberto") : TEXT("fechado"), Sim.GetEconomy().GetLoans().Num(), E.MaxLoans);
+			for (int32 i = 0; i < E.LoanOptions.Num(); ++i)
+			{
+				const FEconomyConfig::FLoanOption& O = E.LoanOptions[i];
+				Text += FString::Printf(TEXT("\n  oferta %d: %lld em %d meses a %.2f%%/mês, parcela %lld"), i, O.Amount, O.Months, O.MonthlyRate * 100.0, FEconomy::LoanPaymentOf(O.Amount, O.MonthlyRate, O.Months));
+			}
+			const TArray<FLoan>& Loans = Sim.GetEconomy().GetLoans();
+			for (int32 i = 0; i < Loans.Num(); ++i)
+			{
+				Text += FString::Printf(TEXT("\n  empréstimo %d: falta %.0f, parcela %lld, %d mês(es)"), i, Loans[i].Remaining, Loans[i].Payment, Loans[i].MonthsLeft);
+			}
+			Report(true, Text);
+			return;
+		}
+		const bool bRepay = Args[0] == TEXT("quitar");
+		TArray<double> N;
+		if (!ParseNumbers(Args, bRepay ? 1 : 0, 1, N))
+		{
+			Report(false, TEXT("uso: quadra.Emprestimo [oferta | quitar n] (sem nada lista as ofertas e os ativos)"));
+			return;
+		}
+		const int32 Index = FMath::RoundToInt32(N[0]);
+		TUniquePtr<FCityCommand> Command = bRepay ? TUniquePtr<FCityCommand>(MakeUnique<FCmdRepayLoan>(Index)) : TUniquePtr<FCityCommand>(MakeUnique<FCmdTakeLoan>(Index));
+		const FCommandResult Check = Sim.Preview(*Command);
+		if (Check.bOk)
+		{
+			City->Enqueue(MoveTemp(Command));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Emprestimo: %s %d; na fila"), bRepay ? TEXT("quita o empréstimo") : TEXT("pega a oferta"), Index)
+			: FString::Printf(TEXT("quadra.Emprestimo: %s"), *Check.Reason.ToString()));
+	}
+
+	void Condo(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		const FCitySimulation& Sim = City->GetSim();
+		const FCondominiums& Condos = Sim.GetCondos();
+		if (Args.Num() == 0)
+		{
+			FString Text = FString::Printf(TEXT("quadra.Condominio: %s; %d condomínio(s), imposto %d%% da mensalidade, %lld no mês"),
+				Sim.GetData().Economy.bCondos ? TEXT("ligado") : TEXT("desligado nos dados"), Condos.Count(), Sim.GetEconomy().GetExtras().CondoTax, Sim.GetEconomy().GetProjection().CondoTaxIncome);
+			for (int32 i = 0; i < Condos.NumSlots(); ++i)
+			{
+				if (Condos.IsAlive(i))
+				{
+					const FCondo& C = Condos.Get(i);
+					Text += FString::Printf(TEXT("\n  %d: (%.0f, %.0f) a (%.0f, %.0f), mensalidade %.0f, %s"), i, C.Box.Min.X, C.Box.Min.Y, C.Box.Max.X, C.Box.Max.Y, C.Fee,
+						Condos.IsFunded(i, Sim.GetData()) ? TEXT("segurança e coleta próprias") : TEXT("mensalidade baixa demais"));
+				}
+			}
+			Report(true, Text);
+			return;
+		}
+		TArray<double> N;
+		TUniquePtr<FCityCommand> Command;
+		if (Args[0] == TEXT("tirar") && ParseNumbers(Args, 1, 1, N))
+		{
+			Command = MakeUnique<FCmdRemoveCondo>(FMath::RoundToInt32(N[0]));
+		}
+		else if (Args[0] == TEXT("mensalidade") && ParseNumbers(Args, 1, 2, N))
+		{
+			Command = MakeUnique<FCmdSetCondoFee>(FMath::RoundToInt32(N[0]), N[1]);
+		}
+		else if (ParseNumbers(Args, 0, 4, N))
+		{
+			Command = MakeUnique<FCmdCreateCondo>(FBox2D(FVector2D(FMath::Min(N[0], N[2]), FMath::Min(N[1], N[3])), FVector2D(FMath::Max(N[0], N[2]), FMath::Max(N[1], N[3]))));
+		}
+		else
+		{
+			Report(false, TEXT("uso: quadra.Condominio [x1 y1 x2 y2 | mensalidade n valor | tirar n] (sem nada lista)"));
+			return;
+		}
+		const FCommandResult Check = Sim.Preview(*Command);
+		if (Check.bOk)
+		{
+			City->Enqueue(MoveTemp(Command));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Condominio: custa %lld; na fila"), Check.Cost) : FString::Printf(TEXT("quadra.Condominio: %s"), *Check.Reason.ToString()));
+	}
+
 	void EducationCmd(const TArray<FString>& Args, UWorld* World)
 	{
 		UQuadraCitySubsystem* City = CityOf(World);
@@ -1435,6 +1571,15 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdWeather(TEXT("quadra.Clima"),
 		TEXT("quadra.Clima [tempo]: mostra o tempo de agora; com um tempo do clima.json (chuva, neve...), troca já, com a mistura de sempre."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Weather));
+	FAutoConsoleCommandWithWorldAndArgs CmdToll(TEXT("quadra.Pedagio"),
+		TEXT("quadra.Pedagio [x y]: lista as cabines e a receita; com x y põe a cabine no trecho perto, ou tira (M18)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Toll));
+	FAutoConsoleCommandWithWorldAndArgs CmdLoan(TEXT("quadra.Emprestimo"),
+		TEXT("quadra.Emprestimo [oferta | quitar n]: ofertas do banco e empréstimos ativos; pega uma oferta ou quita um (M18)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Loan));
+	FAutoConsoleCommandWithWorldAndArgs CmdCondo(TEXT("quadra.Condominio"),
+		TEXT("quadra.Condominio [x1 y1 x2 y2 | mensalidade n valor | tirar n]: lista os condomínios, cria um, muda a mensalidade ou tira (M18)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Condo));
 	FAutoConsoleCommandWithWorldAndArgs CmdReload(TEXT("quadra.RecarregarDados"),
 		TEXT("quadra.RecarregarDados: relê os JSON de Data/ sem fechar o jogo; com erro, nada muda."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Reload));

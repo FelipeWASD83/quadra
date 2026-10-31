@@ -32,15 +32,16 @@ namespace QuadraSave
 		constexpr uint32 TagUnlocks = Tag('U', 'N', 'L', 'K');
 		constexpr uint32 TagTransit = Tag('O', 'N', 'B', 'S');
 		constexpr uint32 TagEducation = Tag('E', 'D', 'U', 'C');
+		constexpr uint32 TagCondos = Tag('C', 'O', 'N', 'D');
 		/** Relevo: 2 (M8) com as regiões dos terrenos. Prédios: 2 (M8) com os dias sem recurso. */
 		constexpr int32 TerrainVersion = 2;
 		constexpr int32 BuildingsVersion = 4;
 		constexpr int32 LandVersion = 2;
 		constexpr int32 MaxVersionLength = 64;
 		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia; 3 (M8) com o comércio; 4 (M9) com impostos novos e política. */
-		constexpr int32 EconomyVersion = 7;
+		constexpr int32 EconomyVersion = 8;
 		/** Trânsito: 2 (M13) com a classe do veículo. */
-		constexpr int32 TrafficVersion = 3;
+		constexpr int32 TrafficVersion = 4;
 
 		void WriteSection(FArchive& Ar, uint32 SectionTag, int32 Version, const TArray<uint8>& Payload)
 		{
@@ -106,9 +107,10 @@ namespace QuadraSave
 			Section(Ar, TagPolitics, 1, [&Sim](FArchive& W) { const_cast<FPolitics&>(Sim.GetPolitics()).SerializeSave(W); });
 			Section(Ar, TagWeather, 1, [&Sim](FArchive& W) { const_cast<FWeather&>(Sim.GetWeather()).SerializeSave(W); });
 			Section(Ar, TagPedestrians, 1, [&Sim](FArchive& W) { const_cast<FPedestrianSystem&>(Sim.GetPedestrians()).SerializeSave(W); });
-			Section(Ar, TagUnlocks, 1, [&Sim](FArchive& W) { const_cast<FUnlocks&>(Sim.GetUnlocks()).SerializeSave(W); });
+			Section(Ar, TagUnlocks, 2, [&Sim](FArchive& W) { const_cast<FUnlocks&>(Sim.GetUnlocks()).SerializeSave(W, 2); });
 			Section(Ar, TagTransit, 1, [&Sim](FArchive& W) { const_cast<FTransitSystem&>(Sim.GetTransit()).SerializeSave(W); });
 			Section(Ar, TagEducation, 1, [&Sim](FArchive& W) { const_cast<FEducationSystem&>(Sim.GetEducation()).SerializeSave(W); });
+			Section(Ar, TagCondos, 1, [&Sim](FArchive& W) { const_cast<FCondominiums&>(Sim.GetCondos()).SerializeSave(W); });
 		}
 
 		void WriteShortString(FArchive& Ar, const FString& Text)
@@ -287,6 +289,12 @@ namespace QuadraSave
 				City.Pedestrians.SerializeSave(Ar);
 				City.bPedestrians = !Ar.IsError();
 			}
+			else if (SectionTag == TagCondos)
+			{
+				if (!Expect(1, TEXT("condomínios"))) { return false; }
+				City.Condos.SerializeSave(Ar);
+				City.bCondos = !Ar.IsError();
+			}
 			else if (SectionTag == TagEducation)
 			{
 				if (!Expect(1, TEXT("educação"))) { return false; }
@@ -301,8 +309,8 @@ namespace QuadraSave
 			}
 			else if (SectionTag == TagUnlocks)
 			{
-				if (!Expect(1, TEXT("desbloqueios"))) { return false; }
-				City.Unlocks.SerializeSave(Ar);
+				if (!Expect(2, TEXT("desbloqueios"))) { return false; }
+				City.Unlocks.SerializeSave(Ar, Version);
 				City.bUnlocks = !Ar.IsError();
 			}
 			else if (SectionTag == TagWeather)

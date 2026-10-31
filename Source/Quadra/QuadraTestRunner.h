@@ -66,6 +66,8 @@ private:
 	void TickBuses();
 	/** Educação (M17): escolas de cada etapa, privada, cemitério, mapas de educação, escola e vagas, e o painel. */
 	void TickEducation();
+	/** M18: prefeitura, banco, quartel e tribunal; pedágio na avenida, condomínio com portaria, empréstimo e os painéis. */
+	void TickGovernment();
 	/**
 	 * Clica no meio do texto visível Label como o mouse faria: o Slate acha o widget de cima naquele ponto
 	 * e manda descer e subir o botão. Devolve o que estava por cima (vazio se não achou o texto).

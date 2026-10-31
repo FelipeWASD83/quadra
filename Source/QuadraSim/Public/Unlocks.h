@@ -12,8 +12,25 @@ enum class EUnlockKind : uint8
 	Public,
 	Zone,
 	Policy,
+	/** M18: recursos do jogo que um prédio libera (EUnlockFeature). */
+	Feature,
 	Count
 };
+
+/** Recursos liberáveis (M18): sem requisito nos dados, já começam liberados. */
+enum class EUnlockFeature : uint8
+{
+	/** Faixas de imposto além da zona (educação, renda), importação, exportação e o imposto do condomínio. */
+	AdvancedTaxes,
+	Policies,
+	/** Trocar de governo. */
+	Government,
+	Loans,
+	Army,
+	Count
+};
+constexpr int32 UnlockFeatureCount = static_cast<int32>(EUnlockFeature::Count);
+QUADRASIM_API const TCHAR* UnlockFeatureId(EUnlockFeature Feature);
 
 /** Um requisito de um item liberável (DESIGN.md seção 28). */
 struct FUnlockRequirement
@@ -83,7 +100,8 @@ public:
 	static bool IsValidKey(const FString& Key, const FCityData& Data);
 
 	void WriteState(FArchive& Ar) const;
-	void SerializeSave(FArchive& Ar);
+	/** Versão 2 (M18): save de antes libera todos os recursos (quem já tinha continua tendo). */
+	void SerializeSave(FArchive& Ar, int32 Version = 2);
 
 private:
 	bool Meets(const FUnlockRequirement& Requirement, const FUnlockItem& Item, const FCitySimulation& Sim) const;

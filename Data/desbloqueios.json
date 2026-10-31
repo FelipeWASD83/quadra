@@ -32,6 +32,87 @@
 					"predio": "faculdade"
 				}
 			]
+		},
+		{
+			"tipo": "recurso",
+			"id": "impostos_avancados",
+			"requisitos": [
+				{
+					"predio": "prefeitura"
+				}
+			]
+		},
+		{
+			"tipo": "recurso",
+			"id": "politicas",
+			"requisitos": [
+				{
+					"predio": "prefeitura"
+				}
+			]
+		},
+		{
+			"tipo": "recurso",
+			"id": "governo",
+			"requisitos": [
+				{
+					"predio": "prefeitura"
+				}
+			]
+		},
+		{
+			"tipo": "recurso",
+			"id": "emprestimo",
+			"requisitos": [
+				{
+					"predio": "banco"
+				}
+			]
+		},
+		{
+			"tipo": "recurso",
+			"id": "exercito",
+			"requisitos": [
+				{
+					"predio": "quartel"
+				}
+			]
+		},
+		{
+			"tipo": "predio",
+			"id": "quartel",
+			"requisitos": [
+				{
+					"marco": "bairro"
+				},
+				{
+					"predio": "prefeitura"
+				}
+			]
+		},
+		{
+			"tipo": "predio",
+			"id": "tribunal",
+			"requisitos": [
+				{
+					"marco": "cidade"
+				},
+				{
+					"predio": "delegacia"
+				}
+			]
+		},
+		{
+			"tipo": "predio",
+			"id": "cadeia",
+			"requisitos": [
+				{
+					"marco": "cidade"
+				},
+				{
+					"predio": "tribunal"
+				}
+			]
 		}
 	]
 }

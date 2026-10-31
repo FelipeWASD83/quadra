@@ -12,7 +12,20 @@
 namespace
 {
 	const TCHAR* UnlocksFile = TEXT("desbloqueios.json");
-	const TCHAR* KindIds[static_cast<int32>(EUnlockKind::Count)] = { TEXT("estrada"), TEXT("predio"), TEXT("zona"), TEXT("politica") };
+	const TCHAR* KindIds[static_cast<int32>(EUnlockKind::Count)] = { TEXT("estrada"), TEXT("predio"), TEXT("zona"), TEXT("politica"), TEXT("recurso") };
+	const TCHAR* FeatureIds[UnlockFeatureCount] = { TEXT("impostos_avancados"), TEXT("politicas"), TEXT("governo"), TEXT("emprestimo"), TEXT("exercito") };
+
+	int32 FindFeature(const FString& Id)
+	{
+		for (int32 f = 0; f < UnlockFeatureCount; ++f)
+		{
+			if (Id == FeatureIds[f])
+			{
+				return f;
+			}
+		}
+		return INDEX_NONE;
+	}
 
 	/** O índice do item nos dados pelo tipo e pelo id; INDEX_NONE se não existe. */
 	int32 FindIndex(const FCityData& Data, EUnlockKind Kind, const FString& Id)
@@ -22,6 +35,7 @@ namespace
 		case EUnlockKind::Road: return Data.Roads.FindType(Id);
 		case EUnlockKind::Public: return Data.Services.FindType(Id);
 		case EUnlockKind::Zone: return Data.Zones.FindType(Id);
+		case EUnlockKind::Feature: return FindFeature(Id);
 		default: return Data.Politics.FindPolicy(Id);
 		}
 	}
@@ -33,6 +47,7 @@ namespace
 		case EUnlockKind::Road: return Data.Roads.Types.IsValidIndex(Index) ? Data.Roads.Types[Index].Id : FString();
 		case EUnlockKind::Public: return Data.Services.Types.IsValidIndex(Index) ? Data.Services.Types[Index].Id : FString();
 		case EUnlockKind::Zone: return Data.Zones.Types.IsValidIndex(Index) ? Data.Zones.Types[Index].Id : FString();
+		case EUnlockKind::Feature: return Index >= 0 && Index < UnlockFeatureCount ? FString(FeatureIds[Index]) : FString();
 		default: return Data.Politics.Policies.IsValidIndex(Index) ? Data.Politics.Policies[Index].Id : FString();
 		}
 	}
@@ -132,7 +147,7 @@ bool FUnlocksConfig::Build(const FString& Text, const FCityData& Data, FUnlocksC
 				}
 				if (Kind == INDEX_NONE)
 				{
-					R.Error(FDataReader::Join(ItemPath, TEXT("tipo")), FString::Printf(TEXT("\"%s\" não é estrada, predio, zona nem politica"), *KindId));
+					R.Error(FDataReader::Join(ItemPath, TEXT("tipo")), FString::Printf(TEXT("\"%s\" não é estrada, predio, zona, politica nem recurso"), *KindId));
 					continue;
 				}
 				const int32 Index = FindIndex(Data, static_cast<EUnlockKind>(Kind), Id);
@@ -372,7 +387,7 @@ void FUnlocks::WriteState(FArchive& Ar) const
 	Ar << L << F;
 }
 
-void FUnlocks::SerializeSave(FArchive& Ar)
+void FUnlocks::SerializeSave(FArchive& Ar, int32 Version)
 {
 	TArray<FString> L = Latched.Array();
 	TArray<FString> F = Forced.Array();
@@ -383,7 +398,20 @@ void FUnlocks::SerializeSave(FArchive& Ar)
 	{
 		Latched = TSet<FString>(L);
 		Forced = TSet<FString>(F);
+		if (Version < 2)
+		{
+			// Save de antes do M18: impostos, políticas, governo, empréstimo e exército já estavam abertos.
+			for (int32 f = 0; f < UnlockFeatureCount; ++f)
+			{
+				Forced.Add(FUnlocksConfig::KeyOf(EUnlockKind::Feature, FeatureIds[f]));
+			}
+		}
 	}
+}
+
+const TCHAR* UnlockFeatureId(EUnlockFeature Feature)
+{
+	return FeatureIds[FMath::Clamp(static_cast<int32>(Feature), 0, UnlockFeatureCount - 1)];
 }
 
 #undef LOCTEXT_NAMESPACE

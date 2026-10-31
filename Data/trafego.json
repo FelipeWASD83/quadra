@@ -96,5 +96,19 @@
 		"velocidade_media_kmh": 30,
 		"custo_viagem_carro": 4,
 		"chega_sem_onibus": 0.75
+	},
+	"pedagio": {
+		"tarifa": {
+			"carro": 3,
+			"caminhao": 8,
+			"onibus": 4
+		},
+		"vazao_por_segundo": 1.2,
+		"custo": 5000,
+		"valor_do_tempo_por_classe": [
+			0.5,
+			1.0,
+			2.5
+		]
 	}
 }

@@ -21,7 +21,7 @@ namespace
 	const TCHAR* PoliticsFile = TEXT("politica.json");
 	const TCHAR* WeatherFile = TEXT("clima.json");
 	const TCHAR* ServiceIds[ServiceKindCount] = { TEXT("energia"), TEXT("agua"), TEXT("policia"), TEXT("bombeiro"), TEXT("saude"), TEXT("lixo"), TEXT("transporte"),
-		TEXT("esgoto"), TEXT("lazer"), TEXT("correio"), TEXT("biblioteca"), TEXT("educacao"), TEXT("cemiterio") };
+		TEXT("esgoto"), TEXT("lazer"), TEXT("correio"), TEXT("biblioteca"), TEXT("educacao"), TEXT("cemiterio"), TEXT("civico") };
 
 	/** Lê a lista "predios" de um dos dois arquivos de prédio público. */
 	void ReadPublicBuildings(FDataReader& R, const TSharedPtr<FJsonObject>& Root, bool bUtilities, FServicesConfig& Out)
@@ -128,7 +128,7 @@ namespace
 				{
 					R.Error(FDataReader::Join(ItemPath, TEXT("servico")), bUtilities
 						? FString::Printf(TEXT("\"%s\" não é energia, agua nem esgoto"), *Kind)
-						: FString::Printf(TEXT("\"%s\" não é policia, bombeiro, saude, lixo, transporte, lazer, correio, biblioteca, educacao nem cemiterio"), *Kind));
+						: FString::Printf(TEXT("\"%s\" não é policia, bombeiro, saude, lixo, transporte, lazer, correio, biblioteca, educacao, cemiterio nem civico"), *Kind));
 				}
 				else
 				{
@@ -251,6 +251,7 @@ FText ServiceKindName(EServiceKind Kind)
 	case EServiceKind::Library: return NSLOCTEXT("Quadra.Servicos", "TipoBiblioteca", "biblioteca");
 	case EServiceKind::Education: return NSLOCTEXT("Quadra.Servicos", "TipoEducacao", "educação");
 	case EServiceKind::Cemetery: return NSLOCTEXT("Quadra.Servicos", "TipoCemiterio", "cemitério");
+	case EServiceKind::Civic: return NSLOCTEXT("Quadra.Servicos", "TipoCivico", "administração");
 	default: return NSLOCTEXT("Quadra.Servicos", "TipoLixo", "lixo");
 	}
 }
@@ -841,7 +842,7 @@ bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FS
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("populacao"), TEXT("demanda"), TEXT("impostos"), TEXT("falencia") , TEXT("migracao"), TEXT("classes") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("populacao"), TEXT("demanda"), TEXT("impostos"), TEXT("falencia") , TEXT("migracao"), TEXT("classes"), TEXT("emprestimos"), TEXT("condominio") });
 	FEconomyConfig C;
 
 	TSharedPtr<FJsonObject> Population;
@@ -969,6 +970,53 @@ bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FS
 		R.Integer32(Bankruptcy, TEXT("falencia"), TEXT("meses_no_vermelho"), 1, 120, C.BankruptMonths);
 	}
 
+	// Condomínio (M18): opcional; sem o bloco, não há condomínio.
+	if (Root->HasField(TEXT("condominio")))
+	{
+		TSharedPtr<FJsonObject> Condo;
+		if (R.Object(Root, TEXT(""), TEXT("condominio"), Condo))
+		{
+			const FString P = TEXT("condominio");
+			R.OnlyFields(Condo, P, { TEXT("mensalidade_padrao"), TEXT("custo_por_domicilio"), TEXT("custo_base"), TEXT("custo_por_metro_de_muro") });
+			C.bCondos = true;
+			R.Number(Condo, P, TEXT("mensalidade_padrao"), 0.0, 1e6, C.CondoDefaultFee);
+			R.Number(Condo, P, TEXT("custo_por_domicilio"), 0.0, 1e6, C.CondoCostPerHousehold);
+			R.Number(Condo, P, TEXT("custo_base"), 0.0, 1e8, C.CondoBaseCost);
+			R.Number(Condo, P, TEXT("custo_por_metro_de_muro"), 0.0, 1e6, C.CondoWallCostPerM);
+		}
+	}
+
+	// Banco (M18): opcional; sem o bloco, não há empréstimo.
+	if (Root->HasField(TEXT("emprestimos")))
+	{
+		TSharedPtr<FJsonObject> Loans;
+		if (R.Object(Root, TEXT(""), TEXT("emprestimos"), Loans))
+		{
+			R.OnlyFields(Loans, TEXT("emprestimos"), { TEXT("opcoes"), TEXT("maximo_ativos") });
+			R.Integer32(Loans, TEXT("emprestimos"), TEXT("maximo_ativos"), 1, 20, C.MaxLoans);
+			TArray<TSharedPtr<FJsonValue>> Options;
+			if (R.Array(Loans, TEXT("emprestimos"), TEXT("opcoes"), 1, 10, Options))
+			{
+				for (int32 i = 0; i < Options.Num(); ++i)
+				{
+					const FString ItemPath = FDataReader::Index(TEXT("emprestimos.opcoes"), i);
+					const TSharedPtr<FJsonObject>* Item = nullptr;
+					if (!Options[i].IsValid() || !Options[i]->TryGetObject(Item))
+					{
+						R.Error(ItemPath, TEXT("esperado objeto"));
+						continue;
+					}
+					R.OnlyFields(*Item, ItemPath, { TEXT("valor"), TEXT("meses"), TEXT("juros_mes") });
+					FEconomyConfig::FLoanOption Option;
+					R.Integer(*Item, ItemPath, TEXT("valor"), 1, 1000000000, Option.Amount);
+					R.Integer32(*Item, ItemPath, TEXT("meses"), 1, 600, Option.Months);
+					R.Number(*Item, ItemPath, TEXT("juros_mes"), 0.0, 0.5, Option.MonthlyRate);
+					C.LoanOptions.Add(Option);
+				}
+			}
+		}
+	}
+
 	if (R.ErrorCount() > 0)
 	{
 		return false;
@@ -1050,7 +1098,7 @@ bool FCityData::ParseTraffic(const FString& Text, FTrafficConfig& Out, TArray<FS
 		return false;
 	}
 	R.OnlyFields(Root, TEXT(""), { TEXT("veiculo"), TEXT("viagens"), TEXT("cruzamento"), TEXT("rotas"), TEXT("efeito"), TEXT("por_hora"),
-		TEXT("pedestres"), TEXT("servico_publico"), TEXT("onibus") });
+		TEXT("pedestres"), TEXT("servico_publico"), TEXT("onibus"), TEXT("pedagio") });
 	FTrafficConfig C;
 	if (Root->HasField(TEXT("por_hora")))
 	{
@@ -1210,6 +1258,41 @@ bool FCityData::ParseTraffic(const FString& Text, FTrafficConfig& Out, TArray<FS
 			R.Number(Bus, P, TEXT("velocidade_media_kmh"), 1.0, 200.0, B.SpeedKmh);
 			R.Number(Bus, P, TEXT("custo_viagem_carro"), 0.0, 1e4, B.CarTripCost);
 			R.Number(Bus, P, TEXT("chega_sem_onibus"), 0.0, 1.0, B.ReachWithoutMode);
+		}
+	}
+	if (Root->HasField(TEXT("pedagio")))
+	{
+		TSharedPtr<FJsonObject> Toll;
+		if (R.Object(Root, TEXT(""), TEXT("pedagio"), Toll))
+		{
+			const FString P = TEXT("pedagio");
+			FTollConfig& T = C.Toll;
+			R.OnlyFields(Toll, P, { TEXT("tarifa"), TEXT("vazao_por_segundo"), TEXT("custo"), TEXT("valor_do_tempo_por_classe") });
+			T.bEnabled = true;
+			R.Number(Toll, P, TEXT("vazao_por_segundo"), 0.05, 100.0, T.ThroughputPerS);
+			R.Number(Toll, P, TEXT("custo"), 0.0, 1e8, T.Cost);
+			TSharedPtr<FJsonObject> Tariff;
+			if (R.Object(Toll, P, TEXT("tarifa"), Tariff))
+			{
+				R.OnlyFields(Tariff, TEXT("pedagio.tarifa"), { TEXT("carro"), TEXT("caminhao"), TEXT("onibus") });
+				R.Number(Tariff, TEXT("pedagio.tarifa"), TEXT("carro"), 0.0, 1e5, T.Tariff[static_cast<int32>(EVehicleClass::Car)]);
+				R.Number(Tariff, TEXT("pedagio.tarifa"), TEXT("caminhao"), 0.0, 1e5, T.Tariff[static_cast<int32>(EVehicleClass::Truck)]);
+				R.Number(Tariff, TEXT("pedagio.tarifa"), TEXT("onibus"), 0.0, 1e5, T.Tariff[static_cast<int32>(EVehicleClass::Bus)]);
+			}
+			TArray<TSharedPtr<FJsonValue>> Values;
+			if (R.Array(Toll, P, TEXT("valor_do_tempo_por_classe"), CitizenClassCount, CitizenClassCount, Values))
+			{
+				for (int32 c = 0; c < CitizenClassCount; ++c)
+				{
+					double V = 1.0;
+					if (!Values[c].IsValid() || !Values[c]->TryGetNumber(V) || V <= 0.0 || V > 100.0)
+					{
+						R.Error(FString::Printf(TEXT("pedagio.valor_do_tempo_por_classe[%d]"), c), TEXT("esperado número de 0 a 100"));
+						continue;
+					}
+					T.TimeValueByClass[c] = V;
+				}
+			}
 		}
 	}
 	if (Root->HasField(TEXT("servico_publico")))

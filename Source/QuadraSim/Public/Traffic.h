@@ -95,10 +95,10 @@ public:
 	 * medidas de A para B). Sai em qualquer sentido. Usa o cache.
 	 */
 	FTrafficRoute FindRoute(const FRoadGraph& Roads, const FCityData& Data, FRoadEdgeId From, double FromAlongA, FRoadEdgeId To, double ToAlongA, int32 ForcedDir = INDEX_NONE,
-		EVehicleClass Class = EVehicleClass::Car);
+		EVehicleClass Class = EVehicleClass::Car, int32 TimeClass = 1);
 	/** Põe um veículo na estrada já com a rota; INDEX_NONE se não há caminho ou não há espaço. */
 	int32 Spawn(const FRoadGraph& Roads, const FCityData& Data, FRoadEdgeId From, double FromAlongA, FRoadEdgeId To, double ToAlongA, ETripKind Kind,
-		EVehicleClass Class = EVehicleClass::Car, int32 Tag = INDEX_NONE);
+		EVehicleClass Class = EVehicleClass::Car, int32 Tag = INDEX_NONE, int32 TimeClass = 1);
 	/** Conta uma viagem de trabalho ou de compras na eficiência (o ônibus conta as dele quando descem). */
 	void RecordTrip(ETripKind Kind, bool bSuccess, const FCityData& Data);
 	/** Tira o veículo sem contar viagem nem avisar ninguém (linha de ônibus apagada). */
@@ -106,8 +106,31 @@ public:
 	/** Ônibus que saíram da rua neste passo: a marca dele e se chegou ao ponto. O transporte lê e esvazia. */
 	TArray<TPair<int32, bool>> TakeBusEvents() { return MoveTemp(BusEvents); }
 	int32 GetTagOf(int32 Slot) const { return VTag.IsValidIndex(Slot) ? VTag[Slot] : INDEX_NONE; }
+	/** Pedágio (M18): uma cabine por trecho, numa posição dele; o veículo paga e espera a vez ao entrar no trecho. */
+	struct FTollBooth
+	{
+		uint32 Generation = 0;
+		double AlongA = 0.0;
+		FVector2D Point = FVector2D::ZeroVector;
+		/** Quando a cabine atende o próximo (a fila é o tempo até lá). */
+		double NextFree = 0.0;
+		int64 Passages = 0;
+		friend FArchive& operator<<(FArchive& Ar, FTollBooth& B) { Ar << B.Generation << B.AlongA << B.Point << B.NextFree << B.Passages; return Ar; }
+	};
+	/** Põe ou tira a cabine no trecho (tirar se já tem); false se não deu. */
+	bool ToggleToll(const FRoadGraph& Roads, FRoadEdgeId Edge, double AlongA);
+	const TMap<int32, FTollBooth>& GetBooths() const { return Booths; }
+	/** Tarifa do dia: média dos últimos dias (o mês projeta) e o total recebido na partida. */
+	double GetTollPerDay() const { return TollAvgDay; }
+	double GetTollTotal() const { return TollTotal; }
+	/** Fim do dia: a média anda e o dia zera. */
+	void OnNewDay();
+	/** Segundos que o veículo ainda espera na cabine (0 se não espera). */
+	double GetHoldLeft(int32 Slot) const { return VHoldUntil.IsValidIndex(Slot) ? FMath::Max(0.0, VHoldUntil[Slot] - Now) : 0.0; }
 	/** Ônibus (M16): com ele ligado nos dados, cada viagem escolhe entre a pé, carro e ônibus. */
 	void SetTransit(FTransitSystem* InTransit) { Transit = InTransit; }
+	/** Condomínio (M18): a rua de dentro só serve a quem sai ou chega nele. */
+	void SetCondos(const class FCondominiums* InCondos) { Condos = InCondos; }
 
 	/** Controle que vale no nó: o escolhido, ou o automático pelo tipo das vias (DESIGN.md, seção 23). */
 	static ENodeControl EffectiveControl(const FRoadGraph& Roads, const FCityData& Data, FRoadNodeId Node);
@@ -165,8 +188,8 @@ public:
 	/** Ordem e distância em cada faixa, faixa coerente com o veículo, trecho vivo. Vazio = são. */
 	TArray<FString> Validate(const FRoadGraph& Roads, const FCityData& Data) const;
 	void WriteState(FArchive& Ar) const;
-	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. 2 (M13) com a classe do veículo, 3 (M16) com o ônibus. */
-	void SerializeSave(FArchive& Ar, int32 Version = 3);
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. 2 (M13) com a classe do veículo, 3 (M16) com o ônibus, 4 (M18) com o pedágio. */
+	void SerializeSave(FArchive& Ar, int32 Version = 4);
 	/** Depois de ler um save: rotas e faixas já valem para o grafo lido. */
 	void MarkSyncedWith(const FRoadGraph& Roads);
 
@@ -183,7 +206,7 @@ private:
 
 	double EdgeSeconds(const FRoadGraph& Roads, const FCityData& Data, FRoadEdgeId Edge, uint8 Dir, double LengthM, bool bWithCongestion) const;
 	/** Rota entre dois trechos com sentido (estado = índice x 2 + sentido), já com os dois nas pontas. */
-	FPathResult FindPath(const FRoadGraph& Roads, const FCityData& Data, int32 StartState, int32 TargetState, EVehicleClass Class);
+	FPathResult FindPath(const FRoadGraph& Roads, const FCityData& Data, int32 StartState, int32 TargetState, EVehicleClass Class, int32 TimeClass = 1);
 	/** Espera típica para passar o nó vindo de In (custo da conversão na rota). */
 	double TurnSeconds(const FRoadGraph& Roads, const FCityData& Data, int32 NodeIndex, FRoadEdgeId In) const;
 	void SpawnServiceTrips(double Dt, const FRoadGraph& Roads, const FBuildingSet& Buildings, const FZoneGrid& Zones, const FCityData& Data);
@@ -218,6 +241,15 @@ private:
 	TArray<EVehicleClass> VClass;
 	/** Marca do veículo (M16): o índice do ônibus no transporte; INDEX_NONE nos outros. */
 	TArray<int32> VTag;
+	/** M18: até quando o veículo fica parado na cabine do pedágio, e se já passou pela cabine do trecho de agora. */
+	TArray<double> VHoldUntil;
+	TArray<uint8> VBoothDone;
+	/** Segundos que a cabine do trecho custa a quem anda nele de From a To (no sentido), pelo valor do tempo da classe. */
+	double BoothSeconds(const FCityData& Data, FRoadEdgeId Edge, uint8 Dir, double Length, double FromInDir, double ToInDir, EVehicleClass Class, int32 TimeClass) const;
+	TMap<int32, FTollBooth> Booths;
+	double TollToday = 0.0;
+	double TollAvgDay = 0.0;
+	double TollTotal = 0.0;
 	TArray<double> VPos;
 	TArray<double> VSpeed;
 	TArray<double> VWait;
@@ -266,9 +298,17 @@ private:
 	TArray<FTripPoint> Homes;
 	/** Parte de quem mora em cada casa de Homes que tem carro (M16, pela classe). */
 	TArray<double> HomeCarShare;
+	/** Classe de quem mora em cada casa de Homes (M18: o valor do tempo na escolha da rota com pedágio). */
+	TArray<uint8> HomeClass;
 	TArray<TPair<int32, bool>> BusEvents;
 	bool bBusArrived = false;
 	FTransitSystem* Transit = nullptr;
+	const class FCondominiums* Condos = nullptr;
+	/** Condomínio de cada trecho (por índice), refeito quando a estrada ou os condomínios mudam. */
+	TArray<int32> EdgeCondo;
+	int64 EdgeCondoRoads = -1;
+	int32 EdgeCondoVersion = -1;
+	void RefreshEdgeCondos(const FRoadGraph& Roads);
 	/** A viagem sorteada escolhe o modo (M16); true se ela já foi resolvida aqui (a pé, ônibus, sem modo). */
 	bool ChooseMode(const FRoadGraph& Roads, const FCityData& Data, int32 Home, const FTripPoint& Dest, ETripKind Kind);
 	TArray<FTripPoint> Jobs;

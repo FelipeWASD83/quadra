@@ -127,7 +127,11 @@
 			"escola_privada_fundamental": "#6FA0C8",
 			"escola_privada_media": "#5B8DB8",
 			"faculdade_privada": "#4A7BA8",
-			"universidade_privada": "#3B6896"
+			"universidade_privada": "#3B6896",
+			"prefeitura": "#E6DCC4",
+			"banco": "#B9C4CC",
+			"quartel": "#6F7A55",
+			"tribunal": "#D8D2C0"
 		},
 		"sem_energia": "#F2A33A",
 		"sem_agua": "#3AA0F2",
@@ -346,7 +350,9 @@
 		"bairro": "#5FA8E8",
 		"altura_m": 0.4,
 		"ponto_onibus": "#E07A2E",
-		"linha_onibus": "#E07A2E"
+		"linha_onibus": "#E07A2E",
+		"pedagio": "#E2B53C",
+		"condominio": "#9C7BD8"
 	},
 	"hud": {
 		"papel": "#0C1424EB",
@@ -508,7 +514,11 @@
 			"escola_privada_fundamental": "escola",
 			"escola_privada_media": "escola",
 			"faculdade_privada": "faculdade",
-			"universidade_privada": "universidade"
+			"universidade_privada": "universidade",
+			"prefeitura": "prefeitura",
+			"banco": "banco",
+			"quartel": "quartel",
+			"tribunal": "faculdade"
 		}
 	},
 	"arvores": {
@@ -689,5 +699,14 @@
 		],
 		"abrigo": "#9AA3AD",
 		"sem_linha": "#5B6067"
+	},
+	"civico": {
+		"cabine": "#DAD6CC",
+		"faixa_pedagio": "#E2B53C",
+		"vidro_cabine": "#405A6B",
+		"muro": "#D6CCBB",
+		"portaria": "#7B6A58",
+		"altura_muro_m": 2.4,
+		"pedaco_muro_m": 4
 	}
 }

@@ -1409,28 +1409,80 @@ imigrante sem estudo.
 
 ---
 
-## M18: Prédios públicos que liberam, pedágio e condomínio
+## M18: Prédios públicos que liberam, pedágio e condomínio (feito, 11.0.0)
 
 Desenho: `DESIGN.md` seções 28 e 29.
 
-- [ ] **Prédios que liberam**, em cima do motor do M14: prefeitura (impostos
+- [x] **Prédios que liberam**, em cima do motor do M14: prefeitura (impostos
       avançados, políticas, troca de governo), banco (empréstimos e juros,
       sistema novo), quartel (exército); tabela completa no `DESIGN.md`. O
       orçamento básico continua livre; o que um save antigo já tinha
       continua liberado.
-- [ ] **Pedágio:** cabine em trecho de via, tarifa por tipo de veículo, receita
+- [x] **Pedágio:** cabine em trecho de via, tarifa por tipo de veículo, receita
       no orçamento, capacidade e fila (pode engarrafar); o motorista escolhe
       pagar pelo custo generalizado, com valor do tempo por classe.
-- [ ] **Condomínio:** distrito desenhado com muro, portaria e vias internas
+- [x] **Condomínio:** distrito desenhado com muro, portaria e vias internas
       privadas; só média e alta; mensalidade definida no distrito, imposto
       sobre ela no Orçamento; segurança e coleta próprias (o lote conta como
       coberto), custo saindo da mensalidade. Sem escola própria (motivo no
       `DESIGN.md`).
-- [ ] Assets: prefeitura, banco, quartel, cabine, muro e portaria, ícones.
+- [x] Assets: prefeitura, banco, quartel, cabine, muro e portaria, ícones.
 
 **Testes:** liberação por prédio; empréstimo e juros; rota paga só quando
 compensa e com valor do tempo por classe; fila na cabine; condomínio só com
-média e alta, coberto sem delegacia, mensalidade e imposto no mês; save.
+média e alta, coberto sem delegacia, mensalidade e imposto no mês; save;
+encaixe da borda do condomínio na calçada (`CivicSpec`, 6 testes). Total:
+265 testes passando. Cena de fotos `governo`.
+
+**Onde ficou diferente do desenho:**
+
+- O condomínio é um retângulo, não um polígono, e a borda **encaixa na
+  calçada** da rua paralela mais perto (até um lote de distância). Desenhado
+  por cima dos lotes, o muro passava por dentro das casas e ficava invisível.
+- A cobertura do condomínio é tudo ou nada: com mensalidade a partir do custo
+  por domicílio (`economia.json`, `condominio.custo_por_domicilio`) o lote é
+  coberto de polícia e lixo; abaixo, não. O desenho pedia cobertura
+  proporcional.
+- A cabine cobra na posição dela no trecho (o veículo para, paga e espera a
+  vez), não na entrada do trecho. A rota conta a tarifa só se passa pela
+  cabine, inclusive no começo e no fim da viagem.
+- Valor do tempo: 30 por hora (`trafego.json`), vezes 0,5 / 1 / 2,5 pela
+  classe. A tarifa de 3 vale uns 6 minutos para a classe média: numa grade de
+  ruas ninguém paga, todo mundo desvia. Pedágio rende onde não há desvio
+  (ponte, rodovia, a única ligação de um bairro).
+- Escola de condomínio não entrou (motivo no `DESIGN.md`).
+- Achado no caminho: quando nenhum tipo da classe sorteada cabia no valor do
+  lugar, o crescimento caía em qualquer classe; agora tenta a mesma classe
+  ignorando o valor mínimo antes (sem isso, casa da classe baixa nascia dentro
+  do condomínio).
+
+**Regressão e fps:** as 26 cenas em 3440 x 1440 e as de interface (hud, menus, idiomas, clique, governo) em 1080 x 1920 passam, na RTX 3060. A regressão achou a cadeia faltando na vitrine do `servicos2` (agora pede tribunal) e, nos logs, dois roteiros antigos com comando recusado (`zonas` sem a avenida, `politica` sem usina): os três corrigidos. Fps da cidade grande (trânsito, pedestres, chuva e noite), 3440 x 1440: média 89,0, pior 1% em 38 ms.
+
+**Achado no save:** abrir um save de versão antiga por cima de uma partida herdava dela a tarifa de ônibus (desde o M16), as faixas de imposto por educação (desde o M17) e o imposto do condomínio; os `else` da leitura estavam na ordem errada e não rodavam. Corrigido, com teste no `CivicSpec`.
+
+**Roteiro de teste manual (fica para o fim do M19):**
+
+1. Cidade nova: Orçamento (B), aba Políticas avisa "Ainda travado" com o que
+   falta (prefeitura, quartel); a aba Banco diz que o banco não abriu; os
+   impostos extras (faixas, importação, exportação) aparecem travados.
+2. Menu Governo: prefeitura no Povoado; com ela funcionando (energia e água),
+   governo, políticas e impostos extras liberam. Quartel no Bairro (pede a
+   prefeitura); banco e tribunal na Cidade; a cadeia pede o tribunal.
+3. Banco funcionando: aba Banco do Orçamento com três ofertas; "Pegar" põe o
+   dinheiro no caixa; a parcela aparece no Resumo ("Parcelas de empréstimo") e
+   sai todo mês; "Quitar" paga o resto de uma vez.
+4. Trânsito, Pedágio: clicar numa rua põe a cabine (5.000); clicar de novo
+   tira. Numa ligação sem desvio, os carros param na cabine, pagam e fazem
+   fila; o Resumo mostra "Pedágios".
+5. Zoneamento, Condomínio: arrastar por cima de um quarteirão de casas; a
+   prévia encosta nas calçadas; soltar constrói o muro com portaria onde a
+   rua entra. Dentro só nasce casa média e alta. O painel embaixo do menu
+   mostra o tamanho, os domicílios, a mensalidade e se ela paga a segurança;
+   "Mensalidade −" até abaixo de 15 tira a cobertura.
+6. Impostos: "Imposto sobre a mensalidade dos condomínios"; o Resumo mostra
+   "Imposto sobre condomínios".
+7. Abrir um save da 10.0.0: governo, políticas e impostos continuam
+   liberados (quem já tinha continua tendo).
 
 ---
 

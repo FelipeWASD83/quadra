@@ -1,5 +1,6 @@
 #include "Economy.h"
 #include "Education.h"
+#include "Condo.h"
 #include "BuildingSet.h"
 #include "RoadGraph.h"
 #include "ZoneGrid.h"
@@ -23,6 +24,7 @@ namespace
 void FEconomy::Reset(const FCityData& Data, const FDateTime& Today)
 {
 	Taxes.Init(Data.Economy.DefaultTax, Data.Zones.Types.Num());
+	Loans.Reset();
 	Demand.Init(0.0, Data.Zones.Types.Num());
 	GrowthCarry.Init(0.0, Data.Zones.Types.Num());
 	// Antes do primeiro dia, cada classe quer o que a cidade vazia quer.
@@ -53,6 +55,30 @@ void FEconomy::OnDataChanged(const FCityData& Data)
 	}
 	Demand.SetNumZeroed(Zones);
 	GrowthCarry.SetNumZeroed(Zones);
+}
+
+int64 FEconomy::LoanPaymentOf(int64 Amount, double MonthlyRate, int32 Months)
+{
+	if (Months <= 0)
+	{
+		return Amount;
+	}
+	if (MonthlyRate <= 0.0)
+	{
+		return FMath::CeilToInt64(static_cast<double>(Amount) / Months);
+	}
+	const double Factor = FMath::Pow(1.0 + MonthlyRate, Months);
+	return FMath::CeilToInt64(Amount * MonthlyRate * Factor / (Factor - 1.0));
+}
+
+void FEconomy::TakeLoan(const FEconomyConfig::FLoanOption& Option)
+{
+	FLoan Loan;
+	Loan.Remaining = static_cast<double>(Option.Amount);
+	Loan.MonthlyRate = Option.MonthlyRate;
+	Loan.MonthsLeft = Option.Months;
+	Loan.Payment = LoanPaymentOf(Option.Amount, Option.MonthlyRate, Option.Months);
+	Loans.Add(Loan);
 }
 
 FCityStats FEconomy::ComputeStats(const FBuildingSet& Buildings, const FCityData& Data, const FEducationSystem* Education)
@@ -304,6 +330,8 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 	double BuildingUpkeep = 0.0;
 	double ServiceUpkeep = 0.0;
 	double TrafficLoss = 0.0;
+	// M18: o imposto da cidade sobre a mensalidade de cada domicílio ocupado dentro de condomínio.
+	double CondoTax = 0.0;
 	// M17: a indústria e o escritório rendem mais com gente mais estudada.
 	const double Productivity = X.Education && S.MeanEmployedEducation >= 0.0 ? FMath::Max(0.2, 1.0 + Data.Education.ProductivityPerLevel * (S.MeanEmployedEducation - 1.0)) : 1.0;
 	Buildings.ForEach([&](int32 Index, const FBuilding& Building)
@@ -327,6 +355,11 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 		const double HouseTax = FMath::Max(0.0, Tax + (X.Education ? X.Education->BracketPointsOf(Index, X.EduBrackets) : X.Brackets[Class]) / 100.0);
 		const double Salary = X.Education ? X.Education->SalaryFactorOf(Index, Data) : 1.0;
 		Income[Building.Zone] += OccupiedHouseholds * E.TaxableIncomePerHousehold * E.Classes[Class].IncomeFactor * Salary * (Type.Households > 0 ? HouseTax : Tax);
+		if (X.Condos && Type.Households > 0)
+		{
+			const int32 Condo = X.Condos->Find(Building.Center);
+			CondoTax += Condo != INDEX_NONE ? OccupiedHouseholds * X.Condos->Get(Condo).Fee * X.CondoTax / 100.0 : 0.0;
+		}
 		const EZoneRole ZoneRole = RoleOf(Data, Building.Zone);
 		const double JobIncome = Type.Jobs * FilledShare * E.TaxableIncomePerJob * Tax * (ZoneRole == EZoneRole::Industry || ZoneRole == EZoneRole::Office ? Productivity : 1.0);
 		const double Reach = ZoneRole == EZoneRole::Commerce ? CommuteEfficiency * ShoppingEfficiency : CommuteEfficiency;
@@ -353,6 +386,7 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 		}
 	});
 	Report.RoadUpkeep = FMath::RoundToInt64(RoadUpkeep);
+	Report.CondoTaxIncome = FMath::RoundToInt64(CondoTax);
 	Report.BuildingUpkeep = FMath::RoundToInt64(BuildingUpkeep);
 	Report.ServiceUpkeep = FMath::RoundToInt64(ServiceUpkeep * X.Policy.ServiceUpkeepScale);
 	Report.PolicyCost = X.Policy.PolicyCost;
@@ -386,6 +420,12 @@ void FEconomy::Refresh(const FBuildingSet& Buildings, const FRoadGraph& Roads, c
 	Projection.GarbageCost = FMath::RoundToInt64(GarbageExportPerDay * Data.Services.GarbageExportCostPerUnit * 30.0);
 	Projection.FareIncome = FMath::RoundToInt64(TransitFarePerDay * 30.0);
 	Projection.BusCost = FMath::RoundToInt64(TransitBuses * Data.Traffic.Bus.BusCostPerMonth);
+	Projection.TollIncome = FMath::RoundToInt64(TollPerDay * 30.0);
+	Projection.LoanPayment = 0;
+	for (const FLoan& Loan : Loans)
+	{
+		Projection.LoanPayment += Loan.Payment;
+	}
 	Projection.Year = CurrentYear;
 	Projection.Month = CurrentMonth;
 }
@@ -477,6 +517,18 @@ void FEconomy::CloseMonth(int64& Money, const FDateTime& Today, int32 BankruptMo
 	// A projeção do dia que virou é o mês que fechou.
 	LastMonth = Projection;
 	Money += LastMonth.Balance();
+	// A parcela paga os juros do mês e amortiza o resto; acabados os meses, o empréstimo sai.
+	for (int32 i = Loans.Num() - 1; i >= 0; --i)
+	{
+		FLoan& Loan = Loans[i];
+		const double Interest = Loan.Remaining * Loan.MonthlyRate;
+		Loan.Remaining = FMath::Max(0.0, Loan.Remaining - (Loan.Payment - Interest));
+		--Loan.MonthsLeft;
+		if (Loan.MonthsLeft <= 0 || Loan.Remaining <= 0.5)
+		{
+			Loans.RemoveAt(i);
+		}
+	}
 	MonthsInRed = Money < 0 ? MonthsInRed + 1 : 0;
 	UE_LOG(LogEconomy, Log, TEXT("Mês %02d/%d fechado: receita %lld, despesas %lld, saldo %lld, caixa %lld%s"),
 		LastMonth.Month, LastMonth.Year, LastMonth.Income(), LastMonth.Expenses(), LastMonth.Balance(), Money,
@@ -626,6 +678,11 @@ void FEconomy::SerializeSave(FArchive& Ar, int32 Version)
 	{
 		Ar << TransitFarePerDay << TransitBuses;
 	}
+	else if (Ar.IsLoading())
+	{
+		TransitFarePerDay = 0.0;
+		TransitBuses = 0;
+	}
 	if (Version >= 7)
 	{
 		for (int32& Points : Extras.EduBrackets)
@@ -641,9 +698,15 @@ void FEconomy::SerializeSave(FArchive& Ar, int32 Version)
 			Points = 0;
 		}
 	}
+	if (Version >= 8)
+	{
+		Ar << Loans << TollPerDay << Extras.CondoTax;
+	}
 	else if (Ar.IsLoading())
 	{
-		TransitFarePerDay = 0.0;
-		TransitBuses = 0;
+		// Save de antes do M18: sem empréstimo, sem pedágio e o imposto do condomínio no padrão.
+		Loans.Reset();
+		TollPerDay = 0.0;
+		Extras.CondoTax = FEconomyExtras().CondoTax;
 	}
 }

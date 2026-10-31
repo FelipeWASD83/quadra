@@ -16,9 +16,9 @@ rotatória, faixa de pedestres, pedestres de verdade, veículos de serviço e o
 bairro inteiro de uma vez, e as classes e níveis (M14): baixa, média e alta
 morando onde o lugar as atrai, escritório, prédios do nível 1 ao 5 com lote
 maior, mapas de classe, nível e ruído, e o desbloqueio por marco, prédio e
-governo. Vêm aí comércio e
-serviços (M15), ônibus (M16), educação (M17), prédios públicos, pedágio e
-condomínio (M18) e o fechamento (M19). O plano inteiro fica em
+governo. Depois vieram comércio e serviços (M15), ônibus (M16), educação
+(M17) e prédios públicos que liberam (prefeitura, banco com empréstimos,
+quartel, tribunal), pedágio e condomínio (M18). Falta o fechamento (M19). O plano inteiro fica em
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 Idiomas: português do Brasil, inglês, espanhol, francês, alemão, italiano,

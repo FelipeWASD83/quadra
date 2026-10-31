@@ -14,7 +14,12 @@
 		"mudanca_por_dia": 0.2
 	},
 	"demanda": {
-		"base": { "moradia": 0.35, "comercio": 0.0, "industria": 0.15, "escritorio": 0.0 },
+		"base": {
+			"moradia": 0.35,
+			"comercio": 0.0,
+			"industria": 0.15,
+			"escritorio": 0.0
+		},
 		"peso_vagas_livres": 1.2,
 		"peso_desemprego": 1.2,
 		"moradores_por_vaga_comercial": 5,
@@ -22,7 +27,11 @@
 		"fracao_das_vagas_no_escritorio": 0.35,
 		"escala_minima": 20,
 		"predios_por_dia_com_demanda_cheia": 6,
-		"comercio": { "raio_dos_clientes_m": 800, "peso_do_mesmo_tipo_perto": 1.0, "avenida_kmh": 60 }
+		"comercio": {
+			"raio_dos_clientes_m": 800,
+			"peso_do_mesmo_tipo_perto": 1.0,
+			"avenida_kmh": 60
+		}
 	},
 	"impostos": {
 		"padrao_percentual": 9,
@@ -33,14 +42,76 @@
 		"efeito_na_demanda_por_ponto": 0.03
 	},
 	"classes": {
-		"baixa": { "nome": "Baixa", "fracao_com_carro": 0.35, "renda": 0.6,
-			"nota": { "base": 0.0, "valor": -0.6, "poluicao": -0.1, "ruido": -0.1, "industria": 0.2, "comercio": 0.2, "servico": 0.2 } },
-		"media": { "nome": "Média", "fracao_com_carro": 0.8, "renda": 1.0,
-			"nota": { "base": 0.2, "valor": 0.2, "poluicao": -0.5, "ruido": -0.4, "industria": -0.3, "comercio": 0.4, "servico": 0.5 } },
-		"alta": { "nome": "Alta", "fracao_com_carro": 1.0, "renda": 2.5,
-			"nota": { "base": -1.2, "valor": 0.8, "poluicao": -1.0, "ruido": -0.8, "industria": -0.9, "comercio": 0.6, "servico": 0.7 } }
+		"baixa": {
+			"nome": "Baixa",
+			"fracao_com_carro": 0.35,
+			"renda": 0.6,
+			"nota": {
+				"base": 0.0,
+				"valor": -0.6,
+				"poluicao": -0.1,
+				"ruido": -0.1,
+				"industria": 0.2,
+				"comercio": 0.2,
+				"servico": 0.2
+			}
+		},
+		"media": {
+			"nome": "Média",
+			"fracao_com_carro": 0.8,
+			"renda": 1.0,
+			"nota": {
+				"base": 0.2,
+				"valor": 0.2,
+				"poluicao": -0.5,
+				"ruido": -0.4,
+				"industria": -0.3,
+				"comercio": 0.4,
+				"servico": 0.5
+			}
+		},
+		"alta": {
+			"nome": "Alta",
+			"fracao_com_carro": 1.0,
+			"renda": 2.5,
+			"nota": {
+				"base": -1.2,
+				"valor": 0.8,
+				"poluicao": -1.0,
+				"ruido": -0.8,
+				"industria": -0.9,
+				"comercio": 0.6,
+				"servico": 0.7
+			}
+		}
 	},
 	"falencia": {
 		"meses_no_vermelho": 3
+	},
+	"emprestimos": {
+		"opcoes": [
+			{
+				"valor": 50000,
+				"meses": 24,
+				"juros_mes": 0.01
+			},
+			{
+				"valor": 200000,
+				"meses": 48,
+				"juros_mes": 0.012
+			},
+			{
+				"valor": 1000000,
+				"meses": 120,
+				"juros_mes": 0.015
+			}
+		],
+		"maximo_ativos": 3
+	},
+	"condominio": {
+		"mensalidade_padrao": 40,
+		"custo_por_domicilio": 15,
+		"custo_base": 3000,
+		"custo_por_metro_de_muro": 8
 	}
 }

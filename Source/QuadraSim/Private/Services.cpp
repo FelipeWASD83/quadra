@@ -3,6 +3,7 @@
 #include "ZoneGrid.h"
 #include "QuadraSimLog.h"
 #include "RoadReach.h"
+#include "Condo.h"
 
 namespace
 {
@@ -400,6 +401,18 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 		Totals[Kind].Unserved = ConsumerCount - ServedCount;
 	}
 
+	// Lotes de condomínio pago contam como cobertos de polícia e lixo também no mapa e no valor (M18).
+	if (Condos && Condos->Count() > 0)
+	{
+		for (int32 L = 0; L < LotIndex.Num(); ++L)
+		{
+			const int32 Condo = Condos->Find(LotCenter[L]);
+			if (Condo != INDEX_NONE && Condos->IsFunded(Condo, Data))
+			{
+				LotCoverage[LotIndex[L]] |= static_cast<uint16>((1u << static_cast<int32>(EServiceKind::Police)) | (1u << static_cast<int32>(EServiceKind::Garbage)));
+			}
+		}
+	}
 	// Sem nenhuma estação de esgoto na cidade (save antigo, dados de teste), ninguém é cobrado por isso.
 	const bool bAnySewage = Providers[static_cast<int32>(EServiceKind::Sewage)].Num() > 0 || Data.Services.SewagePollutionPerConsumption > 0.0;
 	for (int32 C = 0; C < ConsumerCount; ++C)
@@ -411,6 +424,12 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 			{
 				Coverage |= static_cast<uint16>(1u << Kind);
 			}
+		}
+		// Condomínio pago (M18): a segurança e a coleta são dele, sem prédio público da cidade.
+		const int32 Condo = Condos ? Condos->Find(Consumers[C].Center) : INDEX_NONE;
+		if (Condo != INDEX_NONE && Condos->IsFunded(Condo, Data))
+		{
+			Coverage |= static_cast<uint16>((1u << static_cast<int32>(EServiceKind::Police)) | (1u << static_cast<int32>(EServiceKind::Garbage)));
 		}
 		Buildings.SetServiceState(Consumers[C].Building, Served[static_cast<int32>(EServiceKind::Power)][C], Served[static_cast<int32>(EServiceKind::Water)][C], Coverage, 0.0);
 		Buildings.SetSewage(Consumers[C].Building, Served[static_cast<int32>(EServiceKind::Sewage)][C] || !bAnySewage);

@@ -80,6 +80,12 @@
 					"icone": "faixa_pedestre"
 				},
 				{
+					"id": "pedagio",
+					"nome": "Pedágio",
+					"ferramenta": "pedagio",
+					"icone": "pedagio"
+				},
+				{
 					"id": "sinal",
 					"nome": "Sinal",
 					"ferramenta": "controle",
@@ -207,6 +213,12 @@
 					"ferramenta": "zona",
 					"tipo": "escritorio",
 					"icone": "escritorio"
+				},
+				{
+					"id": "condominio",
+					"nome": "Condomínio",
+					"ferramenta": "condominio",
+					"icone": "condominio"
 				},
 				{
 					"id": "apagar",
@@ -436,6 +448,37 @@
 					"ferramenta": "servico",
 					"tipo": "cemiterio",
 					"icone": "cemiterio"
+				}
+			]
+		},
+		{
+			"id": "governo",
+			"nome": "Governo",
+			"icone": "governo",
+			"itens": [
+				{
+					"id": "prefeitura",
+					"ferramenta": "servico",
+					"tipo": "prefeitura",
+					"icone": "prefeitura"
+				},
+				{
+					"id": "banco",
+					"ferramenta": "servico",
+					"tipo": "banco",
+					"icone": "banco"
+				},
+				{
+					"id": "quartel",
+					"ferramenta": "servico",
+					"tipo": "quartel",
+					"icone": "quartel"
+				},
+				{
+					"id": "tribunal",
+					"ferramenta": "servico",
+					"tipo": "tribunal",
+					"icone": "tribunal"
 				}
 			]
 		}

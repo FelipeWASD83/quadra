@@ -4,6 +4,10 @@
 #include "Education.h"
 #include "EducationCommands.h"
 #include "PoliticsCommands.h"
+#include "BankCommands.h"
+#include "CivicCommands.h"
+#include "Condo.h"
+#include "Unlocks.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SWrapBox.h"
 #include "QuadraCitySubsystem.h"
@@ -482,6 +486,7 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 	const bool bDistrict = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::District; });
 	const bool bBusLines = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::BusLine; });
 	const bool bEducation = Cat.Id == TEXT("educacao");
+	const bool bCondos = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::Condo; });
 	return U.Panel(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
 		[
@@ -498,7 +503,7 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 		+ SVerticalBox::Slot().AutoHeight()[Row]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
 		[
-			bDistrict ? MakeDistrictOptions() : bBusLines ? MakeBusLines() : bEducation ? MakeEducationPanel() : SNullWidget::NullWidget
+			bDistrict ? MakeDistrictOptions() : bBusLines ? MakeBusLines() : bEducation ? MakeEducationPanel() : bCondos ? MakeCondoList() : SNullWidget::NullWidget
 		], FMargin(FQuadraUi::S3, FQuadraUi::S3));
 }
 
@@ -921,7 +926,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBuildBar()
 TSharedRef<SWidget> SQuadraHud::MakeBudgetWindow()
 {
 	const FQuadraUi& U = *Ui;
-	const FText TabNames[] = { LOCTEXT("AbaResumo", "Resumo"), LOCTEXT("AbaImpostos", "Impostos"), LOCTEXT("AbaPoliticas", "Políticas") };
+	const FText TabNames[] = { LOCTEXT("AbaResumo", "Resumo"), LOCTEXT("AbaImpostos", "Impostos"), LOCTEXT("AbaPoliticas", "Políticas"), LOCTEXT("AbaBanco", "Banco") };
 	TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
 	for (int32 i = 0; i < static_cast<int32>(EQuadraBudgetTab::Count); ++i)
 	{
@@ -951,6 +956,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetWindow()
 				+ SWidgetSwitcher::Slot()[MakeBudgetSummary()]
 				+ SWidgetSwitcher::Slot()[MakeBudgetTaxes()]
 				+ SWidgetSwitcher::Slot()[MakeBudgetPolicies()]
+				+ SWidgetSwitcher::Slot()[MakeBudgetBank()]
 			], FMargin(FQuadraUi::S4, FQuadraUi::S3))
 	];
 }
@@ -994,6 +1000,9 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetSummary()
 	Line(LOCTEXT("LixoParaFora", "Lixo levado para fora"), Money([](const FMonthReport& R) { return -R.GarbageCost; }), false);
 	Line(LOCTEXT("TarifasOnibus", "Tarifas de ônibus"), Money([](const FMonthReport& R) { return R.FareIncome; }), false);
 	Line(LOCTEXT("CustoOnibus", "Ônibus rodando"), Money([](const FMonthReport& R) { return -R.BusCost; }), false);
+	Line(LOCTEXT("ReceitaPedagio", "Pedágios"), Money([](const FMonthReport& R) { return R.TollIncome; }), false);
+	Line(LOCTEXT("ReceitaCondominio", "Imposto sobre condomínios"), Money([](const FMonthReport& R) { return R.CondoTaxIncome; }), false);
+	Line(LOCTEXT("ParcelasEmprestimo", "Parcelas de empréstimo"), Money([](const FMonthReport& R) { return -R.LoanPayment; }), false);
 	Line(LOCTEXT("Exportacao", "Exportação"), Money([](const FMonthReport& R) { return R.ExportIncome; }), false);
 	Line(LOCTEXT("PerdidoTransito", "Perdido no trânsito"), Money([](const FMonthReport& R) { return -R.TrafficLoss; }), false);
 	Line(LOCTEXT("PerdidoInsumo", "Perdido por falta de insumo"), Money([](const FMonthReport& R) { return -R.IndustryLoss; }), false);
@@ -1113,6 +1122,11 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetTaxes()
 	}
 	Extras.Add({ EExtraTax::Import, LOCTEXT("TarifaImportacao", "Tarifa de importação") });
 	Extras.Add({ EExtraTax::Export, LOCTEXT("ImpostoExportacao", "Imposto de exportação") });
+	if (Data.Economy.bCondos)
+	{
+		Extras.Add({ EExtraTax::Condo, LOCTEXT("ImpostoCondominio", "Imposto sobre a mensalidade dos condomínios") });
+	}
+	auto TaxLock = [this]() { return FeatureLock(static_cast<uint8>(EUnlockFeature::AdvancedTaxes)); };
 	for (const TPair<EExtraTax, FText>& Extra : Extras)
 	{
 		const EExtraTax Kind = Extra.Key;
@@ -1126,7 +1140,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetTaxes()
 						return FText::GetEmpty();
 					}
 					const int32 Points = FCmdSetExtraTax::Current(City->GetSim(), Kind);
-					return Kind == EExtraTax::Import || Kind == EExtraTax::Export ? FText::Format(LOCTEXT("Porcento", "{0}%"), Points)
+					return Kind == EExtraTax::Import || Kind == EExtraTax::Export || Kind == EExtraTax::Condo ? FText::Format(LOCTEXT("Porcento", "{0}%"), Points)
 						: FText::Format(LOCTEXT("Pontos", "{0} pontos"), FText::AsCultureInvariant(FString::Printf(TEXT("%+d"), Points)));
 				},
 				[this, Kind](int32 Delta)
@@ -1136,7 +1150,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetTaxes()
 						City->Enqueue(MakeUnique<FCmdSetExtraTax>(Kind, FCmdSetExtraTax::Current(City->GetSim(), Kind) + Delta));
 					}
 				},
-				nullptr, BudgetWidth * 0.5f, 130.f)
+				TaxLock, BudgetWidth * 0.5f, 130.f)
 		];
 	}
 	return Rows;
@@ -1166,6 +1180,24 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetPolicies()
 		}), U.SmallSize, false, FSlateColor(U.Text), BudgetWidth - FQuadraUi::S6)
 	];
 
+	// M18: governo, políticas e exército saem da prefeitura e do quartel; o aviso diz o que falta.
+	Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
+	[
+		U.TextBlock(TAttribute<FText>::CreateLambda([this]()
+		{
+			TArray<FText> Missing;
+			for (const EUnlockFeature F : { EUnlockFeature::Government, EUnlockFeature::Policies, EUnlockFeature::Army })
+			{
+				const FText Lock = FeatureLock(static_cast<uint8>(F));
+				if (!Lock.IsEmpty())
+				{
+					Missing.Add(Lock);
+				}
+			}
+			return Missing.Num() ? FText::Format(LOCTEXT("TravasPolitica", "Ainda travado: {0}"), FText::Join(FText::AsCultureInvariant(TEXT("; ")), Missing)) : FText::GetEmpty();
+		}), U.SmallSize, false, FSlateColor(U.Error), BudgetWidth - FQuadraUi::S6)
+	];
+
 	// Governo.
 	TSharedRef<SHorizontalBox> Governments = SNew(SHorizontalBox);
 	for (int32 Gov = 0; Gov < C.Governments.Num(); ++Gov)
@@ -1174,7 +1206,9 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetPolicies()
 		[
 			U.Button(QuadraText::Name(TEXT("governos"), C.Governments[Gov].Id, C.Governments[Gov].Name),
 				[this, Gov]() { if (City.IsValid() && City->IsReady()) { City->Enqueue(MakeUnique<FCmdSetGovernment>(Gov)); } },
-				[this, Gov]() { return City.IsValid() && City->IsReady() && City->GetSim().GetPolitics().GetGovernment() == Gov; })
+				[this, Gov]() { return City.IsValid() && City->IsReady() && City->GetSim().GetPolitics().GetGovernment() == Gov; },
+				EQuadraButton::Normal,
+				TAttribute<bool>::CreateLambda([this]() { return FeatureLock(static_cast<uint8>(EUnlockFeature::Government)).IsEmpty(); }))
 		];
 	}
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("Governo", "Governo"))];
@@ -1209,7 +1243,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetPolicies()
 					City->Enqueue(MakeUnique<FCmdSetArmy>(City->GetSim().GetPolitics().GetArmyLevel() + Delta));
 				}
 			},
-			nullptr, BudgetWidth * 0.35f, 220.f)
+			[this]() { return FeatureLock(static_cast<uint8>(EUnlockFeature::Army)); }, BudgetWidth * 0.35f, 220.f)
 	];
 
 	// Políticas.
@@ -1249,7 +1283,9 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetPolicies()
 					EQuadraButton::Normal,
 					TAttribute<bool>::CreateLambda([this, Policy]()
 					{
-						return City.IsValid() && City->IsReady() && City->GetSim().GetPolitics().IsPolicyAllowed(Policy, City->GetSim().GetData());
+						// Travada pela prefeitura, só desliga (save antigo pode ter política ligada).
+						return City.IsValid() && City->IsReady() && City->GetSim().GetPolitics().IsPolicyAllowed(Policy, City->GetSim().GetData())
+							&& (FeatureLock(static_cast<uint8>(EUnlockFeature::Policies)).IsEmpty() || City->GetSim().GetPolitics().IsPolicyActive(Policy));
 					}),
 					110.f)
 			]
@@ -1257,6 +1293,249 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetPolicies()
 	}
 	// A lista cresce com as políticas do JSON: rola dentro de uma altura que cabe na tela.
 	return SNew(SBox).MaxDesiredHeight(560.f)[SNew(SScrollBox) + SScrollBox::Slot()[Rows]];
+}
+
+FText SQuadraHud::FeatureLock(uint8 Feature) const
+{
+	if (!City.IsValid() || !City->IsReady() || City->GetSim().IsUnlocked(EUnlockKind::Feature, Feature))
+	{
+		return FText::GetEmpty();
+	}
+	return City->GetSim().UnlockReason(EUnlockKind::Feature, Feature);
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeBudgetBank()
+{
+	const FQuadraUi& U = *Ui;
+	const FCityData& Data = City->GetSim().GetData();
+	const FEconomyConfig& E = Data.Economy;
+	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	auto Ready = [this]() { return City.IsValid() && City->IsReady(); };
+	auto Lock = [this]() { return FeatureLock(static_cast<uint8>(EUnlockFeature::Loans)); };
+	Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
+	[
+		U.TextBlock(TAttribute<FText>::CreateLambda([this, Ready, Lock, &E]()
+		{
+			if (!Ready())
+			{
+				return FText::GetEmpty();
+			}
+			const FText Locked = Lock();
+			return !Locked.IsEmpty() ? FText::Format(LOCTEXT("BancoTravado", "O banco ainda não abriu: {0}."), Locked)
+				: FText::Format(LOCTEXT("BancoComo", "O dinheiro entra na hora; a parcela fixa sai todo mês até acabar. Quitar paga o que falta de uma vez, sem os juros que viriam. No máximo {0} ao mesmo tempo."), E.MaxLoans);
+		}), U.SmallSize, false, FSlateColor(U.Dim), BudgetWidth - FQuadraUi::S6)
+	];
+	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("Ofertas", "Ofertas"))];
+	for (int32 Option = 0; Option < E.LoanOptions.Num(); ++Option)
+	{
+		const FEconomyConfig::FLoanOption& O = E.LoanOptions[Option];
+		const int64 Payment = FEconomy::LoanPaymentOf(O.Amount, O.MonthlyRate, O.Months);
+		FFormatNamedArguments Args;
+		Args.Add(TEXT("Valor"), QuadraFormat::Money(O.Amount, Data.General.Currency));
+		Args.Add(TEXT("Meses"), O.Months);
+		Args.Add(TEXT("Juros"), FText::AsCultureInvariant(FString::Printf(TEXT("%.1f%%"), O.MonthlyRate * 100.0)));
+		Args.Add(TEXT("Parcela"), QuadraFormat::Money(Payment, Data.General.Currency));
+		Args.Add(TEXT("Total"), QuadraFormat::Money(Payment * O.Months, Data.General.Currency));
+		const FText Detail = FText::Format(LOCTEXT("OfertaDetalhe", "{Meses} parcelas de {Parcela} ({Juros} ao mês, {Total} no fim)"), Args);
+		Rows->AddSlot().AutoHeight().Padding(0.f, 2.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(0.f, 0.f, FQuadraUi::S3, 0.f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(QuadraFormat::Money(O.Amount, Data.General.Currency), U.SmallSize, true, FSlateColor(U.Text))]
+				+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(Detail, U.LabelSize, false, FSlateColor(U.Label), BudgetWidth * 0.6f)]
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				U.Button(LOCTEXT("PegarEmprestimo", "Pegar"),
+					[this, Ready, Option]() { if (Ready()) { City->Enqueue(MakeUnique<FCmdTakeLoan>(Option)); } },
+					nullptr, EQuadraButton::Normal,
+					TAttribute<bool>::CreateLambda([this, Ready, Option]() { return Ready() && City->GetSim().Preview(FCmdTakeLoan(Option)).bOk; }),
+					110.f)
+			]
+		];
+	}
+	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S3, 0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("EmprestimosAtivos", "Empréstimos ativos"))];
+	Rows->AddSlot().AutoHeight()
+	[
+		U.TextBlock(TAttribute<FText>::CreateLambda([this, Ready]()
+		{
+			return Ready() && City->GetSim().GetEconomy().GetLoans().Num() == 0 ? LOCTEXT("SemEmprestimos", "Nenhum. A cidade não deve nada ao banco.") : FText::GetEmpty();
+		}), U.SmallSize, false, FSlateColor(U.Dim), BudgetWidth - FQuadraUi::S6)
+	];
+	for (int32 Loan = 0; Loan < FMath::Max(1, E.MaxLoans); ++Loan)
+	{
+		auto Alive = [this, Ready, Loan]() { return Ready() && City->GetSim().GetEconomy().GetLoans().IsValidIndex(Loan); };
+		Rows->AddSlot().AutoHeight().Padding(0.f, 2.f)
+		[
+			SNew(SHorizontalBox)
+			.Visibility_Lambda([Alive]() { return Alive() ? EVisibility::Visible : EVisibility::Collapsed; })
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(0.f, 0.f, FQuadraUi::S3, 0.f)
+			[
+				U.TextBlock(TAttribute<FText>::CreateLambda([this, Alive, Loan]()
+				{
+					if (!Alive())
+					{
+						return FText::GetEmpty();
+					}
+					const FCitySimulation& Sim = City->GetSim();
+					const FLoan& L = Sim.GetEconomy().GetLoans()[Loan];
+					return FText::Format(LOCTEXT("EmprestimoLinha", "Falta {0}: {1} por mês, {2} parcela(s)"),
+						QuadraFormat::Money(FMath::CeilToInt64(L.Remaining), Sim.GetData().General.Currency),
+						QuadraFormat::Money(L.Payment, Sim.GetData().General.Currency), L.MonthsLeft);
+				}), U.SmallSize, false, FSlateColor(U.Text), BudgetWidth * 0.6f)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				U.Button(LOCTEXT("Quitar", "Quitar"),
+					[this, Alive, Loan]() { if (Alive()) { City->Enqueue(MakeUnique<FCmdRepayLoan>(Loan)); } },
+					nullptr, EQuadraButton::Quiet,
+					TAttribute<bool>::CreateLambda([this, Alive, Loan]() { return Alive() && City->GetSim().Preview(FCmdRepayLoan(Loan)).bOk; }),
+					110.f)
+			]
+		];
+	}
+	return Rows;
+}
+
+const TArray<int32>& SQuadraHud::CondoHouseholds() const
+{
+	const double Now = FPlatformTime::Seconds();
+	if (Now - CondoCacheAt < 0.5 || !City.IsValid() || !City->IsReady())
+	{
+		return CondoHouseholdCache;
+	}
+	CondoCacheAt = Now;
+	const FCitySimulation& Sim = City->GetSim();
+	const FCondominiums& Condos = Sim.GetCondos();
+	CondoHouseholdCache.Init(0, Condos.NumSlots());
+	if (Condos.Count() == 0)
+	{
+		return CondoHouseholdCache;
+	}
+	const FCityData& Data = Sim.GetData();
+	Sim.GetBuildings().ForEach([&](int32, const FBuilding& B)
+	{
+		if (B.IsPublic() || B.bAbandoned || !Data.Buildings.Types.IsValidIndex(B.Type) || Data.Buildings.Types[B.Type].Households <= 0)
+		{
+			return;
+		}
+		const int32 Condo = Condos.Find(B.Center);
+		if (Condo != INDEX_NONE)
+		{
+			CondoHouseholdCache[Condo] += FMath::Min(Data.Buildings.Types[B.Type].Households, FMath::FloorToInt32(B.Occupants / Data.Economy.PeoplePerHousehold));
+		}
+	});
+	return CondoHouseholdCache;
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeCondoList()
+{
+	const FQuadraUi& U = *Ui;
+	constexpr int32 MaxRows = 10;
+	auto CondoAt = [this](int32 Row) -> int32
+	{
+		if (!City.IsValid() || !City->IsReady())
+		{
+			return INDEX_NONE;
+		}
+		const FCondominiums& Condos = City->GetSim().GetCondos();
+		for (int32 C = 0, Seen = 0; C < Condos.NumSlots(); ++C)
+		{
+			if (Condos.IsAlive(C) && Seen++ == Row)
+			{
+				return C;
+			}
+		}
+		return INDEX_NONE;
+	};
+	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)
+	[
+		U.TextBlock(TAttribute<FText>::CreateLambda([this]()
+		{
+			if (!City.IsValid() || !City->IsReady())
+			{
+				return FText::GetEmpty();
+			}
+			const FCitySimulation& Sim = City->GetSim();
+			const FEconomyConfig& E = Sim.GetData().Economy;
+			if (!E.bCondos)
+			{
+				return LOCTEXT("SemCondominios", "Esta partida não tem condomínio.");
+			}
+			return Sim.GetCondos().Count() == 0
+				? FText::Format(LOCTEXT("CondominiosVazio", "Nenhum condomínio. A mensalidade paga segurança e coleta próprias a partir de {0} por domicílio; a prefeitura cobra imposto sobre ela."),
+					QuadraFormat::Money(FMath::RoundToInt64(E.CondoCostPerHousehold), Sim.GetData().General.Currency))
+				: FText::Format(LOCTEXT("CondominiosResumo", "{0} condomínio(s). Com mensalidade de pelo menos {1} por domicílio a segurança e a coleta são deles."),
+					Sim.GetCondos().Count(), QuadraFormat::Money(FMath::RoundToInt64(E.CondoCostPerHousehold), Sim.GetData().General.Currency));
+		}), U.SmallSize, false, FSlateColor(U.Dim), 900.f)
+	];
+	for (int32 Row = 0; Row < MaxRows; ++Row)
+	{
+		auto Fee = [this, CondoAt, Row](double Delta)
+		{
+			const int32 Condo = CondoAt(Row);
+			if (Condo != INDEX_NONE)
+			{
+				City->Enqueue(MakeUnique<FCmdSetCondoFee>(Condo, FMath::Max(0.0, City->GetSim().GetCondos().Get(Condo).Fee + Delta)));
+			}
+		};
+		Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)
+		[
+			// Texto em cima e botões embaixo: no monitor em pé a linha inteira não cabe ao lado dos botões.
+			SNew(SVerticalBox)
+			.Visibility_Lambda([CondoAt, Row]() { return CondoAt(Row) != INDEX_NONE ? EVisibility::Visible : EVisibility::Collapsed; })
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				U.TextBlock(TAttribute<FText>::CreateLambda([this, CondoAt, Row]()
+				{
+					const int32 Condo = CondoAt(Row);
+					if (Condo == INDEX_NONE)
+					{
+						return FText::GetEmpty();
+					}
+					const FCitySimulation& Sim = City->GetSim();
+					const FCondo& C = Sim.GetCondos().Get(Condo);
+					const TArray<int32>& Households = CondoHouseholds();
+					FFormatNamedArguments Args;
+					Args.Add(TEXT("Numero"), Row + 1);
+					Args.Add(TEXT("Largura"), FMath::RoundToInt32(C.Box.GetSize().X));
+					Args.Add(TEXT("Fundo"), FMath::RoundToInt32(C.Box.GetSize().Y));
+					Args.Add(TEXT("Domicilios"), Households.IsValidIndex(Condo) ? Households[Condo] : 0);
+					Args.Add(TEXT("Mensalidade"), QuadraFormat::Money(FMath::RoundToInt64(C.Fee), Sim.GetData().General.Currency));
+					Args.Add(TEXT("Estado"), Sim.GetCondos().IsFunded(Condo, Sim.GetData())
+						? LOCTEXT("CondominioPago", "segurança e coleta próprias") : LOCTEXT("CondominioSemDinheiro", "mensalidade não paga a segurança"));
+					return FText::Format(LOCTEXT("CondominioLinha", "Condomínio {Numero}: {Largura} x {Fundo} m, {Domicilios} domicílio(s), mensalidade {Mensalidade}; {Estado}."), Args);
+				}), U.SmallSize, false, FSlateColor(U.Text), 900.f)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)
+			[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				U.Button(LOCTEXT("MensalidadeMenos", "Mensalidade −"), [Fee]() { Fee(-5.0); }, nullptr, EQuadraButton::Quiet)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)
+			[
+				U.Button(LOCTEXT("MensalidadeMais", "Mensalidade +"), [Fee]() { Fee(5.0); }, nullptr, EQuadraButton::Quiet)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)
+			[
+				U.Button(LOCTEXT("TirarCondominio", "Tirar"), [this, CondoAt, Row]()
+				{
+					const int32 Condo = CondoAt(Row);
+					if (Condo != INDEX_NONE)
+					{
+						City->Enqueue(MakeUnique<FCmdRemoveCondo>(Condo));
+					}
+				}, nullptr, EQuadraButton::Quiet)
+			]
+			]
+		];
+	}
+	return Rows;
 }
 
 void SQuadraHud::ChangeTax(int32 Zone, int32 Delta)

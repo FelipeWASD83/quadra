@@ -1,5 +1,24 @@
 # Changelog
 
+## 11.0.0 (31/10/2026)
+
+**Novo**
+- Menu Governo com prefeitura, banco, quartel e tribunal. Eles liberam partes do jogo: a prefeitura libera a troca de governo, as políticas e os impostos extras; o banco, os empréstimos; o quartel, o exército; o tribunal, a cadeia.
+- Empréstimos: na aba Banco do Orçamento, três ofertas com valor, prazo e juros. O dinheiro entra na hora, a parcela sai todo mês e dá para quitar antes.
+- Pedágio, no menu Trânsito: uma cabine num trecho de rua. Quem passa para, paga e espera a vez, e a fila pode engarrafar. Cada motorista decide se compensa pagar pelo valor do tempo dele: quem tem mais dinheiro paga, os outros dão a volta quando dá.
+- Condomínio, no menu Zoneamento: arraste a área e ele ganha muro, com portaria onde a rua entra. Dentro só mora classe média e alta; a mensalidade paga segurança e coleta próprias, e a cidade cobra imposto sobre ela. A rua de dentro não serve de passagem para quem é de fora.
+- Painel dos condomínios embaixo do menu Zoneamento: tamanho, domicílios, mensalidade e se ela paga a segurança, com botões para mudar a mensalidade e tirar.
+- No Resumo do Orçamento: pedágios, imposto sobre condomínios e parcelas de empréstimo.
+- Comandos de console `quadra.Pedagio`, `quadra.Emprestimo` e `quadra.Condominio`.
+
+**Mudou**
+- Governo, políticas, exército e impostos extras começam travados em partida nova, e o Orçamento diz o que falta. Save antigo continua com tudo liberado.
+- A cadeia agora pede um tribunal.
+
+**Corrigido**
+- Uma casa podia nascer de outra classe que a sorteada quando nenhum tipo dela cabia no valor do lugar.
+- Abrir um save antigo depois de jogar outra partida trazia junto a tarifa de ônibus, as faixas de imposto por educação e o imposto do condomínio da partida anterior.
+
 ## 10.0.0 (30/10/2026)
 
 **Novo**

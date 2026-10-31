@@ -36,6 +36,7 @@ void FCitySimulation::StartNewWithSeed(const FCityData& InData, int32 Seed)
 	Traffic.Reset(Data.General.Seed);
 	Transit.Reset();
 	Education.Reset();
+	Condos.Reset();
 	Pedestrians.Reset(Data.General.Seed);
 	LandValue.Reset(Data);
 	Progression.Reset();
@@ -114,6 +115,9 @@ void FCitySimulation::LinkParts()
 	Buildings.SetTrade(&Trade);
 	LandValue.SetLotCoverage(&Zones, &Services.GetLotCoverageArray());
 	Traffic.SetTransit(&Transit);
+	Traffic.SetCondos(&Condos);
+	Services.SetCondos(&Condos);
+	Economy.SetCondos(Data.Economy.bCondos ? &Condos : nullptr);
 	Economy.SetEducation(FEducationSystem::IsEnabled(Data) ? &Education : nullptr);
 	Politics.SetTaxExtras(&Economy.GetExtras());
 	// O castigo do cemitério sai do estado da educação (que vai no save), não fica só na política.
@@ -282,6 +286,9 @@ void FCitySimulation::OnNewDay()
 	// Ônibus (M16): a tarifa do dia que fechou e os ônibus rodando entram no mês.
 	Transit.OnNewDay();
 	Economy.SetTransit(Transit.GetFarePerDay(), Transit.TotalBuses());
+	// Pedágio (M18): a média do dia das cabines vai para o mês.
+	Traffic.OnNewDay();
+	Economy.SetTolls(Traffic.GetTollPerDay());
 	// Política do dia (M9): felicidade, aprovação, agitação; os efeitos valem para o crescimento e o mês.
 	Politics.DailyUpdate(Buildings, LandValue, Stats, Economy.GetTaxes(), Economy.GetExtras().Brackets, Economy.GetMonthsInRed(), Data);
 	Economy.SetPolicyEffects(Politics.GetEffects());
@@ -342,7 +349,7 @@ TArray<int32> FCitySimulation::ReachPopulation(int64 Population)
 	return Progression.Update(Population, Data);
 }
 
-int32 FCitySimulation::PickClassAt(int32 Zone, const FVector2D& PointM)
+int32 FCitySimulation::PickClassAt(int32 Zone, const FVector2D& PointM, bool bInCondo)
 {
 	// Peso de cada classe: a demanda dela (com um piso, para nenhuma sumir de vez) vezes e^nota do lugar.
 	double Weights[CitizenClassCount];
@@ -350,7 +357,9 @@ int32 FCitySimulation::PickClassAt(int32 Zone, const FVector2D& PointM)
 	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
 	{
 		const bool bHasType = Data.Buildings.MaxLevelOf(Zone, Class) > 0;
-		Weights[Class] = bHasType ? FMath::Max(Economy.GetClassDemand(Class), 0.05) * FMath::Exp(LandValue.ClassScore(Class, PointM, Data)) : 0.0;
+		// Condomínio (M18): dentro dele só nasce casa de média e alta.
+		const bool bBarred = Class == 0 && bInCondo && Data.Buildings.MaxLevelOf(Zone, 1) > 0;
+		Weights[Class] = bHasType && !bBarred ? FMath::Max(Economy.GetClassDemand(Class), 0.05) * FMath::Exp(LandValue.ClassScore(Class, PointM, Data)) : 0.0;
 		Total += Weights[Class];
 	}
 	if (Total <= 0.0)
@@ -372,7 +381,24 @@ int32 FCitySimulation::PickClassAt(int32 Zone, const FVector2D& PointM)
 FGrowRules FCitySimulation::MakeGrowRules()
 {
 	FGrowRules Rules;
-	Rules.PickClass = [this](int32 Zone, const FZoneCell& Front) { return PickClassAt(Zone, Front.Center); };
+	Rules.PickClass = [this](int32 Zone, const FZoneCell& Front)
+	{
+		// O lote vai da frente até o fundo e para os lados: se qualquer pedaço dele cai num condomínio, conta como dentro
+		// (a casa é do condomínio pelo centro, e o centro de um lote fundo fica longe da célula da frente).
+		bool bInCondo = false;
+		if (Condos.Count() > 0)
+		{
+			const double Cell = Data.General.CellSizeM;
+			for (int32 Depth = 0; Depth < Data.Zones.MaxDepthCells * 2 && !bInCondo; ++Depth)
+			{
+				for (int32 Side = -2; Side <= 2 && !bInCondo; ++Side)
+				{
+					bInCondo = Condos.Find(Front.Center + Front.Right * (Depth * Cell * 0.5) + Front.Forward * (Side * Cell * 0.5)) != INDEX_NONE;
+				}
+			}
+		}
+		return PickClassAt(Zone, Front.Center, bInCondo);
+	};
 	Rules.BirthLevel = [this](int32 Zone, int32 Class) { return Data.Buildings.BirthLevel(Zone, Class, Progression.GetReached()); };
 	Rules.ValueAt = [this](const FVector2D& Point) { return LandValue.ValueAt(Point); };
 	// Comércio (M15): o tipo pesa pelos clientes das classes dele a até o alcance do comércio, cai com o mesmo tipo
@@ -730,6 +756,8 @@ void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 	Out.bTransit = false;
 	Out.Education.Reset();
 	Out.bEducation = false;
+	Out.Condos.Reset();
+	Out.bCondos = false;
 	Out.Pedestrians.Reset(Data.General.Seed);
 	Out.bPedestrians = false;
 	Out.LandValue.Reset(Data);
@@ -764,6 +792,14 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	else
 	{
 		Education.Reset();
+	}
+	if (City.bCondos)
+	{
+		Condos = MoveTemp(City.Condos);
+	}
+	else
+	{
+		Condos.Reset();
 	}
 	if (City.bPedestrians)
 	{

@@ -59,7 +59,9 @@ enum class EExtraTax : uint8
 	EduPrimary,
 	EduSecondary,
 	EduHigher,
-	EduPost
+	EduPost,
+	/** M18: imposto sobre a mensalidade do condomínio. */
+	Condo
 };
 
 /** Muda um imposto além do da zona (aba Impostos): faixa de renda, tarifa de importação, imposto de exportação. */

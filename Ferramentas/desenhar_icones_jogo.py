@@ -643,6 +643,70 @@ def cemiterio(d):
     linha(d, [(10, 84), (86, 84)])
 
 
+# ---------------------------------------------------------------- M18: governo, pedágio e condomínio
+
+def governo(d):
+    # Bandeira no mastro sobre o degrau.
+    linha(d, [(26, 84), (26, 14)])
+    cheio(d, [(26, 16), (80, 26), (26, 40)])
+    linha(d, [(12, 84), (52, 84)])
+
+
+def prefeitura(d):
+    # Prédio com cúpula, colunas e a escada.
+    arco(d, 48, 34, 14, 180, 360)
+    linha(d, [(14, 40), (82, 40)])
+    for x in (24, 40, 56, 72):
+        linha(d, [(x, 46), (x, 74)], T // 2)
+    linha(d, [(14, 78), (82, 78)])
+    linha(d, [(48, 20), (48, 10)], T // 2)
+
+
+def banco(d):
+    # Cédula com o cifrão no meio.
+    caixa(d, 10, 28, 86, 72)
+    circulo(d, 48, 50, 13)
+    linha(d, [(48, 32), (48, 68)], T // 2)
+
+
+def quartel(d):
+    # Escudo com a estrela.
+    linha(d, [(48, 12), (82, 24), (78, 58), (48, 86), (18, 58), (14, 24), (48, 12)])
+    pontos = []
+    for i in range(10):
+        a = math.pi / 2 + i * math.pi / 5
+        r = 18 if i % 2 == 0 else 8
+        pontos.append((48 + r * math.cos(a), 48 - r * math.sin(a)))
+    cheio(d, pontos)
+
+
+def tribunal(d):
+    # Balança: travessão, o eixo e os dois pratos.
+    linha(d, [(48, 14), (48, 80)])
+    linha(d, [(18, 26), (78, 26)])
+    for x in (18, 78):
+        linha(d, [(x, 26), (x - 10, 54)], T // 2)
+        linha(d, [(x, 26), (x + 10, 54)], T // 2)
+        arco(d, x, 54, 12, 0, 180)
+    linha(d, [(30, 82), (66, 82)])
+
+
+def pedagio(d):
+    # Cobertura da praça de pedágio com a cancela abaixada.
+    linha(d, [(8, 22), (88, 22)])
+    linha(d, [(16, 22), (16, 84)])
+    linha(d, [(80, 22), (80, 84)])
+    caixa(d, 40, 48, 56, 84, T // 2)
+    tracejado(d, (56, 62), (78, 62), 3)
+
+
+def condominio(d):
+    # Muro com as duas casas dentro e a portaria aberta.
+    linha(d, [(36, 84), (10, 84), (10, 20), (86, 20), (86, 84), (60, 84)])
+    linha(d, [(22, 58), (32, 48), (42, 58), (42, 72), (22, 72), (22, 58)], T // 2)
+    linha(d, [(54, 50), (64, 40), (74, 50), (74, 72), (54, 72), (54, 50)], T // 2)
+
+
 ICONES = {
     "selecionar": selecionar, "demolir": demolir,
     "rua_mao_unica": rua_mao_unica, "avenida_larga": avenida_larga, "rodovia_urbana": rodovia_urbana, "rampa": rampa,
@@ -653,7 +717,7 @@ ICONES = {
     "estradas": estradas, "rua": rua, "avenida": avenida, "curva": curva,
     "zoneamento": zoneamento, "residencial": residencial, "comercial": comercial, "industrial": industrial, "escritorio": escritorio, "apagar_zona": apagar_zona,
     "utilidades": utilidades, "usina": usina, "estacao_agua": estacao_agua, "usina_carvao": usina_carvao, "usina_solar": usina_solar, "usina_eolica": usina_eolica, "tratamento_esgoto": tratamento_esgoto,
-    "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo, "hospital": hospital, "cadeia": cadeia, "aterro": aterro, "reciclagem": reciclagem, "parque": parque, "praca": praca, "correios": correios, "biblioteca": biblioteca, "ponto_onibus": ponto_onibus, "linha_onibus": linha_onibus, "garagem_onibus": garagem_onibus, "educacao": educacao, "escola_fundamental": escola_fundamental, "escola_media": escola_media, "faculdade": faculdade, "universidade": universidade, "cemiterio": cemiterio,
+    "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo, "hospital": hospital, "cadeia": cadeia, "aterro": aterro, "reciclagem": reciclagem, "parque": parque, "praca": praca, "correios": correios, "biblioteca": biblioteca, "ponto_onibus": ponto_onibus, "linha_onibus": linha_onibus, "garagem_onibus": garagem_onibus, "educacao": educacao, "escola_fundamental": escola_fundamental, "escola_media": escola_media, "faculdade": faculdade, "universidade": universidade, "cemiterio": cemiterio, "governo": governo, "prefeitura": prefeitura, "banco": banco, "quartel": quartel, "tribunal": tribunal, "pedagio": pedagio, "condominio": condominio,
     "terrenos": terrenos, "comprar_terreno": comprar_terreno,
     "transporte": transporte, "heliporto": heliporto, "estacao_trem": estacao_trem, "porto": porto, "aeroporto": aeroporto,
 }

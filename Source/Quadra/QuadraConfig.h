@@ -77,6 +77,9 @@ enum class EQuadraTool : uint8
 	/** M16: pôr e tirar ponto de ônibus; desenhar linha (e o painel das linhas). */
 	BusStop,
 	BusLine,
+	/** M18: pôr e tirar cabine de pedágio; desenhar condomínio (e o painel dos condomínios). */
+	Toll,
+	Condo,
 	Count
 };
 
@@ -380,6 +383,14 @@ struct FQuadraVisualConfig
 	TArray<FLinearColor> BusLineColors = { FLinearColor(0.80f, 0.20f, 0.15f), FLinearColor(0.10f, 0.35f, 0.75f), FLinearColor(0.15f, 0.55f, 0.25f) };
 	FLinearColor StopShelterColor = FLinearColor(0.55f, 0.58f, 0.62f);
 	FLinearColor StopIdleColor = FLinearColor(0.35f, 0.36f, 0.38f);
+	/** Pedágio e condomínio (M18): estrutura, faixa e vidro da cabine; muro, portaria, altura do muro e o tamanho de cada pedaço. */
+	FLinearColor TollFrameColor = FLinearColor(0.85f, 0.84f, 0.80f);
+	FLinearColor TollStripeColor = FLinearColor(0.89f, 0.71f, 0.24f);
+	FLinearColor TollGlassColor = FLinearColor(0.25f, 0.35f, 0.42f);
+	FLinearColor CondoWallColor = FLinearColor(0.84f, 0.80f, 0.73f);
+	FLinearColor CondoGateColor = FLinearColor(0.48f, 0.42f, 0.35f);
+	double CondoWallHeightM = 2.4;
+	double CondoWallStepM = 4.0;
 
 	/** Pedestres (M11): só desenho, andando nas calçadas perto da câmera. */
 	int32 PedestrianCount = 2500;

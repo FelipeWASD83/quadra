@@ -17,6 +17,8 @@ enum class EQuadraBudgetTab : uint8
 	Summary,
 	Taxes,
 	Policies,
+	/** M18: empréstimos do banco. */
+	Bank,
 	Count
 };
 
@@ -77,6 +79,16 @@ private:
 	TSharedRef<SWidget> MakeBudgetSummary();
 	TSharedRef<SWidget> MakeBudgetTaxes();
 	TSharedRef<SWidget> MakeBudgetPolicies();
+	/** M18: ofertas do banco e empréstimos ativos. */
+	TSharedRef<SWidget> MakeBudgetBank();
+	/** M18: lista dos condomínios (mensalidade, quem mora, tirar), embaixo do menu de zoneamento. */
+	TSharedRef<SWidget> MakeCondoList();
+	/** Vazio se o recurso está liberado; senão o que falta (o prédio que libera). */
+	FText FeatureLock(uint8 Feature) const;
+	/** Domicílios ocupados por condomínio, refeitos de meio em meio segundo (a lista lê toda hora). */
+	const TArray<int32>& CondoHouseholds() const;
+	mutable TArray<int32> CondoHouseholdCache;
+	mutable double CondoCacheAt = -1.0;
 	TSharedRef<SWidget> MakeMapLegend();
 	TSharedRef<SWidget> MakeMapPicker();
 	void StepMap(int32 Delta);

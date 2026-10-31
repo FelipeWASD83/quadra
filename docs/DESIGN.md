@@ -1839,3 +1839,42 @@ Regras:
   há demanda e renda; escola de condomínio duplicaria a regra de surgimento e
   a de mensalidade. Se ele quiser, é um tipo de escola privada que só nasce
   dentro de condomínio grande, decidido no M18.
+
+**Como ficou (11.0.0).**
+
+- **Recurso** (`EUnlockKind::Feature`) é o tipo novo do desbloqueio:
+  `impostos_avancados`, `politicas`, `governo`, `emprestimo` e `exercito`,
+  com requisitos em `desbloqueios.json` (`"tipo": "recurso"`). Recurso sem
+  requisito nos dados fica liberado (os dados de teste não pedem nada). Save
+  com a seção de desbloqueios na versão 1 (até a 10.0.0) abre com todos os
+  recursos liberados. Os comandos de governo, política, exército (subir de
+  nível) e imposto extra recusam com o que falta; o HUD mostra a mesma frase.
+  Política travada ainda pode ser desligada.
+- **Prefeitura, banco, quartel e tribunal** são prédios públicos do serviço
+  `civico` (sem alcance, só existem para liberar), com estilo próprio na
+  gramática (prefeitura com cúpula e escadaria, banco de vidro, quartel com
+  muro, pátio e alojamentos; o tribunal usa o da faculdade).
+- **Banco:** `economia.json`, `emprestimos` (ofertas com valor, meses e juros
+  por mês; máximo de ativos). Parcela fixa pela tabela Price; o fechamento do
+  mês paga a parcela, abate o saldo com os juros e tira o empréstimo que
+  acabou. Quitar custa o que falta. Save: seção da economia, versão 8.
+- **Pedágio:** `trafego.json`, `pedagio` (tarifa por veículo, vazão por
+  segundo, custo, valor do tempo por classe). A cabine fica num ponto do
+  trecho; o veículo para nela, paga e fica parado até a vez dele
+  (`1 / vazão`), e quem vem atrás faz fila. A rota soma a tarifa em segundos
+  (`tarifa x 3600 / (valor do tempo x fator da classe)`) só se passa pela
+  cabine; o cache de rotas separa por classe. Serviço público passa de graça.
+  O que entra no dia vai para a média do mês. Save: seção do trânsito, versão
+  4.
+- **Condomínio** (`FCondominiums`): retângulo com mensalidade. A borda
+  encaixa na calçada da rua paralela mais perto, até um lote (largura máxima
+  da via mais a profundidade máxima do lote), medindo seis pontos de cada
+  lado para a rua que atravessa não puxar (`FCmdCreateCondo::Snap`). Dentro:
+  o sorteio de classe tira a baixa (olhando o lote inteiro, não só a célula
+  da frente); com mensalidade a partir do custo por domicílio, consumidores e
+  lotes de dentro contam como cobertos de polícia e lixo; a cidade cobra
+  imposto sobre a mensalidade (`EExtraTax::Condo`, padrão 10%); trecho com as
+  duas pontas e o meio dentro é privado e a rota de passagem não usa. Muro
+  desenhado pelo `AQuadraCivicRenderer`: rua paralela empurra o muro para a
+  calçada, rua que atravessa abre a portaria com dois pilares. Save: seção
+  `COND`, versão 1.

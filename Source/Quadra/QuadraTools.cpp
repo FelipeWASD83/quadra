@@ -12,6 +12,7 @@
 #include "RoadGeometry.h"
 #include "QuadraText.h"
 #include "TransitCommands.h"
+#include "CivicCommands.h"
 
 #define LOCTEXT_NAMESPACE "Quadra.Ferramentas"
 
@@ -1454,6 +1455,152 @@ namespace
 		TArray<FQuadraPreviewShape> Shapes;
 	};
 
+	/** Pedágio (M18): clique na estrada para pôr a cabine; clique onde já tem para tirar. */
+	class FTollTool final : public FQuadraTool
+	{
+	public:
+		virtual EQuadraTool GetKind() const override { return EQuadraTool::Toll; }
+		virtual FText GetName() const override { return LOCTEXT("Pedagio", "Pedágio"); }
+		virtual bool UsesCellCursor() const override { return false; }
+
+		virtual FText GetStatus(const FQuadraCursor& Cursor) const override
+		{
+			if (!bHasSpot)
+			{
+				return Reason.IsEmpty() ? LOCTEXT("PedagioComo", "Pedágio: clique na estrada para pôr a cabine; clique onde já tem para tirar. Quem passa paga, e a cabine tem fila.") : Reason;
+			}
+			return bRemove ? LOCTEXT("PedagioTirar", "Pedágio: clique para tirar a cabine deste trecho")
+				: FText::Format(LOCTEXT("PedagioCusto", "Pedágio: cabine aqui, {0}"), CostText);
+		}
+
+		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			Shapes.Reset();
+			bHasSpot = false;
+			Reason = FText::GetEmpty();
+			if (!City.IsReady() || !Cursor.bOnGround)
+			{
+				return;
+			}
+			const FCitySimulation& Sim = City.GetSim();
+			FRoadEdgeId Edge;
+			double Along = 0.0;
+			if (!FCmdToggleToll::Locate(Sim, Cursor.WorldM, Edge, Along, Reason))
+			{
+				return;
+			}
+			const FCommandResult Check = Sim.Preview(FCmdToggleToll(Cursor.WorldM));
+			bHasSpot = Check.bOk;
+			Reason = Check.Reason;
+			bRemove = FCmdToggleToll::HasBooth(Sim, Edge);
+			CostText = MoneyText(City, Check.Cost);
+			const FRoadEdge& E = Sim.GetRoads().GetEdge(Edge);
+			const RoadGeometry::FPolylinePoint P = RoadGeometry::PointAt(E.Points, Along);
+			const FVector2D Across(-P.Tangent.Y, P.Tangent.X);
+			const double Half = Sim.GetData().Roads.Types.IsValidIndex(E.Type) ? Sim.GetData().Roads.Types[E.Type].WidthM * 0.5 : 4.0;
+			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+			Shapes.Add({ { P.Point - Across * (Half + 1.0), P.Point + Across * (Half + 1.0) }, 3.0, bRemove ? Visual.PreviewBad : Visual.CursorColors[static_cast<int32>(EQuadraTool::Toll)] });
+		}
+
+		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (!bHasSpot)
+			{
+				City.PlaySound(EQuadraSound::Refused);
+				return;
+			}
+			City.Enqueue(MakeUnique<FCmdToggleToll>(Cursor.WorldM));
+		}
+
+		virtual void GetPreview(FQuadraToolPreview& Out) const override { Out.Shapes.Append(Shapes); }
+
+	private:
+		bool bHasSpot = false;
+		bool bRemove = false;
+		FText Reason;
+		FText CostText;
+		TArray<FQuadraPreviewShape> Shapes;
+	};
+
+	/** Condomínio (M18): arraste a área; o muro fica no contorno e a portaria onde a rua cruza. O painel embaixo mexe nos condomínios. */
+	class FCondoTool final : public FQuadraTool
+	{
+	public:
+		virtual EQuadraTool GetKind() const override { return EQuadraTool::Condo; }
+		virtual FText GetName() const override { return LOCTEXT("Condominio", "Condomínio"); }
+		virtual bool UsesCellCursor() const override { return false; }
+
+		virtual FText GetStatus(const FQuadraCursor& Cursor) const override
+		{
+			if (!bDragging)
+			{
+				return LOCTEXT("CondominioComo", "Condomínio: arraste a área; a borda encosta na calçada da rua mais perto. Dentro só mora média e alta, com segurança e coleta pagas pela mensalidade. Botão direito desiste.");
+			}
+			return Check.bOk ? FText::Format(LOCTEXT("CondominioCusto", "Condomínio de {0} x {1}: solte para construir o muro, {2}"), Meters(Area.GetSize().X), Meters(Area.GetSize().Y), CostText)
+				: Check.Reason;
+		}
+
+		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			Shapes.Reset();
+			if (!City.IsReady() || !bDragging || !Cursor.bOnGround)
+			{
+				return;
+			}
+			Box = FBox2D(FVector2D(FMath::Min(Start.X, Cursor.WorldM.X), FMath::Min(Start.Y, Cursor.WorldM.Y)),
+				FVector2D(FMath::Max(Start.X, Cursor.WorldM.X), FMath::Max(Start.Y, Cursor.WorldM.Y)));
+			Check = City.GetSim().Preview(FCmdCreateCondo(Box));
+			CostText = MoneyText(City, Check.Cost);
+			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+			const FLinearColor Color = Check.bOk ? Visual.CursorColors[static_cast<int32>(EQuadraTool::Condo)] : Visual.PreviewBad;
+			Area = FCmdCreateCondo::Snap(City.GetSim(), Box);
+			const FVector2D A = Area.Min, C = Area.Max, B(C.X, A.Y), D(A.X, C.Y);
+			Shapes.Add({ { A, B, C, D, A }, 1.5, Color });
+		}
+
+		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (Cursor.bOnGround)
+			{
+				Start = Cursor.WorldM;
+				bDragging = true;
+			}
+		}
+
+		virtual void OnRelease(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (!bDragging)
+			{
+				return;
+			}
+			bDragging = false;
+			if (!Check.bOk)
+			{
+				City.PlaySound(EQuadraSound::Refused);
+				return;
+			}
+			City.Enqueue(MakeUnique<FCmdCreateCondo>(Box));
+		}
+
+		virtual bool OnCancel() override
+		{
+			const bool bWas = bDragging;
+			bDragging = false;
+			return bWas;
+		}
+
+		virtual void GetPreview(FQuadraToolPreview& Out) const override { Out.Shapes.Append(Shapes); }
+
+	private:
+		bool bDragging = false;
+		FVector2D Start = FVector2D::ZeroVector;
+		FBox2D Box = FBox2D(ForceInit);
+		FBox2D Area = FBox2D(ForceInit);
+		FCommandResult Check;
+		FText CostText;
+		TArray<FQuadraPreviewShape> Shapes;
+	};
+
 	/** Bairro inteiro: escolhe o molde, arrasta a área, vê as ruas e o custo, e solta para construir. */
 	class FDistrictTool final : public FQuadraTool
 	{
@@ -1623,6 +1770,10 @@ TUniquePtr<FQuadraTool> MakeQuadraTool(EQuadraTool Kind)
 		return MakeUnique<FBusStopTool>();
 	case EQuadraTool::BusLine:
 		return MakeUnique<FBusLineTool>();
+	case EQuadraTool::Toll:
+		return MakeUnique<FTollTool>();
+	case EQuadraTool::Condo:
+		return MakeUnique<FCondoTool>();
 	default:
 		return MakeUnique<FSelectTool>();
 	}

@@ -6,6 +6,7 @@
 class FBuildingSet;
 class FRoadGraph;
 class FEducationSystem;
+class FCondominiums;
 class FZoneGrid;
 struct FRandomStream;
 struct FZoneCell;
@@ -83,6 +84,9 @@ struct FEconomyExtras
 	int32 EduBrackets[EducationLevelCount] = { 0, 0, 0, 0, 0 };
 	/** Quem sabe a idade e a educação de cada casa (M17); nulo sem o educacao.json. Não vai no save: a simulação liga. */
 	const FEducationSystem* Education = nullptr;
+	/** M18: imposto sobre a mensalidade do condomínio, em pontos (por cento dela), e os condomínios (a simulação liga). */
+	int32 CondoTax = 10;
+	const FCondominiums* Condos = nullptr;
 	double EduBracketMean() const
 	{
 		double Sum = 0.0;
@@ -96,6 +100,17 @@ struct FEconomyExtras
 	int32 ImportTariff = 0;
 	int32 ExportTax = 0;
 	FPolicyEffects Policy;
+};
+
+/** Um empréstimo do banco (M18): quanto falta pagar, a parcela fixa, os juros por mês e os meses que faltam. */
+struct FLoan
+{
+	double Remaining = 0.0;
+	int64 Payment = 0;
+	double MonthlyRate = 0.0;
+	int32 MonthsLeft = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FLoan& L) { Ar << L.Remaining << L.Payment << L.MonthlyRate << L.MonthsLeft; return Ar; }
 };
 
 /** Um mês do orçamento: receita por zona (índice do zonas.json) e despesas. */
@@ -128,17 +143,23 @@ struct FMonthReport
 	/** Ônibus (M16): as tarifas do mês e o custo dos ônibus rodando. */
 	int64 FareIncome = 0;
 	int64 BusCost = 0;
+	/** Banco (M18): as parcelas dos empréstimos no mês (juros e amortização). */
+	int64 LoanPayment = 0;
+	/** Pedágio (M18): o que as cabines receberam no mês. */
+	int64 TollIncome = 0;
+	/** Condomínio (M18): o imposto da cidade sobre as mensalidades. */
+	int64 CondoTaxIncome = 0;
 
 	int64 Income() const
 	{
-		int64 Total = ExportIncome + TariffIncome + FareIncome;
+		int64 Total = ExportIncome + TariffIncome + FareIncome + TollIncome + CondoTaxIncome;
 		for (const int64 Value : TaxIncome)
 		{
 			Total += Value;
 		}
 		return Total;
 	}
-	int64 Expenses() const { return RoadUpkeep + BuildingUpkeep + ServiceUpkeep + PolicyCost + ArmyCost + GarbageCost + BusCost; }
+	int64 Expenses() const { return RoadUpkeep + BuildingUpkeep + ServiceUpkeep + PolicyCost + ArmyCost + GarbageCost + BusCost + LoanPayment; }
 	int64 Balance() const { return Income() - Expenses(); }
 };
 
@@ -194,12 +215,26 @@ public:
 	void SetTrade(const FTradeFigures& Figures) { Trade = Figures; }
 	/** M17: a educação da cidade (nulo desliga). */
 	void SetEducation(const FEducationSystem* InEducation) { Extras.Education = InEducation; }
+	/** Banco (M18): pega o empréstimo da oferta (o dinheiro entra na hora) e quita o de índice dado. */
+	void TakeLoan(const FEconomyConfig::FLoanOption& Option);
+	void RepayLoan(int32 Index) { if (Loans.IsValidIndex(Index)) { Loans.RemoveAt(Index); } }
+	/** Pedágio (M18): a média diária das cabines; o mês projeta. */
+	void SetTolls(double PerDay) { TollPerDay = PerDay; }
+	double GetTollPerDay() const { return TollPerDay; }
+	void SetCondos(const FCondominiums* InCondos) { Extras.Condos = InCondos; }
+	void SetCondoTax(int32 Points) { Extras.CondoTax = Points; }
+	const TArray<FLoan>& GetLoans() const { return Loans; }
+	/** Testes: fecha um mês agora (o empréstimo amortiza), sem falência. */
+	void CloseMonthForTests(int64& Money, const FDateTime& Today) { CloseMonth(Money, Today, TNumericLimits<int32>::Max()); }
+	/** A parcela fixa (tabela Price) de um valor a juros por mês num prazo. */
+	static int64 LoanPaymentOf(int64 Amount, double MonthlyRate, int32 Months);
 	/** Faixa de imposto por nível de educação (M17), em pontos. */
 	void SetEduBracketTax(int32 Level, int32 Points) { if (Level >= 0 && Level < EducationLevelCount) { Extras.EduBrackets[Level] = Points; } }
 	/** Lixo levado para fora por dia (M15): entra no mês como despesa. */
 	void SetGarbageExport(double UnitsPerDay) { GarbageExportPerDay = UnitsPerDay; }
 	/** Ônibus (M16): tarifa do último dia e ônibus rodando; o mês projeta os dois. */
 	void SetTransit(double FarePerDay, int32 Buses) { TransitFarePerDay = FarePerDay; TransitBuses = Buses; }
+	double GetTransitFarePerDay() const { return TransitFarePerDay; }
 	/** Migração do dia (M10): sem chamar, a casa enche como antes (dados de teste). */
 	void SetMigration(const FMigrationDay& Day) { Migration = Day; }
 	const FMigrationDay& GetMigration() const { return Migration; }
@@ -225,8 +260,8 @@ public:
 	/** Depois de carregar um save: a contagem de meses no vermelho recomeça. */
 	void ResetAfterLoad(const FDateTime& Today);
 	void WriteState(FArchive& Ar) const;
-	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 3 (M8) com o comércio, 5 (M15) com o lixo, 6 (M16) com o ônibus, 7 (M17) com o imposto por educação. */
-	void SerializeSave(FArchive& Ar, int32 Version = 7);
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 3 (M8) com o comércio, 5 (M15) com o lixo, 6 (M16) com o ônibus, 7 (M17) com o imposto por educação, 8 (M18) com os empréstimos. */
+	void SerializeSave(FArchive& Ar, int32 Version = 8);
 
 private:
 	void CloseMonth(int64& Money, const FDateTime& Today, int32 BankruptMonths);
@@ -249,6 +284,8 @@ private:
 	double GarbageExportPerDay = 0.0;
 	double TransitFarePerDay = 0.0;
 	int32 TransitBuses = 0;
+	TArray<FLoan> Loans;
+	double TollPerDay = 0.0;
 	int32 CurrentMonth = 0;
 	int32 CurrentYear = 0;
 };

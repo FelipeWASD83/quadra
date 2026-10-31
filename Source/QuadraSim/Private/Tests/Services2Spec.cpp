@@ -169,6 +169,8 @@ void FQuadraServices2Spec::Define()
 		City.Days(1);
 		const int32 Kind = static_cast<int32>(EServiceKind::Police);
 		const double Before = City.Sim->GetServices().GetTotals(EServiceKind::Police).Capacity;
+		// Desde o M18 a cadeia pede o tribunal; aqui só interessa o reforço dela.
+		TestTrue(TEXT("liberou a cadeia à mão"), City.Run(MakeUnique<FCmdForceUnlock>(TEXT("predio:cadeia"))));
 		const int32 Jail = City.Place(FVector2D(100, -6), TEXT("cadeia"));
 		TestTrue(TEXT("cadeia na rua"), Jail != INDEX_NONE);
 		City.Days(1);

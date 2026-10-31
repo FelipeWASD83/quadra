@@ -2,6 +2,9 @@
 #include "Transit.h"
 #include "Education.h"
 #include "QuadraTransitRenderer.h"
+#include "QuadraCivicRenderer.h"
+#include "Condo.h"
+#include "Unlocks.h"
 #include "QuadraCameraPawn.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraPlayerController.h"
@@ -199,9 +202,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickEducation();
 	}
+	else if (Scene == TEXT("governo"))
+	{
+		TickGovernment();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2, onibus, educacao)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2, onibus, educacao, governo)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -1011,6 +1018,182 @@ void AQuadraTestRunner::TickEducation()
 	if (At(CheckPhase + 1, 5.5 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.8)) { Quit(); ++Phase; }
 }
 
+void AQuadraTestRunner::TickGovernment()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraCameraPawn* Pawn = Camera();
+	AQuadraHUD* Hud = GetWorld()->GetFirstPlayerController() ? Cast<AQuadraHUD>(GetWorld()->GetFirstPlayerController()->GetHUD()) : nullptr;
+	if (!CitySubsystem || !CitySubsystem->IsReady() || !Pawn || !Hud || !Hud->GetHudWidget().IsValid())
+	{
+		return;
+	}
+	FCitySimulation& Sim = CitySubsystem->GetSim();
+	const FCityData& Data = Sim.GetData();
+	auto Look = [Pawn](double X, double Y, double Yaw, double Distance, double Pitch)
+	{
+		Pawn->SetView(FVector2D(X, Y), Yaw, Distance);
+		Pawn->SetPitch(Pitch);
+	};
+	if (At(0, 1.0))
+	{
+		Check(Data.Traffic.Toll.bEnabled && Data.Economy.bCondos && Data.Economy.LoanOptions.Num() > 0, TEXT("os dados de verdade ligam pedágio, condomínio e banco"));
+		Check(!Sim.IsUnlocked(EUnlockKind::Feature, static_cast<int32>(EUnlockFeature::Government)), TEXT("sem prefeitura, o governo está travado"));
+		Sim.AddMoney(100000000);
+		Sim.ReachPopulation(TNumericLimits<int32>::Max());
+		CitySubsystem->Enqueue(MakeUnique<FCmdGrantPlots>(INDEX_NONE));
+		Console(TEXT("quadra.Estrada -400 0 400 0 avenida"));
+		Console(TEXT("quadra.Estrada -400 160 400 160"));
+		Console(TEXT("quadra.Estrada -400 -160 400 -160"));
+		for (const int32 X : { -400, -240, -80, 80, 240, 400 })
+		{
+			Console(*FString::Printf(TEXT("quadra.Estrada %d -160 %d 160"), X, X));
+		}
+		// A rua da vitrine dos prédios do governo, longe do resto.
+		Console(TEXT("quadra.Estrada -400 480 400 480"));
+		Console(TEXT("quadra.Estrada 0 160 0 480"));
+		// O quartel pede a prefeitura funcionando e o tribunal pede uma delegacia; a vitrine não espera por eles.
+		Console(TEXT("quadra.Liberar predio:quartel"));
+		Console(TEXT("quadra.Liberar predio:tribunal"));
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		Console(TEXT("quadra.Servico usina -360 -154"));
+		Console(TEXT("quadra.Servico estacao_agua -296 -154"));
+		Console(TEXT("quadra.Servico usina 296 -154"));
+		Console(TEXT("quadra.Servico estacao_agua 360 -154"));
+		Console(TEXT("quadra.Servico tratamento_esgoto 200 -154"));
+		// A prefeitura e o banco da cidade, na rua de cima: são eles que liberam governo, políticas, impostos e empréstimo.
+		Console(TEXT("quadra.Servico prefeitura 120 166"));
+		Console(TEXT("quadra.Servico banco 200 166"));
+		Console(TEXT("quadra.Zona industrial -400 -220 400 -161"));
+		Console(TEXT("quadra.Zona comercial -400 -159 400 -0.1"));
+		Console(TEXT("quadra.Zona residencial -400 0.1 80 159"));
+		Console(TEXT("quadra.Zona escritorio 80 0.1 400 159"));
+		// O condomínio no quarteirão de casas da esquerda, cortado pela rua do x = -240 (as duas portarias).
+		Console(TEXT("quadra.Condominio -392 10 -88 150"));
+		// Pedágio no meio da avenida e numa rua de cima.
+		Console(TEXT("quadra.Pedagio 0 0"));
+		// A segunda na única ligação até a rua da vitrine: ali não tem desvio, e quem vai para lá paga.
+		Console(TEXT("quadra.Pedagio 0 320"));
+		++Phase;
+	}
+	if (At(2, 1.6)) { Console(TEXT("quadra.CrescerPredios 3000")); ++Phase; }
+	if (At(3, 2.0)) { Console(TEXT("quadra.Cidadaos 100000")); Console(TEXT("quadra.Veiculos 200")); ++Phase; }
+	if (At(4, 2.4))
+	{
+		Console(TEXT("quadra.AvancarDias 3"));
+		++Phase;
+	}
+	if (At(5, 2.8))
+	{
+		Check(Sim.IsUnlocked(EUnlockKind::Feature, static_cast<int32>(EUnlockFeature::Government)), TEXT("a prefeitura liberou o governo"));
+		Check(Sim.IsUnlocked(EUnlockKind::Feature, static_cast<int32>(EUnlockFeature::Loans)), TEXT("o banco liberou o empréstimo"));
+		Console(TEXT("quadra.Emprestimo 1"));
+		// A vitrine: um de cada prédio novo do M18, da esquerda para a direita, ao sul da rua.
+		const TCHAR* Ids[] = { TEXT("prefeitura"), TEXT("banco"), TEXT("quartel"), TEXT("tribunal") };
+		double X = -392.0;
+		for (const TCHAR* Id : Ids)
+		{
+			const int32 Type = Data.Services.FindType(Id);
+			if (Type != INDEX_NONE)
+			{
+				Console(*FString::Printf(TEXT("quadra.Servico %s %.0f 474"), Id, X + 4.0));
+				X += (Data.Services.Types[Type].WidthCells + 1) * 8.0;
+			}
+		}
+		Console(TEXT("quadra.Zona comercial -40 480.1 400 540"));
+		CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("4x")));
+		++Phase;
+	}
+	struct FShot { const TCHAR* Name; double X, Y, Yaw, Distance, Pitch; int32 Panel; };
+	// Panel: 0 nenhum, 1 aba Banco, 2 resumo do orçamento, 3 lista dos condomínios.
+	static const FShot Shots[] = {
+		{ TEXT("g-cidade"), 0.0, 0.0, 20.0, 520.0, 50.0, 0 },
+		{ TEXT("g-pedagio"), 0.0, 0.0, 30.0, 55.0, 22.0, 0 },
+		{ TEXT("g-pedagio-rua"), 0.0, 320.0, 120.0, 50.0, 25.0, 0 },
+		{ TEXT("g-condominio"), -240.0, 80.0, 20.0, 260.0, 55.0, 0 },
+		{ TEXT("g-portaria"), -240.0, 156.0, 270.0, 38.0, 16.0, 0 },
+		{ TEXT("g-vitrine"), -300.0, 462.0, 255.0, 170.0, 30.0, 0 },
+		{ TEXT("g-vitrine-quartel"), -230.0, 458.0, 250.0, 130.0, 32.0, 0 },
+		{ TEXT("g-banco"), 0.0, 0.0, 20.0, 520.0, 50.0, 1 },
+		{ TEXT("g-orcamento"), 0.0, 0.0, 20.0, 520.0, 50.0, 2 },
+		{ TEXT("g-condominios"), -240.0, 80.0, 20.0, 300.0, 55.0, 3 },
+	};
+	for (int32 Shot = 0; Shot < UE_ARRAY_COUNT(Shots); ++Shot)
+	{
+		const FShot& S = Shots[Shot];
+		const int32 LookPhase = 6 + Shot * 2;
+		if (At(LookPhase, 4.0 + Shot * 1.5))
+		{
+			Look(S.X, S.Y, S.Yaw, S.Distance, S.Pitch);
+			CitySubsystem->SetBudgetVisible(S.Panel == 1 || S.Panel == 2);
+			Hud->GetHudWidget()->SetBudgetTab(S.Panel == 1 ? EQuadraBudgetTab::Bank : EQuadraBudgetTab::Summary);
+			if (AQuadraPlayerController* PC = Controller())
+			{
+				PC->SetActiveTool(EQuadraTool::Select);
+				if (S.Panel == 3)
+				{
+					for (const FQuadraMenuCategory& Category : CitySubsystem->GetPresentation().Menus.Categories)
+					{
+						for (const FQuadraMenuItem& Item : Category.Items)
+						{
+							if (Item.Tool == EQuadraTool::Condo)
+							{
+								PC->ChooseMenuItem(Item);
+							}
+						}
+					}
+				}
+			}
+			++Phase;
+		}
+		if (At(LookPhase + 1, 4.9 + Shot * 1.5)) { Photo(S.Name); ++Phase; }
+	}
+	const int32 CheckPhase = 6 + UE_ARRAY_COUNT(Shots) * 2;
+	if (At(CheckPhase, 4.0 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.5))
+	{
+		CitySubsystem->SetBudgetVisible(false);
+		if (AQuadraPlayerController* PC = Controller())
+		{
+			PC->SetActiveTool(EQuadraTool::Select);
+		}
+		const FTrafficSystem& Traffic = Sim.GetTraffic();
+		Check(Traffic.GetBooths().Num() == 2, FString::Printf(TEXT("%d cabine(s) de pedágio"), Traffic.GetBooths().Num()));
+		Check(Traffic.GetTollTotal() > 0.0, FString::Printf(TEXT("o pedágio arrecadou %.0f"), Traffic.GetTollTotal()));
+		Check(Sim.GetEconomy().GetLoans().Num() == 1, FString::Printf(TEXT("%d empréstimo(s) ativo(s)"), Sim.GetEconomy().GetLoans().Num()));
+		const FCondominiums& Condos = Sim.GetCondos();
+		Check(Condos.Count() == 1 && Condos.IsFunded(0, Data), TEXT("um condomínio com a mensalidade pagando a segurança"));
+		int32 Inside = 0, LowInside = 0;
+		Sim.GetBuildings().ForEach([&](int32, const FBuilding& B)
+		{
+			if (!B.IsPublic() && Data.Buildings.Types.IsValidIndex(B.Type) && Data.Buildings.Types[B.Type].Households > 0 && Condos.Find(B.Center) != INDEX_NONE)
+			{
+				++Inside;
+				if (B.Class == 0)
+				{
+					++LowInside;
+					UE_LOG(LogCity, Display, TEXT("QUADRA: casa de classe baixa no condomínio em (%.1f, %.1f), tipo %s"), B.Center.X, B.Center.Y, *Data.Buildings.Types[B.Type].Id);
+				}
+			}
+		});
+		Check(Inside > 0 && LowInside == 0, FString::Printf(TEXT("%d casa(s) no condomínio, %d de classe baixa"), Inside, LowInside));
+		int32 Drawn = 0, Gates = 0, Walls = 0;
+		for (TActorIterator<AQuadraCivicRenderer> It(GetWorld()); It; ++It)
+		{
+			Drawn = It->GetDrawnBooths();
+			Gates = It->GetDrawnGates();
+			Walls = It->GetDrawnWalls();
+		}
+		Check(Drawn == 2 && Gates >= 2 && Walls > 100, FString::Printf(TEXT("desenho: %d cabine(s), %d portaria(s), %d pedaço(s) de muro"), Drawn, Gates, Walls));
+		Console(TEXT("quadra.Pedagio"));
+		Console(TEXT("quadra.Emprestimo"));
+		Console(TEXT("quadra.Condominio"));
+		++Phase;
+	}
+	if (At(CheckPhase + 1, 4.0 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.8)) { Quit(); ++Phase; }
+}
+
 void AQuadraTestRunner::TickBuses()
 {
 	UQuadraCitySubsystem* CitySubsystem = City();
@@ -1157,6 +1340,8 @@ void AQuadraTestRunner::TickServices2()
 		Sim.AddMoney(100000000);
 		Sim.ReachPopulation(TNumericLimits<int32>::Max());
 		CitySubsystem->Enqueue(MakeUnique<FCmdGrantPlots>(INDEX_NONE));
+		// Desde o M18 a cadeia pede um tribunal; a vitrine não espera por ele.
+		Console(TEXT("quadra.Liberar predio:cadeia"));
 		Console(TEXT("quadra.Estrada -400 0 400 0 avenida"));
 		Console(TEXT("quadra.Estrada -400 160 400 160"));
 		Console(TEXT("quadra.Estrada -400 -160 400 -160"));
@@ -2014,13 +2199,14 @@ void AQuadraTestRunner::TickPolitics()
 		Console(TEXT("quadra.Estrada -240 96 240 96"));
 		Console(TEXT("quadra.Estrada -240 -96 240 -96"));
 		Console(TEXT("quadra.Estrada -240 -96 -240 96"));
-		Console(TEXT("quadra.Servico usina -200 6"));
-		Console(TEXT("quadra.Servico estacao_agua -200 -6"));
 		Pawn->SetView(FVector2D(0.0, 0.0), 35.0, 400.0);
 		++Phase;
 	}
 	if (At(1, 1.4))
 	{
+		// Usina e água no quadro seguinte ao das ruas: o comando confere contra a cidade de agora.
+		Console(TEXT("quadra.Servico usina -200 6"));
+		Console(TEXT("quadra.Servico estacao_agua -200 -6"));
 		// A zona no lote seguinte ao da rua: as faixas de célula só existem depois que a rua entrou.
 		Console(TEXT("quadra.Zona residencial -250 -140 250 140"));
 		Console(TEXT("quadra.CrescerPredios 600"));
@@ -2390,6 +2576,8 @@ void AQuadraTestRunner::TickZones()
 	if (At(0, 1.0))
 	{
 		Console(TEXT("quadra.Dinheiro 10000000"));
+		// A avenida do meio só libera no marco Cidade.
+		Console(TEXT("quadra.Populacao 100000"));
 		Console(TEXT("quadra.Estrada -240 -160 240 -160"));
 		Console(TEXT("quadra.Estrada -240 0 240 0"));
 		Console(TEXT("quadra.Estrada -240 160 240 160"));

@@ -342,6 +342,54 @@
 			"manutencao_mes": 0,
 			"capacidade": 600,
 			"raio_m": 3000
+		},
+		{
+			"id": "prefeitura",
+			"nome": "Prefeitura",
+			"servico": "civico",
+			"largura_celulas": 3,
+			"profundidade_celulas": 3,
+			"altura_m": 16,
+			"custo": 20000,
+			"manutencao_mes": 800,
+			"capacidade": 1,
+			"raio_m": 8
+		},
+		{
+			"id": "banco",
+			"nome": "Banco",
+			"servico": "civico",
+			"largura_celulas": 2,
+			"profundidade_celulas": 3,
+			"altura_m": 14,
+			"custo": 15000,
+			"manutencao_mes": 500,
+			"capacidade": 1,
+			"raio_m": 8
+		},
+		{
+			"id": "quartel",
+			"nome": "Quartel",
+			"servico": "civico",
+			"largura_celulas": 4,
+			"profundidade_celulas": 4,
+			"altura_m": 8,
+			"custo": 30000,
+			"manutencao_mes": 1200,
+			"capacidade": 1,
+			"raio_m": 8
+		},
+		{
+			"id": "tribunal",
+			"nome": "Tribunal",
+			"servico": "civico",
+			"largura_celulas": 3,
+			"profundidade_celulas": 3,
+			"altura_m": 14,
+			"custo": 25000,
+			"manutencao_mes": 900,
+			"capacidade": 1,
+			"raio_m": 8
 		}
 	]
 }

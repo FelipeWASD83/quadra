@@ -334,12 +334,14 @@ enum class EServiceKind : uint8
 	/** M17: escolas (a matrícula é do FEducationSystem, por vaga de aluno) e cemitério (guarda quem morre). */
 	Education,
 	Cemetery,
+	/** M18: prédio que libera (prefeitura, banco, quartel, tribunal): não atende ninguém. */
+	Civic,
 	Count
 };
 constexpr int32 ServiceKindCount = static_cast<int32>(EServiceKind::Count);
 inline bool IsUtility(EServiceKind Kind) { return Kind == EServiceKind::Power || Kind == EServiceKind::Water || Kind == EServiceKind::Sewage; }
 /** Serviço que atende por alcance (a cobertura do prédio); o transporte não atende ninguém. */
-inline bool IsReachService(EServiceKind Kind) { return !IsUtility(Kind) && Kind != EServiceKind::Transport && Kind != EServiceKind::Education && Kind != EServiceKind::Cemetery; }
+inline bool IsReachService(EServiceKind Kind) { return !IsUtility(Kind) && Kind != EServiceKind::Transport && Kind != EServiceKind::Education && Kind != EServiceKind::Cemetery && Kind != EServiceKind::Civic; }
 
 /** O que um prédio do lixo faz com o que a coleta junta (M15). */
 enum class EGarbageRole : uint8
@@ -453,6 +455,7 @@ struct FServicesConfig
 	double ConsumptionPerJob = 0.5;
 	int32 DaysToAbandon = 10;
 	int32 DaysToVanish = 20;
+	/** M18: prefeitura, banco, quartel e tribunal liberam recursos (EServiceKind::Civic). */
 	/** Esgoto (M15): sem ele, o prédio polui por ponto de consumo e quem mora fica menos feliz. */
 	double SewagePollutionPerConsumption = 0.0;
 	double NoSewageHappiness = 0.0;
@@ -494,6 +497,19 @@ struct FBusConfig
 	double CarTripCost = 4.0;
 	/** Quem não tem carro nem ônibus e mora longe chega assim mesmo nesta fração (carona, bicicleta, van). */
 	double ReachWithoutMode = 0.75;
+};
+
+/** Pedágio (M18), no bloco "pedagio" do trafego.json; sem o bloco, não há cabine. */
+struct FTollConfig
+{
+	bool bEnabled = false;
+	/** Tarifa por classe de veículo (carro, caminhão, ônibus, serviço: serviço é isento). */
+	double Tariff[VehicleClassCount] = { 3.0, 8.0, 4.0, 0.0 };
+	/** Veículos por segundo que a cabine atende; acima disso, fila. */
+	double ThroughputPerS = 1.2;
+	double Cost = 5000.0;
+	/** Quanto vale o tempo de quem dirige, por classe de quem mora (vezes o valor do tempo da rota). */
+	double TimeValueByClass[CitizenClassCount] = { 0.5, 1.0, 2.5 };
 };
 
 struct FTrafficConfig
@@ -556,6 +572,7 @@ struct FTrafficConfig
 	int32 EffectWindowTrips = 200;
 
 	FBusConfig Bus;
+	FTollConfig Toll;
 };
 
 /** Um marco do progressao.json: a população que ele pede e o que libera. */
@@ -667,6 +684,23 @@ struct FEconomyConfig
 	double DemandPerTaxPoint = 0.03;
 
 	int32 BankruptMonths = 3;
+
+	/** Banco (M18): as ofertas de empréstimo (valor, prazo em meses, juros por mês) e quantos podem estar ativos. */
+	struct FLoanOption
+	{
+		int64 Amount = 0;
+		int32 Months = 12;
+		double MonthlyRate = 0.01;
+	};
+	TArray<FLoanOption> LoanOptions;
+	int32 MaxLoans = 3;
+
+	/** Condomínio (M18): mensalidade inicial, o que custa a segurança e a coleta por domicílio, e a obra (base e por metro de muro). */
+	bool bCondos = false;
+	double CondoDefaultFee = 40.0;
+	double CondoCostPerHousehold = 15.0;
+	double CondoBaseCost = 3000.0;
+	double CondoWallCostPerM = 8.0;
 
 	/** As três classes (M14). */
 	struct FClass

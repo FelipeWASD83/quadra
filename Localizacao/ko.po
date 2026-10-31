@@ -5,8 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-10-31 00:46\n"
-"PO-Revision-Date: 2026-10-31 00:46\n"
+"POT-Creation-Date: 2026-10-31 11:35\n"
+"PO-Revision-Date: 2026-10-31 11:35\n"
 "Language-Team: \n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
@@ -214,6 +214,14 @@ msgctxt "QuadraDados,menus.estradas.nome"
 msgid "Estradas"
 msgstr "도로"
 
+#. Key:	menus.governo.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.governo.nome"
+msgid "Governo"
+msgstr "행정"
+
 #. Key:	menus.servicos.nome
 #. SourceLocation:	Localization/QuadraDados.csv
 #. InfoMetaData:	"Comment" : "Data/menus.json"
@@ -277,6 +285,14 @@ msgstr "교통"
 msgctxt "QuadraDados,menus.transito.pare.nome"
 msgid "Pare"
 msgstr "정지"
+
+#. Key:	menus.transito.pedagio.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.transito.pedagio.nome"
+msgid "Pedágio"
+msgstr "톨게이트"
 
 #. Key:	menus.transito.preferencia.nome
 #. SourceLocation:	Localization/QuadraDados.csv
@@ -365,6 +381,14 @@ msgstr "기반 시설"
 msgctxt "QuadraDados,menus.zoneamento.apagar.nome"
 msgid "Apagar zona"
 msgstr "구역 해제"
+
+#. Key:	menus.zoneamento.condominio.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.zoneamento.condominio.nome"
+msgid "Condomínio"
+msgstr "단지"
 
 #. Key:	menus.zoneamento.nome
 #. SourceLocation:	Localization/QuadraDados.csv
@@ -926,6 +950,14 @@ msgctxt "QuadraDados,servicos.aterro.nome"
 msgid "Aterro sanitário"
 msgstr "매립지"
 
+#. Key:	servicos.banco.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/servicos.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,servicos.banco.nome"
+msgid "Banco"
+msgstr "은행"
+
 #. Key:	servicos.biblioteca.nome
 #. SourceLocation:	Localization/QuadraDados.csv
 #. InfoMetaData:	"Comment" : "Data/servicos.json"
@@ -1102,6 +1134,22 @@ msgctxt "QuadraDados,servicos.praca.nome"
 msgid "Praça"
 msgstr "광장"
 
+#. Key:	servicos.prefeitura.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/servicos.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,servicos.prefeitura.nome"
+msgid "Prefeitura"
+msgstr "시청"
+
+#. Key:	servicos.quartel.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/servicos.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,servicos.quartel.nome"
+msgid "Quartel"
+msgstr "병영"
+
 #. Key:	servicos.reciclagem.nome
 #. SourceLocation:	Localization/QuadraDados.csv
 #. InfoMetaData:	"Comment" : "Data/servicos.json"
@@ -1117,6 +1165,14 @@ msgstr "재활용 센터"
 msgctxt "QuadraDados,servicos.tratamento_esgoto.nome"
 msgid "Tratamento de esgoto"
 msgstr "하수 처리장"
+
+#. Key:	servicos.tribunal.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/servicos.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,servicos.tribunal.nome"
+msgid "Tribunal"
+msgstr "법원"
 
 #. Key:	servicos.universidade.nome
 #. SourceLocation:	Localization/QuadraDados.csv
@@ -2086,659 +2142,708 @@ msgid "Esta placa de vídeo não faz ray tracing."
 msgstr "이 그래픽 카드는 레이 트레이싱을 지원하지 않습니다."
 
 #. Key:	Caixa
-#. SourceLocation:	Source/Quadra/QuadraTestRunner.cpp(1495)
-#: Source/Quadra/QuadraTestRunner.cpp(1495)
+#. SourceLocation:	Source/Quadra/QuadraTestRunner.cpp(1678)
+#: Source/Quadra/QuadraTestRunner.cpp(1678)
 msgctxt "Quadra.Hud,Caixa"
 msgid "Caixa"
 msgstr "자금"
 
 #. Key:	ControleAuto
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1016)
-#: Source/Quadra/QuadraTools.cpp(1016)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1017)
+#: Source/Quadra/QuadraTools.cpp(1017)
 msgctxt "Quadra.Ferramentas,ControleAuto"
 msgid "Automático"
 msgstr "자동"
 
 #. Key:	ControleNenhum
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1017)
-#: Source/Quadra/QuadraTools.cpp(1017)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1018)
+#: Source/Quadra/QuadraTools.cpp(1018)
 msgctxt "Quadra.Ferramentas,ControleNenhum"
 msgid "Sem controle"
 msgstr "통제 없음"
 
 #. Key:	ControleSinal
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1018)
-#: Source/Quadra/QuadraTools.cpp(1018)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1019)
+#: Source/Quadra/QuadraTools.cpp(1019)
 msgctxt "Quadra.Ferramentas,ControleSinal"
 msgid "Sinal"
 msgstr "신호등"
 
 #. Key:	ControlePare
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1019)
-#: Source/Quadra/QuadraTools.cpp(1019)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1020)
+#: Source/Quadra/QuadraTools.cpp(1020)
 msgctxt "Quadra.Ferramentas,ControlePare"
 msgid "Pare"
 msgstr "정지"
 
 #. Key:	ControlePreferencia
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1020)
-#: Source/Quadra/QuadraTools.cpp(1020)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1021)
+#: Source/Quadra/QuadraTools.cpp(1021)
 msgctxt "Quadra.Ferramentas,ControlePreferencia"
 msgid "Dê a preferência"
 msgstr "양보"
 
 #. Key:	ControleRotP
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1021)
-#: Source/Quadra/QuadraTools.cpp(1021)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1022)
+#: Source/Quadra/QuadraTools.cpp(1022)
 msgctxt "Quadra.Ferramentas,ControleRotP"
 msgid "Rotatória pequena"
 msgstr "소형 회전교차로"
 
 #. Key:	ControleRotM
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1022)
-#: Source/Quadra/QuadraTools.cpp(1022)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1023)
+#: Source/Quadra/QuadraTools.cpp(1023)
 msgctxt "Quadra.Ferramentas,ControleRotM"
 msgid "Rotatória média"
 msgstr "중형 회전교차로"
 
 #. Key:	ControleRotG
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1023)
-#: Source/Quadra/QuadraTools.cpp(1023)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1024)
+#: Source/Quadra/QuadraTools.cpp(1024)
 msgctxt "Quadra.Ferramentas,ControleRotG"
 msgid "Rotatória grande"
 msgstr "대형 회전교차로"
 
 #. Key:	MoldeGrade
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1032)
-#: Source/Quadra/QuadraTools.cpp(1032)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1033)
+#: Source/Quadra/QuadraTools.cpp(1033)
 msgctxt "Quadra.Ferramentas,MoldeGrade"
 msgid "grade"
 msgstr "격자"
 
 #. Key:	MoldeLongos
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1033)
-#: Source/Quadra/QuadraTools.cpp(1033)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1034)
+#: Source/Quadra/QuadraTools.cpp(1034)
 msgctxt "Quadra.Ferramentas,MoldeLongos"
 msgid "quarteirões longos"
 msgstr "긴 블록"
 
 #. Key:	MoldeRadial
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1034)
-#: Source/Quadra/QuadraTools.cpp(1034)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1035)
+#: Source/Quadra/QuadraTools.cpp(1035)
 msgctxt "Quadra.Ferramentas,MoldeRadial"
 msgid "radial"
 msgstr "방사형"
 
 #. Key:	MoldeOrganico
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1035)
-#: Source/Quadra/QuadraTools.cpp(1035)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1036)
+#: Source/Quadra/QuadraTools.cpp(1036)
 msgctxt "Quadra.Ferramentas,MoldeOrganico"
 msgid "orgânico"
 msgstr "유기적"
 
 #. Key:	MoldeSemSaida
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1036)
-#: Source/Quadra/QuadraTools.cpp(1036)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1037)
+#: Source/Quadra/QuadraTools.cpp(1037)
 msgctxt "Quadra.Ferramentas,MoldeSemSaida"
 msgid "ruas sem saída"
 msgstr "막다른 길"
 
 #. Key:	Sentido
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1046)
-#: Source/Quadra/QuadraTools.cpp(1046)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1047)
+#: Source/Quadra/QuadraTools.cpp(1047)
 msgctxt "Quadra.Ferramentas,Sentido"
 msgid "Inverter sentido"
 msgstr "방향 반전"
 
 #. Key:	SentidoComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1053)
-#: Source/Quadra/QuadraTools.cpp(1053)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1054)
+#: Source/Quadra/QuadraTools.cpp(1054)
 msgctxt "Quadra.Ferramentas,SentidoComo"
 msgid "Inverter sentido: aponte para uma via de mão única e clique"
 msgstr "방향 반전: 일방통행로를 가리키고 클릭"
 
 #. Key:	SentidoClique
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1055)
-#: Source/Quadra/QuadraTools.cpp(1055)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1056)
+#: Source/Quadra/QuadraTools.cpp(1056)
 msgctxt "Quadra.Ferramentas,SentidoClique"
 msgid "Inverter sentido: clique para a mão única ir para o outro lado"
 msgstr "방향 반전: 클릭하면 일방통행 방향이 반대로 바뀝니다"
 
 #. Key:	SentidoDupla
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1056)
-#: Source/Quadra/QuadraTools.cpp(1056)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1057)
+#: Source/Quadra/QuadraTools.cpp(1057)
 msgctxt "Quadra.Ferramentas,SentidoDupla"
 msgid "Inverter sentido: esta via é de mão dupla"
 msgstr "방향 반전: 이 도로는 양방향입니다"
 
 #. Key:	CemiterioUso
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(107)
-#: Source/Quadra/QuadraTools.cpp(107)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(108)
+#: Source/Quadra/QuadraTools.cpp(108)
 msgctxt "Quadra.Ferramentas,CemiterioUso"
 msgid "{0}: {1} de {2} lugares ocupados"
 msgstr "{0}: {2}자리 중 {1}자리 사용"
 
-#. Key:	EscolaUso
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(111)
-#: Source/Quadra/QuadraTools.cpp(111)
-msgctxt "Quadra.Ferramentas,EscolaUso"
-msgid "{0}: {1} vagas de aluno, até {2} pelo caminho das ruas{3}"
-msgstr "{0}: 학생 {1}명, 길을 따라 {2}까지{3}"
-
 #. Key:	Controle
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1112)
-#: Source/Quadra/QuadraTools.cpp(1112)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1113)
+#: Source/Quadra/QuadraTools.cpp(1113)
 msgctxt "Quadra.Ferramentas,Controle"
 msgid "Controle de cruzamento"
 msgstr "교차로 통제"
 
-#. Key:	EscolaPrivadaUso
+#. Key:	EscolaUso
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(112)
 #: Source/Quadra/QuadraTools.cpp(112)
+msgctxt "Quadra.Ferramentas,EscolaUso"
+msgid "{0}: {1} vagas de aluno, até {2} pelo caminho das ruas{3}"
+msgstr "{0}: 학생 {1}명, 길을 따라 {2}까지{3}"
+
+#. Key:	EscolaPrivadaUso
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(113)
+#: Source/Quadra/QuadraTools.cpp(113)
 msgctxt "Quadra.Ferramentas,EscolaPrivadaUso"
 msgid " (particular: cobra mensalidade; dá para desapropriar no menu Educação)"
 msgstr " (사립: 등록금이 있음, 교육 메뉴에서 수용 가능)"
 
 #. Key:	ControleComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1139)
-#: Source/Quadra/QuadraTools.cpp(1139)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1140)
+#: Source/Quadra/QuadraTools.cpp(1140)
 msgctxt "Quadra.Ferramentas,ControleComo"
 msgid "{0}: aponte para um cruzamento e clique (agora: {1})"
 msgstr "{0}: 교차로를 가리키고 클릭 (현재: {1})"
 
 #. Key:	ControleCusto
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1141)
-#: Source/Quadra/QuadraTools.cpp(1141)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1142)
+#: Source/Quadra/QuadraTools.cpp(1142)
 msgctxt "Quadra.Ferramentas,ControleCusto"
 msgid "{0} aqui (agora: {1}), {2}"
 msgstr "여기에 {0} (현재: {1}), {2}"
 
 #. Key:	ControleNao
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1142)
-#: Source/Quadra/QuadraTools.cpp(1142)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1143)
+#: Source/Quadra/QuadraTools.cpp(1143)
 msgctxt "Quadra.Ferramentas,ControleNao"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. Key:	UtilidadeUso
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(115)
-#: Source/Quadra/QuadraTools.cpp(115)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(116)
+#: Source/Quadra/QuadraTools.cpp(116)
 msgctxt "Quadra.Ferramentas,UtilidadeUso"
 msgid "{0} ({1}), usa {2} de {3}"
 msgstr "{0}({1}), {3} 중 {2} 사용"
 
 #. Key:	ServicoUso
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(116)
-#: Source/Quadra/QuadraTools.cpp(116)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(117)
+#: Source/Quadra/QuadraTools.cpp(117)
 msgctxt "Quadra.Ferramentas,ServicoUso"
 msgid "{0} ({1}), atende {2} de {3} prédios, raio {4}"
 msgstr "{0}({1}), 건물 {3}개 중 {2}개 담당, 반경 {4}"
 
 #. Key:	Faixa
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1197)
-#: Source/Quadra/QuadraTools.cpp(1197)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1198)
+#: Source/Quadra/QuadraTools.cpp(1198)
 msgctxt "Quadra.Ferramentas,Faixa"
 msgid "Faixa de pedestres"
 msgstr "횡단보도"
 
 #. Key:	FaixaComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1204)
-#: Source/Quadra/QuadraTools.cpp(1204)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1205)
+#: Source/Quadra/QuadraTools.cpp(1205)
 msgctxt "Quadra.Ferramentas,FaixaComo"
 msgid "Faixa de pedestres: aponte para a rua (perto do cruzamento ou no meio) e clique; clicar onde já tem tira"
 msgstr "횡단보도: 도로(교차로 근처나 중간)를 가리키고 클릭, 이미 있는 곳을 클릭하면 없어집니다"
 
 #. Key:	FaixaCruzamento
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1206)
-#: Source/Quadra/QuadraTools.cpp(1206)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1207)
+#: Source/Quadra/QuadraTools.cpp(1207)
 msgctxt "Quadra.Ferramentas,FaixaCruzamento"
 msgid "Faixa no cruzamento, {0}"
 msgstr "교차로 횡단보도, {0}"
 
 #. Key:	FaixaMeio
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1206)
-#: Source/Quadra/QuadraTools.cpp(1206)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1207)
+#: Source/Quadra/QuadraTools.cpp(1207)
 msgctxt "Quadra.Ferramentas,FaixaMeio"
 msgid "Faixa no meio da rua, {0}"
 msgstr "도로 중간 횡단보도, {0}"
 
 #. Key:	Abandonado
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(124)
-#: Source/Quadra/QuadraTools.cpp(124)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(125)
+#: Source/Quadra/QuadraTools.cpp(125)
 msgctxt "Quadra.Ferramentas,Abandonado"
 msgid ", abandonado (some em {0} dia(s))"
 msgstr ", 버려짐({0}일 후 사라짐)"
 
 #. Key:	PontoOnibus
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1261)
-#: Source/Quadra/QuadraTools.cpp(1261)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1262)
+#: Source/Quadra/QuadraTools.cpp(1262)
 msgctxt "Quadra.Ferramentas,PontoOnibus"
 msgid "Ponto de ônibus"
 msgstr "버스 정류장"
 
 #. Key:	PontoTirar
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1268)
-#: Source/Quadra/QuadraTools.cpp(1268)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1269)
+#: Source/Quadra/QuadraTools.cpp(1269)
 msgctxt "Quadra.Ferramentas,PontoTirar"
 msgid "Ponto de ônibus: clique para tirar (as linhas que passam nele ficam sem ele)"
 msgstr "버스 정류장: 클릭하면 철거 (지나는 노선은 이 정류장 없이 계속 운행)"
 
 #. Key:	PontoComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1272)
-#: Source/Quadra/QuadraTools.cpp(1272)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1273)
+#: Source/Quadra/QuadraTools.cpp(1273)
 msgctxt "Quadra.Ferramentas,PontoComo"
 msgid "Ponto de ônibus: aponte para a calçada de uma rua e clique"
 msgstr "버스 정류장: 도로의 인도를 가리키고 클릭"
 
 #. Key:	PontoCusto
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1274)
-#: Source/Quadra/QuadraTools.cpp(1274)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1275)
+#: Source/Quadra/QuadraTools.cpp(1275)
 msgctxt "Quadra.Ferramentas,PontoCusto"
 msgid "Ponto de ônibus, {0}"
 msgstr "버스 정류장, {0}"
 
 #. Key:	SemAmbos
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(129)
-#: Source/Quadra/QuadraTools.cpp(129)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(130)
+#: Source/Quadra/QuadraTools.cpp(130)
 msgctxt "Quadra.Ferramentas,SemAmbos"
 msgid "sem energia e sem água"
 msgstr "전력과 물 없음"
 
 #. Key:	SemAgua
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(130)
-#: Source/Quadra/QuadraTools.cpp(130)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(131)
+#: Source/Quadra/QuadraTools.cpp(131)
 msgctxt "Quadra.Ferramentas,SemAgua"
 msgid "sem água"
 msgstr "물 없음"
 
 #. Key:	SemEnergia
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(130)
-#: Source/Quadra/QuadraTools.cpp(130)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(131)
+#: Source/Quadra/QuadraTools.cpp(131)
 msgctxt "Quadra.Ferramentas,SemEnergia"
 msgid "sem energia"
 msgstr "전력 없음"
 
 #. Key:	SemHaDias
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(131)
-#: Source/Quadra/QuadraTools.cpp(131)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(132)
+#: Source/Quadra/QuadraTools.cpp(132)
 msgctxt "Quadra.Ferramentas,SemHaDias"
 msgid ", {0} há {1} de {2} dia(s)"
 msgstr ", {0} {1}/{2}일째"
 
 #. Key:	LinhaOnibus
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1345)
-#: Source/Quadra/QuadraTools.cpp(1345)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1346)
+#: Source/Quadra/QuadraTools.cpp(1346)
 msgctxt "Quadra.Ferramentas,LinhaOnibus"
 msgid "Linha de ônibus"
 msgstr "버스 노선"
 
 #. Key:	LinhaComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1352)
-#: Source/Quadra/QuadraTools.cpp(1352)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1353)
+#: Source/Quadra/QuadraTools.cpp(1353)
 msgctxt "Quadra.Ferramentas,LinhaComo"
 msgid "Linha de ônibus: clique nos pontos na ordem; clique de novo no último para criar. Botão direito desiste."
 msgstr "버스 노선: 정류장을 순서대로 클릭하고, 마지막 정류장을 다시 클릭하면 생성. 오른쪽 클릭은 취소."
 
 #. Key:	LinhaMais
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1356)
-#: Source/Quadra/QuadraTools.cpp(1356)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1357)
+#: Source/Quadra/QuadraTools.cpp(1357)
 msgctxt "Quadra.Ferramentas,LinhaMais"
 msgid "Linha de ônibus: escolha o próximo ponto"
 msgstr "버스 노선: 다음 정류장 선택"
 
 #. Key:	LinhaPronta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1359)
-#: Source/Quadra/QuadraTools.cpp(1359)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1360)
+#: Source/Quadra/QuadraTools.cpp(1360)
 msgctxt "Quadra.Ferramentas,LinhaPronta"
 msgid "Linha com {0} pontos e {1} ônibus: clique de novo no último ponto para criar ({2})"
 msgstr "정류장 {0}곳, 버스 {1}대 노선: 마지막 정류장을 다시 클릭하면 생성 ({2})"
 
 #. Key:	LinhaNao
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1360)
-#: Source/Quadra/QuadraTools.cpp(1360)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1361)
+#: Source/Quadra/QuadraTools.cpp(1361)
 msgctxt "Quadra.Ferramentas,LinhaNao"
 msgid "Linha com {0} pontos: {1}"
 msgstr "정류장 {0}곳 노선: {1}"
 
 #. Key:	ComServicos
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(143)
-#: Source/Quadra/QuadraTools.cpp(143)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(144)
+#: Source/Quadra/QuadraTools.cpp(144)
 msgctxt "Quadra.Ferramentas,ComServicos"
 msgid "{0}, com {1}"
 msgstr "{0}, {1} 있음"
 
+#. Key:	Pedagio
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1463)
+#: Source/Quadra/QuadraTools.cpp(1463)
+msgctxt "Quadra.Ferramentas,Pedagio"
+msgid "Pedágio"
+msgstr "톨게이트"
+
+#. Key:	PedagioComo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1470)
+#: Source/Quadra/QuadraTools.cpp(1470)
+msgctxt "Quadra.Ferramentas,PedagioComo"
+msgid "Pedágio: clique na estrada para pôr a cabine; clique onde já tem para tirar. Quem passa paga, e a cabine tem fila."
+msgstr "톨게이트: 도로를 클릭해 부스를 놓고, 있는 곳을 클릭하면 철거합니다. 지나가는 차는 요금을 내고, 부스에는 줄이 생깁니다."
+
+#. Key:	PedagioTirar
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1472)
+#: Source/Quadra/QuadraTools.cpp(1472)
+msgctxt "Quadra.Ferramentas,PedagioTirar"
+msgid "Pedágio: clique para tirar a cabine deste trecho"
+msgstr "톨게이트: 클릭하면 이 구간의 부스를 철거합니다"
+
+#. Key:	PedagioCusto
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1473)
+#: Source/Quadra/QuadraTools.cpp(1473)
+msgctxt "Quadra.Ferramentas,PedagioCusto"
+msgid "Pedágio: cabine aqui, {0}"
+msgstr "톨게이트: 여기에 부스, {0}"
+
+#. Key:	Condominio
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1530)
+#: Source/Quadra/QuadraTools.cpp(1530)
+msgctxt "Quadra.Ferramentas,Condominio"
+msgid "Condomínio"
+msgstr "단지"
+
+#. Key:	CondominioComo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1537)
+#: Source/Quadra/QuadraTools.cpp(1537)
+msgctxt "Quadra.Ferramentas,CondominioComo"
+msgid "Condomínio: arraste a área; a borda encosta na calçada da rua mais perto. Dentro só mora média e alta, com segurança e coleta pagas pela mensalidade. Botão direito desiste."
+msgstr "단지: 영역을 드래그합니다. 경계는 가장 가까운 도로의 인도에 맞춰집니다. 안에는 중산층과 상류층만 살고, 경비와 쓰레기 수거는 관리비로 냅니다. 오른쪽 클릭으로 취소."
+
+#. Key:	CondominioCusto
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1539)
+#: Source/Quadra/QuadraTools.cpp(1539)
+msgctxt "Quadra.Ferramentas,CondominioCusto"
+msgid "Condomínio de {0} x {1}: solte para construir o muro, {2}"
+msgstr "{0} x {1} 단지: 놓으면 담장을 짓습니다, {2}"
+
 #. Key:	Bairro
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1462)
-#: Source/Quadra/QuadraTools.cpp(1462)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1609)
+#: Source/Quadra/QuadraTools.cpp(1609)
 msgctxt "Quadra.Ferramentas,Bairro"
 msgid "Bairro"
 msgstr "동네"
 
 #. Key:	BairroComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1492)
-#: Source/Quadra/QuadraTools.cpp(1492)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1639)
+#: Source/Quadra/QuadraTools.cpp(1639)
 msgctxt "Quadra.Ferramentas,BairroComo"
 msgid "Bairro ({0}): clique e arraste a área; o painel ao lado muda quarteirão, vias e giro"
 msgstr "동네 ({0}): 클릭해 영역을 드래그하세요. 옆 패널에서 블록, 도로, 회전을 바꿉니다"
 
-#. Key:	BairroPrevia
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1494)
-#: Source/Quadra/QuadraTools.cpp(1494)
-msgctxt "Quadra.Ferramentas,BairroPrevia"
-msgid "Bairro ({0}): {1} ruas, {2}; {3} recusadas (em vermelho). Solte para construir"
-msgstr "동네 ({0}): 도로 {1}개, {2}; 거부 {3}개 (빨간색). 놓으면 건설"
-
 #. Key:	Selecionar
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(163)
-#: Source/Quadra/QuadraTools.cpp(163)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(164)
+#: Source/Quadra/QuadraTools.cpp(164)
 msgctxt "Quadra.Ferramentas,Selecionar"
 msgid "Selecionar"
 msgstr "선택"
 
+#. Key:	BairroPrevia
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1641)
+#: Source/Quadra/QuadraTools.cpp(1641)
+msgctxt "Quadra.Ferramentas,BairroPrevia"
+msgid "Bairro ({0}): {1} ruas, {2}; {3} recusadas (em vermelho). Solte para construir"
+msgstr "동네 ({0}): 도로 {1}개, {2}; 거부 {3}개 (빨간색). 놓으면 건설"
+
 #. Key:	SelecionarStatus
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(166)
-#: Source/Quadra/QuadraTools.cpp(166)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(167)
+#: Source/Quadra/QuadraTools.cpp(167)
 msgctxt "Quadra.Ferramentas,SelecionarStatus"
 msgid "Selecionar: {0}"
 msgstr "선택: {0}"
 
 #. Key:	Trecho
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(178)
-#: Source/Quadra/QuadraTools.cpp(178)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(179)
+#: Source/Quadra/QuadraTools.cpp(179)
 msgctxt "Quadra.Ferramentas,Trecho"
 msgid "{0} (trecho {1})"
 msgstr "{0}(구간 {1})"
 
 #. Key:	SemZona
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(189)
-#: Source/Quadra/QuadraTools.cpp(189)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(190)
+#: Source/Quadra/QuadraTools.cpp(190)
 msgctxt "Quadra.Ferramentas,SemZona"
 msgid "célula sem zona"
 msgstr "구역 없는 칸"
 
 #. Key:	ZonaX
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(189)
-#: Source/Quadra/QuadraTools.cpp(189)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(190)
+#: Source/Quadra/QuadraTools.cpp(190)
 msgctxt "Quadra.Ferramentas,ZonaX"
 msgid "zona {0}"
 msgstr "구역 {0}"
 
 #. Key:	PredioInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(206)
-#: Source/Quadra/QuadraTools.cpp(206)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(207)
+#: Source/Quadra/QuadraTools.cpp(207)
 msgctxt "Quadra.Ferramentas,PredioInfo"
 msgid "{Nome} (nível {Nivel}), {Zona}, valor do terreno {Valor}, {Domicilios} domicílio(s), {Vagas} vaga(s){Situacao}"
 msgstr "{Nome}(레벨 {Nivel}), {Zona}, 땅값 {Valor}, 가구 {Domicilios}, 일자리 {Vagas}{Situacao}"
 
 #. Key:	Estrada
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(226)
-#: Source/Quadra/QuadraTools.cpp(226)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(227)
+#: Source/Quadra/QuadraTools.cpp(227)
 msgctxt "Quadra.Ferramentas,Estrada"
 msgid "Estrada"
 msgstr "도로"
 
 #. Key:	ModoCurva
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(231)
-#: Source/Quadra/QuadraTools.cpp(231)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(232)
+#: Source/Quadra/QuadraTools.cpp(232)
 msgctxt "Quadra.Ferramentas,ModoCurva"
 msgid "{0} em curva"
 msgstr "{0} 곡선"
 
 #. Key:	ModoReta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(231)
-#: Source/Quadra/QuadraTools.cpp(231)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(232)
+#: Source/Quadra/QuadraTools.cpp(232)
 msgctxt "Quadra.Ferramentas,ModoReta"
 msgid "{0} em reta"
 msgstr "{0} 직선"
 
 #. Key:	PuxarCurva
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(234)
-#: Source/Quadra/QuadraTools.cpp(234)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(235)
+#: Source/Quadra/QuadraTools.cpp(235)
 msgctxt "Quadra.Ferramentas,PuxarCurva"
 msgid "{0}: clique onde a curva deve puxar"
 msgstr "{0}: 곡선이 휘어질 곳을 클릭"
 
 #. Key:	PlanoPonte
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(240)
-#: Source/Quadra/QuadraTools.cpp(240)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(241)
+#: Source/Quadra/QuadraTools.cpp(241)
 msgctxt "Quadra.Ferramentas,PlanoPonte"
 msgid "{0}: {1} ({2} de ponte), {3}"
 msgstr "{0}: {1} (다리 {2}), {3}"
 
 #. Key:	PlanoOk
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(242)
-#: Source/Quadra/QuadraTools.cpp(242)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(243)
+#: Source/Quadra/QuadraTools.cpp(243)
 msgctxt "Quadra.Ferramentas,PlanoOk"
 msgid "{0}: {1}, {2}"
 msgstr "{0}: {1}, {2}"
 
 #. Key:	NaoDa
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(243)
-#: Source/Quadra/QuadraTools.cpp(243)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(244)
+#: Source/Quadra/QuadraTools.cpp(244)
 msgctxt "Quadra.Ferramentas,NaoDa"
 msgid "{0}: não dá, {1}"
 msgstr "{0}: 불가, {1}"
 
 #. Key:	ComoCurva
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(246)
-#: Source/Quadra/QuadraTools.cpp(246)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(247)
+#: Source/Quadra/QuadraTools.cpp(247)
 msgctxt "Quadra.Ferramentas,ComoCurva"
 msgid "{0}: clique no começo, no ponto da curva e no fim"
 msgstr "{0}: 시작점, 곡선점, 끝점을 클릭"
 
 #. Key:	ComoReta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(247)
-#: Source/Quadra/QuadraTools.cpp(247)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(248)
+#: Source/Quadra/QuadraTools.cpp(248)
 msgctxt "Quadra.Ferramentas,ComoReta"
 msgid "{0}: clique e arraste (ou clique no começo e no fim)"
 msgstr "{0}: 클릭 후 드래그(또는 시작과 끝 클릭)"
 
 #. Key:	ForaDoMapa
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(27)
-#: Source/Quadra/QuadraTools.cpp(27)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(28)
+#: Source/Quadra/QuadraTools.cpp(28)
 msgctxt "Quadra.Ferramentas,ForaDoMapa"
 msgid "fora do mapa"
 msgstr "지도 밖"
 
 #. Key:	Celula
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(29)
-#: Source/Quadra/QuadraTools.cpp(29)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(30)
+#: Source/Quadra/QuadraTools.cpp(30)
 msgctxt "Quadra.Ferramentas,Celula"
 msgid "célula {0}, {1}"
 msgstr "칸 {0}, {1}"
 
 #. Key:	Metros
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(34)
-#: Source/Quadra/QuadraTools.cpp(34)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(35)
+#: Source/Quadra/QuadraTools.cpp(35)
 msgctxt "Quadra.Ferramentas,Metros"
 msgid "{0} m"
 msgstr "{0} m"
 
 #. Key:	Demolir
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(483)
-#: Source/Quadra/QuadraTools.cpp(483)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(484)
+#: Source/Quadra/QuadraTools.cpp(484)
 msgctxt "Quadra.Ferramentas,Demolir"
 msgid "Demolir"
 msgstr "철거"
 
 #. Key:	DemolirVolta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(488)
-#: Source/Quadra/QuadraTools.cpp(488)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(489)
+#: Source/Quadra/QuadraTools.cpp(489)
 msgctxt "Quadra.Ferramentas,DemolirVolta"
 msgid "Demolir: {0}, volta {1}"
 msgstr "철거: {0}, {1} 환급"
 
 #. Key:	DemolirComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(489)
-#: Source/Quadra/QuadraTools.cpp(489)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(490)
+#: Source/Quadra/QuadraTools.cpp(490)
 msgctxt "Quadra.Ferramentas,DemolirComo"
 msgid "Demolir: aponte para uma estrada ou um prédio público (segure e arraste para demolir várias)"
 msgstr "철거: 도로나 공공건물을 가리키세요(누른 채 드래그하면 여러 개 철거)"
 
 #. Key:	Zona
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(589)
-#: Source/Quadra/QuadraTools.cpp(589)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(590)
+#: Source/Quadra/QuadraTools.cpp(590)
 msgctxt "Quadra.Ferramentas,Zona"
 msgid "Zona"
 msgstr "구역"
 
 #. Key:	Celulas
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(596)
-#: Source/Quadra/QuadraTools.cpp(596)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(597)
+#: Source/Quadra/QuadraTools.cpp(597)
 msgctxt "Quadra.Ferramentas,Celulas"
 msgid "{0}: {1} célula(s)"
 msgstr "{0}: {1}칸"
 
 #. Key:	ZonaNada
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(597)
-#: Source/Quadra/QuadraTools.cpp(597)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(598)
+#: Source/Quadra/QuadraTools.cpp(598)
 msgctxt "Quadra.Ferramentas,ZonaNada"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. Key:	NadaApagar
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(598)
-#: Source/Quadra/QuadraTools.cpp(598)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(599)
+#: Source/Quadra/QuadraTools.cpp(599)
 msgctxt "Quadra.Zonas,NadaApagar"
 msgid "nada para apagar aqui"
 msgstr "여기엔 지울 것이 없습니다"
 
 #. Key:	NadaZonear
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(598)
-#: Source/Quadra/QuadraTools.cpp(598)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(599)
+#: Source/Quadra/QuadraTools.cpp(599)
 msgctxt "Quadra.Zonas,NadaZonear"
 msgid "nenhuma célula para zonear aqui"
 msgstr "여기엔 지정할 칸이 없습니다"
 
 #. Key:	ZonaComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(600)
-#: Source/Quadra/QuadraTools.cpp(600)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(601)
+#: Source/Quadra/QuadraTools.cpp(601)
 msgctxt "Quadra.Ferramentas,ZonaComo"
 msgid "{0}: clique e arraste sobre as células ao lado das estradas"
 msgstr "{0}: 도로 옆 칸 위를 클릭 후 드래그"
 
 #. Key:	ApagarZona
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(638)
-#: Source/Quadra/QuadraTools.cpp(638)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(639)
+#: Source/Quadra/QuadraTools.cpp(639)
 msgctxt "Quadra.Ferramentas,ApagarZona"
 msgid "Apagar zona"
 msgstr "구역 해제"
 
 #. Key:	Servicos
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(763)
-#: Source/Quadra/QuadraTools.cpp(763)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(764)
+#: Source/Quadra/QuadraTools.cpp(764)
 msgctxt "Quadra.Ferramentas,Servicos"
 msgid "Serviços"
 msgstr "서비스"
 
 #. Key:	CliqueConstruir
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(774)
-#: Source/Quadra/QuadraTools.cpp(774)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(775)
+#: Source/Quadra/QuadraTools.cpp(775)
 msgctxt "Quadra.Ferramentas,CliqueConstruir"
 msgid "{0}: clique para construir"
 msgstr "{0}: 클릭해서 건설"
 
 #. Key:	ApontePublico
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(777)
-#: Source/Quadra/QuadraTools.cpp(777)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(778)
+#: Source/Quadra/QuadraTools.cpp(778)
 msgctxt "Quadra.Ferramentas,ApontePublico"
 msgid "{0}: aponte para as células ao lado de uma estrada"
 msgstr "{0}: 도로 옆 칸을 가리키세요"
 
 #. Key:	TransporteInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(819)
-#: Source/Quadra/QuadraTools.cpp(819)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(820)
+#: Source/Quadra/QuadraTools.cpp(820)
 msgctxt "Quadra.Ferramentas,TransporteInfo"
 msgid "{0}, {1}, manutenção {2}/mês, traz até {3} pessoas e {4} de carga por dia{5}"
 msgstr "{0}, {1}, 유지비 {2}/월, 하루 최대 {3}명과 화물 {4}{5}"
 
-#. Key:	EstradaCurva
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(82)
-#: Source/Quadra/QuadraTools.cpp(82)
-msgctxt "Quadra.Ferramentas,EstradaCurva"
-msgid "{0} em curva, {1}"
-msgstr "{0} 곡선, {1}"
-
 #. Key:	NaMargem
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(821)
-#: Source/Quadra/QuadraTools.cpp(821)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(822)
+#: Source/Quadra/QuadraTools.cpp(822)
 msgctxt "Quadra.Ferramentas,NaMargem"
 msgid ", na beira da água"
 msgstr ", 물가에"
 
 #. Key:	UtilidadeInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(827)
-#: Source/Quadra/QuadraTools.cpp(827)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(828)
+#: Source/Quadra/QuadraTools.cpp(828)
 msgctxt "Quadra.Ferramentas,UtilidadeInfo"
 msgid "{0}, {1}, manutenção {2}/mês, capacidade {3}"
 msgstr "{0}, {1}, 유지비 {2}/월, 용량 {3}"
 
+#. Key:	EstradaCurva
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(83)
+#: Source/Quadra/QuadraTools.cpp(83)
+msgctxt "Quadra.Ferramentas,EstradaCurva"
+msgid "{0} em curva, {1}"
+msgstr "{0} 곡선, {1}"
+
 #. Key:	EscolaInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(829)
-#: Source/Quadra/QuadraTools.cpp(829)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(830)
+#: Source/Quadra/QuadraTools.cpp(830)
 msgctxt "Quadra.Ferramentas,EscolaInfo"
 msgid "{0}, {1}, manutenção {2}/mês, {3} alunos até {4} pelo caminho das ruas"
 msgstr "{0}, {1}, 유지비 월 {2}, 길을 따라 {4}까지 학생 {3}명"
 
-#. Key:	EstradaReta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(83)
-#: Source/Quadra/QuadraTools.cpp(83)
-msgctxt "Quadra.Ferramentas,EstradaReta"
-msgid "{0}, {1}"
-msgstr "{0}, {1}"
-
 #. Key:	CemiterioInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(831)
-#: Source/Quadra/QuadraTools.cpp(831)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(832)
+#: Source/Quadra/QuadraTools.cpp(832)
 msgctxt "Quadra.Ferramentas,CemiterioInfo"
 msgid "{0}, {1}, manutenção {2}/mês, {3} lugares"
 msgstr "{0}, {1}, 유지비 월 {2}, {3}자리"
 
 #. Key:	ServicoInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(832)
-#: Source/Quadra/QuadraTools.cpp(832)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(833)
+#: Source/Quadra/QuadraTools.cpp(833)
 msgctxt "Quadra.Ferramentas,ServicoInfo"
 msgid "{0}, {1}, manutenção {2}/mês, atende {3} prédios num raio de {4}"
 msgstr "{0}, {1}, 유지비 {2}/월, 반경 {4} 안 건물 {3}개 담당"
 
+#. Key:	EstradaReta
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(84)
+#: Source/Quadra/QuadraTools.cpp(84)
+msgctxt "Quadra.Ferramentas,EstradaReta"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
 #. Key:	Terrenos
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(913)
-#: Source/Quadra/QuadraTools.cpp(913)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(914)
+#: Source/Quadra/QuadraTools.cpp(914)
 msgctxt "Quadra.Ferramentas,Terrenos"
 msgid "Terrenos"
 msgstr "토지"
 
 #. Key:	ApontaTerreno
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(922)
-#: Source/Quadra/QuadraTools.cpp(922)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(923)
+#: Source/Quadra/QuadraTools.cpp(923)
 msgctxt "Quadra.Ferramentas,ApontaTerreno"
 msgid "Terrenos: aponte para um terreno vizinho dos seus"
 msgstr "토지: 내 토지 옆 구역을 가리키세요"
 
 #. Key:	TerrenoSeu
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(926)
-#: Source/Quadra/QuadraTools.cpp(926)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(927)
+#: Source/Quadra/QuadraTools.cpp(927)
 msgctxt "Quadra.Ferramentas,TerrenoSeu"
 msgid "{0}: já é seu"
 msgstr "{0}: 이미 내 토지"
 
 #. Key:	TerrenoComprar
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(928)
-#: Source/Quadra/QuadraTools.cpp(928)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(929)
+#: Source/Quadra/QuadraTools.cpp(929)
 msgctxt "Quadra.Ferramentas,TerrenoComprar"
 msgid "{0}: {1}, clique para comprar"
 msgstr "{0}: {1}, 클릭해 구매"
 
 #. Key:	TerrenoNaoDa
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(929)
-#: Source/Quadra/QuadraTools.cpp(929)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(930)
+#: Source/Quadra/QuadraTools.cpp(930)
 msgctxt "Quadra.Ferramentas,TerrenoNaoDa"
 msgid "{0}: não dá, {1}"
 msgstr "{0}: 불가, {1}"
 
 #. Key:	TerrenoInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(955)
-#: Source/Quadra/QuadraTools.cpp(955)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(956)
+#: Source/Quadra/QuadraTools.cpp(956)
 msgctxt "Quadra.Ferramentas,TerrenoInfo"
 msgid "Terreno {0}-{1} ({2})"
 msgstr "토지 {0}-{1} ({2})"
@@ -2785,908 +2890,1076 @@ msgctxt "Quadra.Configuracoes,VolumeInterface"
 msgid "Interface"
 msgstr "인터페이스"
 
-#. Key:	SaldoMes
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1001)
-#: Source/Quadra/SQuadraHud.cpp(1001)
-msgctxt "Quadra.Hud,SaldoMes"
-msgid "Saldo do mês"
-msgstr "이달 수지"
-
-#. Key:	ATempo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1013)
-#: Source/Quadra/SQuadraHud.cpp(1013)
-msgctxt "Quadra.Hud,ATempo"
-msgid "{0} chegam ao trabalho a tempo."
-msgstr "{0}가 제시간에 출근합니다."
-
-#. Key:	Rodovia
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1018)
-#: Source/Quadra/SQuadraHud.cpp(1018)
-msgctxt "Quadra.Hud,Rodovia"
-msgid "{0}\nRodovia no mês: entram {1}, saem {2}, ficam parados {3}."
-msgstr "{0}\n이번 달 고속도로: 반입 {1}, 반출 {2}, 정체 {3}."
-
-#. Key:	SemRodovia
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1020)
-#: Source/Quadra/SQuadraHud.cpp(1020)
-msgctxt "Quadra.Hud,SemRodovia"
-msgid "{0}\nA indústria não está ligada na rodovia de fora: sem insumo de fora e sem venda."
-msgstr "{0}\n산업이 외부 고속도로와 연결되지 않았습니다: 외부 원자재도 판매도 없습니다."
-
-#. Key:	MesPassado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1026)
-#: Source/Quadra/SQuadraHud.cpp(1026)
-msgctxt "Quadra.Hud,MesPassado"
-msgid "{0}\nMês passado ({1}): {2}"
-msgstr "{0}\n지난달({1}): {2}"
-
-#. Key:	NoVermelho
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1031)
-#: Source/Quadra/SQuadraHud.cpp(1031)
-msgctxt "Quadra.Hud,NoVermelho"
-msgid "{0}\nNo vermelho há {1} mês(es); com {2} a cidade quebra."
-msgstr "{0}\n적자 {1}개월째. {2}개월이면 파산합니다."
-
-#. Key:	ImpostoPorZona
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1047)
-#: Source/Quadra/SQuadraHud.cpp(1047)
-msgctxt "Quadra.Hud,ImpostoPorZona"
-msgid "Imposto por zona. Mais imposto rende mais e derruba a demanda."
-msgstr "구역별 세율. 세금을 올리면 수입이 늘고 수요가 줄어듭니다."
-
-#. Key:	RendeNoMes
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1070)
-#: Source/Quadra/SQuadraHud.cpp(1070)
-msgctxt "Quadra.Hud,RendeNoMes"
-msgid "rende {0} no mês"
-msgstr "월 {0} 수입"
-
-#. Key:	Porcento
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1081)
-#: Source/Quadra/SQuadraHud.cpp(1081)
-msgctxt "Quadra.Hud,Porcento"
-msgid "{0}%"
-msgstr "{0}%"
-
-#. Key:	ImpostoExtraEducacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1095)
-#: Source/Quadra/SQuadraHud.cpp(1095)
-msgctxt "Quadra.Hud,ImpostoExtraEducacao"
-msgid "A faixa por educação soma pontos ao imposto residencial pela educação dos adultos da casa; imposto baixo num nível faz mais gente estudar até ele. Tarifa e exportação valem para o que passa pela rodovia."
-msgstr "교육 구간은 가구 성인의 교육에 따라 주거세에 점수를 더합니다. 어떤 단계의 세금이 낮으면 그 단계까지 공부하는 사람이 늘어납니다. 관세와 수출세는 고속도로를 지나는 것에 적용됩니다."
-
-#. Key:	ImpostoExtra
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1096)
-#: Source/Quadra/SQuadraHud.cpp(1096)
-msgctxt "Quadra.Hud,ImpostoExtra"
-msgid "Faixa de renda soma pontos ao imposto residencial pelo nível da casa. Tarifa e exportação valem para o que passa pela rodovia."
-msgstr "소득 구간은 집 단계에 따라 주거세에 점수를 더합니다. 관세와 수출세는 고속도로로 오가는 물건에 붙습니다."
-
-#. Key:	FaixaSemEstudo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1102)
-#: Source/Quadra/SQuadraHud.cpp(1102)
-msgctxt "Quadra.Hud,FaixaSemEstudo"
-msgid "Sem estudo"
-msgstr "무학"
-
-#. Key:	FaixaFundamental
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1103)
-#: Source/Quadra/SQuadraHud.cpp(1103)
-msgctxt "Quadra.Hud,FaixaFundamental"
-msgid "Fundamental"
-msgstr "초등"
-
-#. Key:	FaixaMedioEdu
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1104)
-#: Source/Quadra/SQuadraHud.cpp(1104)
-msgctxt "Quadra.Hud,FaixaMedioEdu"
-msgid "Ensino médio"
-msgstr "고등"
-
-#. Key:	FaixaSuperior
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1105)
-#: Source/Quadra/SQuadraHud.cpp(1105)
-msgctxt "Quadra.Hud,FaixaSuperior"
-msgid "Superior"
-msgstr "대졸"
-
-#. Key:	FaixaPos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1106)
-#: Source/Quadra/SQuadraHud.cpp(1106)
-msgctxt "Quadra.Hud,FaixaPos"
-msgid "Pós-graduação"
-msgstr "대학원"
-
-#. Key:	FaixaBaixa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1110)
-#: Source/Quadra/SQuadraHud.cpp(1110)
-msgctxt "Quadra.Hud,FaixaBaixa"
-msgid "Renda baixa (nível 1)"
-msgstr "저소득 (1단계)"
-
-#. Key:	FaixaMedia
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1111)
-#: Source/Quadra/SQuadraHud.cpp(1111)
-msgctxt "Quadra.Hud,FaixaMedia"
-msgid "Renda média (nível 2)"
-msgstr "중소득 (2단계)"
-
-#. Key:	FaixaAlta
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1112)
-#: Source/Quadra/SQuadraHud.cpp(1112)
-msgctxt "Quadra.Hud,FaixaAlta"
-msgid "Renda alta (nível 3)"
-msgstr "고소득 (3단계)"
-
-#. Key:	TarifaImportacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1114)
-#: Source/Quadra/SQuadraHud.cpp(1114)
-msgctxt "Quadra.Hud,TarifaImportacao"
-msgid "Tarifa de importação"
-msgstr "수입 관세"
-
-#. Key:	ImpostoExportacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1115)
-#: Source/Quadra/SQuadraHud.cpp(1115)
-msgctxt "Quadra.Hud,ImpostoExportacao"
-msgid "Imposto de exportação"
-msgstr "수출세"
-
-#. Key:	Pontos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1130)
-#: Source/Quadra/SQuadraHud.cpp(1130)
-msgctxt "Quadra.Hud,Pontos"
-msgid "{0} pontos"
-msgstr "{0}점"
-
-#. Key:	BotaoOrcamentoSo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(114)
-#: Source/Quadra/SQuadraHud.cpp(114)
-msgctxt "Quadra.Hud,BotaoOrcamentoSo"
-msgid "Orçamento"
-msgstr "예산"
-
-#. Key:	SituacaoPolitica
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1163)
-#: Source/Quadra/SQuadraHud.cpp(1163)
-msgctxt "Quadra.Hud,SituacaoPolitica"
-msgid "Felicidade {0}. Aprovação {1}, indo para {2}. Agitação {3}. Exército com {4} do que a cidade pede; risco de golpe {5}."
-msgstr "행복도 {0}. 지지율 {1}, {2} 쪽으로 이동 중. 불안 {3}. 군대는 필요한 양의 {4}; 쿠데타 위험 {5}."
-
-#. Key:	Governo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1180)
-#: Source/Quadra/SQuadraHud.cpp(1180)
-msgctxt "Quadra.Hud,Governo"
-msgid "Governo"
-msgstr "정부"
-
-#. Key:	TrocaGoverno
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1184)
-#: Source/Quadra/SQuadraHud.cpp(1184)
-msgctxt "Quadra.Hud,TrocaGoverno"
-msgid "Trocar custa {0} e derruba {1} da aprovação. A república aguenta mais antes da revolta; a ditadura reprime com o exército, mas o exército mal pago dá golpe."
-msgstr "바꾸는 데 {0}가 들고 지지율이 {1} 떨어집니다. 공화국은 반란까지 더 오래 버팁니다. 독재는 군대로 진압하지만, 급여가 부족한 군대는 쿠데타를 일으킵니다."
-
-#. Key:	Exercito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1192)
-#: Source/Quadra/SQuadraHud.cpp(1192)
-msgctxt "Quadra.Hud,Exercito"
-msgid "Exército"
-msgstr "군대"
-
-#. Key:	ExercitoValor
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1202)
-#: Source/Quadra/SQuadraHud.cpp(1202)
-msgctxt "Quadra.Hud,ExercitoValor"
-msgid "nível {0}, {1}/mês"
-msgstr "{0}단계, {1}/월"
-
-#. Key:	Politicas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1216)
-#: Source/Quadra/SQuadraHud.cpp(1216)
-msgctxt "Quadra.Hud,Politicas"
-msgid "Políticas"
-msgstr "정책"
-
-#. Key:	BotaoMapasSo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(122)
-#: Source/Quadra/SQuadraHud.cpp(122)
-msgctxt "Quadra.Hud,BotaoMapasSo"
-msgid "Mapas"
-msgstr "지도"
-
-#. Key:	PoliticaDetalhe
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1225)
-#: Source/Quadra/SQuadraHud.cpp(1225)
-msgctxt "Quadra.Hud,PoliticaDetalhe"
-msgid "{0}/mês · {1}"
-msgstr "{0}/월 · {1}"
-
-#. Key:	Desligada
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1239)
-#: Source/Quadra/SQuadraHud.cpp(1239)
-msgctxt "Quadra.Hud,Desligada"
-msgid "Desligada"
-msgstr "꺼짐"
-
-#. Key:	Ligada
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1239)
-#: Source/Quadra/SQuadraHud.cpp(1239)
-msgctxt "Quadra.Hud,Ligada"
-msgid "Ligada"
-msgstr "켜짐"
-
-#. Key:	Demanda
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(132)
-#: Source/Quadra/SQuadraHud.cpp(132)
-msgctxt "Quadra.Hud,Demanda"
-msgid "Demanda"
-msgstr "수요"
-
-#. Key:	Km
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1427)
-#: Source/Quadra/SQuadraHud.cpp(1427)
-msgctxt "Quadra.Hud,Km"
-msgid "{0} km"
-msgstr "{0} km"
-
-#. Key:	M
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1427)
-#: Source/Quadra/SQuadraHud.cpp(1427)
-msgctxt "Quadra.Hud,M"
-msgid "{0} m"
-msgstr "{0} m"
-
-#. Key:	Escala
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1440)
-#: Source/Quadra/SQuadraHud.cpp(1440)
-msgctxt "Quadra.Hud,Escala"
-msgid "Escala"
-msgstr "축척"
-
-#. Key:	Pausa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1558)
-#: Source/Quadra/SQuadraHud.cpp(1558)
-msgctxt "Quadra.Hud,Pausa"
-msgid "pausa"
-msgstr "정지"
-
-#. Key:	LegendaMapa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1622)
-#: Source/Quadra/SQuadraHud.cpp(1622)
-msgctxt "Quadra.Hud,LegendaMapa"
-msgid "Legenda do mapa"
-msgstr "지도 범례"
-
-#. Key:	MapasNoChao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1676)
-#: Source/Quadra/SQuadraHud.cpp(1676)
-msgctxt "Quadra.Hud,MapasNoChao"
-msgid "Mapa no chão"
-msgstr "지면 지도"
-
-#. Key:	Faliu
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1694)
-#: Source/Quadra/SQuadraHud.cpp(1694)
-msgctxt "Quadra.Hud,Faliu"
-msgid "A cidade faliu: {0} meses seguidos no vermelho. O tempo parou; carregue um save pelo menu (Esc)."
-msgstr "도시가 파산했습니다: {0}개월 연속 적자. 시간이 멈췄습니다. 메뉴(Esc)에서 저장을 불러오세요."
-
-#. Key:	Populacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1715)
-#: Source/Quadra/SQuadraHud.cpp(1715)
-msgctxt "Quadra.Hud,Populacao"
-msgid "População {0} · empregos {1} de {2}"
-msgstr "인구 {0} · 일자리 {1}/{2}"
-
-#. Key:	TodosMarcos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1732)
-#: Source/Quadra/SQuadraHud.cpp(1732)
-msgctxt "Quadra.Hud,TodosMarcos"
-msgid "{0} · todos os marcos alcançados"
-msgstr "{0} · 모든 목표 달성"
-
-#. Key:	ProximoMarco
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1734)
-#: Source/Quadra/SQuadraHud.cpp(1734)
-msgctxt "Quadra.Hud,ProximoMarco"
-msgid "{0} · próximo: {1} com {2} habitantes (libera {3})"
-msgstr "{0} · 다음: 인구 {2}명에 {1} ({3} 해금)"
-
-#. Key:	FelicidadeAprovacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1745)
-#: Source/Quadra/SQuadraHud.cpp(1745)
-msgctxt "Quadra.Hud,FelicidadeAprovacao"
-msgid "Felicidade {0} · Aprovação {1}"
-msgstr "행복도 {0} · 지지율 {1}"
-
-#. Key:	Classes
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1759)
-#: Source/Quadra/SQuadraHud.cpp(1759)
-msgctxt "Quadra.Hud,Classes"
-msgid "Baixa {0} · média {1} · alta {2} · com carro {3}"
-msgstr "하층 {0} · 중산층 {1} · 상류층 {2} · 차 보유 {3}"
-
-#. Key:	SemConexaoGente
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1784)
-#: Source/Quadra/SQuadraHud.cpp(1784)
-msgctxt "Quadra.Hud,SemConexaoGente"
-msgid "Ninguém chega: ligue as casas na rodovia de fora ou construa uma conexão externa."
-msgstr "아무도 오지 않습니다: 집을 고속도로에 연결하거나 외부 연결을 지으세요."
-
-#. Key:	MigracaoLivre
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1788)
-#: Source/Quadra/SQuadraHud.cpp(1788)
-msgctxt "Quadra.Hud,MigracaoLivre"
-msgid "Hoje chegaram {0} e saíram {1}."
-msgstr "오늘 {0}명이 오고 {1}명이 떠났습니다."
-
-#. Key:	Migracao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1790)
-#: Source/Quadra/SQuadraHud.cpp(1790)
-msgctxt "Quadra.Hud,Migracao"
-msgid "Hoje chegaram {0} e saíram {1}; as conexões levam até {2} por dia."
-msgstr "오늘 {0}명이 오고 {1}명이 떠났습니다. 연결은 하루 {2}명까지 나릅니다."
-
-#. Key:	AvisoGreveAmanha
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1806)
-#: Source/Quadra/SQuadraHud.cpp(1806)
-msgctxt "Quadra.Hud,AvisoGreveAmanha"
-msgid "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta amanhã."
-msgstr "총파업: 상업과 산업 수입이 줄어듭니다. 지금 속도라면 내일 반란."
-
-#. Key:	AvisoGreve
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1807)
-#: Source/Quadra/SQuadraHud.cpp(1807)
-msgctxt "Quadra.Hud,AvisoGreve"
-msgid "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta em uns {0} dias."
-msgstr "총파업: 상업과 산업 수입이 줄어듭니다. 지금 속도라면 약 {0}일 뒤 반란."
-
-#. Key:	AvisoGreveParada
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1808)
-#: Source/Quadra/SQuadraHud.cpp(1808)
-msgctxt "Quadra.Hud,AvisoGreveParada"
-msgid "Greve geral: comércio e indústria rendem menos. A agitação parou de subir."
-msgstr "총파업: 상업과 산업 수입이 줄어듭니다. 불안은 더 오르지 않습니다."
-
-#. Key:	AvisoProtestoAmanha
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1812)
-#: Source/Quadra/SQuadraHud.cpp(1812)
-msgctxt "Quadra.Hud,AvisoProtestoAmanha"
-msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve amanhã."
-msgstr "시위: 상업 수입이 줄어듭니다. 지금 속도라면 내일 파업."
-
-#. Key:	AvisoProtesto
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1813)
-#: Source/Quadra/SQuadraHud.cpp(1813)
-msgctxt "Quadra.Hud,AvisoProtesto"
-msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve em uns {0} dias."
-msgstr "시위: 상업 수입이 줄어듭니다. 지금 속도라면 약 {0}일 뒤 파업."
-
-#. Key:	AvisoProtestoParado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1814)
-#: Source/Quadra/SQuadraHud.cpp(1814)
-msgctxt "Quadra.Hud,AvisoProtestoParado"
-msgid "Protestos: o comércio rende menos. A agitação parou de subir."
-msgstr "시위: 상업 수입이 줄어듭니다. 불안은 더 오르지 않습니다."
-
-#. Key:	AvisoGolpe
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1818)
-#: Source/Quadra/SQuadraHud.cpp(1818)
-msgctxt "Quadra.Hud,AvisoGolpe"
-msgid "O exército está insatisfeito com o pagamento: risco de golpe."
-msgstr "군대가 급여에 불만입니다: 쿠데타 위험."
-
-#. Key:	DoisAvisos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1819)
-#: Source/Quadra/SQuadraHud.cpp(1819)
-msgctxt "Quadra.Hud,DoisAvisos"
-msgid "{0}\n{1}"
-msgstr "{0}\n{1}"
-
-#. Key:	NovoMarco
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1840)
-#: Source/Quadra/SQuadraHud.cpp(1840)
-msgctxt "Quadra.Hud,NovoMarco"
-msgid "{0}! Liberou {1}."
-msgstr "{0}! {1} 해금."
-
-#. Key:	MarcoAlcancado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1843)
-#: Source/Quadra/SQuadraHud.cpp(1843)
-msgctxt "Quadra.Hud,MarcoAlcancado"
-msgid "Marco alcançado"
-msgstr "목표 달성"
-
-#. Key:	AjudaValor
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1871)
-#: Source/Quadra/SQuadraHud.cpp(1871)
-msgctxt "Quadra.Hud,AjudaValor"
-msgid "Vermelho barato, verde caro. Sobe com serviço, cai com poluição."
-msgstr "빨강은 저렴, 초록은 비쌈. 서비스로 오르고 오염으로 내립니다."
-
-#. Key:	AjudaPoluicao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1872)
-#: Source/Quadra/SQuadraHud.cpp(1872)
-msgctxt "Quadra.Hud,AjudaPoluicao"
-msgid "A indústria polui; a poluição espalha e some aos poucos."
-msgstr "산업은 오염을 만듭니다. 오염은 퍼지다가 서서히 사라집니다."
-
-#. Key:	AjudaRuido
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1873)
-#: Source/Quadra/SQuadraHud.cpp(1873)
-msgctxt "Quadra.Hud,AjudaRuido"
-msgid "Trânsito, indústria e comércio fazem barulho; a classe alta foge dele."
-msgstr "교통, 공업, 상업이 소음을 내고, 상류층은 이를 피합니다."
-
-#. Key:	AjudaClasse
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1874)
-#: Source/Quadra/SQuadraHud.cpp(1874)
-msgctxt "Quadra.Hud,AjudaClasse"
-msgid "Amarelo: classe baixa. Azul: média. Roxo: alta. Cor forte: quase só ela mora ali."
-msgstr "노랑: 하층. 파랑: 중산층. 보라: 상류층. 색이 진할수록 거의 그 계층만 삽니다."
-
-#. Key:	AjudaNivel
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1875)
-#: Source/Quadra/SQuadraHud.cpp(1875)
-msgctxt "Quadra.Hud,AjudaNivel"
-msgid "Vermelho: nível 1. Verde: nível 5. Sobe com valor, serviço, demanda da classe e o marco da cidade."
-msgstr "빨강: 1단계. 초록: 5단계. 땅값, 서비스, 계층 수요, 도시 단계에 따라 오릅니다."
-
-#. Key:	AjudaCobertura
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1882)
-#: Source/Quadra/SQuadraHud.cpp(1882)
-msgctxt "Quadra.Hud,AjudaCobertura"
-msgid "Azul: aonde o serviço chega."
-msgstr "파랑: 서비스가 닿는 곳."
-
-#. Key:	AjudaEducacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1883)
-#: Source/Quadra/SQuadraHud.cpp(1883)
-msgctxt "Quadra.Hud,AjudaEducacao"
-msgid "Educação média dos adultos de cada pedaço: vermelho sem estudo, verde com pós."
-msgstr "구역별 성인의 평균 교육: 빨강은 무학, 초록은 대학원."
-
-#. Key:	AjudaEscola
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1887)
-#: Source/Quadra/SQuadraHud.cpp(1887)
-msgctxt "Quadra.Hud,AjudaEscola"
-msgid "Azul: há escola desta etapa ao alcance pelo caminho das ruas (pública ou privada)."
-msgstr "파랑: 이 단계의 학교에 길로 갈 수 있음 (공립 또는 사립)."
-
-#. Key:	AjudaVagas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1888)
-#: Source/Quadra/SQuadraHud.cpp(1888)
-msgctxt "Quadra.Hud,AjudaVagas"
-msgid "Vagas abertas: forte onde o emprego não acha gente com a educação que pede."
-msgstr "빈 일자리: 필요한 교육을 갖춘 사람을 못 찾는 곳일수록 진함."
-
-#. Key:	AjudaOnibus
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1889)
-#: Source/Quadra/SQuadraHud.cpp(1889)
-msgctxt "Quadra.Hud,AjudaOnibus"
-msgid "Azul: dá para ir a pé até um ponto com linha. Sem carro e longe disso, a pessoa não chega ao trabalho."
-msgstr "파랑: 노선이 있는 정류장까지 걸어갈 수 있는 곳. 차가 없고 여기서 멀면 출근하지 못합니다."
-
-#. Key:	Graficos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(189)
-#: Source/Quadra/SQuadraHud.cpp(189)
-msgctxt "Quadra.Hud,Graficos"
-msgid "Gráficos"
-msgstr "그래픽"
-
-#. Key:	AjudaEsgoto
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1890)
-#: Source/Quadra/SQuadraHud.cpp(1890)
-msgctxt "Quadra.Hud,AjudaEsgoto"
-msgid "Verde: prédios com esgoto. Vermelho: sem, poluindo e menos felizes."
-msgstr "초록: 하수가 연결된 건물. 빨강: 없음, 오염시키고 덜 행복함."
-
-#. Key:	AjudaRede
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1892)
-#: Source/Quadra/SQuadraHud.cpp(1892)
-msgctxt "Quadra.Hud,AjudaRede"
-msgid "Verde: prédios atendidos. Vermelho: sem."
-msgstr "초록: 공급됨. 빨강: 미공급."
-
-#. Key:	AjudaFelicidade
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1893)
-#: Source/Quadra/SQuadraHud.cpp(1893)
-msgctxt "Quadra.Hud,AjudaFelicidade"
-msgid "Felicidade de quem mora: vermelho triste, verde feliz. Serviço, emprego e ar limpo sobem; imposto e poluição descem."
-msgstr "주민 행복도: 빨강은 불행, 초록은 행복. 서비스·일자리·맑은 공기가 올리고 세금·오염이 내립니다."
-
-#. Key:	AjudaAprovacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1894)
-#: Source/Quadra/SQuadraHud.cpp(1894)
-msgctxt "Quadra.Hud,AjudaAprovacao"
-msgid "Aprovação do governo por bairro: segue a da cidade, mais alta onde o povo é mais feliz."
-msgstr "동네별 정부 지지율: 도시 전체를 따르며, 더 행복한 곳일수록 높습니다."
-
-#. Key:	AjudaTerrenos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1895)
-#: Source/Quadra/SQuadraHud.cpp(1895)
-msgctxt "Quadra.Hud,AjudaTerrenos"
-msgid "Verde: seus. Amarelo: dá para comprar agora. Cinza: ainda não."
-msgstr "초록: 내 토지. 노랑: 지금 구매 가능. 회색: 아직 불가."
-
-#. Key:	AjudaRecurso
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1900)
-#: Source/Quadra/SQuadraHud.cpp(1900)
-msgctxt "Quadra.Hud,AjudaRecurso"
-msgid "Cor forte: o solo tem muito. Sem cor: quase nada."
-msgstr "진한 색: 많음. 색 없음: 거의 없음."
-
-#. Key:	AjudaTransito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1901)
-#: Source/Quadra/SQuadraHud.cpp(1901)
-msgctxt "Quadra.Hud,AjudaTransito"
-msgid "Ruas pela ocupação: verde livre, vermelho cheia."
-msgstr "도로 혼잡도: 초록 원활, 빨강 혼잡."
-
-#. Key:	Fechar
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(192)
-#: Source/Quadra/SQuadraHud.cpp(192)
-msgctxt "Quadra.Hud,Fechar"
-msgid "Fechar"
-msgstr "닫기"
-
-#. Key:	ErroDados
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2011)
-#: Source/Quadra/SQuadraHud.cpp(2011)
-msgctxt "Quadra.Hud,ErroDados"
-msgid "Os dados do jogo têm erro; corrija em Data/ e rode quadra.RecarregarDados no console.{0}"
-msgstr "게임 데이터에 오류가 있습니다. Data/에서 고친 뒤 콘솔에서 quadra.RecarregarDados를 실행하세요.{0}"
-
-#. Key:	Data
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(274)
-#: Source/Quadra/SQuadraHud.cpp(274)
-msgctxt "Quadra.Hud,Data"
-msgid "Data"
-msgstr "날짜"
-
-#. Key:	BotaoInfo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(288)
-#: Source/Quadra/SQuadraHud.cpp(288)
-msgctxt "Quadra.Hud,BotaoInfo"
-msgid "Info"
-msgstr "정보"
-
-#. Key:	BotaoFoto
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(296)
-#: Source/Quadra/SQuadraHud.cpp(296)
-msgctxt "Quadra.Hud,BotaoFoto"
-msgid "Foto"
-msgstr "사진"
-
-#. Key:	BotaoGraficosSo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(303)
-#: Source/Quadra/SQuadraHud.cpp(303)
-msgctxt "Quadra.Hud,BotaoGraficosSo"
-msgid "Gráficos"
-msgstr "그래픽"
-
-#. Key:	BotaoMenuSo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(310)
-#: Source/Quadra/SQuadraHud.cpp(310)
-msgctxt "Quadra.Hud,BotaoMenuSo"
-msgid "Menu"
-msgstr "메뉴"
-
-#. Key:	LiberaCom
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(418)
-#: Source/Quadra/SQuadraHud.cpp(418)
-msgctxt "Quadra.Hud,LiberaCom"
-msgid "{0}, {1} hab."
-msgstr "{0}, 인구 {1}"
-
-#. Key:	CustoPorMetro
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(436)
-#: Source/Quadra/SQuadraHud.cpp(436)
-msgctxt "Quadra.Hud,CustoPorMetro"
-msgid "{0}/m"
-msgstr "{0}/m"
-
-#. Key:	EducacaoDesligada
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(522)
-#: Source/Quadra/SQuadraHud.cpp(522)
-msgctxt "Quadra.Hud,EducacaoDesligada"
-msgid "Esta partida não tem idade nem educação."
-msgstr "이 게임에는 나이와 교육이 없습니다."
-
-#. Key:	CemiterioCheio
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(546)
-#: Source/Quadra/SQuadraHud.cpp(546)
-msgctxt "Quadra.Hud,CemiterioCheio"
-msgid "falta lugar no cemitério (a felicidade cai)"
-msgstr "묘지 자리가 부족함 (행복도가 떨어짐)"
-
-#. Key:	CemiterioOk
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(546)
-#: Source/Quadra/SQuadraHud.cpp(546)
-msgctxt "Quadra.Hud,CemiterioOk"
-msgid "cemitério {Ocupados} de {Lugares}"
-msgstr "묘지 {Lugares} 중 {Ocupados}"
-
-#. Key:	MapaNome
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(548)
-#: Source/Quadra/SQuadraHud.cpp(548)
-msgctxt "Quadra.Hud,MapaNome"
-msgid "{0}\n{1}"
-msgstr "{0}\n{1}"
-
-#. Key:	EducacaoResumoGente
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(549)
-#: Source/Quadra/SQuadraHud.cpp(549)
-msgctxt "Quadra.Hud,EducacaoResumoGente"
-msgid "{Criancas} crianças, {Jovens} jovens, {Adultos} adultos e {Idosos} idosos. Adultos por estudo: {Nenhuma} sem, {Fund} fundamental, {Medio} médio, {Sup} superior, {Pos} pós."
-msgstr "어린이 {Criancas}, 청년 {Jovens}, 성인 {Adultos}, 노인 {Idosos}. 성인 학력: 무학 {Nenhuma}, 초등 {Fund}, 고등 {Medio}, 대졸 {Sup}, 대학원 {Pos}."
-
-#. Key:	EducacaoResumoVagas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(550)
-#: Source/Quadra/SQuadraHud.cpp(550)
-msgctxt "Quadra.Hud,EducacaoResumoVagas"
-msgid "Vagas de emprego abertas pela educação que pedem: {V0} sem exigência, {V1} fundamental, {V2} médio, {V3} superior, {V4} pós. Foram embora por falta de vaga: {Embora}. Nasceram {Nasceram}, morreram {Morreram}; {Cemiterio}."
-msgstr "요구 학력별 빈 일자리: 무관 {V0}, 초등 {V1}, 고등 {V2}, 대졸 {V3}, 대학원 {V4}. 일자리가 없어 떠난 사람: {Embora}. 출생 {Nasceram}, 사망 {Morreram}; {Cemiterio}."
-
-#. Key:	EtapaFundamental
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(553)
-#: Source/Quadra/SQuadraHud.cpp(553)
-msgctxt "Quadra.Hud,EtapaFundamental"
-msgid "Fundamental"
-msgstr "초등"
-
-#. Key:	EtapaMedio
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(553)
-#: Source/Quadra/SQuadraHud.cpp(553)
-msgctxt "Quadra.Hud,EtapaMedio"
-msgid "Médio"
-msgstr "고등"
-
-#. Key:	EtapaPos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(553)
-#: Source/Quadra/SQuadraHud.cpp(553)
-msgctxt "Quadra.Hud,EtapaPos"
-msgid "Pós"
-msgstr "대학원"
-
-#. Key:	EtapaSuperior
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(553)
-#: Source/Quadra/SQuadraHud.cpp(553)
-msgctxt "Quadra.Hud,EtapaSuperior"
-msgid "Superior"
-msgstr "대학"
-
-#. Key:	EducacaoEtapa
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(574)
-#: Source/Quadra/SQuadraHud.cpp(574)
-msgctxt "Quadra.Hud,EducacaoEtapa"
-msgid "{Etapa}: {Estudam} estudando ({NaPrivada} em privada) de {Querem} que querem; vagas {Publicas} públicas e {Privadas} privadas; seguem estudando {Chance}."
-msgstr "{Etapa}: 희망자 {Querem}명 중 {Estudam}명 재학 (사립 {NaPrivada}), 정원 공립 {Publicas}·사립 {Privadas}, 계속 공부 {Chance}."
-
-#. Key:	PrivadaLinha
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(614)
-#: Source/Quadra/SQuadraHud.cpp(614)
-msgctxt "Quadra.Hud,PrivadaLinha"
-msgid "{0}, {1} vagas: desapropriar custa {2}"
-msgstr "{0}, 정원 {1}: 수용 비용 {2}"
-
-#. Key:	Desapropriar
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(620)
-#: Source/Quadra/SQuadraHud.cpp(620)
-msgctxt "Quadra.Hud,Desapropriar"
-msgid "Desapropriar"
-msgstr "수용"
-
-#. Key:	OnibusDesligado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(668)
-#: Source/Quadra/SQuadraHud.cpp(668)
-msgctxt "Quadra.Hud,OnibusDesligado"
-msgid "Esta partida não tem ônibus."
-msgstr "이 게임에는 버스가 없습니다."
-
-#. Key:	SemLinhas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(671)
-#: Source/Quadra/SQuadraHud.cpp(671)
-msgctxt "Quadra.Hud,SemLinhas"
-msgid "Nenhuma linha ainda. Ponha uma garagem, alguns pontos e desenhe a linha clicando neles."
-msgstr "아직 노선이 없습니다. 차고지와 정류장을 놓고 클릭해서 노선을 그리세요."
-
-#. Key:	LinhasResumo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(672)
-#: Source/Quadra/SQuadraHud.cpp(672)
-msgctxt "Quadra.Hud,LinhasResumo"
-msgid "{0} linha(s), {1} ônibus, {2} ponto(s). Tarifa {3} por pessoa; cada ônibus custa {4} por mês."
-msgstr "노선 {0}개, 버스 {1}대, 정류장 {2}곳. 요금 1인 {3}, 버스 1대 비용 월 {4}."
-
-#. Key:	LinhaLinha
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(727)
-#: Source/Quadra/SQuadraHud.cpp(727)
-msgctxt "Quadra.Hud,LinhaLinha"
-msgid "Linha {Numero}: {Pontos} pontos, {Onibus} ônibus (um a cada {Intervalo} s). Por mês: {Passageiros} passageiros, receita {Receita}, custo {Custo}. Lotação {Lotacao}, {Esperando} esperando."
-msgstr "노선 {Numero}: 정류장 {Pontos}곳, 버스 {Onibus}대 ({Intervalo}초마다 1대). 월: 승객 {Passageiros}, 수입 {Receita}, 비용 {Custo}. 탑승률 {Lotacao}, 대기 {Esperando}."
-
-#. Key:	MenosOnibus
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(732)
-#: Source/Quadra/SQuadraHud.cpp(732)
-msgctxt "Quadra.Hud,MenosOnibus"
-msgid "Menos ônibus"
-msgstr "버스 줄이기"
-
-#. Key:	MaisOnibus
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(736)
-#: Source/Quadra/SQuadraHud.cpp(736)
-msgctxt "Quadra.Hud,MaisOnibus"
-msgid "Mais ônibus"
-msgstr "버스 늘리기"
-
-#. Key:	ApagarLinha
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(740)
-#: Source/Quadra/SQuadraHud.cpp(740)
-msgctxt "Quadra.Hud,ApagarLinha"
-msgid "Apagar"
-msgstr "삭제"
-
-#. Key:	BairroQuarteirao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(799)
-#: Source/Quadra/SQuadraHud.cpp(799)
-msgctxt "Quadra.Hud,BairroQuarteirao"
-msgid "Quarteirão"
-msgstr "블록"
-
-#. Key:	BairroMetros
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(800)
-#: Source/Quadra/SQuadraHud.cpp(800)
-msgctxt "Quadra.Hud,BairroMetros"
-msgid "{0} m"
-msgstr "{0} m"
-
-#. Key:	BairroPrincipal
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(806)
-#: Source/Quadra/SQuadraHud.cpp(806)
-msgctxt "Quadra.Hud,BairroPrincipal"
-msgid "Via principal"
-msgstr "주 도로"
-
-#. Key:	BairroLocal
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(811)
-#: Source/Quadra/SQuadraHud.cpp(811)
-msgctxt "Quadra.Hud,BairroLocal"
-msgid "Via local"
-msgstr "지역 도로"
-
-#. Key:	BairroGiro
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(816)
-#: Source/Quadra/SQuadraHud.cpp(816)
-msgctxt "Quadra.Hud,BairroGiro"
-msgid "Giro"
-msgstr "회전"
-
-#. Key:	BairroGraus
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(817)
-#: Source/Quadra/SQuadraHud.cpp(817)
-msgctxt "Quadra.Hud,BairroGraus"
-msgid "{0}°"
-msgstr "{0}°"
-
-#. Key:	BairroZonear
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(823)
-#: Source/Quadra/SQuadraHud.cpp(823)
-msgctxt "Quadra.Hud,BairroZonear"
-msgid "Zonear junto"
-msgstr "구역도 지정"
-
-#. Key:	BairroDesfazer
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(829)
-#: Source/Quadra/SQuadraHud.cpp(829)
-msgctxt "Quadra.Hud,BairroDesfazer"
-msgid "Desfazer o último bairro"
-msgstr "마지막 동네 취소"
-
-#. Key:	AbaImpostos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(924)
-#: Source/Quadra/SQuadraHud.cpp(924)
-msgctxt "Quadra.Hud,AbaImpostos"
-msgid "Impostos"
-msgstr "세금"
-
-#. Key:	AbaPoliticas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(924)
-#: Source/Quadra/SQuadraHud.cpp(924)
-msgctxt "Quadra.Hud,AbaPoliticas"
-msgid "Políticas"
-msgstr "정책"
-
-#. Key:	AbaResumo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(924)
-#: Source/Quadra/SQuadraHud.cpp(924)
-msgctxt "Quadra.Hud,AbaResumo"
-msgid "Resumo"
-msgstr "요약"
-
-#. Key:	ProjecaoMes
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(943)
-#: Source/Quadra/SQuadraHud.cpp(943)
-msgctxt "Quadra.Hud,ProjecaoMes"
-msgid "Projeção do mês"
-msgstr "이달 예상"
-
-#. Key:	Orcamento
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(944)
-#: Source/Quadra/SQuadraHud.cpp(944)
-msgctxt "Quadra.Hud,Orcamento"
-msgid "Orçamento"
-msgstr "예산"
-
-#. Key:	ReceitaImpostos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(990)
-#: Source/Quadra/SQuadraHud.cpp(990)
-msgctxt "Quadra.Hud,ReceitaImpostos"
-msgid "Receita de impostos"
-msgstr "세수"
-
-#. Key:	ManutencaoEstradas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(991)
-#: Source/Quadra/SQuadraHud.cpp(991)
-msgctxt "Quadra.Hud,ManutencaoEstradas"
-msgid "Manutenção das estradas"
-msgstr "도로 유지비"
-
-#. Key:	ManutencaoPredios
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(992)
-#: Source/Quadra/SQuadraHud.cpp(992)
-msgctxt "Quadra.Hud,ManutencaoPredios"
-msgid "Manutenção dos prédios"
-msgstr "건물 유지비"
-
-#. Key:	ManutencaoServicos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(993)
-#: Source/Quadra/SQuadraHud.cpp(993)
-msgctxt "Quadra.Hud,ManutencaoServicos"
-msgid "Manutenção dos serviços"
-msgstr "서비스 유지비"
-
 #. Key:	LixoParaFora
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(994)
-#: Source/Quadra/SQuadraHud.cpp(994)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1000)
+#: Source/Quadra/SQuadraHud.cpp(1000)
 msgctxt "Quadra.Hud,LixoParaFora"
 msgid "Lixo levado para fora"
 msgstr "외부로 보낸 쓰레기"
 
 #. Key:	TarifasOnibus
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(995)
-#: Source/Quadra/SQuadraHud.cpp(995)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1001)
+#: Source/Quadra/SQuadraHud.cpp(1001)
 msgctxt "Quadra.Hud,TarifasOnibus"
 msgid "Tarifas de ônibus"
 msgstr "버스 요금"
 
 #. Key:	CustoOnibus
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(996)
-#: Source/Quadra/SQuadraHud.cpp(996)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1002)
+#: Source/Quadra/SQuadraHud.cpp(1002)
 msgctxt "Quadra.Hud,CustoOnibus"
 msgid "Ônibus rodando"
 msgstr "운행 중인 버스"
 
+#. Key:	ReceitaPedagio
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1003)
+#: Source/Quadra/SQuadraHud.cpp(1003)
+msgctxt "Quadra.Hud,ReceitaPedagio"
+msgid "Pedágios"
+msgstr "통행료"
+
+#. Key:	ReceitaCondominio
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1004)
+#: Source/Quadra/SQuadraHud.cpp(1004)
+msgctxt "Quadra.Hud,ReceitaCondominio"
+msgid "Imposto sobre condomínios"
+msgstr "단지세"
+
+#. Key:	ParcelasEmprestimo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1005)
+#: Source/Quadra/SQuadraHud.cpp(1005)
+msgctxt "Quadra.Hud,ParcelasEmprestimo"
+msgid "Parcelas de empréstimo"
+msgstr "대출 상환"
+
 #. Key:	Exportacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(997)
-#: Source/Quadra/SQuadraHud.cpp(997)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1006)
+#: Source/Quadra/SQuadraHud.cpp(1006)
 msgctxt "Quadra.Hud,Exportacao"
 msgid "Exportação"
 msgstr "수출"
 
 #. Key:	PerdidoTransito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(998)
-#: Source/Quadra/SQuadraHud.cpp(998)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1007)
+#: Source/Quadra/SQuadraHud.cpp(1007)
 msgctxt "Quadra.Hud,PerdidoTransito"
 msgid "Perdido no trânsito"
 msgstr "교통 체증 손실"
 
 #. Key:	PerdidoInsumo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(999)
-#: Source/Quadra/SQuadraHud.cpp(999)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1008)
+#: Source/Quadra/SQuadraHud.cpp(1008)
 msgctxt "Quadra.Hud,PerdidoInsumo"
 msgid "Perdido por falta de insumo"
 msgstr "원자재 부족 손실"
+
+#. Key:	SaldoMes
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1010)
+#: Source/Quadra/SQuadraHud.cpp(1010)
+msgctxt "Quadra.Hud,SaldoMes"
+msgid "Saldo do mês"
+msgstr "이달 수지"
+
+#. Key:	ATempo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1022)
+#: Source/Quadra/SQuadraHud.cpp(1022)
+msgctxt "Quadra.Hud,ATempo"
+msgid "{0} chegam ao trabalho a tempo."
+msgstr "{0}가 제시간에 출근합니다."
+
+#. Key:	Rodovia
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1027)
+#: Source/Quadra/SQuadraHud.cpp(1027)
+msgctxt "Quadra.Hud,Rodovia"
+msgid "{0}\nRodovia no mês: entram {1}, saem {2}, ficam parados {3}."
+msgstr "{0}\n이번 달 고속도로: 반입 {1}, 반출 {2}, 정체 {3}."
+
+#. Key:	SemRodovia
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1029)
+#: Source/Quadra/SQuadraHud.cpp(1029)
+msgctxt "Quadra.Hud,SemRodovia"
+msgid "{0}\nA indústria não está ligada na rodovia de fora: sem insumo de fora e sem venda."
+msgstr "{0}\n산업이 외부 고속도로와 연결되지 않았습니다: 외부 원자재도 판매도 없습니다."
+
+#. Key:	MesPassado
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1035)
+#: Source/Quadra/SQuadraHud.cpp(1035)
+msgctxt "Quadra.Hud,MesPassado"
+msgid "{0}\nMês passado ({1}): {2}"
+msgstr "{0}\n지난달({1}): {2}"
+
+#. Key:	NoVermelho
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1040)
+#: Source/Quadra/SQuadraHud.cpp(1040)
+msgctxt "Quadra.Hud,NoVermelho"
+msgid "{0}\nNo vermelho há {1} mês(es); com {2} a cidade quebra."
+msgstr "{0}\n적자 {1}개월째. {2}개월이면 파산합니다."
+
+#. Key:	ImpostoPorZona
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1056)
+#: Source/Quadra/SQuadraHud.cpp(1056)
+msgctxt "Quadra.Hud,ImpostoPorZona"
+msgid "Imposto por zona. Mais imposto rende mais e derruba a demanda."
+msgstr "구역별 세율. 세금을 올리면 수입이 늘고 수요가 줄어듭니다."
+
+#. Key:	RendeNoMes
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1079)
+#: Source/Quadra/SQuadraHud.cpp(1079)
+msgctxt "Quadra.Hud,RendeNoMes"
+msgid "rende {0} no mês"
+msgstr "월 {0} 수입"
+
+#. Key:	Porcento
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1090)
+#: Source/Quadra/SQuadraHud.cpp(1090)
+msgctxt "Quadra.Hud,Porcento"
+msgid "{0}%"
+msgstr "{0}%"
+
+#. Key:	ImpostoExtraEducacao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1104)
+#: Source/Quadra/SQuadraHud.cpp(1104)
+msgctxt "Quadra.Hud,ImpostoExtraEducacao"
+msgid "A faixa por educação soma pontos ao imposto residencial pela educação dos adultos da casa; imposto baixo num nível faz mais gente estudar até ele. Tarifa e exportação valem para o que passa pela rodovia."
+msgstr "교육 구간은 가구 성인의 교육에 따라 주거세에 점수를 더합니다. 어떤 단계의 세금이 낮으면 그 단계까지 공부하는 사람이 늘어납니다. 관세와 수출세는 고속도로를 지나는 것에 적용됩니다."
+
+#. Key:	ImpostoExtra
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1105)
+#: Source/Quadra/SQuadraHud.cpp(1105)
+msgctxt "Quadra.Hud,ImpostoExtra"
+msgid "Faixa de renda soma pontos ao imposto residencial pelo nível da casa. Tarifa e exportação valem para o que passa pela rodovia."
+msgstr "소득 구간은 집 단계에 따라 주거세에 점수를 더합니다. 관세와 수출세는 고속도로로 오가는 물건에 붙습니다."
+
+#. Key:	FaixaSemEstudo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1111)
+#: Source/Quadra/SQuadraHud.cpp(1111)
+msgctxt "Quadra.Hud,FaixaSemEstudo"
+msgid "Sem estudo"
+msgstr "무학"
+
+#. Key:	FaixaFundamental
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1112)
+#: Source/Quadra/SQuadraHud.cpp(1112)
+msgctxt "Quadra.Hud,FaixaFundamental"
+msgid "Fundamental"
+msgstr "초등"
+
+#. Key:	FaixaMedioEdu
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1113)
+#: Source/Quadra/SQuadraHud.cpp(1113)
+msgctxt "Quadra.Hud,FaixaMedioEdu"
+msgid "Ensino médio"
+msgstr "고등"
+
+#. Key:	FaixaSuperior
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1114)
+#: Source/Quadra/SQuadraHud.cpp(1114)
+msgctxt "Quadra.Hud,FaixaSuperior"
+msgid "Superior"
+msgstr "대졸"
+
+#. Key:	FaixaPos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1115)
+#: Source/Quadra/SQuadraHud.cpp(1115)
+msgctxt "Quadra.Hud,FaixaPos"
+msgid "Pós-graduação"
+msgstr "대학원"
+
+#. Key:	FaixaBaixa
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1119)
+#: Source/Quadra/SQuadraHud.cpp(1119)
+msgctxt "Quadra.Hud,FaixaBaixa"
+msgid "Renda baixa (nível 1)"
+msgstr "저소득 (1단계)"
+
+#. Key:	FaixaMedia
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1120)
+#: Source/Quadra/SQuadraHud.cpp(1120)
+msgctxt "Quadra.Hud,FaixaMedia"
+msgid "Renda média (nível 2)"
+msgstr "중소득 (2단계)"
+
+#. Key:	FaixaAlta
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1121)
+#: Source/Quadra/SQuadraHud.cpp(1121)
+msgctxt "Quadra.Hud,FaixaAlta"
+msgid "Renda alta (nível 3)"
+msgstr "고소득 (3단계)"
+
+#. Key:	TarifaImportacao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1123)
+#: Source/Quadra/SQuadraHud.cpp(1123)
+msgctxt "Quadra.Hud,TarifaImportacao"
+msgid "Tarifa de importação"
+msgstr "수입 관세"
+
+#. Key:	ImpostoExportacao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1124)
+#: Source/Quadra/SQuadraHud.cpp(1124)
+msgctxt "Quadra.Hud,ImpostoExportacao"
+msgid "Imposto de exportação"
+msgstr "수출세"
+
+#. Key:	ImpostoCondominio
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1127)
+#: Source/Quadra/SQuadraHud.cpp(1127)
+msgctxt "Quadra.Hud,ImpostoCondominio"
+msgid "Imposto sobre a mensalidade dos condomínios"
+msgstr "단지 관리비에 대한 세금"
+
+#. Key:	Pontos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1144)
+#: Source/Quadra/SQuadraHud.cpp(1144)
+msgctxt "Quadra.Hud,Pontos"
+msgid "{0} pontos"
+msgstr "{0}점"
+
+#. Key:	SituacaoPolitica
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1177)
+#: Source/Quadra/SQuadraHud.cpp(1177)
+msgctxt "Quadra.Hud,SituacaoPolitica"
+msgid "Felicidade {0}. Aprovação {1}, indo para {2}. Agitação {3}. Exército com {4} do que a cidade pede; risco de golpe {5}."
+msgstr "행복도 {0}. 지지율 {1}, {2} 쪽으로 이동 중. 불안 {3}. 군대는 필요한 양의 {4}; 쿠데타 위험 {5}."
+
+#. Key:	BotaoOrcamentoSo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(118)
+#: Source/Quadra/SQuadraHud.cpp(118)
+msgctxt "Quadra.Hud,BotaoOrcamentoSo"
+msgid "Orçamento"
+msgstr "예산"
+
+#. Key:	TravasPolitica
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1197)
+#: Source/Quadra/SQuadraHud.cpp(1197)
+msgctxt "Quadra.Hud,TravasPolitica"
+msgid "Ainda travado: {0}"
+msgstr "아직 잠김: {0}"
+
+#. Key:	Governo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1214)
+#: Source/Quadra/SQuadraHud.cpp(1214)
+msgctxt "Quadra.Hud,Governo"
+msgid "Governo"
+msgstr "정부"
+
+#. Key:	TrocaGoverno
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1218)
+#: Source/Quadra/SQuadraHud.cpp(1218)
+msgctxt "Quadra.Hud,TrocaGoverno"
+msgid "Trocar custa {0} e derruba {1} da aprovação. A república aguenta mais antes da revolta; a ditadura reprime com o exército, mas o exército mal pago dá golpe."
+msgstr "바꾸는 데 {0}가 들고 지지율이 {1} 떨어집니다. 공화국은 반란까지 더 오래 버팁니다. 독재는 군대로 진압하지만, 급여가 부족한 군대는 쿠데타를 일으킵니다."
+
+#. Key:	Exercito
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1226)
+#: Source/Quadra/SQuadraHud.cpp(1226)
+msgctxt "Quadra.Hud,Exercito"
+msgid "Exército"
+msgstr "군대"
+
+#. Key:	ExercitoValor
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1236)
+#: Source/Quadra/SQuadraHud.cpp(1236)
+msgctxt "Quadra.Hud,ExercitoValor"
+msgid "nível {0}, {1}/mês"
+msgstr "{0}단계, {1}/월"
+
+#. Key:	Politicas
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1250)
+#: Source/Quadra/SQuadraHud.cpp(1250)
+msgctxt "Quadra.Hud,Politicas"
+msgid "Políticas"
+msgstr "정책"
+
+#. Key:	PoliticaDetalhe
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1259)
+#: Source/Quadra/SQuadraHud.cpp(1259)
+msgctxt "Quadra.Hud,PoliticaDetalhe"
+msgid "{0}/mês · {1}"
+msgstr "{0}/월 · {1}"
+
+#. Key:	BotaoMapasSo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(126)
+#: Source/Quadra/SQuadraHud.cpp(126)
+msgctxt "Quadra.Hud,BotaoMapasSo"
+msgid "Mapas"
+msgstr "지도"
+
+#. Key:	Desligada
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1273)
+#: Source/Quadra/SQuadraHud.cpp(1273)
+msgctxt "Quadra.Hud,Desligada"
+msgid "Desligada"
+msgstr "꺼짐"
+
+#. Key:	Ligada
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1273)
+#: Source/Quadra/SQuadraHud.cpp(1273)
+msgctxt "Quadra.Hud,Ligada"
+msgid "Ligada"
+msgstr "켜짐"
+
+#. Key:	BancoTravado
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1324)
+#: Source/Quadra/SQuadraHud.cpp(1324)
+msgctxt "Quadra.Hud,BancoTravado"
+msgid "O banco ainda não abriu: {0}."
+msgstr "은행이 아직 열리지 않았습니다: {0}."
+
+#. Key:	BancoComo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1325)
+#: Source/Quadra/SQuadraHud.cpp(1325)
+msgctxt "Quadra.Hud,BancoComo"
+msgid "O dinheiro entra na hora; a parcela fixa sai todo mês até acabar. Quitar paga o que falta de uma vez, sem os juros que viriam. No máximo {0} ao mesmo tempo."
+msgstr "돈은 바로 들어오고, 정해진 상환액이 끝날 때까지 매달 나갑니다. 완납하면 남은 금액을 한 번에 내고 앞으로의 이자는 없습니다. 동시에 최대 {0}건."
+
+#. Key:	Ofertas
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1328)
+#: Source/Quadra/SQuadraHud.cpp(1328)
+msgctxt "Quadra.Hud,Ofertas"
+msgid "Ofertas"
+msgstr "상품"
+
+#. Key:	OfertaDetalhe
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1339)
+#: Source/Quadra/SQuadraHud.cpp(1339)
+msgctxt "Quadra.Hud,OfertaDetalhe"
+msgid "{Meses} parcelas de {Parcela} ({Juros} ao mês, {Total} no fim)"
+msgstr "{Parcela} × {Meses}회 (월 {Juros}, 총 {Total})"
+
+#. Key:	PegarEmprestimo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1351)
+#: Source/Quadra/SQuadraHud.cpp(1351)
+msgctxt "Quadra.Hud,PegarEmprestimo"
+msgid "Pegar"
+msgstr "받기"
+
+#. Key:	EmprestimosAtivos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1359)
+#: Source/Quadra/SQuadraHud.cpp(1359)
+msgctxt "Quadra.Hud,EmprestimosAtivos"
+msgid "Empréstimos ativos"
+msgstr "진행 중인 대출"
+
+#. Key:	Demanda
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(136)
+#: Source/Quadra/SQuadraHud.cpp(136)
+msgctxt "Quadra.Hud,Demanda"
+msgid "Demanda"
+msgstr "수요"
+
+#. Key:	SemEmprestimos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1364)
+#: Source/Quadra/SQuadraHud.cpp(1364)
+msgctxt "Quadra.Hud,SemEmprestimos"
+msgid "Nenhum. A cidade não deve nada ao banco."
+msgstr "없음. 도시는 은행에 빚이 없습니다."
+
+#. Key:	EmprestimoLinha
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1384)
+#: Source/Quadra/SQuadraHud.cpp(1384)
+msgctxt "Quadra.Hud,EmprestimoLinha"
+msgid "Falta {0}: {1} por mês, {2} parcela(s)"
+msgstr "남은 금액 {0}: 월 {1}, {2}회"
+
+#. Key:	Quitar
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1391)
+#: Source/Quadra/SQuadraHud.cpp(1391)
+msgctxt "Quadra.Hud,Quitar"
+msgid "Quitar"
+msgstr "완납"
+
+#. Key:	SemCondominios
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1466)
+#: Source/Quadra/SQuadraHud.cpp(1466)
+msgctxt "Quadra.Hud,SemCondominios"
+msgid "Esta partida não tem condomínio."
+msgstr "이 게임에는 단지가 없습니다."
+
+#. Key:	CondominiosVazio
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1469)
+#: Source/Quadra/SQuadraHud.cpp(1469)
+msgctxt "Quadra.Hud,CondominiosVazio"
+msgid "Nenhum condomínio. A mensalidade paga segurança e coleta próprias a partir de {0} por domicílio; a prefeitura cobra imposto sobre ela."
+msgstr "단지가 없습니다. 가구당 {0} 이상의 관리비로 자체 경비와 쓰레기 수거를 하며, 시는 여기에 세금을 매깁니다."
+
+#. Key:	CondominiosResumo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1471)
+#: Source/Quadra/SQuadraHud.cpp(1471)
+msgctxt "Quadra.Hud,CondominiosResumo"
+msgid "{0} condomínio(s). Com mensalidade de pelo menos {1} por domicílio a segurança e a coleta são deles."
+msgstr "단지 {0}곳. 가구당 관리비가 {1} 이상이면 경비와 쓰레기 수거는 자체로 합니다."
+
+#. Key:	CondominioPago
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1508)
+#: Source/Quadra/SQuadraHud.cpp(1508)
+msgctxt "Quadra.Hud,CondominioPago"
+msgid "segurança e coleta próprias"
+msgstr "자체 경비와 쓰레기 수거"
+
+#. Key:	CondominioSemDinheiro
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1508)
+#: Source/Quadra/SQuadraHud.cpp(1508)
+msgctxt "Quadra.Hud,CondominioSemDinheiro"
+msgid "mensalidade não paga a segurança"
+msgstr "관리비로 경비를 감당하지 못합니다"
+
+#. Key:	CondominioLinha
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1509)
+#: Source/Quadra/SQuadraHud.cpp(1509)
+msgctxt "Quadra.Hud,CondominioLinha"
+msgid "Condomínio {Numero}: {Largura} x {Fundo} m, {Domicilios} domicílio(s), mensalidade {Mensalidade}; {Estado}."
+msgstr "단지 {Numero}: {Largura} x {Fundo} m, {Domicilios}가구, 관리비 {Mensalidade}; {Estado}."
+
+#. Key:	MensalidadeMenos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1514)
+#: Source/Quadra/SQuadraHud.cpp(1514)
+msgctxt "Quadra.Hud,MensalidadeMenos"
+msgid "Mensalidade −"
+msgstr "관리비 −"
+
+#. Key:	MensalidadeMais
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1518)
+#: Source/Quadra/SQuadraHud.cpp(1518)
+msgctxt "Quadra.Hud,MensalidadeMais"
+msgid "Mensalidade +"
+msgstr "관리비 +"
+
+#. Key:	TirarCondominio
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1522)
+#: Source/Quadra/SQuadraHud.cpp(1522)
+msgctxt "Quadra.Hud,TirarCondominio"
+msgid "Tirar"
+msgstr "철거"
+
+#. Key:	Km
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1701)
+#: Source/Quadra/SQuadraHud.cpp(1701)
+msgctxt "Quadra.Hud,Km"
+msgid "{0} km"
+msgstr "{0} km"
+
+#. Key:	M
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1701)
+#: Source/Quadra/SQuadraHud.cpp(1701)
+msgctxt "Quadra.Hud,M"
+msgid "{0} m"
+msgstr "{0} m"
+
+#. Key:	Escala
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1714)
+#: Source/Quadra/SQuadraHud.cpp(1714)
+msgctxt "Quadra.Hud,Escala"
+msgid "Escala"
+msgstr "축척"
+
+#. Key:	Pausa
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1832)
+#: Source/Quadra/SQuadraHud.cpp(1832)
+msgctxt "Quadra.Hud,Pausa"
+msgid "pausa"
+msgstr "정지"
+
+#. Key:	LegendaMapa
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1896)
+#: Source/Quadra/SQuadraHud.cpp(1896)
+msgctxt "Quadra.Hud,LegendaMapa"
+msgid "Legenda do mapa"
+msgstr "지도 범례"
+
+#. Key:	Graficos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(193)
+#: Source/Quadra/SQuadraHud.cpp(193)
+msgctxt "Quadra.Hud,Graficos"
+msgid "Gráficos"
+msgstr "그래픽"
+
+#. Key:	MapasNoChao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1950)
+#: Source/Quadra/SQuadraHud.cpp(1950)
+msgctxt "Quadra.Hud,MapasNoChao"
+msgid "Mapa no chão"
+msgstr "지면 지도"
+
+#. Key:	Fechar
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(196)
+#: Source/Quadra/SQuadraHud.cpp(196)
+msgctxt "Quadra.Hud,Fechar"
+msgid "Fechar"
+msgstr "닫기"
+
+#. Key:	Faliu
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1968)
+#: Source/Quadra/SQuadraHud.cpp(1968)
+msgctxt "Quadra.Hud,Faliu"
+msgid "A cidade faliu: {0} meses seguidos no vermelho. O tempo parou; carregue um save pelo menu (Esc)."
+msgstr "도시가 파산했습니다: {0}개월 연속 적자. 시간이 멈췄습니다. 메뉴(Esc)에서 저장을 불러오세요."
+
+#. Key:	Populacao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(1989)
+#: Source/Quadra/SQuadraHud.cpp(1989)
+msgctxt "Quadra.Hud,Populacao"
+msgid "População {0} · empregos {1} de {2}"
+msgstr "인구 {0} · 일자리 {1}/{2}"
+
+#. Key:	TodosMarcos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2006)
+#: Source/Quadra/SQuadraHud.cpp(2006)
+msgctxt "Quadra.Hud,TodosMarcos"
+msgid "{0} · todos os marcos alcançados"
+msgstr "{0} · 모든 목표 달성"
+
+#. Key:	ProximoMarco
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2008)
+#: Source/Quadra/SQuadraHud.cpp(2008)
+msgctxt "Quadra.Hud,ProximoMarco"
+msgid "{0} · próximo: {1} com {2} habitantes (libera {3})"
+msgstr "{0} · 다음: 인구 {2}명에 {1} ({3} 해금)"
+
+#. Key:	FelicidadeAprovacao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2019)
+#: Source/Quadra/SQuadraHud.cpp(2019)
+msgctxt "Quadra.Hud,FelicidadeAprovacao"
+msgid "Felicidade {0} · Aprovação {1}"
+msgstr "행복도 {0} · 지지율 {1}"
+
+#. Key:	Classes
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2033)
+#: Source/Quadra/SQuadraHud.cpp(2033)
+msgctxt "Quadra.Hud,Classes"
+msgid "Baixa {0} · média {1} · alta {2} · com carro {3}"
+msgstr "하층 {0} · 중산층 {1} · 상류층 {2} · 차 보유 {3}"
+
+#. Key:	SemConexaoGente
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2058)
+#: Source/Quadra/SQuadraHud.cpp(2058)
+msgctxt "Quadra.Hud,SemConexaoGente"
+msgid "Ninguém chega: ligue as casas na rodovia de fora ou construa uma conexão externa."
+msgstr "아무도 오지 않습니다: 집을 고속도로에 연결하거나 외부 연결을 지으세요."
+
+#. Key:	MigracaoLivre
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2062)
+#: Source/Quadra/SQuadraHud.cpp(2062)
+msgctxt "Quadra.Hud,MigracaoLivre"
+msgid "Hoje chegaram {0} e saíram {1}."
+msgstr "오늘 {0}명이 오고 {1}명이 떠났습니다."
+
+#. Key:	Migracao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2064)
+#: Source/Quadra/SQuadraHud.cpp(2064)
+msgctxt "Quadra.Hud,Migracao"
+msgid "Hoje chegaram {0} e saíram {1}; as conexões levam até {2} por dia."
+msgstr "오늘 {0}명이 오고 {1}명이 떠났습니다. 연결은 하루 {2}명까지 나릅니다."
+
+#. Key:	AvisoGreveAmanha
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2080)
+#: Source/Quadra/SQuadraHud.cpp(2080)
+msgctxt "Quadra.Hud,AvisoGreveAmanha"
+msgid "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta amanhã."
+msgstr "총파업: 상업과 산업 수입이 줄어듭니다. 지금 속도라면 내일 반란."
+
+#. Key:	AvisoGreve
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2081)
+#: Source/Quadra/SQuadraHud.cpp(2081)
+msgctxt "Quadra.Hud,AvisoGreve"
+msgid "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta em uns {0} dias."
+msgstr "총파업: 상업과 산업 수입이 줄어듭니다. 지금 속도라면 약 {0}일 뒤 반란."
+
+#. Key:	AvisoGreveParada
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2082)
+#: Source/Quadra/SQuadraHud.cpp(2082)
+msgctxt "Quadra.Hud,AvisoGreveParada"
+msgid "Greve geral: comércio e indústria rendem menos. A agitação parou de subir."
+msgstr "총파업: 상업과 산업 수입이 줄어듭니다. 불안은 더 오르지 않습니다."
+
+#. Key:	AvisoProtestoAmanha
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2086)
+#: Source/Quadra/SQuadraHud.cpp(2086)
+msgctxt "Quadra.Hud,AvisoProtestoAmanha"
+msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve amanhã."
+msgstr "시위: 상업 수입이 줄어듭니다. 지금 속도라면 내일 파업."
+
+#. Key:	AvisoProtesto
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2087)
+#: Source/Quadra/SQuadraHud.cpp(2087)
+msgctxt "Quadra.Hud,AvisoProtesto"
+msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve em uns {0} dias."
+msgstr "시위: 상업 수입이 줄어듭니다. 지금 속도라면 약 {0}일 뒤 파업."
+
+#. Key:	AvisoProtestoParado
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2088)
+#: Source/Quadra/SQuadraHud.cpp(2088)
+msgctxt "Quadra.Hud,AvisoProtestoParado"
+msgid "Protestos: o comércio rende menos. A agitação parou de subir."
+msgstr "시위: 상업 수입이 줄어듭니다. 불안은 더 오르지 않습니다."
+
+#. Key:	AvisoGolpe
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2092)
+#: Source/Quadra/SQuadraHud.cpp(2092)
+msgctxt "Quadra.Hud,AvisoGolpe"
+msgid "O exército está insatisfeito com o pagamento: risco de golpe."
+msgstr "군대가 급여에 불만입니다: 쿠데타 위험."
+
+#. Key:	DoisAvisos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2093)
+#: Source/Quadra/SQuadraHud.cpp(2093)
+msgctxt "Quadra.Hud,DoisAvisos"
+msgid "{0}\n{1}"
+msgstr "{0}\n{1}"
+
+#. Key:	NovoMarco
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2114)
+#: Source/Quadra/SQuadraHud.cpp(2114)
+msgctxt "Quadra.Hud,NovoMarco"
+msgid "{0}! Liberou {1}."
+msgstr "{0}! {1} 해금."
+
+#. Key:	MarcoAlcancado
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2117)
+#: Source/Quadra/SQuadraHud.cpp(2117)
+msgctxt "Quadra.Hud,MarcoAlcancado"
+msgid "Marco alcançado"
+msgstr "목표 달성"
+
+#. Key:	AjudaValor
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2145)
+#: Source/Quadra/SQuadraHud.cpp(2145)
+msgctxt "Quadra.Hud,AjudaValor"
+msgid "Vermelho barato, verde caro. Sobe com serviço, cai com poluição."
+msgstr "빨강은 저렴, 초록은 비쌈. 서비스로 오르고 오염으로 내립니다."
+
+#. Key:	AjudaPoluicao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2146)
+#: Source/Quadra/SQuadraHud.cpp(2146)
+msgctxt "Quadra.Hud,AjudaPoluicao"
+msgid "A indústria polui; a poluição espalha e some aos poucos."
+msgstr "산업은 오염을 만듭니다. 오염은 퍼지다가 서서히 사라집니다."
+
+#. Key:	AjudaRuido
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2147)
+#: Source/Quadra/SQuadraHud.cpp(2147)
+msgctxt "Quadra.Hud,AjudaRuido"
+msgid "Trânsito, indústria e comércio fazem barulho; a classe alta foge dele."
+msgstr "교통, 공업, 상업이 소음을 내고, 상류층은 이를 피합니다."
+
+#. Key:	AjudaClasse
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2148)
+#: Source/Quadra/SQuadraHud.cpp(2148)
+msgctxt "Quadra.Hud,AjudaClasse"
+msgid "Amarelo: classe baixa. Azul: média. Roxo: alta. Cor forte: quase só ela mora ali."
+msgstr "노랑: 하층. 파랑: 중산층. 보라: 상류층. 색이 진할수록 거의 그 계층만 삽니다."
+
+#. Key:	AjudaNivel
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2149)
+#: Source/Quadra/SQuadraHud.cpp(2149)
+msgctxt "Quadra.Hud,AjudaNivel"
+msgid "Vermelho: nível 1. Verde: nível 5. Sobe com valor, serviço, demanda da classe e o marco da cidade."
+msgstr "빨강: 1단계. 초록: 5단계. 땅값, 서비스, 계층 수요, 도시 단계에 따라 오릅니다."
+
+#. Key:	AjudaCobertura
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2156)
+#: Source/Quadra/SQuadraHud.cpp(2156)
+msgctxt "Quadra.Hud,AjudaCobertura"
+msgid "Azul: aonde o serviço chega."
+msgstr "파랑: 서비스가 닿는 곳."
+
+#. Key:	AjudaEducacao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2157)
+#: Source/Quadra/SQuadraHud.cpp(2157)
+msgctxt "Quadra.Hud,AjudaEducacao"
+msgid "Educação média dos adultos de cada pedaço: vermelho sem estudo, verde com pós."
+msgstr "구역별 성인의 평균 교육: 빨강은 무학, 초록은 대학원."
+
+#. Key:	AjudaEscola
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2161)
+#: Source/Quadra/SQuadraHud.cpp(2161)
+msgctxt "Quadra.Hud,AjudaEscola"
+msgid "Azul: há escola desta etapa ao alcance pelo caminho das ruas (pública ou privada)."
+msgstr "파랑: 이 단계의 학교에 길로 갈 수 있음 (공립 또는 사립)."
+
+#. Key:	AjudaVagas
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2162)
+#: Source/Quadra/SQuadraHud.cpp(2162)
+msgctxt "Quadra.Hud,AjudaVagas"
+msgid "Vagas abertas: forte onde o emprego não acha gente com a educação que pede."
+msgstr "빈 일자리: 필요한 교육을 갖춘 사람을 못 찾는 곳일수록 진함."
+
+#. Key:	AjudaOnibus
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2163)
+#: Source/Quadra/SQuadraHud.cpp(2163)
+msgctxt "Quadra.Hud,AjudaOnibus"
+msgid "Azul: dá para ir a pé até um ponto com linha. Sem carro e longe disso, a pessoa não chega ao trabalho."
+msgstr "파랑: 노선이 있는 정류장까지 걸어갈 수 있는 곳. 차가 없고 여기서 멀면 출근하지 못합니다."
+
+#. Key:	AjudaEsgoto
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2164)
+#: Source/Quadra/SQuadraHud.cpp(2164)
+msgctxt "Quadra.Hud,AjudaEsgoto"
+msgid "Verde: prédios com esgoto. Vermelho: sem, poluindo e menos felizes."
+msgstr "초록: 하수가 연결된 건물. 빨강: 없음, 오염시키고 덜 행복함."
+
+#. Key:	AjudaRede
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2166)
+#: Source/Quadra/SQuadraHud.cpp(2166)
+msgctxt "Quadra.Hud,AjudaRede"
+msgid "Verde: prédios atendidos. Vermelho: sem."
+msgstr "초록: 공급됨. 빨강: 미공급."
+
+#. Key:	AjudaFelicidade
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2167)
+#: Source/Quadra/SQuadraHud.cpp(2167)
+msgctxt "Quadra.Hud,AjudaFelicidade"
+msgid "Felicidade de quem mora: vermelho triste, verde feliz. Serviço, emprego e ar limpo sobem; imposto e poluição descem."
+msgstr "주민 행복도: 빨강은 불행, 초록은 행복. 서비스·일자리·맑은 공기가 올리고 세금·오염이 내립니다."
+
+#. Key:	AjudaAprovacao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2168)
+#: Source/Quadra/SQuadraHud.cpp(2168)
+msgctxt "Quadra.Hud,AjudaAprovacao"
+msgid "Aprovação do governo por bairro: segue a da cidade, mais alta onde o povo é mais feliz."
+msgstr "동네별 정부 지지율: 도시 전체를 따르며, 더 행복한 곳일수록 높습니다."
+
+#. Key:	AjudaTerrenos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2169)
+#: Source/Quadra/SQuadraHud.cpp(2169)
+msgctxt "Quadra.Hud,AjudaTerrenos"
+msgid "Verde: seus. Amarelo: dá para comprar agora. Cinza: ainda não."
+msgstr "초록: 내 토지. 노랑: 지금 구매 가능. 회색: 아직 불가."
+
+#. Key:	AjudaRecurso
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2174)
+#: Source/Quadra/SQuadraHud.cpp(2174)
+msgctxt "Quadra.Hud,AjudaRecurso"
+msgid "Cor forte: o solo tem muito. Sem cor: quase nada."
+msgstr "진한 색: 많음. 색 없음: 거의 없음."
+
+#. Key:	AjudaTransito
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2175)
+#: Source/Quadra/SQuadraHud.cpp(2175)
+msgctxt "Quadra.Hud,AjudaTransito"
+msgid "Ruas pela ocupação: verde livre, vermelho cheia."
+msgstr "도로 혼잡도: 초록 원활, 빨강 혼잡."
+
+#. Key:	ErroDados
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2285)
+#: Source/Quadra/SQuadraHud.cpp(2285)
+msgctxt "Quadra.Hud,ErroDados"
+msgid "Os dados do jogo têm erro; corrija em Data/ e rode quadra.RecarregarDados no console.{0}"
+msgstr "게임 데이터에 오류가 있습니다. Data/에서 고친 뒤 콘솔에서 quadra.RecarregarDados를 실행하세요.{0}"
+
+#. Key:	Data
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(278)
+#: Source/Quadra/SQuadraHud.cpp(278)
+msgctxt "Quadra.Hud,Data"
+msgid "Data"
+msgstr "날짜"
+
+#. Key:	BotaoInfo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(292)
+#: Source/Quadra/SQuadraHud.cpp(292)
+msgctxt "Quadra.Hud,BotaoInfo"
+msgid "Info"
+msgstr "정보"
+
+#. Key:	BotaoFoto
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(300)
+#: Source/Quadra/SQuadraHud.cpp(300)
+msgctxt "Quadra.Hud,BotaoFoto"
+msgid "Foto"
+msgstr "사진"
+
+#. Key:	BotaoGraficosSo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(307)
+#: Source/Quadra/SQuadraHud.cpp(307)
+msgctxt "Quadra.Hud,BotaoGraficosSo"
+msgid "Gráficos"
+msgstr "그래픽"
+
+#. Key:	BotaoMenuSo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(314)
+#: Source/Quadra/SQuadraHud.cpp(314)
+msgctxt "Quadra.Hud,BotaoMenuSo"
+msgid "Menu"
+msgstr "메뉴"
+
+#. Key:	LiberaCom
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(422)
+#: Source/Quadra/SQuadraHud.cpp(422)
+msgctxt "Quadra.Hud,LiberaCom"
+msgid "{0}, {1} hab."
+msgstr "{0}, 인구 {1}"
+
+#. Key:	CustoPorMetro
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(440)
+#: Source/Quadra/SQuadraHud.cpp(440)
+msgctxt "Quadra.Hud,CustoPorMetro"
+msgid "{0}/m"
+msgstr "{0}/m"
+
+#. Key:	EducacaoDesligada
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(527)
+#: Source/Quadra/SQuadraHud.cpp(527)
+msgctxt "Quadra.Hud,EducacaoDesligada"
+msgid "Esta partida não tem idade nem educação."
+msgstr "이 게임에는 나이와 교육이 없습니다."
+
+#. Key:	CemiterioCheio
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(551)
+#: Source/Quadra/SQuadraHud.cpp(551)
+msgctxt "Quadra.Hud,CemiterioCheio"
+msgid "falta lugar no cemitério (a felicidade cai)"
+msgstr "묘지 자리가 부족함 (행복도가 떨어짐)"
+
+#. Key:	CemiterioOk
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(551)
+#: Source/Quadra/SQuadraHud.cpp(551)
+msgctxt "Quadra.Hud,CemiterioOk"
+msgid "cemitério {Ocupados} de {Lugares}"
+msgstr "묘지 {Lugares} 중 {Ocupados}"
+
+#. Key:	MapaNome
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(553)
+#: Source/Quadra/SQuadraHud.cpp(553)
+msgctxt "Quadra.Hud,MapaNome"
+msgid "{0}\n{1}"
+msgstr "{0}\n{1}"
+
+#. Key:	EducacaoResumoGente
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(554)
+#: Source/Quadra/SQuadraHud.cpp(554)
+msgctxt "Quadra.Hud,EducacaoResumoGente"
+msgid "{Criancas} crianças, {Jovens} jovens, {Adultos} adultos e {Idosos} idosos. Adultos por estudo: {Nenhuma} sem, {Fund} fundamental, {Medio} médio, {Sup} superior, {Pos} pós."
+msgstr "어린이 {Criancas}, 청년 {Jovens}, 성인 {Adultos}, 노인 {Idosos}. 성인 학력: 무학 {Nenhuma}, 초등 {Fund}, 고등 {Medio}, 대졸 {Sup}, 대학원 {Pos}."
+
+#. Key:	EducacaoResumoVagas
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(555)
+#: Source/Quadra/SQuadraHud.cpp(555)
+msgctxt "Quadra.Hud,EducacaoResumoVagas"
+msgid "Vagas de emprego abertas pela educação que pedem: {V0} sem exigência, {V1} fundamental, {V2} médio, {V3} superior, {V4} pós. Foram embora por falta de vaga: {Embora}. Nasceram {Nasceram}, morreram {Morreram}; {Cemiterio}."
+msgstr "요구 학력별 빈 일자리: 무관 {V0}, 초등 {V1}, 고등 {V2}, 대졸 {V3}, 대학원 {V4}. 일자리가 없어 떠난 사람: {Embora}. 출생 {Nasceram}, 사망 {Morreram}; {Cemiterio}."
+
+#. Key:	EtapaFundamental
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(558)
+#: Source/Quadra/SQuadraHud.cpp(558)
+msgctxt "Quadra.Hud,EtapaFundamental"
+msgid "Fundamental"
+msgstr "초등"
+
+#. Key:	EtapaMedio
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(558)
+#: Source/Quadra/SQuadraHud.cpp(558)
+msgctxt "Quadra.Hud,EtapaMedio"
+msgid "Médio"
+msgstr "고등"
+
+#. Key:	EtapaPos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(558)
+#: Source/Quadra/SQuadraHud.cpp(558)
+msgctxt "Quadra.Hud,EtapaPos"
+msgid "Pós"
+msgstr "대학원"
+
+#. Key:	EtapaSuperior
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(558)
+#: Source/Quadra/SQuadraHud.cpp(558)
+msgctxt "Quadra.Hud,EtapaSuperior"
+msgid "Superior"
+msgstr "대학"
+
+#. Key:	EducacaoEtapa
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(579)
+#: Source/Quadra/SQuadraHud.cpp(579)
+msgctxt "Quadra.Hud,EducacaoEtapa"
+msgid "{Etapa}: {Estudam} estudando ({NaPrivada} em privada) de {Querem} que querem; vagas {Publicas} públicas e {Privadas} privadas; seguem estudando {Chance}."
+msgstr "{Etapa}: 희망자 {Querem}명 중 {Estudam}명 재학 (사립 {NaPrivada}), 정원 공립 {Publicas}·사립 {Privadas}, 계속 공부 {Chance}."
+
+#. Key:	PrivadaLinha
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(619)
+#: Source/Quadra/SQuadraHud.cpp(619)
+msgctxt "Quadra.Hud,PrivadaLinha"
+msgid "{0}, {1} vagas: desapropriar custa {2}"
+msgstr "{0}, 정원 {1}: 수용 비용 {2}"
+
+#. Key:	Desapropriar
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(625)
+#: Source/Quadra/SQuadraHud.cpp(625)
+msgctxt "Quadra.Hud,Desapropriar"
+msgid "Desapropriar"
+msgstr "수용"
+
+#. Key:	OnibusDesligado
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(673)
+#: Source/Quadra/SQuadraHud.cpp(673)
+msgctxt "Quadra.Hud,OnibusDesligado"
+msgid "Esta partida não tem ônibus."
+msgstr "이 게임에는 버스가 없습니다."
+
+#. Key:	SemLinhas
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(676)
+#: Source/Quadra/SQuadraHud.cpp(676)
+msgctxt "Quadra.Hud,SemLinhas"
+msgid "Nenhuma linha ainda. Ponha uma garagem, alguns pontos e desenhe a linha clicando neles."
+msgstr "아직 노선이 없습니다. 차고지와 정류장을 놓고 클릭해서 노선을 그리세요."
+
+#. Key:	LinhasResumo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(677)
+#: Source/Quadra/SQuadraHud.cpp(677)
+msgctxt "Quadra.Hud,LinhasResumo"
+msgid "{0} linha(s), {1} ônibus, {2} ponto(s). Tarifa {3} por pessoa; cada ônibus custa {4} por mês."
+msgstr "노선 {0}개, 버스 {1}대, 정류장 {2}곳. 요금 1인 {3}, 버스 1대 비용 월 {4}."
+
+#. Key:	LinhaLinha
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(732)
+#: Source/Quadra/SQuadraHud.cpp(732)
+msgctxt "Quadra.Hud,LinhaLinha"
+msgid "Linha {Numero}: {Pontos} pontos, {Onibus} ônibus (um a cada {Intervalo} s). Por mês: {Passageiros} passageiros, receita {Receita}, custo {Custo}. Lotação {Lotacao}, {Esperando} esperando."
+msgstr "노선 {Numero}: 정류장 {Pontos}곳, 버스 {Onibus}대 ({Intervalo}초마다 1대). 월: 승객 {Passageiros}, 수입 {Receita}, 비용 {Custo}. 탑승률 {Lotacao}, 대기 {Esperando}."
+
+#. Key:	MenosOnibus
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(737)
+#: Source/Quadra/SQuadraHud.cpp(737)
+msgctxt "Quadra.Hud,MenosOnibus"
+msgid "Menos ônibus"
+msgstr "버스 줄이기"
+
+#. Key:	MaisOnibus
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(741)
+#: Source/Quadra/SQuadraHud.cpp(741)
+msgctxt "Quadra.Hud,MaisOnibus"
+msgid "Mais ônibus"
+msgstr "버스 늘리기"
+
+#. Key:	ApagarLinha
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(745)
+#: Source/Quadra/SQuadraHud.cpp(745)
+msgctxt "Quadra.Hud,ApagarLinha"
+msgid "Apagar"
+msgstr "삭제"
+
+#. Key:	BairroQuarteirao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(804)
+#: Source/Quadra/SQuadraHud.cpp(804)
+msgctxt "Quadra.Hud,BairroQuarteirao"
+msgid "Quarteirão"
+msgstr "블록"
+
+#. Key:	BairroMetros
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(805)
+#: Source/Quadra/SQuadraHud.cpp(805)
+msgctxt "Quadra.Hud,BairroMetros"
+msgid "{0} m"
+msgstr "{0} m"
+
+#. Key:	BairroPrincipal
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(811)
+#: Source/Quadra/SQuadraHud.cpp(811)
+msgctxt "Quadra.Hud,BairroPrincipal"
+msgid "Via principal"
+msgstr "주 도로"
+
+#. Key:	BairroLocal
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(816)
+#: Source/Quadra/SQuadraHud.cpp(816)
+msgctxt "Quadra.Hud,BairroLocal"
+msgid "Via local"
+msgstr "지역 도로"
+
+#. Key:	BairroGiro
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(821)
+#: Source/Quadra/SQuadraHud.cpp(821)
+msgctxt "Quadra.Hud,BairroGiro"
+msgid "Giro"
+msgstr "회전"
+
+#. Key:	BairroGraus
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(822)
+#: Source/Quadra/SQuadraHud.cpp(822)
+msgctxt "Quadra.Hud,BairroGraus"
+msgid "{0}°"
+msgstr "{0}°"
+
+#. Key:	BairroZonear
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(828)
+#: Source/Quadra/SQuadraHud.cpp(828)
+msgctxt "Quadra.Hud,BairroZonear"
+msgid "Zonear junto"
+msgstr "구역도 지정"
+
+#. Key:	BairroDesfazer
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(834)
+#: Source/Quadra/SQuadraHud.cpp(834)
+msgctxt "Quadra.Hud,BairroDesfazer"
+msgid "Desfazer o último bairro"
+msgstr "마지막 동네 취소"
+
+#. Key:	AbaBanco
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(929)
+#: Source/Quadra/SQuadraHud.cpp(929)
+msgctxt "Quadra.Hud,AbaBanco"
+msgid "Banco"
+msgstr "은행"
+
+#. Key:	AbaImpostos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(929)
+#: Source/Quadra/SQuadraHud.cpp(929)
+msgctxt "Quadra.Hud,AbaImpostos"
+msgid "Impostos"
+msgstr "세금"
+
+#. Key:	AbaPoliticas
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(929)
+#: Source/Quadra/SQuadraHud.cpp(929)
+msgctxt "Quadra.Hud,AbaPoliticas"
+msgid "Políticas"
+msgstr "정책"
+
+#. Key:	AbaResumo
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(929)
+#: Source/Quadra/SQuadraHud.cpp(929)
+msgctxt "Quadra.Hud,AbaResumo"
+msgid "Resumo"
+msgstr "요약"
+
+#. Key:	ProjecaoMes
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(948)
+#: Source/Quadra/SQuadraHud.cpp(948)
+msgctxt "Quadra.Hud,ProjecaoMes"
+msgid "Projeção do mês"
+msgstr "이달 예상"
+
+#. Key:	Orcamento
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(949)
+#: Source/Quadra/SQuadraHud.cpp(949)
+msgctxt "Quadra.Hud,Orcamento"
+msgid "Orçamento"
+msgstr "예산"
+
+#. Key:	ReceitaImpostos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(996)
+#: Source/Quadra/SQuadraHud.cpp(996)
+msgctxt "Quadra.Hud,ReceitaImpostos"
+msgid "Receita de impostos"
+msgstr "세수"
+
+#. Key:	ManutencaoEstradas
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(997)
+#: Source/Quadra/SQuadraHud.cpp(997)
+msgctxt "Quadra.Hud,ManutencaoEstradas"
+msgid "Manutenção das estradas"
+msgstr "도로 유지비"
+
+#. Key:	ManutencaoPredios
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(998)
+#: Source/Quadra/SQuadraHud.cpp(998)
+msgctxt "Quadra.Hud,ManutencaoPredios"
+msgid "Manutenção dos prédios"
+msgstr "건물 유지비"
+
+#. Key:	ManutencaoServicos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(999)
+#: Source/Quadra/SQuadraHud.cpp(999)
+msgctxt "Quadra.Hud,ManutencaoServicos"
+msgid "Manutenção dos serviços"
+msgstr "서비스 유지비"
 
 #. Key:	CliqueDeNovo
 #. SourceLocation:	Source/Quadra/SQuadraMenus.cpp(204)
@@ -4157,23 +4430,44 @@ msgctxt "Quadra.Menus,TeclaNova"
 msgid "{0} agora é {1}"
 msgstr "{0}: 이제 {1}"
 
+#. Key:	SemOferta
+#. SourceLocation:	Source/QuadraSim/Private/BankCommands.cpp(16)
+#: Source/QuadraSim/Private/BankCommands.cpp(16)
+msgctxt "Quadra.Banco,SemOferta"
+msgid "essa oferta de empréstimo não existe"
+msgstr "그 대출 상품은 없습니다"
+
+#. Key:	EmprestimosDemais
+#. SourceLocation:	Source/QuadraSim/Private/BankCommands.cpp(20)
+#: Source/QuadraSim/Private/BankCommands.cpp(20)
+msgctxt "Quadra.Banco,EmprestimosDemais"
+msgid "o banco empresta no máximo {0} de cada vez"
+msgstr "은행은 동시에 최대 {0}건까지 빌려줍니다"
+
+#. Key:	SemEmprestimo
+#. SourceLocation:	Source/QuadraSim/Private/BankCommands.cpp(37)
+#: Source/QuadraSim/Private/BankCommands.cpp(37)
+msgctxt "Quadra.Banco,SemEmprestimo"
+msgid "esse empréstimo não existe"
+msgstr "그 대출은 없습니다"
+
 #. Key:	AponteCelulas
-#. SourceLocation:	Source/QuadraSim/Private/BuildingSet.cpp(161)
-#: Source/QuadraSim/Private/BuildingSet.cpp(161)
+#. SourceLocation:	Source/QuadraSim/Private/BuildingSet.cpp(166)
+#: Source/QuadraSim/Private/BuildingSet.cpp(166)
 msgctxt "Quadra.Servicos,AponteCelulas"
 msgid "aponte para as células ao lado de uma estrada"
 msgstr "도로 옆 칸을 가리키세요"
 
 #. Key:	NaoCabe
-#. SourceLocation:	Source/QuadraSim/Private/BuildingSet.cpp(172)
-#: Source/QuadraSim/Private/BuildingSet.cpp(172)
+#. SourceLocation:	Source/QuadraSim/Private/BuildingSet.cpp(177)
+#: Source/QuadraSim/Private/BuildingSet.cpp(177)
 msgctxt "Quadra.Servicos,NaoCabe"
 msgid "não cabe aqui"
 msgstr "여기엔 들어가지 않습니다"
 
 #. Key:	JaTemPredio
-#. SourceLocation:	Source/QuadraSim/Private/BuildingSet.cpp(177)
-#: Source/QuadraSim/Private/BuildingSet.cpp(177)
+#. SourceLocation:	Source/QuadraSim/Private/BuildingSet.cpp(182)
+#: Source/QuadraSim/Private/BuildingSet.cpp(182)
 msgctxt "Quadra.Servicos,JaTemPredio"
 msgid "já tem prédio aqui"
 msgstr "이미 건물이 있습니다"
@@ -4186,36 +4480,36 @@ msgid "valor zero"
 msgstr "값이 0입니다"
 
 #. Key:	NivelNenhuma
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1646)
-#: Source/QuadraSim/Private/CityData.cpp(1646)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1729)
+#: Source/QuadraSim/Private/CityData.cpp(1729)
 msgctxt "Quadra.Educacao,NivelNenhuma"
 msgid "sem estudo"
 msgstr "무학"
 
 #. Key:	NivelFundamental
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1647)
-#: Source/QuadraSim/Private/CityData.cpp(1647)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1730)
+#: Source/QuadraSim/Private/CityData.cpp(1730)
 msgctxt "Quadra.Educacao,NivelFundamental"
 msgid "fundamental"
 msgstr "초등"
 
 #. Key:	NivelMedio
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1648)
-#: Source/QuadraSim/Private/CityData.cpp(1648)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1731)
+#: Source/QuadraSim/Private/CityData.cpp(1731)
 msgctxt "Quadra.Educacao,NivelMedio"
 msgid "médio"
 msgstr "고등"
 
 #. Key:	NivelSuperior
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1649)
-#: Source/QuadraSim/Private/CityData.cpp(1649)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1732)
+#: Source/QuadraSim/Private/CityData.cpp(1732)
 msgctxt "Quadra.Educacao,NivelSuperior"
 msgid "superior"
 msgstr "대졸"
 
 #. Key:	NivelPos
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1650)
-#: Source/QuadraSim/Private/CityData.cpp(1650)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1733)
+#: Source/QuadraSim/Private/CityData.cpp(1733)
 msgctxt "Quadra.Educacao,NivelPos"
 msgid "pós"
 msgstr "대학원"
@@ -4325,145 +4619,208 @@ msgctxt "Quadra.Servicos,TipoCemiterio"
 msgid "cemitério"
 msgstr "묘지"
 
-#. Key:	TipoLixo
+#. Key:	TipoCivico
 #. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(254)
 #: Source/QuadraSim/Private/CityData.cpp(254)
+msgctxt "Quadra.Servicos,TipoCivico"
+msgid "administração"
+msgstr "행정"
+
+#. Key:	TipoLixo
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(255)
+#: Source/QuadraSim/Private/CityData.cpp(255)
 msgctxt "Quadra.Servicos,TipoLixo"
 msgid "lixo"
 msgstr "쓰레기"
 
 #. Key:	AssinaturaErrada
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(155)
-#: Source/QuadraSim/Private/CitySave.cpp(155)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(157)
+#: Source/QuadraSim/Private/CitySave.cpp(157)
 msgctxt "Quadra.Save,AssinaturaErrada"
 msgid "não é um save do Quadra (assinatura errada)"
 msgstr "Quadra 저장 파일이 아닙니다(서명 불일치)"
 
 #. Key:	CabecalhoCorrompido
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(161)
-#: Source/QuadraSim/Private/CitySave.cpp(161)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(163)
+#: Source/QuadraSim/Private/CitySave.cpp(163)
 msgctxt "Quadra.Save,CabecalhoCorrompido"
 msgid "cabeçalho corrompido"
 msgstr "헤더가 손상되었습니다"
 
 #. Key:	FormatoNovo
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(166)
-#: Source/QuadraSim/Private/CitySave.cpp(166)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(168)
+#: Source/QuadraSim/Private/CitySave.cpp(168)
 msgctxt "Quadra.Save,FormatoNovo"
 msgid "save de formato {0}, mais novo que o deste jogo ({1})"
 msgstr "저장 형식 {0}은(는) 이 게임({1})보다 최신입니다"
 
 #. Key:	CabecalhoVersao
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(171)
-#: Source/QuadraSim/Private/CitySave.cpp(171)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(173)
+#: Source/QuadraSim/Private/CitySave.cpp(173)
 msgctxt "Quadra.Save,CabecalhoVersao"
 msgid "cabeçalho corrompido (versão do jogo)"
 msgstr "헤더가 손상되었습니다(게임 버전)"
 
 #. Key:	VersaoSecao
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(192)
-#: Source/QuadraSim/Private/CitySave.cpp(192)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(194)
+#: Source/QuadraSim/Private/CitySave.cpp(194)
 msgctxt "Quadra.Save,VersaoSecao"
 msgid "seção {0} em versão {1} desconhecida"
 msgstr "섹션 {0}의 버전 {1}을(를) 알 수 없습니다"
 
 #. Key:	SecaoCortada
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(320)
-#: Source/QuadraSim/Private/CitySave.cpp(320)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(328)
+#: Source/QuadraSim/Private/CitySave.cpp(328)
 msgctxt "Quadra.Save,SecaoCortada"
 msgid "seção cortada no meio"
 msgstr "중간에 잘린 섹션"
 
 #. Key:	TiposSumiram
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(344)
-#: Source/QuadraSim/Private/CitySave.cpp(344)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(352)
+#: Source/QuadraSim/Private/CitySave.cpp(352)
 msgctxt "Quadra.Save,TiposSumiram"
 msgid "o save usa tipos de estrada, zona ou prédio que os dados de agora não têm"
 msgstr "저장 파일에 현재 데이터에 없는 도로·구역·건물 종류가 있습니다"
 
 #. Key:	OutroMapa
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(350)
-#: Source/QuadraSim/Private/CitySave.cpp(350)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(358)
+#: Source/QuadraSim/Private/CitySave.cpp(358)
 msgctxt "Quadra.Save,OutroMapa"
 msgid "o save é de um mapa de outro tamanho"
 msgstr "저장 파일의 지도 크기가 다릅니다"
 
 #. Key:	OutrasZonas
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(360)
-#: Source/QuadraSim/Private/CitySave.cpp(360)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(368)
+#: Source/QuadraSim/Private/CitySave.cpp(368)
 msgctxt "Quadra.Save,OutrasZonas"
 msgid "o save tem outro número de zonas"
 msgstr "저장 파일의 구역 수가 다릅니다"
 
 #. Key:	ArquivoCortado
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(405)
-#: Source/QuadraSim/Private/CitySave.cpp(405)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(413)
+#: Source/QuadraSim/Private/CitySave.cpp(413)
 msgctxt "Quadra.Save,ArquivoCortado"
 msgid "arquivo cortado"
 msgstr "파일이 잘렸습니다"
 
 #. Key:	TamanhoInvalido
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(444)
-#: Source/QuadraSim/Private/CitySave.cpp(444)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(452)
+#: Source/QuadraSim/Private/CitySave.cpp(452)
 msgctxt "Quadra.Save,TamanhoInvalido"
 msgid "seção com tamanho inválido (arquivo cortado?)"
 msgstr "크기가 잘못된 섹션(파일이 잘렸나요?)"
 
 #. Key:	SobraDados
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(456)
-#: Source/QuadraSim/Private/CitySave.cpp(456)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(464)
+#: Source/QuadraSim/Private/CitySave.cpp(464)
 msgctxt "Quadra.Save,SobraDados"
 msgid "seção com sobra de dados"
 msgstr "남는 데이터가 있는 섹션"
 
 #. Key:	FaltamSecoes
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(464)
-#: Source/QuadraSim/Private/CitySave.cpp(464)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(472)
+#: Source/QuadraSim/Private/CitySave.cpp(472)
 msgctxt "Quadra.Save,FaltamSecoes"
 msgid "faltam seções obrigatórias (relógio, economia ou sorteio)"
 msgstr "필수 섹션이 없습니다(시계, 경제, 난수)"
 
 #. Key:	Juntos
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(469)
-#: Source/QuadraSim/Private/CitySave.cpp(469)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(477)
+#: Source/QuadraSim/Private/CitySave.cpp(477)
 msgctxt "Quadra.Save,Juntos"
 msgid "estradas, zonas e prédios precisam vir juntos"
 msgstr "도로, 구역, 건물이 함께 있어야 합니다"
 
 #. Key:	NaoGravou
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(492)
-#: Source/QuadraSim/Private/CitySave.cpp(492)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(500)
+#: Source/QuadraSim/Private/CitySave.cpp(500)
 msgctxt "Quadra.Save,NaoGravou"
 msgid "não consegui gravar {0}"
 msgstr "{0}을(를) 쓰지 못했습니다"
 
 #. Key:	NaoTrocou
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(497)
-#: Source/QuadraSim/Private/CitySave.cpp(497)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(505)
+#: Source/QuadraSim/Private/CitySave.cpp(505)
 msgctxt "Quadra.Save,NaoTrocou"
 msgid "não consegui trocar {0}"
 msgstr "{0}을(를) 바꾸지 못했습니다"
 
 #. Key:	NaoEncontrado
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(509)
-#: Source/QuadraSim/Private/CitySave.cpp(509)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(517)
+#: Source/QuadraSim/Private/CitySave.cpp(517)
 msgctxt "Quadra.Save,NaoEncontrado"
 msgid "save não encontrado: {0}"
 msgstr "저장을 찾을 수 없습니다: {0}"
 
 #. Key:	Faliu
-#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(458)
-#: Source/QuadraSim/Private/CitySimulation.cpp(458)
+#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(484)
+#: Source/QuadraSim/Private/CitySimulation.cpp(484)
 msgctxt "Quadra.Simulacao,Faliu"
 msgid "a cidade faliu; carregue um save para continuar"
 msgstr "도시가 파산했습니다. 계속하려면 저장을 불러오세요"
 
 #. Key:	SemDinheiro
-#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(463)
-#: Source/QuadraSim/Private/CitySimulation.cpp(463)
+#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(489)
+#: Source/QuadraSim/Private/CitySimulation.cpp(489)
 msgctxt "Quadra.Simulacao,SemDinheiro"
 msgid "dinheiro insuficiente (custa {0}, caixa {1})"
 msgstr "자금 부족(비용 {0}, 자금 {1})"
+
+#. Key:	SemCondominio
+#. SourceLocation:	Source/QuadraSim/Private/CivicCommands.cpp(137)
+#: Source/QuadraSim/Private/CivicCommands.cpp(137)
+msgctxt "Quadra.Civico,SemCondominio"
+msgid "esta partida não tem condomínio"
+msgstr "이 게임에는 단지가 없습니다"
+
+#. Key:	PedagioSemRua
+#. SourceLocation:	Source/QuadraSim/Private/CivicCommands.cpp(14)
+#: Source/QuadraSim/Private/CivicCommands.cpp(14)
+msgctxt "Quadra.Civico,PedagioSemRua"
+msgid "aponte para uma estrada"
+msgstr "도로를 가리키세요"
+
+#. Key:	CondominioPequeno
+#. SourceLocation:	Source/QuadraSim/Private/CivicCommands.cpp(143)
+#: Source/QuadraSim/Private/CivicCommands.cpp(143)
+msgctxt "Quadra.Civico,CondominioPequeno"
+msgid "o condomínio precisa de pelo menos 32 m de cada lado"
+msgstr "단지는 각 변이 32 m 이상이어야 합니다"
+
+#. Key:	CondominioJunto
+#. SourceLocation:	Source/QuadraSim/Private/CivicCommands.cpp(150)
+#: Source/QuadraSim/Private/CivicCommands.cpp(150)
+msgctxt "Quadra.Civico,CondominioJunto"
+msgid "encosta em outro condomínio"
+msgstr "다른 단지와 맞닿아 있습니다"
+
+#. Key:	CondominioSumiu
+#. SourceLocation:	Source/QuadraSim/Private/CivicCommands.cpp(164)
+#: Source/QuadraSim/Private/CivicCommands.cpp(164)
+msgctxt "Quadra.Civico,CondominioSumiu"
+msgid "o condomínio não existe mais"
+msgstr "그 단지는 더 이상 없습니다"
+
+#. Key:	MensalidadeFora
+#. SourceLocation:	Source/QuadraSim/Private/CivicCommands.cpp(181)
+#: Source/QuadraSim/Private/CivicCommands.cpp(181)
+msgctxt "Quadra.Civico,MensalidadeFora"
+msgid "a mensalidade vai de 0 a 10.000"
+msgstr "관리비는 0~10,000입니다"
+
+#. Key:	PedagioSemCarro
+#. SourceLocation:	Source/QuadraSim/Private/CivicCommands.cpp(20)
+#: Source/QuadraSim/Private/CivicCommands.cpp(20)
+msgctxt "Quadra.Civico,PedagioSemCarro"
+msgid "carro não passa nesta via"
+msgstr "이 길은 차가 다닐 수 없습니다"
+
+#. Key:	SemPedagio
+#. SourceLocation:	Source/QuadraSim/Private/CivicCommands.cpp(38)
+#: Source/QuadraSim/Private/CivicCommands.cpp(38)
+msgctxt "Quadra.Civico,SemPedagio"
+msgid "esta partida não tem pedágio"
+msgstr "이 게임에는 톨게이트가 없습니다"
 
 #. Key:	SemPredioNivel
 #. SourceLocation:	Source/QuadraSim/Private/ClassCommands.cpp(144)
@@ -4766,47 +5123,47 @@ msgctxt "Quadra.Politica,FimDeJogo"
 msgid "o governo caiu"
 msgstr "정부가 무너졌습니다"
 
+#. Key:	NivelExercito
+#. SourceLocation:	Source/QuadraSim/Private/PoliticsCommands.cpp(104)
+#: Source/QuadraSim/Private/PoliticsCommands.cpp(104)
+msgctxt "Quadra.Politica,NivelExercito"
+msgid "o exército vai do nível 0 ao {0}"
+msgstr "군대는 0단계부터 {0}단계까지입니다"
+
 #. Key:	FaixaExtra
-#. SourceLocation:	Source/QuadraSim/Private/PoliticsCommands.cpp(115)
-#: Source/QuadraSim/Private/PoliticsCommands.cpp(115)
+#. SourceLocation:	Source/QuadraSim/Private/PoliticsCommands.cpp(150)
+#: Source/QuadraSim/Private/PoliticsCommands.cpp(150)
 msgctxt "Quadra.Politica,FaixaExtra"
 msgid "vai de {0} a {1} pontos"
 msgstr "{0}점부터 {1}점까지입니다"
 
 #. Key:	GovernoNaoExiste
-#. SourceLocation:	Source/QuadraSim/Private/PoliticsCommands.cpp(24)
-#: Source/QuadraSim/Private/PoliticsCommands.cpp(24)
+#. SourceLocation:	Source/QuadraSim/Private/PoliticsCommands.cpp(43)
+#: Source/QuadraSim/Private/PoliticsCommands.cpp(43)
 msgctxt "Quadra.Politica,GovernoNaoExiste"
 msgid "esse governo não existe"
 msgstr "그런 정부는 없습니다"
 
 #. Key:	JaEsseGoverno
-#. SourceLocation:	Source/QuadraSim/Private/PoliticsCommands.cpp(28)
-#: Source/QuadraSim/Private/PoliticsCommands.cpp(28)
+#. SourceLocation:	Source/QuadraSim/Private/PoliticsCommands.cpp(47)
+#: Source/QuadraSim/Private/PoliticsCommands.cpp(47)
 msgctxt "Quadra.Politica,JaEsseGoverno"
 msgid "a cidade já tem esse governo"
 msgstr "도시는 이미 그 정부입니다"
 
 #. Key:	PoliticaNaoExiste
-#. SourceLocation:	Source/QuadraSim/Private/PoliticsCommands.cpp(49)
-#: Source/QuadraSim/Private/PoliticsCommands.cpp(49)
+#. SourceLocation:	Source/QuadraSim/Private/PoliticsCommands.cpp(68)
+#: Source/QuadraSim/Private/PoliticsCommands.cpp(68)
 msgctxt "Quadra.Politica,PoliticaNaoExiste"
 msgid "essa política não existe"
 msgstr "그런 정책은 없습니다"
 
 #. Key:	GovernoNaoPermite
-#. SourceLocation:	Source/QuadraSim/Private/PoliticsCommands.cpp(55)
-#: Source/QuadraSim/Private/PoliticsCommands.cpp(55)
+#. SourceLocation:	Source/QuadraSim/Private/PoliticsCommands.cpp(79)
+#: Source/QuadraSim/Private/PoliticsCommands.cpp(79)
 msgctxt "Quadra.Politica,GovernoNaoPermite"
 msgid "o governo atual não permite essa política"
 msgstr "현재 정부는 그 정책을 허용하지 않습니다"
-
-#. Key:	NivelExercito
-#. SourceLocation:	Source/QuadraSim/Private/PoliticsCommands.cpp(75)
-#: Source/QuadraSim/Private/PoliticsCommands.cpp(75)
-msgctxt "Quadra.Politica,NivelExercito"
-msgid "o exército vai do nível 0 ao {0}"
-msgstr "군대는 0단계부터 {0}단계까지입니다"
 
 #. Key:	NadaNovo
 #. SourceLocation:	Source/QuadraSim/Private/Progression.cpp(54)
@@ -5173,29 +5530,29 @@ msgid "o ponto não existe mais"
 msgstr "정류장이 더 이상 없습니다"
 
 #. Key:	PrecisaPopulacao
-#. SourceLocation:	Source/QuadraSim/Private/Unlocks.cpp(289)
-#: Source/QuadraSim/Private/Unlocks.cpp(289)
+#. SourceLocation:	Source/QuadraSim/Private/Unlocks.cpp(304)
+#: Source/QuadraSim/Private/Unlocks.cpp(304)
 msgctxt "Quadra.Desbloqueio,PrecisaPopulacao"
 msgid "liberado com {0} habitantes"
 msgstr "인구 {0}명에 해금"
 
 #. Key:	PrecisaPredio
-#. SourceLocation:	Source/QuadraSim/Private/Unlocks.cpp(293)
-#: Source/QuadraSim/Private/Unlocks.cpp(293)
+#. SourceLocation:	Source/QuadraSim/Private/Unlocks.cpp(308)
+#: Source/QuadraSim/Private/Unlocks.cpp(308)
 msgctxt "Quadra.Desbloqueio,PrecisaPredio"
 msgid "precisa de {0} x {1} funcionando"
 msgstr "가동 중인 {1} {0}개가 필요합니다"
 
 #. Key:	Ou
-#. SourceLocation:	Source/QuadraSim/Private/Unlocks.cpp(306)
-#: Source/QuadraSim/Private/Unlocks.cpp(306)
+#. SourceLocation:	Source/QuadraSim/Private/Unlocks.cpp(321)
+#: Source/QuadraSim/Private/Unlocks.cpp(321)
 msgctxt "Quadra.Desbloqueio,Ou"
 msgid " ou "
 msgstr " 또는 "
 
 #. Key:	SoNoGoverno
-#. SourceLocation:	Source/QuadraSim/Private/Unlocks.cpp(306)
-#: Source/QuadraSim/Private/Unlocks.cpp(306)
+#. SourceLocation:	Source/QuadraSim/Private/Unlocks.cpp(321)
+#: Source/QuadraSim/Private/Unlocks.cpp(321)
 msgctxt "Quadra.Desbloqueio,SoNoGoverno"
 msgid "só no governo {0}"
 msgstr "{0} 정부에서만"

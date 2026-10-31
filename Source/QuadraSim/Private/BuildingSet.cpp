@@ -100,6 +100,11 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 		{
 			Types = Candidates(1, Class, Resource, Value);
 		}
+		// Lugar sem valor para nenhum tipo da classe: a classe sorteada fica (o condomínio veta a baixa), só o valor mínimo cai.
+		if (Types.Num() == 0 && Class != INDEX_NONE)
+		{
+			Types = Candidates(1, Class, Resource, TNumericLimits<double>::Max());
+		}
 		if (Types.Num() == 0)
 		{
 			Types = Candidates(1, INDEX_NONE, Resource, TNumericLimits<double>::Max());

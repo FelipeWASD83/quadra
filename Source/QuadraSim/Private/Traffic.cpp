@@ -1,5 +1,6 @@
 #include "Traffic.h"
 #include "Transit.h"
+#include "Condo.h"
 #include "BuildingSet.h"
 #include "RoadGeometry.h"
 #include "Services.h"
@@ -79,7 +80,12 @@ void FTrafficSystem::Reset(int32 Seed)
 	VKind.Reset();
 	VClass.Reset();
 	VTag.Reset();
+	VHoldUntil.Reset();
+	VBoothDone.Reset();
+	Booths.Reset();
+	TollToday = TollAvgDay = TollTotal = 0.0;
 	HomeCarShare.Reset();
+	HomeClass.Reset();
 	BusEvents.Reset();
 	bBusArrived = false;
 	VPos.Reset();
@@ -278,6 +284,76 @@ int32 FTrafficSystem::GetArmLight(const FRoadGraph& Roads, const FCityData& Data
 	return Time >= End - Yellow && Time < End ? 1 : 0;
 }
 
+double FTrafficSystem::BoothSeconds(const FCityData& Data, FRoadEdgeId Edge, uint8 Dir, double Length, double FromInDir, double ToInDir, EVehicleClass Class, int32 TimeClass) const
+{
+	const FTollBooth* Booth = Booths.Find(Edge.Index);
+	if (!Booth || Booth->Generation != Edge.Generation || Class == EVehicleClass::Service)
+	{
+		return 0.0;
+	}
+	const double At = AlongInDir(Booth->AlongA, Dir, Length);
+	if (At < FromInDir || At > ToInDir)
+	{
+		return 0.0;
+	}
+	const double TimeValue = Data.Traffic.Toll.bEnabled ? Data.Traffic.Toll.TimeValueByClass[FMath::Clamp(TimeClass, 0, CitizenClassCount - 1)] : 1.0;
+	const double SecondsPerMoney = 3600.0 / FMath::Max(0.01, Data.Traffic.ValueOfTimePerHour * TimeValue);
+	return Data.Traffic.Toll.Tariff[FMath::Clamp(static_cast<int32>(Class), 0, VehicleClassCount - 1)] * SecondsPerMoney;
+}
+
+bool FTrafficSystem::ToggleToll(const FRoadGraph& Roads, FRoadEdgeId Edge, double AlongA)
+{
+	if (!Roads.IsAlive(Edge))
+	{
+		return false;
+	}
+	if (const FTollBooth* Existing = Booths.Find(Edge.Index))
+	{
+		if (Existing->Generation == Edge.Generation)
+		{
+			Booths.Remove(Edge.Index);
+			PathCache.Reset();
+			return true;
+		}
+	}
+	FTollBooth Booth;
+	Booth.Generation = Edge.Generation;
+	Booth.AlongA = AlongA;
+	Booth.Point = RoadGeometry::PointAt(Roads.GetEdge(Edge).Points, AlongA).Point;
+	Booths.Add(Edge.Index, Booth);
+	PathCache.Reset();
+	return true;
+}
+
+void FTrafficSystem::RefreshEdgeCondos(const FRoadGraph& Roads)
+{
+	const int32 Version = Condos ? Condos->GetVersion() : -1;
+	if (EdgeCondoRoads == Roads.GetVersion() && EdgeCondoVersion == Version)
+	{
+		return;
+	}
+	EdgeCondoRoads = Roads.GetVersion();
+	EdgeCondoVersion = Version;
+	EdgeCondo.Reset();
+	if (!Condos || Condos->Count() == 0)
+	{
+		return;
+	}
+	int32 Slots = 0;
+	Roads.ForEachEdge([&Slots](FRoadEdgeId Id, const FRoadEdge&) { Slots = FMath::Max(Slots, Id.Index + 1); });
+	EdgeCondo.Init(INDEX_NONE, Slots);
+	Roads.ForEachEdge([this, &Roads](FRoadEdgeId Id, const FRoadEdge&) { EdgeCondo[Id.Index] = Condos->FindEdge(Roads, Id); });
+	// A rota guardada pode ter passado por dentro de um condomínio novo.
+	PathCache.Reset();
+}
+
+void FTrafficSystem::OnNewDay()
+{
+	constexpr double AverageDays = 30.0;
+	TollAvgDay += (TollToday - TollAvgDay) / AverageDays;
+	TollToday = 0.0;
+}
+
 void FTrafficSystem::SetEdgeToll(int32 EdgeIndex, double Money)
 {
 	if (Money > 0.0)
@@ -334,10 +410,11 @@ double FTrafficSystem::TurnSeconds(const FRoadGraph& Roads, const FCityData& Dat
 	}
 }
 
-FTrafficSystem::FPathResult FTrafficSystem::FindPath(const FRoadGraph& Roads, const FCityData& Data, int32 StartState, int32 TargetState, EVehicleClass Class)
+FTrafficSystem::FPathResult FTrafficSystem::FindPath(const FRoadGraph& Roads, const FCityData& Data, int32 StartState, int32 TargetState, EVehicleClass Class, int32 TimeClass)
 {
 	FPathResult Result;
-	const uint64 Key = (static_cast<uint64>(StartState) << 34) | (static_cast<uint64>(TargetState) << 4) | static_cast<uint64>(Class);
+	TimeClass = FMath::Clamp(TimeClass, 0, CitizenClassCount - 1);
+	const uint64 Key = (static_cast<uint64>(StartState) << 34) | (static_cast<uint64>(TargetState) << 6) | (static_cast<uint64>(TimeClass) << 4) | static_cast<uint64>(Class);
 	if (const FPathResult* Cached = PathCache.Find(Key))
 	{
 		++Stats.CacheHits;
@@ -353,7 +430,14 @@ FTrafficSystem::FPathResult FTrafficSystem::FindPath(const FRoadGraph& Roads, co
 	}
 	++SearchCounter;
 	const double InvMaxSpeed = 1.0 / MaxSpeedMs(Data);
-	const double SecondsPerMoney = 3600.0 / FMath::Max(0.01, Data.Traffic.ValueOfTimePerHour);
+	// Valor do tempo de quem dirige (M18): a alta paga o pedágio para ganhar pouco; a baixa dá a volta.
+	const double TimeValue = Data.Traffic.Toll.bEnabled ? Data.Traffic.Toll.TimeValueByClass[TimeClass] : 1.0;
+	const double SecondsPerMoney = 3600.0 / FMath::Max(0.01, Data.Traffic.ValueOfTimePerHour * TimeValue);
+	const double BoothTariff = Data.Traffic.Toll.Tariff[FMath::Clamp(static_cast<int32>(Class), 0, VehicleClassCount - 1)];
+	// Condomínio (M18): rua de dentro só entra na rota de quem sai ou chega nele.
+	RefreshEdgeCondos(Roads);
+	const int32 StartCondo = EdgeCondo.IsValidIndex(StartState >> 1) ? EdgeCondo[StartState >> 1] : INDEX_NONE;
+	const int32 TargetCondo = EdgeCondo.IsValidIndex(TargetState >> 1) ? EdgeCondo[TargetState >> 1] : INDEX_NONE;
 	auto EndNodeOf = [&Roads](int32 State)
 	{
 		const FRoadEdge& E = Roads.GetEdge(FRoadEdgeId{ State >> 1, 0 });
@@ -422,9 +506,16 @@ FTrafficSystem::FPathResult FTrafficSystem::FindPath(const FRoadGraph& Roads, co
 			{
 				continue;
 			}
+			const int32 Private = EdgeCondo.IsValidIndex(EdgeId.Index) ? EdgeCondo[EdgeId.Index] : INDEX_NONE;
+			if (Private != INDEX_NONE && Private != StartCondo && Private != TargetCondo)
+			{
+				continue;
+			}
 			const int32 Next = StateOf(EdgeId.Index, Dir);
 			const double* Toll = EdgeToll.Find(EdgeId.Index);
-			const double Enter = G + Turn + (Toll ? *Toll * SecondsPerMoney : 0.0);
+			const FTollBooth* Booth = Booths.Find(EdgeId.Index);
+			const double Money = (Toll ? *Toll : 0.0) + (Booth && Booth->Generation == EdgeId.Generation && Next != TargetState ? BoothTariff : 0.0);
+			const double Enter = G + Turn + Money * SecondsPerMoney;
 			if (Next == TargetState)
 			{
 				if (Enter < BestTarget)
@@ -465,7 +556,7 @@ FTrafficSystem::FPathResult FTrafficSystem::FindPath(const FRoadGraph& Roads, co
 }
 
 FTrafficRoute FTrafficSystem::FindRoute(const FRoadGraph& Roads, const FCityData& Data, FRoadEdgeId From, double FromAlongA, FRoadEdgeId To, double ToAlongA, int32 ForcedDir,
-	EVehicleClass Class)
+	EVehicleClass Class, int32 TimeClass)
 {
 	FTrafficRoute Best;
 	EnsureGraph(Roads);
@@ -503,13 +594,15 @@ FTrafficRoute FTrafficSystem::FindRoute(const FRoadGraph& Roads, const FCityData
 			continue;
 		}
 		const double StartAlong = AlongInDir(FromAlongA, StartDir, FromEdge.Length);
-		const double StartSeconds = EdgeSeconds(Roads, Data, From, StartDir, FromEdge.Length - StartAlong, true);
+		const double StartSeconds = EdgeSeconds(Roads, Data, From, StartDir, FromEdge.Length - StartAlong, true)
+			+ BoothSeconds(Data, From, StartDir, FromEdge.Length, StartAlong, FromEdge.Length, Class, TimeClass);
 		if (From == To)
 		{
 			const double DestAlong = AlongInDir(ToAlongA, StartDir, ToEdge.Length);
 			if (DestAlong >= StartAlong)
 			{
-				Consider(EdgeSeconds(Roads, Data, From, StartDir, DestAlong - StartAlong, true), { FDirectedEdge{ From, StartDir } }, StartAlong, DestAlong);
+				Consider(EdgeSeconds(Roads, Data, From, StartDir, DestAlong - StartAlong, true) + BoothSeconds(Data, From, StartDir, FromEdge.Length, StartAlong, DestAlong, Class, TimeClass),
+					{ FDirectedEdge{ From, StartDir } }, StartAlong, DestAlong);
 			}
 		}
 		for (uint8 DestDir = 0; DestDir < 2; ++DestDir)
@@ -519,12 +612,13 @@ FTrafficRoute FTrafficSystem::FindRoute(const FRoadGraph& Roads, const FCityData
 				continue;
 			}
 			const double DestAlong = AlongInDir(ToAlongA, DestDir, ToEdge.Length);
-			const FPathResult Path = FindPath(Roads, Data, StateOf(From.Index, StartDir), StateOf(To.Index, DestDir), Class);
+			const FPathResult Path = FindPath(Roads, Data, StateOf(From.Index, StartDir), StateOf(To.Index, DestDir), Class, TimeClass);
 			if (!Path.bOk)
 			{
 				continue;
 			}
-			const double Seconds = StartSeconds + Path.Seconds + EdgeSeconds(Roads, Data, To, DestDir, DestAlong, true);
+			const double Seconds = StartSeconds + Path.Seconds + EdgeSeconds(Roads, Data, To, DestDir, DestAlong, true)
+				+ BoothSeconds(Data, To, DestDir, ToEdge.Length, 0.0, DestAlong, Class, TimeClass);
 			if (Seconds >= BestSeconds)
 			{
 				continue;
@@ -629,6 +723,8 @@ int32 FTrafficSystem::AllocateSlot()
 		VKind.Add(ETripKind::Test);
 		VClass.Add(EVehicleClass::Car);
 		VTag.Add(INDEX_NONE);
+		VHoldUntil.AddZeroed();
+		VBoothDone.AddZeroed();
 		VPos.AddZeroed();
 		VSpeed.AddZeroed();
 		VWait.AddZeroed();
@@ -875,13 +971,13 @@ void FTrafficSystem::UpdateWorld(const FRoadGraph& Roads, const FCityData& Data,
 }
 
 int32 FTrafficSystem::Spawn(const FRoadGraph& Roads, const FCityData& Data, FRoadEdgeId From, double FromAlongA, FRoadEdgeId To, double ToAlongA, ETripKind Kind,
-	EVehicleClass Class, int32 Tag)
+	EVehicleClass Class, int32 Tag, int32 TimeClass)
 {
 	if (Stats.Vehicles >= Data.Traffic.MaxVehicles)
 	{
 		return INDEX_NONE;
 	}
-	FTrafficRoute Route = FindRoute(Roads, Data, From, FromAlongA, To, ToAlongA, INDEX_NONE, Class);
+	FTrafficRoute Route = FindRoute(Roads, Data, From, FromAlongA, To, ToAlongA, INDEX_NONE, Class, TimeClass);
 	if (!Route.bOk)
 	{
 		++Stats.NoRoute;
@@ -896,6 +992,13 @@ int32 FTrafficSystem::Spawn(const FRoadGraph& Roads, const FCityData& Data, FRoa
 	VKind[Slot] = Kind;
 	VClass[Slot] = Class;
 	VTag[Slot] = Tag;
+	VHoldUntil[Slot] = 0.0;
+	// Saiu depois da cabine do primeiro trecho: não passa por ela.
+	{
+		const FTollBooth* Booth = Booths.Find(First.Edge.Index);
+		VBoothDone[Slot] = Booth && Booth->Generation == First.Edge.Generation
+			&& Route.StartAlong > AlongInDir(Booth->AlongA, First.Dir, Roads.GetEdge(First.Edge).Length) ? 1 : 0;
+	}
 	VPos[Slot] = Route.StartAlong;
 	VSpeed[Slot] = 0.0;
 	VWait[Slot] = 0.0;
@@ -952,6 +1055,7 @@ void FTrafficSystem::Step(double Dt, const FRoadGraph& Roads, const FBuildingSet
 		Revalidate(Roads, Data);
 		SeenRoadVersion = Roads.GetVersion();
 	}
+	RefreshEdgeCondos(Roads);
 	CongestionClock += Dt;
 	if (CongestionClock >= Data.Traffic.CongestionRefreshS)
 	{
@@ -967,6 +1071,31 @@ void FTrafficSystem::Step(double Dt, const FRoadGraph& Roads, const FBuildingSet
 
 void FTrafficSystem::Revalidate(const FRoadGraph& Roads, const FCityData& Data)
 {
+	// Cabine num trecho refeito (partido, demolido): procura o trecho novo no mesmo lugar; sem trecho perto, sai.
+	TArray<int32> Moved;
+	for (const TPair<int32, FTollBooth>& Pair : Booths)
+	{
+		if (!Roads.IsAlive(FRoadEdgeId{ Pair.Key, Pair.Value.Generation }))
+		{
+			Moved.Add(Pair.Key);
+		}
+	}
+	for (const int32 Old : Moved)
+	{
+		FTollBooth Booth = Booths.FindAndRemoveChecked(Old);
+		double Along = 0.0;
+		const FRoadEdgeId Edge = Roads.FindNearestEdge(Booth.Point, 6.0, &Along);
+		if (Edge.IsSet() && !Booths.Contains(Edge.Index))
+		{
+			Booth.Generation = Edge.Generation;
+			Booth.AlongA = Along;
+			Booths.Add(Edge.Index, Booth);
+		}
+	}
+	if (Moved.Num() > 0)
+	{
+		PathCache.Reset();
+	}
 	int32 Removed = 0;
 	for (int32 Slot = 0; Slot < Alive.Num(); ++Slot)
 	{
@@ -1064,6 +1193,7 @@ void FTrafficSystem::RebuildTripWeights(const FBuildingSet& Buildings, const FZo
 {
 	Homes.Reset();
 	HomeCarShare.Reset();
+	HomeClass.Reset();
 	Jobs.Reset();
 	Shops.Reset();
 	Buildings.ForEach([&](int32, const FBuilding& Building)
@@ -1086,6 +1216,7 @@ void FTrafficSystem::RebuildTripWeights(const FBuildingSet& Buildings, const FZo
 			Point.Weight = Building.Occupants;
 			Homes.Add(Point);
 			HomeCarShare.Add(Data.Economy.Classes[FMath::Clamp(Building.Class >= 0 ? Building.Class : Type.Class, 0, CitizenClassCount - 1)].CarShare);
+			HomeClass.Add(static_cast<uint8>(FMath::Clamp(Building.Class >= 0 ? Building.Class : Type.Class, 0, CitizenClassCount - 1)));
 		}
 		if (Type.Jobs > 0)
 		{
@@ -1145,7 +1276,8 @@ void FTrafficSystem::SpawnTrips(double Dt, const FRoadGraph& Roads, const FBuild
 			{
 				continue;
 			}
-			Spawn(Roads, Data, Homes[Home].Edge, Homes[Home].AlongA, Destinations[Dest].Edge, Destinations[Dest].AlongA, Kind);
+			Spawn(Roads, Data, Homes[Home].Edge, Homes[Home].AlongA, Destinations[Dest].Edge, Destinations[Dest].AlongA, Kind, EVehicleClass::Car, INDEX_NONE,
+				HomeClass.IsValidIndex(Home) ? HomeClass[Home] : 1);
 		}
 	};
 	Run(CommuteCarry, Jobs, JobWeights, ETripKind::Commute);
@@ -1176,7 +1308,8 @@ bool FTrafficSystem::ChooseMode(const FRoadGraph& Roads, const FCityData& Data, 
 	{
 		// Custo generalizado por pessoa: tempo vezes o valor do tempo, mais o combustível do carro ou a tarifa.
 		const double PerSecond = Data.Traffic.ValueOfTimePerHour / 3600.0;
-		const FTrafficRoute Car = FindRoute(Roads, Data, Homes[Home].Edge, Homes[Home].AlongA, Dest.Edge, Dest.AlongA);
+		const FTrafficRoute Car = FindRoute(Roads, Data, Homes[Home].Edge, Homes[Home].AlongA, Dest.Edge, Dest.AlongA, INDEX_NONE, EVehicleClass::Car,
+			HomeClass.IsValidIndex(Home) ? HomeClass[Home] : 1);
 		bBus = !Car.bOk || Bus.Seconds * PerSecond + B.Fare < Car.Seconds * PerSecond + B.CarTripCost;
 	}
 	if (bBus)
@@ -1412,6 +1545,7 @@ void FTrafficSystem::ProcessIntersections(double Dt, const FRoadGraph& Roads, co
 			VPos[Slot] = 0.0;
 			VArrive[Slot] = -1.0;
 			VWait[Slot] = 0.0;
+			VBoothDone[Slot] = 0;
 			GetLane(LaneKey(Next.Edge.Index, Next.Dir, Lane)).Add(Slot);
 			++Granted;
 			++NodePasses.FindOrAdd(NodeIndex);
@@ -1453,6 +1587,34 @@ void FTrafficSystem::Move(double Dt, const FRoadGraph& Roads, const FCityData& D
 					}
 				}
 			}
+			// Pedágio (M18): chega à cabine, paga e espera a vez dela (a espera da cabine não conta como impasse).
+			if (!VBoothDone[Slot])
+			{
+				FTollBooth* Booth = Booths.Find(VEdge[Slot]);
+				if (Booth && Booth->Generation == VGen[Slot] && VClass[Slot] != EVehicleClass::Service)
+				{
+					const double At = AlongInDir(Booth->AlongA, VDir[Slot], Edge.Length);
+					if (VPos[Slot] >= At - 0.05)
+					{
+						const double Start = FMath::Max(Now, Booth->NextFree);
+						Booth->NextFree = Start + 1.0 / FMath::Max(0.05, T.Toll.ThroughputPerS);
+						VHoldUntil[Slot] = Booth->NextFree;
+						VBoothDone[Slot] = 1;
+						++Booth->Passages;
+						const double Paid = T.Toll.Tariff[FMath::Clamp(static_cast<int32>(VClass[Slot]), 0, VehicleClassCount - 1)];
+						TollToday += Paid;
+						TollTotal += Paid;
+					}
+					else
+					{
+						Limit = FMath::Min(Limit, At);
+					}
+				}
+			}
+			if (VHoldUntil[Slot] > Now)
+			{
+				Limit = FMath::Min(Limit, VPos[Slot]);
+			}
 			double Speed = FMath::Min(VSpeed[Slot] + T.AccelerationMs2 * WeatherSpeed * Dt, SpeedMs(Data, Edge.Type) * WeatherSpeed);
 			const double Room = FMath::Max(0.0, Limit - VPos[Slot]);
 			if (Speed * Dt > Room)
@@ -1462,7 +1624,7 @@ void FTrafficSystem::Move(double Dt, const FRoadGraph& Roads, const FCityData& D
 			VPos[Slot] += Speed * Dt;
 			VSpeed[Slot] = Speed;
 			VAge[Slot] += Dt;
-			VWait[Slot] = Speed < StoppedMs ? VWait[Slot] + Dt : 0.0;
+			VWait[Slot] = Speed < StoppedMs && VHoldUntil[Slot] <= Now ? VWait[Slot] + Dt : 0.0;
 			SpeedSum += Speed;
 			if (bFinal && VPos[Slot] >= VDestAlong[Slot] - EndTolerance)
 			{
@@ -1614,6 +1776,19 @@ void FTrafficSystem::SerializeSave(FArchive& Ar, int32 Version)
 	{
 		VTag.Init(INDEX_NONE, Alive.Num());
 		HomeCarShare.Reset();
+	}
+	// Versão 4 (M18): o pedágio (cabines, quem espera nelas, o que entrou) e a classe de cada casa.
+	if (Version >= 4)
+	{
+		Ar << VHoldUntil << VBoothDone << Booths << TollToday << TollAvgDay << TollTotal << HomeClass;
+	}
+	else if (Ar.IsLoading())
+	{
+		VHoldUntil.Init(0.0, Alive.Num());
+		VBoothDone.Init(0, Alive.Num());
+		Booths.Reset();
+		TollToday = TollAvgDay = TollTotal = 0.0;
+		HomeClass.Reset();
 	}
 	if (Ar.IsLoading())
 	{
