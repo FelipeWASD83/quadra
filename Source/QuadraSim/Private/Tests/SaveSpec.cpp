@@ -4,6 +4,9 @@
 
 #include "CitySave.h"
 #include "CitySimulation.h"
+#include "Condo.h"
+#include "CivicCommands.h"
+#include "BankCommands.h"
 #include "EconomyCommands.h"
 #include "RoadCommands.h"
 #include "ServiceCommands.h"
@@ -136,7 +139,13 @@ void FQuadraSaveSpec::Define()
 		// Roteiro: grade de 9 x 9 ruas, energia e água, quatro serviços, três zonas, gente,
 		// carros e 30 dias rodando (poluição, níveis, trânsito, orçamento, marcos).
 		FCitySimulation& City = *Played;
-		City.StartNew(Data);
+		// M19: com pedágio, condomínio e banco ligados (os dados de teste não têm), para o save levar os três.
+		FCityData Civic = Data;
+		Civic.Traffic.Toll.bEnabled = true;
+		Civic.Economy.bCondos = true;
+		Civic.Economy.LoanOptions = { { 100000, 24, 0.01 } };
+		City.StartNew(Civic);
+		Fresh->StartNew(Civic);
 		City.AddMoney(1000000000);
 		auto Run = [&City](TUniquePtr<FCityCommand> Command) { City.Enqueue(MoveTemp(Command)); City.ApplyPendingCommands(); };
 		for (int32 Axis = 0; Axis < 2; ++Axis)
@@ -171,6 +180,14 @@ void FQuadraSaveSpec::Define()
 		Run(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(-330, -330), FVector2D(0, 330)), 0));
 		Run(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(0, -330), FVector2D(330, 0)), 1));
 		Run(MakeUnique<FCmdPaintZone>(FBox2D(FVector2D(0, 0), FVector2D(330, 330)), 2));
+		// Condomínio no quarteirão de casas, cabines numa rua e na avenida, um empréstimo.
+		Run(MakeUnique<FCmdCreateCondo>(FBox2D(FVector2D(-240, -240), FVector2D(-160, -160))));
+		Run(MakeUnique<FCmdToggleToll>(FVector2D(-200, 0)));
+		Run(MakeUnique<FCmdToggleToll>(FVector2D(40, -80)));
+		Run(MakeUnique<FCmdTakeLoan>(0));
+		TestEqual(TEXT("um condomínio"), City.GetCondos().Count(), 1);
+		TestEqual(TEXT("duas cabines"), City.GetTraffic().GetBooths().Num(), 2);
+		TestEqual(TEXT("um empréstimo"), City.GetEconomy().GetLoans().Num(), 1);
 		Run(MakeUnique<FCmdGrowBuildings>(2000, INDEX_NONE));
 		Run(MakeUnique<FCmdAddResidents>(1000000));
 		Run(MakeUnique<FCmdSpawnVehicles>(600));

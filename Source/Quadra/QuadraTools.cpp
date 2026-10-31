@@ -1137,7 +1137,8 @@ namespace
 		{
 			if (!Node.IsSet())
 			{
-				return FText::Format(LOCTEXT("ControleComo", "{0}: aponte para um cruzamento e clique (agora: {1})"), ControlName(Control), NowText);
+				// Longe de cruzamento não há "agora" para mostrar.
+				return FText::Format(LOCTEXT("ControleApontar", "{0}: aponte para um cruzamento e clique"), ControlName(Control));
 			}
 			return Check.bOk ? FText::Format(LOCTEXT("ControleCusto", "{0} aqui (agora: {1}), {2}"), ControlName(Control), NowText, CostText)
 				: FText::Format(LOCTEXT("ControleNao", "{0}: {1}"), ControlName(Control), Check.Reason);
@@ -1153,6 +1154,10 @@ namespace
 				return;
 			}
 			const FCitySimulation& Sim = City.GetSim();
+			if (Selected.IsSet() && Sim.GetRoads().IsAlive(Selected))
+			{
+				Shapes.Add(Ring(Sim.GetRoads().GetNode(Selected).Position, 13.0, 0.8, City.GetPresentation().Visual.CursorColors[static_cast<int32>(EQuadraTool::Select)]));
+			}
 			Node = Sim.GetRoads().FindNearestNode(Cursor.WorldM, 14.0);
 			if (!Node.IsSet())
 			{
@@ -1165,15 +1170,22 @@ namespace
 			Shapes.Add(Ring(Sim.GetRoads().GetNode(Node).Position, 10.0, 1.2, Check.bOk ? Visual.CursorColors[static_cast<int32>(EQuadraTool::Control)] : Visual.PreviewBad));
 		}
 
+		virtual FRoadNodeId* SelectedNode() override { return &Selected; }
+
 		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
 		{
 			if (!Node.IsSet())
 			{
 				return;
 			}
+			// O cruzamento clicado vira o do painel do sinal, mesmo que o controle já seja este.
+			Selected = Node;
 			if (!Check.bOk)
 			{
-				City.PlaySound(EQuadraSound::Refused);
+				if (FTrafficSystem::EffectiveControl(City.GetSim().GetRoads(), City.GetSim().GetData(), Node) != Control)
+				{
+					City.PlaySound(EQuadraSound::Refused);
+				}
 				return;
 			}
 			City.Enqueue(MakeUnique<FCmdSetNodeControl>(Node, Control));
@@ -1184,6 +1196,7 @@ namespace
 	private:
 		ENodeControl Control = ENodeControl::Signal;
 		FRoadNodeId Node;
+		FRoadNodeId Selected;
 		FCommandResult Check;
 		FText NowText;
 		FText CostText;

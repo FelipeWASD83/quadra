@@ -461,7 +461,8 @@ void FQuadraServicesSpec::Define()
 		Request.Type = City.Data.Roads.FindType(TEXT("avenida"));
 		City.Run(MakeUnique<FCmdBuildRoad>(Request));
 		City.Road(FVector2D(-80, -160), FVector2D(-80, 160));
-		TestTrue(TEXT("usina na avenida"), City.Place(FVector2D(-120, 12), TEXT("usina")));
+		// Longe da esquina: perto dela o fundo do quarteirão é da transversal, que fica mais perto.
+		TestTrue(TEXT("usina na avenida"), City.Place(FVector2D(-140, 12), TEXT("usina")));
 	});
 
 	It(TEXT("o pincel de zona passa por cima do prédio público"), [this]()

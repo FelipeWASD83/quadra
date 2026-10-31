@@ -127,6 +127,16 @@ private:
 	void RemoveCell(int32 Cell, TArray<FRemovedZoneCell>& OutRemoved);
 	bool OverlapsRoad(const FZoneCell& Cell, const FRoadGraph& Roads, const FCityData& Data) const;
 	bool OverlapsCell(const FZoneCell& Cell, int32 IgnoreCell = INDEX_NONE) const;
+	/** As células que encostam nesta (o mesmo teste do OverlapsCell). */
+	void OverlappingCells(const FZoneCell& Cell, TArray<int32>& Out) const;
+	/**
+	 * A célula mais rasa (mais perto da rua dela) ganha da mais funda e vazia de outra rua: tira a funda e as de
+	 * trás dela na mesma coluna, e a zona passa para a nova. Cada pedaço do quarteirão fica com a rua mais perto.
+	 * Sem isso, numa grade montada rua a rua, a rua feita depois das transversais ficava sem lote no meio do
+	 * quarteirão. Não mexe em célula com prédio, nem em célula de fundo igual ou menor. bForBuilding: a célula
+	 * nova está no lugar de uma que tinha prédio (refeita nesta sincronia), e ganha de qualquer fundo.
+	 */
+	bool TakeFromDeeper(FZoneCell& Cell, bool bForBuilding);
 	void BuildStrip(FRoadEdgeId Edge, const FRoadGraph& Roads, const FCityData& Data, const TMap<FIntPoint, TArray<int32>>& RemovedIndex, const TArray<FRemovedZoneCell>& Removed);
 	FBox2D CellBounds(const FZoneCell& Cell) const;
 
@@ -137,6 +147,8 @@ private:
 	TMap<FIntPoint, TArray<int32>> Buckets;
 	TMap<FKey, int32> ByKey;
 	TMap<FRoadEdgeId, TArray<int32>> ByEdge;
+	/** Células refeitas nesta sincronia no lugar de uma que tinha prédio: o prédio ainda vai voltar para elas, ninguém toma. */
+	TSet<int32> KeepCells;
 	int64 RoadVersionSeen = -1;
 	const FTerrain* Terrain = nullptr;
 	const FLandPlots* Plots = nullptr;

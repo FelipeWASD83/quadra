@@ -64,6 +64,8 @@ public:
 	virtual void GetPreview(FQuadraToolPreview& Out) const {}
 	/** Só a ferramenta Bairro: as opções que o painel dela mexe (molde, quarteirão, vias, zonear, giro). */
 	virtual FDistrictRequest* DistrictOptions() { return nullptr; }
+	/** Só o controle de cruzamento: o último cruzamento clicado, que o painel do sinal mostra e ajusta. */
+	virtual FRoadNodeId* SelectedNode() { return nullptr; }
 };
 
 TUniquePtr<FQuadraTool> MakeQuadraTool(EQuadraTool Kind);

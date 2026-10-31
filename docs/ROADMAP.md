@@ -1494,7 +1494,10 @@ O antigo M12, com o estado de todos os marcos.
       recursos, comércio, felicidade, governo, migração, hora, clima, faixas,
       sentido, sinais, lotes, classes, níveis, coortes, matrículas, escolas
       privadas, linhas, condomínios, pedágios, desbloqueios), com o teste de
-      ida e volta da cidade grande e os formatos antigos abrindo.
+      ida e volta da cidade grande e os formatos antigos abrindo. **Na
+      11.1.0:** a cidade grande do `SaveSpec` ganhou condomínio, duas cabines
+      e um empréstimo; e o `CivicSpec` confere que a economia de um save das
+      versões 5, 6 e 7 não herda nada da partida aberta.
 - [ ] Passada de otimização com números antes e depois, na cidade grande
       (vários terrenos, trânsito e pedestres cheios, ônibus, chuva, noite),
       3440 x 1440. Entram os dois candidatos do antigo M7 (sombra dos carros,
@@ -1502,8 +1505,18 @@ O antigo M12, com o estado de todos os marcos.
 - [ ] Limpeza da dívida técnica abaixo.
 - [ ] Adiados do M7: terraplanagem no menu Terreno, túnel e nível de detalhe
       no relevo (se a medição pedir).
-- [ ] Painel do cruzamento na tela (tempo do sinal: ciclo e divisão). No M13
-      isso existe só pelo console (`quadra.Sinal`).
+- [x] Painel do cruzamento na tela (tempo do sinal: ciclo e divisão). No M13
+      isso existe só pelo console (`quadra.Sinal`). **Feito na 11.1.0:** o
+      controle de cruzamento lembra o último cruzamento clicado (anel na
+      tela), e embaixo do menu Trânsito o painel mostra ciclo, verde de cada
+      fase e se é automático, com botões de ciclo ±5 s, verde ±5% e
+      Automático. Foto e conferência na cena `estradas2`.
+      **Regressão da 11.1.0:** as 26 cenas em 3440 x 1440 e as de interface
+      em 1080 x 1920 passam; fps da cidade grande 88,2 de média (pior 1% em
+      38,5 ms). Ela pegou dois problemas do conserto da grade antes do
+      commit: buraco na profundidade quando a célula tomada tinha prédio
+      atrás (agora é tudo ou nada) e a cena `onibus` com viagens de menos
+      para a conta (roda em 10x durante as fotos).
 - [ ] Opcional, adiado do M16: **faixa exclusiva de ônibus** como opção de
       via (avenida e avenida larga), se o resto do M19 fechar medido.
 - [ ] Opcional, adiado do M13: **viaduto e trevo** (cruzar em desnível, sem
@@ -1549,5 +1562,11 @@ ficou.
   instâncias do pedaço inteiro no mesmo quadro (refazer só a camada que mudou
   e espalhar em quadros com orçamento de tempo). Medir antes e depois com a
   GPU livre.
-- **M2, rua feita depois das transversais fica sem frente** (achado do M5,
-  acima). Continua aberto.
+- ~~**M2, rua feita depois das transversais fica sem frente**~~ (achado do
+  M5, acima). **Resolvido na 11.1.0:** a célula mais rasa (mais perto da rua
+  dela) ganha da mais funda e vazia de outra rua (`FZoneGrid::TakeFromDeeper`),
+  levando a zona; a coluna funda sai dali para trás. Cada pedaço do quarteirão
+  fica com a rua mais perto. Célula com prédio e célula de fundo igual não
+  mudam (frente contra frente, a mais antiga fica: as esquinas). Na grade
+  inicial do `BalanceSpec` (4 x 4 ruas feitas uma a uma): 125 prédios em vez
+  de 96 e 369 moradores em vez de 353. Teste no `ZoningSpec`.

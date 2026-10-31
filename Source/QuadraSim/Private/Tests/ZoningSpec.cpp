@@ -179,6 +179,45 @@ void FQuadraZoningSpec::Define()
 			ExpectClean();
 		});
 
+		It(TEXT("rua feita depois das transversais ganha frente no quarteirão inteiro, e a frente não derruba prédio"), [this]()
+		{
+			// As transversais primeiro, com zona pintada até o fundo; a rua do meio por último.
+			Road(FVector2D(-80, -160), FVector2D(-80, 160));
+			Road(FVector2D(80, -160), FVector2D(80, 160));
+			Paint(FVector2D(-90, -170), FVector2D(90, 170), 0);
+			Road(FVector2D(-80, 0), FVector2D(80, 0));
+			const FRoadEdgeId Middle = Sim->GetRoads().FindNearestEdge(FVector2D(0, 0), 2.0);
+			TestTrue(TEXT("a rua do meio existe"), Middle.IsSet());
+			int32 Fronts[2] = { 0, 0 };
+			Sim->GetZones().ForEachCell([&](int32, const FZoneCell& Cell)
+			{
+				if (Cell.Edge == Middle && Cell.Depth == 0)
+				{
+					++Fronts[Cell.Side > 0 ? 0 : 1];
+				}
+			});
+			const FRoadEdge& E = Sim->GetRoads().GetEdge(Middle);
+			const int32 Expected = FMath::FloorToInt32((E.Length - Data.Roads.Types[E.Type].WidthM) / Data.General.CellSizeM);
+			AddInfo(FString::Printf(TEXT("frente da rua do meio: %d e %d células (cabem %d)"), Fronts[0], Fronts[1], Expected));
+			// As duas esquinas continuam da transversal (frente contra frente, fica a mais antiga).
+			TestTrue(TEXT("frente no quarteirão inteiro dos dois lados, menos as esquinas"), Fronts[0] >= Expected - 2 && Fronts[1] >= Expected - 2);
+			TestEqual(TEXT("a frente nova herdou a zona pintada"), ZoneAt(FVector2D(-60, 8)), 0);
+			ExpectClean();
+
+			// Com prédio no lote fundo da transversal, a frente nova não avança nele.
+			Road(FVector2D(160, -160), FVector2D(160, 160));
+			Road(FVector2D(320, -160), FVector2D(320, 160));
+			Paint(FVector2D(150, -170), FVector2D(330, 170), 0);
+			Grow(400);
+			const int32 Before = Sim->GetBuildings().Num();
+			int32 DeepBuilt = 0;
+			Sim->GetZones().ForEachCell([&](int32, const FZoneCell& Cell) { DeepBuilt += Cell.Depth > 0 && Cell.Building != INDEX_NONE ? 1 : 0; });
+			Road(FVector2D(160, 80), FVector2D(320, 80));
+			TestTrue(TEXT("havia prédio em célula funda"), DeepBuilt > 0);
+			TestTrue(FString::Printf(TEXT("prédios longe da rua nova ficaram (%d -> %d)"), Before, Sim->GetBuildings().Num()), Sim->GetBuildings().Num() >= Before * 8 / 10);
+			ExpectClean();
+		});
+
 		It(TEXT("mudar a zona derruba o prédio"), [this]()
 		{
 			Road(FVector2D(-80, 0), FVector2D(80, 0));

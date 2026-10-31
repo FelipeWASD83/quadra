@@ -73,6 +73,8 @@ private:
 	TSharedRef<SWidget> MakeBusLines();
 	/** M17: educação da cidade e as escolas privadas (com desapropriar), embaixo do menu Educação. */
 	TSharedRef<SWidget> MakeEducationPanel();
+	/** M19: o sinal do cruzamento escolhido com o controle de cruzamento (ciclo e divisão do verde). */
+	TSharedRef<SWidget> MakeSignalPanel();
 	FDistrictRequest* DistrictOptions() const;
 	TSharedRef<SWidget> MakeDemandBars();
 	TSharedRef<SWidget> MakeBudgetWindow();

@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 11.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 11.1.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -271,6 +271,14 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   valor do tempo da classe (3 de tarifa são uns 6 minutos para a média).
   Roteiro que espera arrecadação põe a cabine numa ligação sem alternativa
   (a cena `governo` usa a única rua até a vitrine).
+- **A célula mais rasa ganha** (11.1.0, `FZoneGrid::TakeFromDeeper`): na
+  faixa de uma rua, célula que encosta numa mais funda e vazia de outra rua
+  tira a funda (e as de trás dela) e fica com a zona. O quarteirão se divide
+  pela rua mais perto: perto de uma esquina, o fundo do lote é da
+  transversal. Teste ou roteiro que põe prédio grande na beira de uma rua
+  fica longe da esquina (o `ServicesSpec` passou a usina de -120 para -140).
+  Célula com prédio, ou refeita no lugar de uma que tinha prédio, nunca é
+  tomada (`KeepCells`, só durante a sincronia).
 - **A borda do condomínio encaixa na calçada** (M18,
   `FCmdCreateCondo::Snap`): o que vale é a área encaixada, não a desenhada.
   Teste que confere quem está dentro usa `GetCondos().Get(i).Box`. O muro não

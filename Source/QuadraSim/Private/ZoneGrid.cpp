@@ -169,6 +169,7 @@ void FZoneGrid::RemoveCell(int32 Index, TArray<FRemovedZoneCell>& OutRemoved)
 void FZoneGrid::SyncWithRoads(const FRoadGraph& Roads, const FCityData& Data, TArray<FRemovedZoneCell>& OutRemoved)
 {
 	OutRemoved.Reset();
+	KeepCells.Reset();
 	if (Roads.GetVersion() == RoadVersionSeen)
 	{
 		return;
@@ -282,12 +283,13 @@ void FZoneGrid::BuildStrip(FRoadEdgeId EdgeId, const FRoadGraph& Roads, const FC
 				const double Reach = CellSizeM * 0.71;
 				const bool bInsideMap = FMath::Abs(Cell.Center.X) + Reach <= MapHalf && FMath::Abs(Cell.Center.Y) + Reach <= MapHalf;
 				// A profundidade é contínua: se esta não cabe, as de trás também não.
-				if (!bInsideMap || !FitsTerrain(Cell, Data) || OverlapsRoad(Cell, Roads, Data) || OverlapsCell(Cell))
+				if (!bInsideMap || !FitsTerrain(Cell, Data) || OverlapsRoad(Cell, Roads, Data))
 				{
 					break;
 				}
 
-				// Herda a zona da célula velha que estava neste mesmo lugar.
+				// Herda a zona da célula velha que estava neste mesmo lugar (e, se ali tinha prédio, fica guardada para ele).
+				bool bKeep = false;
 				const FIntPoint Bucket = BucketOf(Cell.Center);
 				for (int32 BX = Bucket.X - 1; BX <= Bucket.X + 1 && Cell.Zone == INDEX_NONE; ++BX)
 				{
@@ -300,13 +302,23 @@ void FZoneGrid::BuildStrip(FRoadEdgeId EdgeId, const FRoadGraph& Roads, const FC
 								if (FVector2D::Distance(Removed[R].Center, Cell.Center) < CellSizeM * TransferTolerance)
 								{
 									Cell.Zone = Removed[R].Zone;
+									bKeep |= Removed[R].Building != INDEX_NONE;
 									break;
 								}
 							}
 						}
 					}
 				}
-				AddCell(Cell);
+				// Encostou em outra célula: a mais rasa ganha da mais funda, e a do lugar de um prédio ganha de todas sem prédio.
+				if (OverlapsCell(Cell) && !TakeFromDeeper(Cell, bKeep))
+				{
+					break;
+				}
+				const int32 Added = AddCell(Cell);
+				if (bKeep)
+				{
+					KeepCells.Add(Added);
+				}
 			}
 		}
 	}
@@ -393,6 +405,86 @@ bool FZoneGrid::OverlapsCell(const FZoneCell& Cell, int32 IgnoreCell) const
 		}
 	}
 	return false;
+}
+
+void FZoneGrid::OverlappingCells(const FZoneCell& Cell, TArray<int32>& Out) const
+{
+	Out.Reset();
+	const FSquare Square = SquareOf(Cell, CellSizeM);
+	const FIntPoint Bucket = BucketOf(Cell.Center);
+	for (int32 BX = Bucket.X - 1; BX <= Bucket.X + 1; ++BX)
+	{
+		for (int32 BY = Bucket.Y - 1; BY <= Bucket.Y + 1; ++BY)
+		{
+			if (const TArray<int32>* List = Buckets.Find(FIntPoint(BX, BY)))
+			{
+				for (const int32 Other : *List)
+				{
+					if (FVector2D::Distance(Cells[Other].Center, Cell.Center) < CellSizeM * 1.5 && SquaresOverlap(Square, SquareOf(Cells[Other], CellSizeM)))
+					{
+						Out.Add(Other);
+					}
+				}
+			}
+		}
+	}
+}
+
+bool FZoneGrid::TakeFromDeeper(FZoneCell& Front, bool bForBuilding)
+{
+	TArray<int32> Blocking;
+	OverlappingCells(Front, Blocking);
+	// Tudo ou nada: a célula tomada sai com as de trás dela na coluna, então nenhuma delas pode ter prédio nem estar guardada
+	// (tirar só a da frente deixava a de trás solta, um buraco na profundidade).
+	for (const int32 Other : Blocking)
+	{
+		const FZoneCell& O = Cells[Other];
+		if ((!bForBuilding && O.Depth <= Front.Depth) || O.Edge == Front.Edge)
+		{
+			return false;
+		}
+		for (int32 Depth = O.Depth; ; ++Depth)
+		{
+			const int32* Found = ByKey.Find({ O.Edge, O.Side, O.Column, Depth });
+			if (!Found)
+			{
+				break;
+			}
+			if (Cells[*Found].Building != INDEX_NONE || KeepCells.Contains(*Found))
+			{
+				return false;
+			}
+		}
+	}
+	TArray<FRemovedZoneCell> Gone;
+	for (const int32 Other : Blocking)
+	{
+		if (!Cells[Other].bAlive)
+		{
+			continue;
+		}
+		const FZoneCell O = Cells[Other];
+		if (Front.Zone == INDEX_NONE)
+		{
+			Front.Zone = O.Zone;
+		}
+		// A célula funda e as de trás dela: lote é contínuo da frente para o fundo.
+		for (int32 Depth = O.Depth; ; ++Depth)
+		{
+			const int32* Found = ByKey.Find({ O.Edge, O.Side, O.Column, Depth });
+			if (!Found)
+			{
+				break;
+			}
+			const int32 Index = *Found;
+			if (TArray<int32>* List = ByEdge.Find(O.Edge))
+			{
+				List->RemoveSingleSwap(Index, EAllowShrinking::No);
+			}
+			RemoveCell(Index, Gone);
+		}
+	}
+	return !OverlapsCell(Front);
 }
 
 int32 FZoneGrid::FindCell(FRoadEdgeId Edge, int8 Side, int32 Column, int32 Depth) const

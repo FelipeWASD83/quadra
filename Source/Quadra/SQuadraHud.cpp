@@ -487,6 +487,7 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 	const bool bBusLines = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::BusLine; });
 	const bool bEducation = Cat.Id == TEXT("educacao");
 	const bool bCondos = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::Condo; });
+	const bool bSignals = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::Control; });
 	return U.Panel(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
 		[
@@ -503,7 +504,7 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 		+ SVerticalBox::Slot().AutoHeight()[Row]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
 		[
-			bDistrict ? MakeDistrictOptions() : bBusLines ? MakeBusLines() : bEducation ? MakeEducationPanel() : bCondos ? MakeCondoList() : SNullWidget::NullWidget
+			bDistrict ? MakeDistrictOptions() : bBusLines ? MakeBusLines() : bEducation ? MakeEducationPanel() : bCondos ? MakeCondoList() : bSignals ? MakeSignalPanel() : SNullWidget::NullWidget
 		], FMargin(FQuadraUi::S3, FQuadraUi::S3));
 }
 
@@ -690,10 +691,14 @@ TSharedRef<SWidget> SQuadraHud::MakeBusLines()
 				City->Enqueue(MakeUnique<FCmdSetLineBuses>(Line, City->GetSim().GetTransit().GetLine(Line).WantedBuses + Delta));
 			}
 		};
+		// Texto em cima e botões embaixo: no monitor em pé a linha inteira não cabe ao lado dos botões.
 		Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)
 		[
-			SNew(SHorizontalBox)
+			SNew(SVerticalBox)
 			.Visibility_Lambda([LineAt, Row]() { return LineAt(Row) != INDEX_NONE ? EVisibility::Visible : EVisibility::Collapsed; })
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, FQuadraUi::S2, 0.f)
 			[
 				SNew(SBox).WidthOverride(14.f).HeightOverride(14.f)
@@ -730,9 +735,13 @@ TSharedRef<SWidget> SQuadraHud::MakeBusLines()
 					Args.Add(TEXT("Custo"), QuadraFormat::Money(FMath::RoundToInt64(L.WantedBuses * Sim.GetData().Traffic.Bus.BusCostPerMonth), Sim.GetData().General.Currency));
 					Args.Add(TEXT("Intervalo"), FMath::RoundToInt64(Transit.HeadwaySeconds(Line, Sim.GetData())));
 					return FText::Format(LOCTEXT("LinhaLinha", "Linha {Numero}: {Pontos} pontos, {Onibus} ônibus (um a cada {Intervalo} s). Por mês: {Passageiros} passageiros, receita {Receita}, custo {Custo}. Lotação {Lotacao}, {Esperando} esperando."), Args);
-				}), U.SmallSize, false, FSlateColor(U.Text), 760.f)
+				}), U.SmallSize, false, FSlateColor(U.Text), 900.f)
 			]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S2, 0.f, 0.f, 0.f)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(22.f, 2.f, 0.f, 0.f)
+			[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 			[
 				U.Button(LOCTEXT("MenosOnibus", "Menos ônibus"), [Buses]() { Buses(-1); }, nullptr, EQuadraButton::Quiet)
 			]
@@ -751,9 +760,88 @@ TSharedRef<SWidget> SQuadraHud::MakeBusLines()
 					}
 				}, nullptr, EQuadraButton::Quiet)
 			]
+			]
 		];
 	}
 	return Rows;
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeSignalPanel()
+{
+	const FQuadraUi& U = *Ui;
+	// O cruzamento do painel: o último clicado com o controle de cruzamento, se ainda existe e tem sinal.
+	auto SignalNode = [this]() -> FRoadNodeId
+	{
+		if (!City.IsValid() || !City->IsReady() || !Controller.IsValid())
+		{
+			return FRoadNodeId();
+		}
+		const FRoadNodeId* Selected = Controller->GetToolMutable(EQuadraTool::Control).SelectedNode();
+		const FCitySimulation& Sim = City->GetSim();
+		return Selected && Selected->IsSet() && Sim.GetRoads().IsAlive(*Selected)
+			&& FTrafficSystem::EffectiveControl(Sim.GetRoads(), Sim.GetData(), *Selected) == ENodeControl::Signal ? *Selected : FRoadNodeId();
+	};
+	// Muda ciclo e divisão a partir do que vale agora (o automático vira à mão no primeiro clique).
+	auto Change = [this, SignalNode](double CycleDelta, double SplitDelta, bool bAuto)
+	{
+		const FRoadNodeId Node = SignalNode();
+		if (!Node.IsSet())
+		{
+			return;
+		}
+		const FCitySimulation& Sim = City->GetSim();
+		const FTrafficConfig& T = Sim.GetData().Traffic;
+		double Cycle = 60.0, Green0 = 30.0;
+		Sim.GetTraffic().GetSignalTiming(Sim.GetRoads(), Sim.GetData(), Node, Cycle, Green0);
+		const double NewCycle = FMath::Clamp(FMath::RoundToDouble(Cycle + CycleDelta), T.SignalCycleMinS, T.SignalCycleMaxS);
+		const double NewSplit = FMath::Clamp(FMath::RoundToDouble((Green0 / FMath::Max(1.0, Cycle) + SplitDelta) * 20.0) / 20.0, 0.25, 0.75);
+		City->Enqueue(MakeUnique<FCmdSetSignalTiming>(Node, bAuto ? 0.f : static_cast<float>(NewCycle), bAuto ? 0.f : static_cast<float>(NewSplit)));
+	};
+	TSharedRef<SHorizontalBox> Buttons = SNew(SHorizontalBox)
+		.Visibility_Lambda([SignalNode]() { return SignalNode().IsSet() ? EVisibility::Visible : EVisibility::Collapsed; });
+	const TPair<FText, TFunction<void()>> Actions[] = {
+		{ LOCTEXT("CicloMenos", "Ciclo −5 s"), [Change]() { Change(-5.0, 0.0, false); } },
+		{ LOCTEXT("CicloMais", "Ciclo +5 s"), [Change]() { Change(5.0, 0.0, false); } },
+		{ LOCTEXT("VerdeMenos", "Verde da 1ª fase −5%"), [Change]() { Change(0.0, -0.05, false); } },
+		{ LOCTEXT("VerdeMais", "Verde da 1ª fase +5%"), [Change]() { Change(0.0, 0.05, false); } },
+		{ LOCTEXT("SinalAutomatico", "Automático"), [Change]() { Change(0.0, 0.0, true); } },
+	};
+	for (int32 i = 0; i < UE_ARRAY_COUNT(Actions); ++i)
+	{
+		Buttons->AddSlot().AutoWidth().Padding(i > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
+		[
+			U.Button(Actions[i].Key, Actions[i].Value, nullptr, EQuadraButton::Quiet)
+		];
+	}
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)
+		[
+			U.TextBlock(TAttribute<FText>::CreateLambda([this, SignalNode]()
+			{
+				if (!City.IsValid() || !City->IsReady())
+				{
+					return FText::GetEmpty();
+				}
+				const FRoadNodeId Node = SignalNode();
+				if (!Node.IsSet())
+				{
+					return LOCTEXT("SinalComo", "Sinal: escolha Sinal, clique num cruzamento com sinal e ajuste aqui o ciclo e quanto do verde vai para cada fase.");
+				}
+				const FCitySimulation& Sim = City->GetSim();
+				const FRoadNode& N = Sim.GetRoads().GetNode(Node);
+				double Cycle = 60.0, Green0 = 30.0;
+				Sim.GetTraffic().GetSignalTiming(Sim.GetRoads(), Sim.GetData(), Node, Cycle, Green0);
+				FFormatNamedArguments Args;
+				Args.Add(TEXT("Ciclo"), FMath::RoundToInt32(Cycle));
+				Args.Add(TEXT("Fase1"), FMath::RoundToInt32(Green0));
+				Args.Add(TEXT("Fase2"), FMath::RoundToInt32(Cycle - Green0));
+				Args.Add(TEXT("Modo"), N.SignalCycleS > 0.f || N.SignalSplit > 0.f
+					? LOCTEXT("SinalAMao", "ajustado à mão") : LOCTEXT("SinalAuto", "automático, pelo movimento de cada braço"));
+				Args.Add(TEXT("Custo"), QuadraFormat::Money(FMath::RoundToInt64(Sim.GetData().Traffic.SignalTimingCost), Sim.GetData().General.Currency));
+				return FText::Format(LOCTEXT("SinalLinha", "Sinal do cruzamento: ciclo de {Ciclo} s, verde de {Fase1} s numa fase e {Fase2} s na outra ({Modo}). Cada ajuste custa {Custo}."), Args);
+			}), U.SmallSize, false, FSlateColor(U.Dim), 900.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight()[Buttons];
 }
 
 FDistrictRequest* SQuadraHud::DistrictOptions() const
@@ -1314,7 +1402,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetBank()
 	auto Lock = [this]() { return FeatureLock(static_cast<uint8>(EUnlockFeature::Loans)); };
 	Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
 	[
-		U.TextBlock(TAttribute<FText>::CreateLambda([this, Ready, Lock, &E]()
+		U.TextBlock(TAttribute<FText>::CreateLambda([this, Ready, Lock]()
 		{
 			if (!Ready())
 			{
@@ -1322,7 +1410,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetBank()
 			}
 			const FText Locked = Lock();
 			return !Locked.IsEmpty() ? FText::Format(LOCTEXT("BancoTravado", "O banco ainda não abriu: {0}."), Locked)
-				: FText::Format(LOCTEXT("BancoComo", "O dinheiro entra na hora; a parcela fixa sai todo mês até acabar. Quitar paga o que falta de uma vez, sem os juros que viriam. No máximo {0} ao mesmo tempo."), E.MaxLoans);
+				: FText::Format(LOCTEXT("BancoComo", "O dinheiro entra na hora; a parcela fixa sai todo mês até acabar. Quitar paga o que falta de uma vez, sem os juros que viriam. No máximo {0} ao mesmo tempo."), City->GetSim().GetData().Economy.MaxLoans);
 		}), U.SmallSize, false, FSlateColor(U.Dim), BudgetWidth - FQuadraUi::S6)
 	];
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("Ofertas", "Ofertas"))];

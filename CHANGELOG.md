@@ -1,5 +1,15 @@
 # Changelog
 
+## 11.1.0 (31/10/2026)
+
+**Novo**
+- Painel do sinal: escolha Sinal no menu Trânsito e clique num cruzamento com sinal; embaixo do menu aparecem o ciclo e o verde de cada fase, com botões para mudar o ciclo, puxar o verde para uma fase ou voltar ao automático. O cruzamento escolhido fica marcado com um anel.
+
+**Corrigido**
+- Numa grade feita rua por rua, a rua feita por último ficava quase sem lote no meio do quarteirão. Agora cada pedaço do quarteirão fica com a rua mais perto, e a mesma grade comporta bem mais prédios (no teste do bairro inicial, 125 em vez de 96).
+- No monitor em pé, as listas dos condomínios e das linhas de ônibus espremiam o texto contra os botões (o da linha ficava cortado); os botões foram para baixo do texto.
+- Com Sinal, Pare ou outro controle de cruzamento escolhido, a dica embaixo da barra mostrava "(agora: )" vazio quando o mouse não estava num cruzamento.
+
 ## 11.0.0 (31/10/2026)
 
 **Novo**

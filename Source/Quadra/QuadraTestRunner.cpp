@@ -1266,7 +1266,8 @@ void AQuadraTestRunner::TickBuses()
 	if (At(5, 2.6)) { Console(TEXT("quadra.AvancarDias 25")); ++Phase; }
 	if (At(6, 4.2))
 	{
-		CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("1x")));
+		// Em 10x: em 1x, as fotos duram poucos segundos de cidade, e a conta de viagens de ônibus ficava no acaso.
+		CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("10x")));
 		++Phase;
 	}
 	struct FShot { const TCHAR* Name; double X, Y, Yaw, Distance, Pitch; EQuadraMap Map; bool bPanel; };
@@ -1606,7 +1607,46 @@ void AQuadraTestRunner::TickRoads2()
 		UE_LOG(LogCity, Display, TEXT("QUADRA: veículos de serviço na rua agora: %d de %d"), Service, Sim.GetTraffic().Num());
 		++Phase;
 	}
-	if (At(18, 21.3)) { Quit(); ++Phase; }
+	// Painel do sinal (M19): o controle de cruzamento clicado no sinal do centro, o painel embaixo do menu Trânsito.
+	if (At(18, 21.3))
+	{
+		if (AQuadraPlayerController* PC = Controller())
+		{
+			for (const FQuadraMenuCategory& Category : CitySubsystem->GetPresentation().Menus.Categories)
+			{
+				for (const FQuadraMenuItem& Item : Category.Items)
+				{
+					if (Item.Tool == EQuadraTool::Control && Item.Type == TEXT("sinal"))
+					{
+						PC->ChooseMenuItem(Item);
+					}
+				}
+			}
+			if (FRoadNodeId* Selected = PC->GetToolMutable(EQuadraTool::Control).SelectedNode())
+			{
+				*Selected = Sim.GetRoads().FindNearestNode(FVector2D(0.0, 0.0), 8.0);
+			}
+		}
+		// Ciclo de 70 s com 60% do verde para a primeira fase, como o botão faria.
+		const FRoadNodeId Center = Sim.GetRoads().FindNearestNode(FVector2D(0.0, 0.0), 8.0);
+		CitySubsystem->Enqueue(MakeUnique<FCmdSetSignalTiming>(Center, 70.f, 0.6f));
+		Look(0.0, 0.0, 45.0, 75.0, 68.0);
+		++Phase;
+	}
+	if (At(19, 22.1)) { Photo(TEXT("e2-painel-sinal")); ++Phase; }
+	if (At(20, 22.3))
+	{
+		const FRoadNodeId Center = Sim.GetRoads().FindNearestNode(FVector2D(0.0, 0.0), 8.0);
+		double Cycle = 0.0, Green0 = 0.0;
+		Sim.GetTraffic().GetSignalTiming(Sim.GetRoads(), Sim.GetData(), Center, Cycle, Green0);
+		Check(FMath::IsNearlyEqual(Cycle, 70.0, 0.01) && FMath::IsNearlyEqual(Green0, 42.0, 0.01), FString::Printf(TEXT("sinal ajustado: ciclo %.0f s, verde da primeira fase %.0f s"), Cycle, Green0));
+		if (AQuadraPlayerController* PC = Controller())
+		{
+			PC->SetActiveTool(EQuadraTool::Select);
+		}
+		++Phase;
+	}
+	if (At(21, 22.6)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickLanguages()

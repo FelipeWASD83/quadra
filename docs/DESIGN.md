@@ -218,6 +218,15 @@ Como ficou no M2 (`QuadraSim`: `ZoneGrid`, `BuildingSet`, `ZoneCommands`):
   e profundidade; segue a estrada também em curva. As colunas começam depois
   da meia largura das outras estradas do nó, e a célula só existe se não
   encostar em estrada nem em célula mais antiga; a profundidade é contínua.
+  **Desde a 11.1.0**, a célula mais rasa ganha da mais funda e vazia de outra
+  rua (a funda sai, com as de trás dela, e a zona passa): o quarteirão se
+  divide pela rua mais perto, e a ordem em que as ruas foram feitas não tira
+  mais lote de ninguém. Fundo igual, a mais antiga fica. Célula com prédio
+  nunca é tomada, nem a célula refeita na mesma sincronia no lugar de uma que
+  tinha prédio (`KeepCells`): ela ainda vai receber o prédio de volta, e por
+  isso ganha de qualquer célula sem prédio, de qualquer fundo. Sem isso, uma
+  rua nova cortando uma rua construída podia tirar o fundo de uma casa antes
+  de ela se religar, e a casa sumia.
 - Quando o grafo muda, as faixas dos trechos em volta da mudança são refeitas.
   A zona pintada passa para a célula nova que cai no mesmo lugar (centro a
   menos de 0,3 célula), e o prédio tenta achar todas as suas células de novo;
