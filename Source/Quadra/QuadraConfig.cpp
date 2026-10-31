@@ -16,7 +16,7 @@ const TCHAR* QuadraMapId(EQuadraMap Map)
 	static const TCHAR* Ids[QuadraMapCount] = { TEXT("nenhum"), TEXT("valor"), TEXT("poluicao"), TEXT("ruido"), TEXT("policia"), TEXT("bombeiro"),
 		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("felicidade"), TEXT("aprovacao"), TEXT("classe"), TEXT("nivel"), TEXT("terrenos"), TEXT("fertilidade"),
 		TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"), TEXT("agua_subterranea"), TEXT("trafego"),
-		TEXT("esgoto"), TEXT("lazer"), TEXT("correio"), TEXT("biblioteca") };
+		TEXT("esgoto"), TEXT("lazer"), TEXT("correio"), TEXT("biblioteca"), TEXT("onibus") };
 	return Ids[static_cast<int32>(Map)];
 }
 
@@ -48,6 +48,7 @@ FText QuadraMapName(EQuadraMap Map)
 	case EQuadraMap::Leisure: return LOCTEXT("MapaLazer", "Parques e praças");
 	case EQuadraMap::Post: return LOCTEXT("MapaCorreio", "Correio");
 	case EQuadraMap::Library: return LOCTEXT("MapaBiblioteca", "Biblioteca");
+	case EQuadraMap::Transit: return LOCTEXT("MapaOnibus", "Pontos de ônibus");
 	default: return LOCTEXT("MapaNenhum", "Nenhum");
 	}
 }
@@ -294,7 +295,7 @@ int32 QuadraFindTool(const FString& Id)
 const TCHAR* QuadraToolId(EQuadraTool Tool)
 {
 	static const TCHAR* Ids[QuadraToolCount] = { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("terreno"),
-		TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro") };
+		TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro"), TEXT("ponto_onibus"), TEXT("linha_onibus") };
 	return Ids[static_cast<int32>(Tool)];
 }
 
@@ -420,7 +421,7 @@ namespace
 
 	void ReadVisual(FDataReader& R, const TSharedPtr<FJsonObject>& Root, FQuadraVisualConfig& C)
 	{
-		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("terreno"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("servicos"), TEXT("veiculos"), TEXT("mapas"), TEXT("cursor"), TEXT("hud"), TEXT("formas"), TEXT("arvores"), TEXT("pedestres"), TEXT("clima") });
+		R.OnlyFields(Root, TEXT(""), { TEXT("chao"), TEXT("terreno"), TEXT("luz"), TEXT("estradas"), TEXT("zonas"), TEXT("servicos"), TEXT("veiculos"), TEXT("mapas"), TEXT("cursor"), TEXT("hud"), TEXT("formas"), TEXT("arvores"), TEXT("pedestres"), TEXT("clima"), TEXT("onibus") });
 
 		TSharedPtr<FJsonObject> Ground;
 		if (R.Object(Root, TEXT(""), TEXT("chao"), Ground))
@@ -715,6 +716,19 @@ namespace
 			}
 		}
 
+		if (Root->HasField(TEXT("onibus")))
+		{
+			TSharedPtr<FJsonObject> Bus;
+			if (R.Object(Root, TEXT(""), TEXT("onibus"), Bus))
+			{
+				R.OnlyFields(Bus, TEXT("onibus"), { TEXT("cores_linhas"), TEXT("abrigo"), TEXT("sem_linha") });
+				C.BusLineColors.Reset();
+				R.ColorList(Bus, TEXT("onibus"), TEXT("cores_linhas"), 1, C.BusLineColors);
+				R.Color(Bus, TEXT("onibus"), TEXT("abrigo"), C.StopShelterColor);
+				R.Color(Bus, TEXT("onibus"), TEXT("sem_linha"), C.StopIdleColor);
+			}
+		}
+
 		TSharedPtr<FJsonObject> Vehicles;
 		if (R.Object(Root, TEXT(""), TEXT("veiculos"), Vehicles))
 		{
@@ -901,7 +915,7 @@ namespace
 		if (R.Object(Root, TEXT(""), TEXT("cursor"), Cursor))
 		{
 			R.OnlyFields(Cursor, TEXT("cursor"), { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("terreno"),
-				TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro"), TEXT("altura_m") });
+				TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro"), TEXT("ponto_onibus"), TEXT("linha_onibus"), TEXT("altura_m") });
 			for (int32 i = 0; i < QuadraToolCount; ++i)
 			{
 				R.Color(Cursor, TEXT("cursor"), QuadraToolId(static_cast<EQuadraTool>(i)), C.CursorColors[i]);
@@ -1045,8 +1059,8 @@ namespace
 					}
 					const bool bType = ItemObject->HasField(TEXT("tipo"));
 					const bool bToggle = ItemObject->HasField(TEXT("alterna"));
-					// Sentido e faixa de pedestres (M13) não têm tipo: o item só escolhe a ferramenta.
-					const bool bUntyped = Item.Tool == EQuadraTool::Oneway || Item.Tool == EQuadraTool::Crossing;
+					// Sentido e faixa de pedestres (M13), ponto e linha de ônibus (M16) não têm tipo: o item só escolhe a ferramenta.
+					const bool bUntyped = Item.Tool == EQuadraTool::Oneway || Item.Tool == EQuadraTool::Crossing || Item.Tool == EQuadraTool::BusStop || Item.Tool == EQuadraTool::BusLine;
 					if (bUntyped)
 					{
 						if (bType || bToggle)

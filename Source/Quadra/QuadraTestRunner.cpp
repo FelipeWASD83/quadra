@@ -1,4 +1,6 @@
 #include "QuadraTestRunner.h"
+#include "Transit.h"
+#include "QuadraTransitRenderer.h"
 #include "QuadraCameraPawn.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraPlayerController.h"
@@ -188,9 +190,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickServices2();
 	}
+	else if (Scene == TEXT("onibus"))
+	{
+		TickBuses();
+	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2, onibus)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -853,6 +859,132 @@ void AQuadraTestRunner::TickClasses()
 	if (At(CheckPhase + 1, 5.0 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.8)) { Quit(); ++Phase; }
 }
 
+void AQuadraTestRunner::TickBuses()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraCameraPawn* Pawn = Camera();
+	if (!CitySubsystem || !CitySubsystem->IsReady() || !Pawn)
+	{
+		return;
+	}
+	FCitySimulation& Sim = CitySubsystem->GetSim();
+	auto Look = [Pawn](double X, double Y, double Yaw, double Distance, double Pitch)
+	{
+		Pawn->SetView(FVector2D(X, Y), Yaw, Distance);
+		Pawn->SetPitch(Pitch);
+	};
+	if (At(0, 1.0))
+	{
+		Check(Sim.GetData().Traffic.Bus.bEnabled, TEXT("os dados de verdade ligam o ônibus"));
+		Sim.AddMoney(100000000);
+		Sim.ReachPopulation(TNumericLimits<int32>::Max());
+		CitySubsystem->Enqueue(MakeUnique<FCmdGrantPlots>(INDEX_NONE));
+		Console(TEXT("quadra.Estrada -400 0 400 0 avenida"));
+		Console(TEXT("quadra.Estrada -400 160 400 160"));
+		Console(TEXT("quadra.Estrada -400 -160 400 -160"));
+		for (const int32 X : { -400, -240, -80, 80, 240, 400 })
+		{
+			Console(*FString::Printf(TEXT("quadra.Estrada %d -160 %d 160"), X, X));
+		}
+		++Phase;
+	}
+	if (At(1, 1.3))
+	{
+		Console(TEXT("quadra.Servico usina -360 -154"));
+		Console(TEXT("quadra.Servico estacao_agua -296 -154"));
+		Console(TEXT("quadra.Servico usina 296 -154"));
+		Console(TEXT("quadra.Servico estacao_agua 360 -154"));
+		Console(TEXT("quadra.Servico usina -56 -154"));
+		Console(TEXT("quadra.Servico estacao_agua 40 -154"));
+		Console(TEXT("quadra.Servico tratamento_esgoto -200 -154"));
+		Console(TEXT("quadra.Servico tratamento_esgoto 200 -154"));
+		Console(TEXT("quadra.Servico garagem_onibus -136 -166"));
+		Console(TEXT("quadra.Zona industrial -400 -220 400 -161"));
+		Console(TEXT("quadra.Zona comercial -400 -159 400 -0.1"));
+		Console(TEXT("quadra.Zona residencial -400 0.1 400 159"));
+		Console(TEXT("quadra.Zona residencial -400 161 400 220"));
+		++Phase;
+	}
+	if (At(2, 1.6)) { Console(TEXT("quadra.CrescerPredios 3000")); ++Phase; }
+	if (At(3, 2.0))
+	{
+		Console(TEXT("quadra.Cidadaos 100000"));
+		Console(TEXT("quadra.Veiculos 150"));
+		// Pontos: cinco na avenida, três na rua de cima e três na da indústria.
+		for (const int32 X : { -320, -160, 0, 160, 320 })
+		{
+			Console(*FString::Printf(TEXT("quadra.Ponto %d 6"), X));
+		}
+		for (const int32 X : { -320, 0, 320 })
+		{
+			Console(*FString::Printf(TEXT("quadra.Ponto %d 166"), X));
+			Console(*FString::Printf(TEXT("quadra.Ponto %d -166"), X));
+		}
+		++Phase;
+	}
+	if (At(4, 2.3))
+	{
+		Console(TEXT("quadra.Linha -320 6 -160 6 0 6 160 6 320 6 4"));
+		Console(TEXT("quadra.Linha -320 166 320 166 320 -166 -320 -166 3"));
+		++Phase;
+	}
+	if (At(5, 2.6)) { Console(TEXT("quadra.AvancarDias 25")); ++Phase; }
+	if (At(6, 4.2))
+	{
+		CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("1x")));
+		++Phase;
+	}
+	struct FShot { const TCHAR* Name; double X, Y, Yaw, Distance, Pitch; EQuadraMap Map; bool bPanel; };
+	static const FShot Shots[] = {
+		{ TEXT("o-cidade"), 0.0, 0.0, 20.0, 520.0, 50.0, EQuadraMap::None, false },
+		{ TEXT("o-mapa-onibus"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::Transit, false },
+		{ TEXT("o-ponto"), -150.0, 8.0, 75.0, 32.0, 24.0, EQuadraMap::None, false },
+		{ TEXT("o-avenida"), 80.0, 0.0, 250.0, 120.0, 30.0, EQuadraMap::None, false },
+		{ TEXT("o-garagem"), -136.0, -180.0, 80.0, 70.0, 32.0, EQuadraMap::None, false },
+		{ TEXT("o-painel-linhas"), 0.0, 0.0, 20.0, 520.0, 50.0, EQuadraMap::None, true },
+	};
+	for (int32 Shot = 0; Shot < UE_ARRAY_COUNT(Shots); ++Shot)
+	{
+		const FShot& S = Shots[Shot];
+		const int32 LookPhase = 7 + Shot * 2;
+		if (At(LookPhase, 5.0 + Shot * 1.5))
+		{
+			CitySubsystem->SetMapMode(S.Map);
+			Look(S.X, S.Y, S.Yaw, S.Distance, S.Pitch);
+			if (AQuadraPlayerController* PC = Controller())
+			{
+				PC->SetActiveTool(S.bPanel ? EQuadraTool::BusLine : EQuadraTool::Select);
+			}
+			++Phase;
+		}
+		if (At(LookPhase + 1, 5.9 + Shot * 1.5)) { Photo(S.Name); ++Phase; }
+	}
+	const int32 CheckPhase = 7 + UE_ARRAY_COUNT(Shots) * 2;
+	if (At(CheckPhase, 5.0 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.5))
+	{
+		CitySubsystem->SetMapMode(EQuadraMap::None);
+		if (AQuadraPlayerController* PC = Controller())
+		{
+			PC->SetActiveTool(EQuadraTool::Select);
+		}
+		const FTransitSystem& Transit = Sim.GetTransit();
+		const FTransitStats& S = Transit.GetStats();
+		Check(Transit.CountStops() == 11, FString::Printf(TEXT("%d pontos (11)"), Transit.CountStops()));
+		Check(Transit.CountLines() == 2, FString::Printf(TEXT("%d linhas (2)"), Transit.CountLines()));
+		Check(Transit.TotalBuses() == 7, FString::Printf(TEXT("%d ônibus (7)"), Transit.TotalBuses()));
+		Check(S.ByBus > 0 && S.Boarded > 0, FString::Printf(TEXT("viagens: a pé %lld, carro %lld, ônibus %lld, sem modo %lld/%lld; embarques %lld, chegadas %lld, desistências %lld"),
+			S.Walked, S.ByCar, S.ByBus, S.NoModeReached, S.NoModeLost, S.Boarded, S.Arrived, S.GaveUp));
+		Check(Transit.Validate(Sim.GetRoads()).Num() == 0, TEXT("o transporte está são"));
+		for (TActorIterator<AQuadraTransitRenderer> It(GetWorld()); It; ++It)
+		{
+			Check(It->GetDrawnStops() == Transit.CountStops(), FString::Printf(TEXT("o desenho tem %d de %d pontos"), It->GetDrawnStops(), Transit.CountStops()));
+		}
+		Console(TEXT("quadra.Linhas"));
+		++Phase;
+	}
+	if (At(CheckPhase + 1, 5.0 + UE_ARRAY_COUNT(Shots) * 1.5 + 0.8)) { Quit(); ++Phase; }
+}
+
 void AQuadraTestRunner::TickServices2()
 {
 	UQuadraCitySubsystem* CitySubsystem = City();
@@ -936,7 +1068,7 @@ void AQuadraTestRunner::TickServices2()
 			const int32 Type = Data.Services.FindType(Id);
 			if (Type != INDEX_NONE)
 			{
-				Console(*FString::Printf(TEXT("quadra.Servico %s %.0f 474"), Id, X + 4.0));
+				Console(*FString::Printf(TEXT("quadra.Servico %s %.0f 464"), Id, X + 4.0));
 				X += (Data.Services.Types[Type].WidthCells + 1) * 8.0;
 			}
 		}
@@ -1011,7 +1143,7 @@ void AQuadraTestRunner::TickServices2()
 		Check(PublicShowcase >= 13, FString::Printf(TEXT("vitrine com %d prédios públicos (13)"), PublicShowcase));
 		Check(ShopShowcase >= 10, FString::Printf(TEXT("vitrine com %d prédios de comércio (10)"), ShopShowcase));
 		Check(Sim.GetServices().GetTotals(EServiceKind::Leisure).Served > 0, TEXT("o parque e a praça atendem alguém"));
-		Console(TEXT("quadra.Comercio 0 -6"));
+		Console(TEXT("quadra.Comercio 0 -14"));
 		Console(TEXT("quadra.Comercio shopping"));
 		Console(TEXT("quadra.Alcance"));
 		Console(TEXT("quadra.Alcance -200 166"));
@@ -1629,7 +1761,8 @@ void AQuadraTestRunner::TickPeople()
 		{
 			Mix += FString::Printf(TEXT("%s%d"), i ? TEXT("/") : TEXT(""), Kinds[i]);
 		}
-		Check(Kinds.Num() >= 4 && Kinds[1] > 0 && Kinds[2] > 0 && Kinds[3] > 0, FString::Printf(TEXT("veículos de todos os tipos (carro/moto/caminhão/ônibus): %s, %d malhas"), *Mix, Cars->GetMeshCount()));
+		// Desde o M16 o carro comum não sorteia a forma de ônibus: ônibus na rua é só o de linha.
+		Check(Kinds.Num() >= 3 && Kinds[0] > 0 && Kinds[1] > 0 && Kinds[2] > 0, FString::Printf(TEXT("veículos de todos os tipos (carro/moto/caminhão): %s, %d malhas"), *Mix, Cars->GetMeshCount()));
 		Check(People->GetActiveCount() > 50, FString::Printf(TEXT("pedestres andando: %d em %d aparências, %.2f ms"), People->GetActiveCount(), People->GetMeshCount(), People->GetLastUpdateMs()));
 		int32 Skeletal = 0;
 		for (TObjectIterator<USkeletalMeshComponent> It; It; ++It)
@@ -2351,8 +2484,8 @@ void AQuadraTestRunner::TickServices()
 	{
 		Pawn->SetView(FVector2D(-260.0, -160.0), 35.0, 420.0);
 		PC->SetActiveTool(EQuadraTool::Service);
-		PC->SimulateNextType();
-		PC->SimulateNextType();
+		// Pelo id: desde o M15 a lista de prédios públicos tem usinas novas antes da delegacia.
+		PC->GetToolMutable(EQuadraTool::Service).SelectType(TEXT("delegacia"), CitySubsystem->GetSim());
 		PC->SetTestCursor(FVector2D(-290.0, -166.0));
 		++Phase;
 	}

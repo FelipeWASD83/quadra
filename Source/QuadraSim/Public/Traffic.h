@@ -7,6 +7,7 @@
 
 class FBuildingSet;
 class FZoneGrid;
+class FTransitSystem;
 
 /** Um trecho num sentido: 0 = de A para B, 1 = de B para A. */
 struct FDirectedEdge
@@ -26,6 +27,8 @@ enum class ETripKind : uint8
 	Test,
 	/** Veículo de serviço público (M13): lixo, ambulância, bombeiro, polícia; só carga no trânsito. */
 	Service,
+	/** Ônibus de linha (M16) indo para o próximo ponto; quem anda nele está no FTransitSystem. */
+	Bus,
 	Count
 };
 
@@ -95,7 +98,16 @@ public:
 		EVehicleClass Class = EVehicleClass::Car);
 	/** Põe um veículo na estrada já com a rota; INDEX_NONE se não há caminho ou não há espaço. */
 	int32 Spawn(const FRoadGraph& Roads, const FCityData& Data, FRoadEdgeId From, double FromAlongA, FRoadEdgeId To, double ToAlongA, ETripKind Kind,
-		EVehicleClass Class = EVehicleClass::Car);
+		EVehicleClass Class = EVehicleClass::Car, int32 Tag = INDEX_NONE);
+	/** Conta uma viagem de trabalho ou de compras na eficiência (o ônibus conta as dele quando descem). */
+	void RecordTrip(ETripKind Kind, bool bSuccess, const FCityData& Data);
+	/** Tira o veículo sem contar viagem nem avisar ninguém (linha de ônibus apagada). */
+	void RemoveSilently(int32 Slot) { Despawn(Slot, true); }
+	/** Ônibus que saíram da rua neste passo: a marca dele e se chegou ao ponto. O transporte lê e esvazia. */
+	TArray<TPair<int32, bool>> TakeBusEvents() { return MoveTemp(BusEvents); }
+	int32 GetTagOf(int32 Slot) const { return VTag.IsValidIndex(Slot) ? VTag[Slot] : INDEX_NONE; }
+	/** Ônibus (M16): com ele ligado nos dados, cada viagem escolhe entre a pé, carro e ônibus. */
+	void SetTransit(FTransitSystem* InTransit) { Transit = InTransit; }
 
 	/** Controle que vale no nó: o escolhido, ou o automático pelo tipo das vias (DESIGN.md, seção 23). */
 	static ENodeControl EffectiveControl(const FRoadGraph& Roads, const FCityData& Data, FRoadNodeId Node);
@@ -153,8 +165,8 @@ public:
 	/** Ordem e distância em cada faixa, faixa coerente com o veículo, trecho vivo. Vazio = são. */
 	TArray<FString> Validate(const FRoadGraph& Roads, const FCityData& Data) const;
 	void WriteState(FArchive& Ar) const;
-	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. 2 (M13) com a classe do veículo. */
-	void SerializeSave(FArchive& Ar, int32 Version = 2);
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. 2 (M13) com a classe do veículo, 3 (M16) com o ônibus. */
+	void SerializeSave(FArchive& Ar, int32 Version = 3);
 	/** Depois de ler um save: rotas e faixas já valem para o grafo lido. */
 	void MarkSyncedWith(const FRoadGraph& Roads);
 
@@ -178,10 +190,9 @@ private:
 	FRoadNodeId EndNode(const FRoadGraph& Roads, const FDirectedEdge& Step) const;
 	/** Zera o cache e mede o grafo quando a versão dele muda. */
 	void EnsureGraph(const FRoadGraph& Roads);
-	void RecordTrip(ETripKind Kind, bool bSuccess, const FCityData& Data);
-
 	int32 AllocateSlot();
-	void Despawn(int32 Slot);
+	/** bQuiet: sem aviso ao transporte (o ônibus saiu de linha); senão o ônibus que sai da rua vira evento. */
+	void Despawn(int32 Slot, bool bQuiet = false);
 	void FinishTrip(int32 Slot, bool bArrived, const FCityData& Data);
 	TArray<int32>& GetLane(uint64 Key);
 	/** Faixa do trecho com mais espaço no começo; INDEX_NONE se nenhuma cabe um carro. */
@@ -205,6 +216,8 @@ private:
 	TArray<uint8> VLane;
 	TArray<ETripKind> VKind;
 	TArray<EVehicleClass> VClass;
+	/** Marca do veículo (M16): o índice do ônibus no transporte; INDEX_NONE nos outros. */
+	TArray<int32> VTag;
 	TArray<double> VPos;
 	TArray<double> VSpeed;
 	TArray<double> VWait;
@@ -251,6 +264,13 @@ private:
 		friend FArchive& operator<<(FArchive& Ar, FTripPoint& Point) { Ar << Point.Edge; Ar << Point.AlongA; Ar << Point.Weight; return Ar; }
 	};
 	TArray<FTripPoint> Homes;
+	/** Parte de quem mora em cada casa de Homes que tem carro (M16, pela classe). */
+	TArray<double> HomeCarShare;
+	TArray<TPair<int32, bool>> BusEvents;
+	bool bBusArrived = false;
+	FTransitSystem* Transit = nullptr;
+	/** A viagem sorteada escolhe o modo (M16); true se ela já foi resolvida aqui (a pé, ônibus, sem modo). */
+	bool ChooseMode(const FRoadGraph& Roads, const FCityData& Data, int32 Home, const FTripPoint& Dest, ETripKind Kind);
 	TArray<FTripPoint> Jobs;
 	TArray<FTripPoint> Shops;
 	/** Pesos acumulados, para sortear por busca binária. */

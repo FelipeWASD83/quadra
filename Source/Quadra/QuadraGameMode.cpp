@@ -6,6 +6,7 @@
 #include "QuadraRoadRenderer.h"
 #include "QuadraTestRunner.h"
 #include "QuadraTrafficRenderer.h"
+#include "QuadraTransitRenderer.h"
 #include "QuadraPedestrianRenderer.h"
 #include "QuadraWeatherRenderer.h"
 #include "QuadraPhotoMode.h"
@@ -34,6 +35,7 @@ void AQuadraGameMode::BeginPlay()
 	GetWorld()->SpawnActor<AQuadraZoneRenderer>(AQuadraZoneRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraTreeRenderer>(AQuadraTreeRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraTrafficRenderer>(AQuadraTrafficRenderer::StaticClass(), FTransform::Identity, Params);
+	GetWorld()->SpawnActor<AQuadraTransitRenderer>(AQuadraTransitRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraPedestrianRenderer>(AQuadraPedestrianRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraWeatherRenderer>(AQuadraWeatherRenderer::StaticClass(), FTransform::Identity, Params);
 	GetWorld()->SpawnActor<AQuadraPhotoMode>(AQuadraPhotoMode::StaticClass(), FTransform::Identity, Params);

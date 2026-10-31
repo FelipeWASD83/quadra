@@ -1584,6 +1584,47 @@ economia já usa).
 **Faixa exclusiva** como opção de via (avenida e avenida larga): a faixa da
 direita só para ônibus e serviço.
 
+**Como ficou (9.0.0).**
+
+- **Onde mora:** `FTransitSystem` (`Transit.h`), com pontos, linhas, ônibus e
+  quem espera; comandos em `TransitCommands` (`FCmdPlaceBusStop`,
+  `FCmdRemoveBusStop`, `FCmdCreateBusLine`, `FCmdSetLineBuses`,
+  `FCmdRemoveBusLine`). Seção própria no save (`ONBS`), trânsito na versão 3
+  (marca do ônibus por veículo e quem tem carro em cada casa) e economia na 6
+  (tarifa e custo dos ônibus no mês).
+- **Liga e desliga pelos dados:** só com o bloco `onibus` no `trafego.json`.
+  Sem ele (os dados de teste antigos), ninguém escolhe modo e todo mundo vai
+  de carro, como antes.
+- **Ônibus é veículo do trânsito:** andando, é um veículo de classe ônibus com
+  a rota do A* até o próximo ponto (respeita mão única e o calçadão, que não
+  deixa ônibus entrar). Ao chegar, o trânsito tira ele da rua e avisa o
+  transporte (evento com a marca do ônibus); parado no ponto ou saindo da
+  garagem, ele só existe no transporte, e quem desenha o parado é o
+  `AQuadraTrafficRenderer`, a partir da lista que o transporte dá. Impasse ou
+  estrada que some: segue do ponto para onde ia.
+- **Linha em ida e volta:** a sequência 0, 1, ..., n-1, n-2, ..., 1 (cada
+  ponto uma vez só na lista). A garagem é a mais perto do primeiro ponto, e a
+  capacidade dela é quantos ônibus guarda.
+- **Escolha de modo** (no sorteio de cada viagem, no `FTrafficSystem`): até
+  600 m (o `distancia_max_m` dos pedestres) vai a pé e chega. Longe, sorteia
+  se tem carro pela classe da casa. Com carro e linha, compara custo
+  generalizado por pessoa: tempo do carro pelo A* vezes o valor do tempo mais
+  `custo_viagem_carro`, contra caminhada até e desde o ponto (até 400 m),
+  meia frequência de espera, tempo a bordo estimado (distância em linha reta
+  vezes 1,3 a 30 km/h, mais as paradas) e a tarifa. Sem carro e sem linha:
+  chega `chega_sem_onibus` (75%; carona, bicicleta), o resto perde a viagem.
+  Esse 75% foi escolha de balanço: com zero, a cidade antes de liberar a
+  garagem perdia um terço do trabalho.
+- **Passageiro é grupo de viagem** (12 pessoas, como o carro): espera no ponto
+  da linha, embarca enquanto cabe (um grupo pode subir em parte), paga a
+  tarifa ao subir e conta a viagem como chegada quando desce. Quem espera mais
+  que `espera_max_s` desiste e conta como viagem perdida.
+- **Dinheiro:** a tarifa do dia e os ônibus rodando vão para a economia no fim
+  de cada dia; o mês projeta a média dos últimos 30 dias da tarifa (o dia do
+  jogo tem 3 s e o ônibus chega aos saltos) e o custo de cada ônibus.
+- **Faixa exclusiva não entrou:** mexe na escolha de faixa e na troca de faixa
+  do trânsito inteiro; ficou como opcional do M19.
+
 ## 27. População por coortes e educação (M17)
 
 **Modelo: coortes por prédio.** A população é agregada desde o M3 (moradores

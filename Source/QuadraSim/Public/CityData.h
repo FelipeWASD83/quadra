@@ -383,6 +383,8 @@ struct FPublicBuildingType
 	EGarbageRole GarbageRole = EGarbageRole::None;
 	double Storage = 0.0;
 	double RecyclePerDay = 0.0;
+	/** M16: garagem de ônibus (a capacidade é quantos ônibus ela guarda). */
+	bool bBusDepot = false;
 };
 
 /** Data/utilidades.json + Data/servicos.json */
@@ -409,6 +411,32 @@ struct FServicesConfig
 };
 
 /** Data/trafego.json */
+/** Ônibus (M16), no bloco "onibus" do trafego.json; sem o bloco, ninguém escolhe modo e todo mundo vai de carro, como antes. */
+struct FBusConfig
+{
+	bool bEnabled = false;
+	/** Pessoas num ônibus. */
+	double Capacity = 40.0;
+	int32 MaxBusesPerLine = 12;
+	int32 MaxStopsPerLine = 24;
+	double BusCostPerMonth = 400.0;
+	/** Tarifa por pessoa. */
+	double Fare = 3.0;
+	double StopCost = 300.0;
+	double LineCost = 1000.0;
+	/** Até onde a pessoa anda até o ponto, na origem e no destino. */
+	double WalkToStopM = 400.0;
+	double DwellS = 8.0;
+	/** Esperando mais que isso no ponto, a pessoa desiste (a viagem conta como perdida). */
+	double MaxWaitS = 900.0;
+	/** Velocidade média do ônibus para estimar o tempo a bordo e a frequência. */
+	double SpeedKmh = 30.0;
+	/** Quanto custa ir de carro, por pessoa (combustível, estacionamento), além do tempo. */
+	double CarTripCost = 4.0;
+	/** Quem não tem carro nem ônibus e mora longe chega assim mesmo nesta fração (carona, bicicleta, van). */
+	double ReachWithoutMode = 0.75;
+};
+
 struct FTrafficConfig
 {
 	/** Quanto das viagens sai em cada hora do dia (M11); sem o campo, todas iguais. */
@@ -467,6 +495,8 @@ struct FTrafficConfig
 
 	/** As últimas tantas viagens decidem quanto da cidade chega ao destino a tempo. */
 	int32 EffectWindowTrips = 200;
+
+	FBusConfig Bus;
 };
 
 /** Um marco do progressao.json: a população que ele pede e o que libera. */

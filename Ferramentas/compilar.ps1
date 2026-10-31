@@ -1,4 +1,4 @@
-# Compila o editor do Quadra e confere duas coisas que o fim de cada marco exige:
+﻿# Compila o editor do Quadra e confere duas coisas que o fim de cada marco exige:
 # - nenhum warning novo no nosso código (contra Ferramentas\warnings-base.txt);
 # - o Smart App Control não barrou as DLLs do jogo (se barrou, recompila com outro carimbo).
 # Uso: powershell -ExecutionPolicy Bypass -File .\Ferramentas\compilar.ps1 [-Limpo] [-AtualizarBase]
@@ -72,7 +72,9 @@ $todas = @()
 $liberada = $false
 for ($tentativa = 1; $tentativa -le 10 -and -not $liberada; $tentativa++) {
 	Write-Host "Compilando (tentativa $tentativa)..."
-	$saida = & $build QuadraEditor Win64 Development "-Project=$uproject" -WaitMutex -NoHotReload 2>&1 | ForEach-Object { "$_" }
+	# No maximo 6 compiladores ao mesmo tempo: cada um come 1 a 2 GB e, com um por nucleo, a RAM dele estourava
+	# (pedido dele em 30/10/2026). Fica mais lento numa compilacao limpa, quase igual numa incremental.
+	$saida = & $build QuadraEditor Win64 Development "-Project=$uproject" -WaitMutex -NoHotReload -MaxParallelActions=6 2>&1 | ForEach-Object { "$_" }
 	$codigo = $LASTEXITCODE
 	$todas += $saida
 	$todas | Out-File -FilePath $log -Encoding utf8

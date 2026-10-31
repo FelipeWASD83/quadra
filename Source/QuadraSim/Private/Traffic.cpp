@@ -1,4 +1,5 @@
 #include "Traffic.h"
+#include "Transit.h"
 #include "BuildingSet.h"
 #include "RoadGeometry.h"
 #include "Services.h"
@@ -77,6 +78,10 @@ void FTrafficSystem::Reset(int32 Seed)
 	VLane.Reset();
 	VKind.Reset();
 	VClass.Reset();
+	VTag.Reset();
+	HomeCarShare.Reset();
+	BusEvents.Reset();
+	bBusArrived = false;
 	VPos.Reset();
 	VSpeed.Reset();
 	VWait.Reset();
@@ -623,6 +628,7 @@ int32 FTrafficSystem::AllocateSlot()
 		VLane.AddZeroed();
 		VKind.Add(ETripKind::Test);
 		VClass.Add(EVehicleClass::Car);
+		VTag.Add(INDEX_NONE);
 		VPos.AddZeroed();
 		VSpeed.AddZeroed();
 		VWait.AddZeroed();
@@ -643,12 +649,19 @@ int32 FTrafficSystem::AllocateSlot()
 	return Slot;
 }
 
-void FTrafficSystem::Despawn(int32 Slot)
+void FTrafficSystem::Despawn(int32 Slot, bool bQuiet)
 {
 	if (!IsAlive(Slot))
 	{
 		return;
 	}
+	if (VKind[Slot] == ETripKind::Bus && !bQuiet)
+	{
+		// Chegou quem parou no destino (FinishTrip marca); o resto (impasse, estrada sumiu) segue do ponto.
+		BusEvents.Add({ VTag[Slot], bBusArrived });
+	}
+	bBusArrived = false;
+	VTag[Slot] = INDEX_NONE;
 	Alive[Slot] = false;
 	VRoute[Slot].Reset();
 	FreeSlots.Add(Slot);
@@ -684,6 +697,7 @@ void FTrafficSystem::FinishTrip(int32 Slot, bool bArrived, const FCityData& Data
 		++Stats.GaveUp;
 	}
 	RecordTrip(VKind[Slot], bSuccess, Data);
+	bBusArrived = bArrived;
 	Despawn(Slot);
 }
 
@@ -861,7 +875,7 @@ void FTrafficSystem::UpdateWorld(const FRoadGraph& Roads, const FCityData& Data,
 }
 
 int32 FTrafficSystem::Spawn(const FRoadGraph& Roads, const FCityData& Data, FRoadEdgeId From, double FromAlongA, FRoadEdgeId To, double ToAlongA, ETripKind Kind,
-	EVehicleClass Class)
+	EVehicleClass Class, int32 Tag)
 {
 	if (Stats.Vehicles >= Data.Traffic.MaxVehicles)
 	{
@@ -881,6 +895,7 @@ int32 FTrafficSystem::Spawn(const FRoadGraph& Roads, const FCityData& Data, FRoa
 	VDir[Slot] = First.Dir;
 	VKind[Slot] = Kind;
 	VClass[Slot] = Class;
+	VTag[Slot] = Tag;
 	VPos[Slot] = Route.StartAlong;
 	VSpeed[Slot] = 0.0;
 	VWait[Slot] = 0.0;
@@ -894,7 +909,7 @@ int32 FTrafficSystem::Spawn(const FRoadGraph& Roads, const FCityData& Data, FRoa
 	if (!InsertInLane(Slot, Data, LanesOf(Data, Roads.GetEdge(First.Edge).Type)))
 	{
 		// Sem espaço na rua agora: a viagem não sai, mas também não conta como falha.
-		Despawn(Slot);
+		Despawn(Slot, true);
 		return INDEX_NONE;
 	}
 	ComputeWorld(Roads, Data, Slot, VXY[Slot], VYaw[Slot]);
@@ -1048,6 +1063,7 @@ void FTrafficSystem::Revalidate(const FRoadGraph& Roads, const FCityData& Data)
 void FTrafficSystem::RebuildTripWeights(const FBuildingSet& Buildings, const FZoneGrid& Zones, const FRoadGraph& Roads, const FCityData& Data)
 {
 	Homes.Reset();
+	HomeCarShare.Reset();
 	Jobs.Reset();
 	Shops.Reset();
 	Buildings.ForEach([&](int32, const FBuilding& Building)
@@ -1069,6 +1085,7 @@ void FTrafficSystem::RebuildTripWeights(const FBuildingSet& Buildings, const FZo
 		{
 			Point.Weight = Building.Occupants;
 			Homes.Add(Point);
+			HomeCarShare.Add(Data.Economy.Classes[FMath::Clamp(Building.Class >= 0 ? Building.Class : Type.Class, 0, CitizenClassCount - 1)].CarShare);
 		}
 		if (Type.Jobs > 0)
 		{
@@ -1124,11 +1141,60 @@ void FTrafficSystem::SpawnTrips(double Dt, const FRoadGraph& Roads, const FBuild
 			{
 				continue;
 			}
+			if (ChooseMode(Roads, Data, Home, Destinations[Dest], Kind))
+			{
+				continue;
+			}
 			Spawn(Roads, Data, Homes[Home].Edge, Homes[Home].AlongA, Destinations[Dest].Edge, Destinations[Dest].AlongA, Kind);
 		}
 	};
 	Run(CommuteCarry, Jobs, JobWeights, ETripKind::Commute);
 	Run(ShoppingCarry, Shops, ShopWeights, ETripKind::Shopping);
+}
+
+bool FTrafficSystem::ChooseMode(const FRoadGraph& Roads, const FCityData& Data, int32 Home, const FTripPoint& Dest, ETripKind Kind)
+{
+	if (!Transit || !FTransitSystem::IsEnabled(Data) || !Roads.IsAlive(Homes[Home].Edge) || !Roads.IsAlive(Dest.Edge))
+	{
+		return false;
+	}
+	const FBusConfig& B = Data.Traffic.Bus;
+	FTransitStats& S = Transit->GetStatsMutable();
+	const FVector2D From = RoadGeometry::PointAt(Roads.GetEdge(Homes[Home].Edge).Points, Homes[Home].AlongA).Point;
+	const FVector2D To = RoadGeometry::PointAt(Roads.GetEdge(Dest.Edge).Points, Dest.AlongA).Point;
+	// Perto: vai a pé, chega sempre.
+	if (FVector2D::Distance(From, To) <= Data.Traffic.MaxWalkM)
+	{
+		RecordTrip(Kind, true, Data);
+		++S.Walked;
+		return true;
+	}
+	const bool bCar = Random.FRand() < (HomeCarShare.IsValidIndex(Home) ? HomeCarShare[Home] : 1.0);
+	FTransitChoice Bus;
+	bool bBus = Transit->ChooseBus(From, To, Data, Bus);
+	if (bCar && bBus)
+	{
+		// Custo generalizado por pessoa: tempo vezes o valor do tempo, mais o combustível do carro ou a tarifa.
+		const double PerSecond = Data.Traffic.ValueOfTimePerHour / 3600.0;
+		const FTrafficRoute Car = FindRoute(Roads, Data, Homes[Home].Edge, Homes[Home].AlongA, Dest.Edge, Dest.AlongA);
+		bBus = !Car.bOk || Bus.Seconds * PerSecond + B.Fare < Car.Seconds * PerSecond + B.CarTripCost;
+	}
+	if (bBus)
+	{
+		Transit->AddWaiting(Bus, static_cast<uint8>(Kind), Data.Traffic.PeoplePerVehicle);
+		++S.ByBus;
+		return true;
+	}
+	if (!bCar)
+	{
+		// Sem carro e sem ônibus: uma parte chega de carona ou de bicicleta, o resto perde a viagem.
+		const bool bReached = Random.FRand() < B.ReachWithoutMode;
+		RecordTrip(Kind, bReached, Data);
+		++(bReached ? S.NoModeReached : S.NoModeLost);
+		return true;
+	}
+	++S.ByCar;
+	return false;
 }
 
 void FTrafficSystem::SpawnServiceTrips(double Dt, const FRoadGraph& Roads, const FBuildingSet& Buildings, const FZoneGrid& Zones, const FCityData& Data)
@@ -1538,6 +1604,16 @@ void FTrafficSystem::SerializeSave(FArchive& Ar, int32 Version)
 	if (Version >= 2)
 	{
 		Ar << Classes;
+	}
+	// Versão 3 (M16): a marca do ônibus e quem tem carro em cada casa.
+	if (Version >= 3)
+	{
+		Ar << VTag << HomeCarShare;
+	}
+	else if (Ar.IsLoading())
+	{
+		VTag.Init(INDEX_NONE, Alive.Num());
+		HomeCarShare.Reset();
 	}
 	if (Ar.IsLoading())
 	{

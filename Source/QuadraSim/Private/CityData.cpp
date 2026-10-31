@@ -49,7 +49,8 @@ namespace
 			{
 				R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("servico"), TEXT("largura_celulas"), TEXT("profundidade_celulas"),
 					TEXT("altura_m"), TEXT("custo"), TEXT("manutencao_mes"), TEXT("capacidade"), TEXT("raio_m"), TEXT("comercio_dia"), TEXT("migracao_dia"), TEXT("na_margem"),
-					TEXT("poluicao_dia"), TEXT("ruido_dia"), TEXT("reforco_raio_m"), TEXT("reforco_capacidade"), TEXT("lixo"), TEXT("armazena"), TEXT("recicla_dia") });
+					TEXT("poluicao_dia"), TEXT("ruido_dia"), TEXT("reforco_raio_m"), TEXT("reforco_capacidade"), TEXT("lixo"), TEXT("armazena"), TEXT("recicla_dia"),
+					TEXT("garagem") });
 			}
 			FPublicBuildingType Type;
 			R.String(Item, ItemPath, TEXT("id"), Type.Id);
@@ -86,6 +87,10 @@ namespace
 				{
 					R.Number(Item, ItemPath, Field.Key, 0.0, 1e9, *Field.Value);
 				}
+			}
+			if (Item->HasField(TEXT("garagem")))
+			{
+				R.Bool(Item, ItemPath, TEXT("garagem"), Type.bBusDepot);
 			}
 			if (Item->HasField(TEXT("lixo")))
 			{
@@ -1025,7 +1030,7 @@ bool FCityData::ParseTraffic(const FString& Text, FTrafficConfig& Out, TArray<FS
 		return false;
 	}
 	R.OnlyFields(Root, TEXT(""), { TEXT("veiculo"), TEXT("viagens"), TEXT("cruzamento"), TEXT("rotas"), TEXT("efeito"), TEXT("por_hora"),
-		TEXT("pedestres"), TEXT("servico_publico") });
+		TEXT("pedestres"), TEXT("servico_publico"), TEXT("onibus") });
 	FTrafficConfig C;
 	if (Root->HasField(TEXT("por_hora")))
 	{
@@ -1159,6 +1164,32 @@ bool FCityData::ParseTraffic(const FString& Text, FTrafficConfig& Out, TArray<FS
 			R.Number(Walk, TEXT("pedestres"), TEXT("distancia_max_m"), 50.0, 5000.0, C.MaxWalkM);
 			R.Number(Walk, TEXT("pedestres"), TEXT("fracao_a_pe"), 0.0, 1.0, C.WalkShare);
 			R.Integer32(Walk, TEXT("pedestres"), TEXT("limite_agentes"), 0, 200000, C.MaxPedestrians);
+		}
+	}
+	if (Root->HasField(TEXT("onibus")))
+	{
+		TSharedPtr<FJsonObject> Bus;
+		if (R.Object(Root, TEXT(""), TEXT("onibus"), Bus))
+		{
+			const FString P = TEXT("onibus");
+			FBusConfig& B = C.Bus;
+			R.OnlyFields(Bus, P, { TEXT("lotacao"), TEXT("onibus_por_linha_max"), TEXT("pontos_por_linha_max"), TEXT("custo_mes_por_onibus"), TEXT("tarifa"),
+				TEXT("custo_ponto"), TEXT("custo_linha"), TEXT("caminhada_ate_ponto_m"), TEXT("parada_s"), TEXT("espera_max_s"), TEXT("velocidade_media_kmh"),
+				TEXT("custo_viagem_carro"), TEXT("chega_sem_onibus") });
+			B.bEnabled = true;
+			R.Number(Bus, P, TEXT("lotacao"), 1.0, 1000.0, B.Capacity);
+			R.Integer32(Bus, P, TEXT("onibus_por_linha_max"), 1, 200, B.MaxBusesPerLine);
+			R.Integer32(Bus, P, TEXT("pontos_por_linha_max"), 2, 200, B.MaxStopsPerLine);
+			R.Number(Bus, P, TEXT("custo_mes_por_onibus"), 0.0, 1e7, B.BusCostPerMonth);
+			R.Number(Bus, P, TEXT("tarifa"), 0.0, 1e4, B.Fare);
+			R.Number(Bus, P, TEXT("custo_ponto"), 0.0, 1e7, B.StopCost);
+			R.Number(Bus, P, TEXT("custo_linha"), 0.0, 1e7, B.LineCost);
+			R.Number(Bus, P, TEXT("caminhada_ate_ponto_m"), 10.0, 5000.0, B.WalkToStopM);
+			R.Number(Bus, P, TEXT("parada_s"), 0.0, 600.0, B.DwellS);
+			R.Number(Bus, P, TEXT("espera_max_s"), 1.0, 1e5, B.MaxWaitS);
+			R.Number(Bus, P, TEXT("velocidade_media_kmh"), 1.0, 200.0, B.SpeedKmh);
+			R.Number(Bus, P, TEXT("custo_viagem_carro"), 0.0, 1e4, B.CarTripCost);
+			R.Number(Bus, P, TEXT("chega_sem_onibus"), 0.0, 1.0, B.ReachWithoutMode);
 		}
 	}
 	if (Root->HasField(TEXT("servico_publico")))

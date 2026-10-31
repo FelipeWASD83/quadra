@@ -871,7 +871,7 @@ namespace
 					// Pá no plano XZ, girada em volta do eixo do rotor (Y).
 					FShapePiece& P = Solid(EShapeColor::Trim, X + FMath::Sin(Rad) * Len * 0.5, Y - 2.2, Hub + FMath::Cos(Rad) * Len * 0.5 - Len * 0.5, 0.5, 0.15, Len,
 						FRotator(0.0, 0.0, 0.0));
-					P.Rotation = FRotator(0.0, 0.0, -Angle);
+					P.Rotation = FRotator(-Angle, 0.0, 0.0);
 				}
 			}
 		}
@@ -962,6 +962,42 @@ namespace
 			Solid(EShapeColor::Accent, W * 0.5 - 0.8, Front() + 0.6, 4.2, 1.6, 0.2, 2.0);
 		}
 
+		/** Garagem de ônibus (M16): pátio na frente com ônibus parados, galpão de telhado em dentes de serra e portões. */
+		void BusDepot()
+		{
+			Solid(EShapeColor::Pavement, 0.0, 0.0, 0.0, W - 0.4, D - 0.4, 0.06);
+			const double HallD = D * 0.55;
+			const double HallY = Back() - HallD * 0.5 - 0.5;
+			const double HallW = W - 1.6;
+			Body(0.0, HallY, 0.0, HallW, HallD, 6.5, 0.f);
+			// Dentes de serra: faixas inclinadas com a parte de vidro virada para trás.
+			const int32 Teeth = FMath::Max(2, FMath::RoundToInt32(HallD / 4.0));
+			const double Tooth = HallD / Teeth;
+			for (int32 t = 0; t < Teeth; ++t)
+			{
+				const double Y = HallY - HallD * 0.5 + Tooth * (t + 0.5);
+				Solid(EShapeColor::Roof, 0.0, Y - Tooth * 0.15, 6.5, HallW, Tooth * 0.7, 1.2);
+				Solid(EShapeColor::Glass, 0.0, Y + Tooth * 0.3, 6.5, HallW, 0.15, 1.2);
+			}
+			// Portões na fachada da frente do galpão.
+			const int32 Doors = FMath::Max(2, FMath::FloorToInt32(HallW / 4.5));
+			for (int32 d = 0; d < Doors; ++d)
+			{
+				const double X = -HallW * 0.5 + HallW * (d + 0.5) / Doors;
+				Solid(EShapeColor::Dark, X, HallY - HallD * 0.5 - 0.05, 0.0, 3.4, 0.12, 4.2);
+			}
+			// Ônibus parados no pátio, em fila.
+			const int32 Buses = FMath::Max(1, FMath::FloorToInt32((W - 2.0) / 3.6));
+			for (int32 b = 0; b < Buses; ++b)
+			{
+				const double X = -(W - 2.0) * 0.5 + (W - 2.0) * (b + 0.5) / Buses;
+				const double Y = Front() + 1.5 + 5.5;
+				Solid(EShapeColor::Accent, X, Y, 0.3, 2.5, 11.0, 2.6);
+				Solid(EShapeColor::Glass, X, Y, 1.6, 2.55, 10.0, 0.8);
+				Solid(EShapeColor::Trim, X, Y, 2.9, 2.4, 10.6, 0.12);
+			}
+		}
+
 		/** Praça: piso, chafariz no meio, bancos e canteiros. */
 		void Square()
 		{
@@ -1023,7 +1059,7 @@ namespace
 		TEXT("shopping"), TEXT("galpao"), TEXT("fabrica"), TEXT("fazenda"), TEXT("madeireira"), TEXT("mina"), TEXT("poco"), TEXT("publico"),
 		TEXT("cabana"), TEXT("mansao"), TEXT("conjunto"), TEXT("arranha_ceu"),
 		TEXT("usina"), TEXT("usina_carvao"), TEXT("solar"), TEXT("eolica"), TEXT("esgoto"), TEXT("hospital"), TEXT("aterro"), TEXT("parque"), TEXT("praca"),
-		TEXT("posto")
+		TEXT("posto"), TEXT("garagem")
 	};
 
 	void HashInt(uint32& Hash, int64 Value)
@@ -1118,6 +1154,7 @@ void FBuildingGrammar::Generate(const FShapeInput& Input, TArray<FShapePiece>& O
 	else if (Style == TEXT("parque")) { S.Park(); }
 	else if (Style == TEXT("praca")) { S.Square(); }
 	else if (Style == TEXT("posto")) { S.GasStation(); }
+	else if (Style == TEXT("garagem")) { S.BusDepot(); }
 	else { S.Box(); }
 }
 

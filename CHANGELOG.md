@@ -1,5 +1,22 @@
 # Changelog
 
+## 9.0.0 (30/10/2026)
+
+**Novo**
+- Ônibus. Ponha uma garagem, pontos nas calçadas e desenhe a linha clicando nos pontos na ordem; os ônibus saem da garagem com a cor da linha, fazem ida e volta, param nos pontos, levam e trazem gente.
+- Agora cada viagem escolhe como ir: perto, a pé; longe, de carro (quem tem) ou de ônibus, pelo que sair mais barato e rápido. Quem não tem carro e mora longe de um ponto com linha às vezes não chega ao trabalho, e a cidade perde com isso.
+- Painel das linhas, embaixo do menu Transporte: ônibus, intervalo entre eles, passageiros, receita, custo, lotação e quem está esperando, com botões para pôr ou tirar ônibus e apagar a linha.
+- Ônibus cheio deixa gente no ponto, e quem espera demais desiste.
+- Tarifa e custo dos ônibus no orçamento do mês.
+- Mapa dos pontos de ônibus: onde dá para ir a pé até uma linha.
+
+**Mudou**
+- O menu Transporte externo virou Transporte, com o ônibus junto do heliporto, do trem, do porto e do aeroporto.
+- Carro comum não aparece mais com cara de ônibus: ônibus na rua agora é só o de linha.
+
+**Corrigido**
+- As pás da usina eólica apareciam soltas ao lado da torre.
+
 ## 8.0.0 (30/10/2026)
 
 **Novo**

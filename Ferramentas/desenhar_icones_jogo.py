@@ -567,6 +567,32 @@ def biblioteca(d):
     linha(d, [(60, 80), (72, 28), (82, 30), (70, 82), (60, 80)])
 
 
+
+# ---------------------------------------------------------------- M16: ônibus
+
+def ponto_onibus(d):
+    # Abrigo visto de lado: teto, fundo e a placa no poste.
+    linha(d, [(14, 34), (62, 34)])
+    linha(d, [(18, 34), (18, 80)])
+    linha(d, [(58, 34), (58, 80)])
+    linha(d, [(24, 62), (52, 62)], T // 2)
+    linha(d, [(78, 82), (78, 26)])
+    caixa(d, 70, 14, 88, 30)
+
+
+def linha_onibus(d):
+    # Três pontos ligados por uma linha que dobra.
+    linha(d, [(16, 76), (40, 40), (80, 52)])
+    for x, y in ((16, 76), (40, 40), (80, 52)):
+        circulo(d, x, y, 8, preenchido=True)
+
+
+def garagem_onibus(d):
+    # Galpão com telhado em dentes de serra e o portão.
+    linha(d, [(10, 84), (10, 40), (30, 26), (30, 40), (50, 26), (50, 40), (70, 26), (70, 40), (86, 40), (86, 84), (10, 84)])
+    caixa(d, 30, 56, 66, 84, T // 2)
+
+
 ICONES = {
     "selecionar": selecionar, "demolir": demolir,
     "rua_mao_unica": rua_mao_unica, "avenida_larga": avenida_larga, "rodovia_urbana": rodovia_urbana, "rampa": rampa,
@@ -577,7 +603,7 @@ ICONES = {
     "estradas": estradas, "rua": rua, "avenida": avenida, "curva": curva,
     "zoneamento": zoneamento, "residencial": residencial, "comercial": comercial, "industrial": industrial, "escritorio": escritorio, "apagar_zona": apagar_zona,
     "utilidades": utilidades, "usina": usina, "estacao_agua": estacao_agua, "usina_carvao": usina_carvao, "usina_solar": usina_solar, "usina_eolica": usina_eolica, "tratamento_esgoto": tratamento_esgoto,
-    "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo, "hospital": hospital, "cadeia": cadeia, "aterro": aterro, "reciclagem": reciclagem, "parque": parque, "praca": praca, "correios": correios, "biblioteca": biblioteca,
+    "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo, "hospital": hospital, "cadeia": cadeia, "aterro": aterro, "reciclagem": reciclagem, "parque": parque, "praca": praca, "correios": correios, "biblioteca": biblioteca, "ponto_onibus": ponto_onibus, "linha_onibus": linha_onibus, "garagem_onibus": garagem_onibus,
     "terrenos": terrenos, "comprar_terreno": comprar_terreno,
     "transporte": transporte, "heliporto": heliporto, "estacao_trem": estacao_trem, "porto": porto, "aeroporto": aeroporto,
 }

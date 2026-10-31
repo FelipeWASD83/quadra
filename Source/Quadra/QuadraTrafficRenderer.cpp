@@ -1,4 +1,5 @@
 #include "QuadraTrafficRenderer.h"
+#include "Transit.h"
 #include "QuadraAgentMeshes.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraConfig.h"
@@ -102,6 +103,11 @@ void AQuadraTrafficRenderer::BuildMeshes(const UQuadraCitySubsystem& City)
 	}
 	Transforms.SetNum(Components.Num());
 	CustomData.SetNum(Components.Num());
+	BusMesh = INDEX_NONE;
+	for (int32 Mesh = 0; Mesh < MeshKind.Num() && BusMesh == INDEX_NONE; ++Mesh)
+	{
+		BusMesh = Visual.VehicleKinds[MeshKind[Mesh]].Id == TEXT("onibus") ? Mesh : INDEX_NONE;
+	}
 	UE_LOG(LogTraffic, Display, TEXT("Veículos: %d malhas animadas geradas em %.1f ms."), Meshes.Num(), (FPlatformTime::Seconds() - Start) * 1000.0);
 }
 
@@ -109,21 +115,24 @@ void AQuadraTrafficRenderer::AssignSlot(const UQuadraCitySubsystem& City, int32 
 {
 	const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
 	// Tipo pelo peso, aparência e cores pelo sorteio da vaga: a vaga fica com o mesmo carro a partida toda.
+	// Com ônibus de linha (M16), carro comum não sorteia ônibus: ônibus na rua é só o de linha.
+	const bool bLines = City.GetSim().GetData().Traffic.Bus.bEnabled;
+	auto Excluded = [bLines](const FQuadraVehicleKind& K) { return K.bService || (bLines && K.Id == TEXT("onibus")); };
 	double Total = 0.0;
 	for (const FQuadraVehicleKind& K : Visual.VehicleKinds)
 	{
-		Total += K.bService ? 0.0 : K.Weight;
+		Total += Excluded(K) ? 0.0 : K.Weight;
 	}
 	double Pick = (SlotHash(Slot, 0x6A09E667u) & 0xFFFFFF) / double(0x1000000) * Total;
 	int32 Kind = 0;
 	int32 LastNormal = 0;
 	for (int32 k = 0; k < Visual.VehicleKinds.Num(); ++k)
 	{
-		LastNormal = Visual.VehicleKinds[k].bService ? LastNormal : k;
+		LastNormal = Excluded(Visual.VehicleKinds[k]) ? LastNormal : k;
 	}
 	for (; Kind < LastNormal; ++Kind)
 	{
-		if (Visual.VehicleKinds[Kind].bService)
+		if (Excluded(Visual.VehicleKinds[Kind]))
 		{
 			continue;
 		}
@@ -169,6 +178,13 @@ void AQuadraTrafficRenderer::AssignSlot(const UQuadraCitySubsystem& City, int32 
 		SlotServiceIndex[Slot] = Components[ServiceMesh]->AddInstance(FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector), false);
 		Transforms[ServiceMesh].SetNum(Components[ServiceMesh]->GetInstanceCount());
 		CustomData[ServiceMesh].SetNumZeroed(Components[ServiceMesh]->GetInstanceCount() * AgentFloats);
+	}
+	SlotBusIndex[Slot] = INDEX_NONE;
+	if (bLines && Components.IsValidIndex(BusMesh))
+	{
+		SlotBusIndex[Slot] = Components[BusMesh]->AddInstance(FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector), false);
+		Transforms[BusMesh].SetNum(Components[BusMesh]->GetInstanceCount());
+		CustomData[BusMesh].SetNumZeroed(Components[BusMesh]->GetInstanceCount() * AgentFloats);
 	}
 }
 
@@ -219,6 +235,7 @@ void AQuadraTrafficRenderer::Tick(float DeltaSeconds)
 		SlotIndex.Add(0);
 		SlotServiceMesh.Add(INDEX_NONE);
 		SlotServiceIndex.Add(0);
+		SlotBusIndex.Add(INDEX_NONE);
 		SlotColor.Add(FLinearColor::White);
 		SlotColor2.Add(FLinearColor::White);
 		SlotPhase.Add(0.0);
@@ -242,16 +259,30 @@ void AQuadraTrafficRenderer::Tick(float DeltaSeconds)
 	VisibleVehicles = 0;
 	for (int32 Slot = 0; Slot < SlotMesh.Num(); ++Slot)
 	{
-		// Das duas instâncias da vaga, uma aparece e a outra fica escondida (escala zero).
-		const bool bService = Traffic.IsAlive(Slot) && Traffic.GetView(Slot).Class == EVehicleClass::Service && SlotServiceMesh[Slot] != INDEX_NONE;
-		const int32 Hidden = bService ? SlotMesh[Slot] : SlotServiceMesh[Slot];
-		const int32 HiddenIndex = bService ? SlotIndex[Slot] : SlotServiceIndex[Slot];
-		if (Transforms.IsValidIndex(Hidden) && Transforms[Hidden].IsValidIndex(HiddenIndex))
+		// Das instâncias da vaga (carro, serviço e, desde o M16, ônibus de linha), uma aparece e as outras ficam escondidas (escala zero).
+		const bool bBus = Traffic.IsAlive(Slot) && Traffic.GetTagOf(Slot) != INDEX_NONE && SlotBusIndex[Slot] != INDEX_NONE;
+		const bool bService = !bBus && Traffic.IsAlive(Slot) && Traffic.GetView(Slot).Class == EVehicleClass::Service && SlotServiceMesh[Slot] != INDEX_NONE;
+		auto Hide = [this](int32 HideMesh, int32 HideIndex)
 		{
-			Transforms[Hidden][HiddenIndex] = FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
+			if (Transforms.IsValidIndex(HideMesh) && Transforms[HideMesh].IsValidIndex(HideIndex))
+			{
+				Transforms[HideMesh][HideIndex] = FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
+			}
+		};
+		if (!bBus)
+		{
+			Hide(BusMesh, SlotBusIndex[Slot]);
 		}
-		const int32 Mesh = bService ? SlotServiceMesh[Slot] : SlotMesh[Slot];
-		const int32 Index = bService ? SlotServiceIndex[Slot] : SlotIndex[Slot];
+		if (bBus || bService)
+		{
+			Hide(SlotMesh[Slot], SlotIndex[Slot]);
+		}
+		if (!bService)
+		{
+			Hide(SlotServiceMesh[Slot], SlotServiceIndex[Slot]);
+		}
+		const int32 Mesh = bBus ? BusMesh : bService ? SlotServiceMesh[Slot] : SlotMesh[Slot];
+		const int32 Index = bBus ? SlotBusIndex[Slot] : bService ? SlotServiceIndex[Slot] : SlotIndex[Slot];
 		if (!Transforms.IsValidIndex(Mesh) || !Transforms[Mesh].IsValidIndex(Index))
 		{
 			continue;
@@ -283,12 +314,49 @@ void AQuadraTrafficRenderer::Tick(float DeltaSeconds)
 		Transforms[Mesh][Index] = FTransform(FRotator(0.0, Yaw, 0.0), FVector(XY.X, XY.Y, DeckM + Lift) * QuadraUnitsPerMeter);
 		// Serviço: a pintura do próprio tipo (branca e vermelha na ambulância, verde no lixo...).
 		const FQuadraVehicleKind* ServiceKind = bService && MeshKind.IsValidIndex(Mesh) ? &Visual.VehicleKinds[MeshKind[Mesh]] : nullptr;
-		const FLinearColor& C1 = ServiceKind && ServiceKind->Colors.Num() ? ServiceKind->Colors[0] : SlotColor[Slot];
-		const FLinearColor& C2 = ServiceKind && ServiceKind->Colors2.Num() ? ServiceKind->Colors2[0] : SlotColor2[Slot];
+		FLinearColor C1 = ServiceKind && ServiceKind->Colors.Num() ? ServiceKind->Colors[0] : SlotColor[Slot];
+		FLinearColor C2 = ServiceKind && ServiceKind->Colors2.Num() ? ServiceKind->Colors2[0] : SlotColor2[Slot];
+		if (bBus && Visual.BusLineColors.Num() > 0)
+		{
+			// Ônibus de linha: a cor da linha, com o teto claro.
+			const int32 LineColor = Sim.GetTransit().ColorOfBus(Traffic.GetTagOf(Slot));
+			C1 = Visual.BusLineColors[FMath::Max(0, LineColor) % Visual.BusLineColors.Num()];
+			C2 = FLinearColor(0.92f, 0.92f, 0.9f);
+		}
 		Data[0] = C1.R; Data[1] = C1.G; Data[2] = C1.B;
 		Data[3] = static_cast<float>(SlotPhase[Slot]);
 		Data[4] = C2.R; Data[5] = C2.G; Data[6] = C2.B;
 		++VisibleVehicles;
+	}
+	// Ônibus parados no ponto (M16): o trânsito não os tem, o transporte diz onde estão.
+	if (Components.IsValidIndex(BusMesh) && Sim.GetData().Traffic.Bus.bEnabled)
+	{
+		TArray<FTransitSystem::FParkedBus> Parked;
+		Sim.GetTransit().GetParkedBuses(Roads, Sim.GetData(), Parked);
+		while (ParkedIndex.Num() < Parked.Num())
+		{
+			ParkedIndex.Add(Components[BusMesh]->AddInstance(FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector), false));
+			Transforms[BusMesh].SetNum(Components[BusMesh]->GetInstanceCount());
+			CustomData[BusMesh].SetNumZeroed(Components[BusMesh]->GetInstanceCount() * AgentFloats);
+		}
+		for (int32 i = 0; i < ParkedIndex.Num(); ++i)
+		{
+			const int32 Index = ParkedIndex[i];
+			if (i >= Parked.Num())
+			{
+				Transforms[BusMesh][Index] = FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
+				continue;
+			}
+			const FTransitSystem::FParkedBus& P = Parked[i];
+			const double DeckM = bRelief ? City->GroundM(P.XY) : 0.0;
+			Transforms[BusMesh][Index] = FTransform(FRotator(0.0, P.YawDeg, 0.0), FVector(P.XY.X, P.XY.Y, DeckM + Lift) * QuadraUnitsPerMeter);
+			const FLinearColor C1 = Visual.BusLineColors.Num() ? Visual.BusLineColors[FMath::Max(0, P.Color) % Visual.BusLineColors.Num()] : FLinearColor::White;
+			float* Data = CustomData[BusMesh].GetData() + Index * AgentFloats;
+			Data[0] = C1.R; Data[1] = C1.G; Data[2] = C1.B;
+			Data[3] = 0.f;
+			Data[4] = 0.92f; Data[5] = 0.92f; Data[6] = 0.9f;
+			++VisibleVehicles;
+		}
 	}
 	for (int32 Mesh = 0; Mesh < Components.Num(); ++Mesh)
 	{

@@ -34,6 +34,7 @@ void FCitySimulation::StartNewWithSeed(const FCityData& InData, int32 Seed)
 	Economy.Reset(Data, Clock.GetDate());
 	Services.Reset();
 	Traffic.Reset(Data.General.Seed);
+	Transit.Reset();
 	Pedestrians.Reset(Data.General.Seed);
 	LandValue.Reset(Data);
 	Progression.Reset();
@@ -109,6 +110,7 @@ void FCitySimulation::LinkParts()
 	Trade.SetSources(&Terrain, &LandValue);
 	Buildings.SetTrade(&Trade);
 	LandValue.SetLotCoverage(&Zones, &Services.GetLotCoverageArray());
+	Traffic.SetTransit(&Transit);
 }
 
 void FCitySimulation::RefreshPolitics()
@@ -198,6 +200,7 @@ void FCitySimulation::Step()
 	Pedestrians.Step(Clock.GetStepSeconds(), Roads, Buildings, Zones, Data, Traffic, Stats.Residents, Clock.GetHourOfDay());
 	Traffic.SetCrossingBlocks(Pedestrians.GetBlockedArms(), Pedestrians.GetBlockedMid());
 	Traffic.Step(Clock.GetStepSeconds(), Roads, Buildings, Zones, Data, Stats.Employed, Stats.Residents);
+	Transit.Step(Clock.GetStepSeconds(), Roads, Buildings, Zones, Data, Traffic);
 	if (bNewDay)
 	{
 		UE_LOG(LogCity, Verbose, TEXT("Dia %lld (%s)"), Clock.GetDayIndex(), *Clock.GetDate().ToString(TEXT("%d/%m/%Y")));
@@ -247,6 +250,9 @@ void FCitySimulation::OnNewDay()
 	Economy.SetTrade(Trade.GetFigures());
 	// Lixo sem aterro nem reciclagem (M15): a cidade paga para levar embora.
 	Economy.SetGarbageExport(Services.GetGarbage().Exported);
+	// Ônibus (M16): a tarifa do dia que fechou e os ônibus rodando entram no mês.
+	Transit.OnNewDay();
+	Economy.SetTransit(Transit.GetFarePerDay(), Transit.TotalBuses());
 	// Política do dia (M9): felicidade, aprovação, agitação; os efeitos valem para o crescimento e o mês.
 	Politics.DailyUpdate(Buildings, LandValue, Stats, Economy.GetTaxes(), Economy.GetExtras().Brackets, Economy.GetMonthsInRed(), Data);
 	Economy.SetPolicyEffects(Politics.GetEffects());
@@ -684,6 +690,8 @@ void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 	Out.Buildings.Reset();
 	Out.Economy.Reset(Data, Clock.GetDate());
 	Out.Traffic.Reset(Data.General.Seed);
+	Out.Transit.Reset();
+	Out.bTransit = false;
 	Out.Pedestrians.Reset(Data.General.Seed);
 	Out.bPedestrians = false;
 	Out.LandValue.Reset(Data);
@@ -703,6 +711,14 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	Buildings = MoveTemp(City.Buildings);
 	Buildings.FillMissingClasses(Data);
 	Traffic = MoveTemp(City.Traffic);
+	if (City.bTransit)
+	{
+		Transit = MoveTemp(City.Transit);
+	}
+	else
+	{
+		Transit.Reset();
+	}
 	if (City.bPedestrians)
 	{
 		Pedestrians = MoveTemp(City.Pedestrians);

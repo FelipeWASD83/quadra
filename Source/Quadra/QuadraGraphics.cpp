@@ -307,20 +307,26 @@ void FQuadraGraphics::Apply()
 	{
 		return;
 	}
-	User->SetShadowQuality(Settings.Shadows);
-	User->SetPostProcessingQuality(Settings.PostProcess);
-	User->SetTextureQuality(Settings.Textures);
-	User->SetVisualEffectQuality(Settings.Effects);
+	// -QuadraLeve (fotos de teste na GPU integrada, fotografar.ps1): qualidade baixa e metade da resolução de render,
+	// para não passar de metade da placa nem encher a memória do sistema, que a integrada usa como vídeo.
+	const bool bLight = FParse::Param(FCommandLine::Get(), TEXT("QuadraLeve"));
+	auto Level = [bLight](int32 Value) { return bLight ? FMath::Min(Value, 1) : Value; };
+	User->SetShadowQuality(Level(Settings.Shadows));
+	User->SetPostProcessingQuality(Level(Settings.PostProcess));
+	User->SetTextureQuality(Level(Settings.Textures));
+	User->SetVisualEffectQuality(Level(Settings.Effects));
 	// O resto dos grupos acompanha a qualidade geral.
-	User->SetViewDistanceQuality(Settings.Quality);
-	User->SetAntiAliasingQuality(Settings.Quality);
-	User->SetFoliageQuality(Settings.Quality);
-	User->SetShadingQuality(Settings.Quality);
-	User->SetGlobalIlluminationQuality(Settings.Quality);
-	User->SetReflectionQuality(Settings.Quality);
-	User->SetResolutionScaleValueEx(static_cast<float>(EffectivePercent()));
+	User->SetViewDistanceQuality(Level(Settings.Quality));
+	User->SetAntiAliasingQuality(Level(Settings.Quality));
+	User->SetFoliageQuality(Level(Settings.Quality));
+	User->SetShadingQuality(Level(Settings.Quality));
+	User->SetGlobalIlluminationQuality(Level(Settings.Quality));
+	User->SetReflectionQuality(Level(Settings.Quality));
+	User->SetResolutionScaleValueEx(static_cast<float>(bLight ? FMath::Min(50.0, EffectivePercent()) : EffectivePercent()));
 	User->SetVSyncEnabled(Settings.bVSync);
-	User->SetFrameRateLimit(static_cast<float>(Settings.FrameLimit));
+	// Fotos na GPU integrada (fotografar.ps1): o roteiro manda um teto de quadros para não passar de metade da placa.
+	float TestLimit = 0.f;
+	User->SetFrameRateLimit(FParse::Value(FCommandLine::Get(), TEXT("QuadraMaxFps="), TestLimit) && TestLimit > 0.f ? TestLimit : static_cast<float>(Settings.FrameLimit));
 	// Nos roteiros escondidos a janela e a resolução são do -RenderOffscreen e do -ForceRes;
 	// aplicar a resolução guardada da Unreal por cima muda o tamanho da foto.
 	if (ControlsWindow())
@@ -337,7 +343,7 @@ void FQuadraGraphics::Apply()
 	}
 
 	SetCVar(TEXT("r.AntiAliasingMethod"), Settings.AntiAliasing == EQuadraAntiAliasing::Off ? 0 : 4);
-	SetCVar(TEXT("r.ScreenPercentage"), static_cast<float>(EffectivePercent()));
+	SetCVar(TEXT("r.ScreenPercentage"), static_cast<float>(bLight ? FMath::Min(50.0, EffectivePercent()) : EffectivePercent()));
 	// Prioridade de configuração do jogo: o grupo de pós-processamento da qualidade não religa por cima.
 	SetCVar(TEXT("r.MotionBlurQuality"), Settings.bMotionBlur ? 4 : 0);
 	// Ultra: o ray tracing só liga aqui (ou na foto); desligado, os reflexos voltam a ser de tela.

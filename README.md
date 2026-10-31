@@ -169,6 +169,9 @@ por hardware ligado no Windows.
 | `quadra.Predio 0 40 arranha_ceu` | põe um prédio do tipo escolhido (id do `predios.json`) na zona dele, para ver os estilos |
 | `quadra.Comercio 0 -6` / `quadra.Comercio shopping` | o peso de cada tipo de comércio na célula comercial perto do ponto, ou o resumo de um tipo (clientes, avenida, quantos há) |
 | `quadra.Alcance -200 166` / `quadra.Alcance` | quantos prédios o prédio público perto do ponto (ou de índice dado) alcança pela rede e atende; sem nada, o caminho do lixo de ontem |
+| `quadra.Ponto -160 6` | põe um ponto de ônibus na calçada perto (num ponto que já existe, tira) |
+| `quadra.Linha -160 6 160 6 3` | cria a linha pelos pontos perto de cada par, na ordem; o último número sozinho é quantos ônibus |
+| `quadra.Onibus 0 5` / `quadra.Linhas` | muda quantos ônibus a linha tem (0 apaga); lista pontos, linhas e como as viagens foram |
 | `quadra.Liberar zona:escritorio` | libera à mão uma zona, estrada (`estrada:avenida`), prédio público (`predio:aeroporto`) ou política (`politica:propaganda`) |
 | `quadra.Rota -150 -160 150 160` | calcula a rota entre dois pontos com o trânsito de agora e desenha por 10 s |
 | `quadra.Graficos` / `quadra.Graficos suavizacao` | mostra o que está aplicado; com uma opção, passa para o próximo valor (`-` no fim volta) |

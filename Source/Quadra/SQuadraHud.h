@@ -67,6 +67,8 @@ private:
 	TSharedRef<SWidget> MakeSubmenu(int32 Category);
 	/** Opções da ferramenta Bairro (M13), embaixo dos moldes. */
 	TSharedRef<SWidget> MakeDistrictOptions();
+	/** M16: as linhas de ônibus (números, menos e mais ônibus, apagar), embaixo do menu que tem a ferramenta Linha. */
+	TSharedRef<SWidget> MakeBusLines();
 	FDistrictRequest* DistrictOptions() const;
 	TSharedRef<SWidget> MakeDemandBars();
 	TSharedRef<SWidget> MakeBudgetWindow();

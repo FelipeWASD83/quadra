@@ -1219,9 +1219,11 @@ Roteiro escondido `servicos2` (mapas de esgoto, lazer e poluição; vitrine
 com os 13 prédios públicos e os 10 tipos de comércio; o lixo chegando ao
 aterro; pelo menos quatro tipos de comércio nascendo sozinhos).
 
-**Pendente:** as fotos da cena `servicos2`, a regressão das cenas e o fps
-nas duas resoluções. Na hora de fechar o marco ele estava jogando (GPU em
-98%), e cena pesada com ele no PC é proibida; rodam quando a GPU liberar.
+**Fotos e fps (feitos já com o M16 no código):** a cena `servicos2` passa nas
+duas resoluções (a primeira rodada achou dois erros só dela, pontos de teste
+dentro do asfalto da avenida, e a eólica com as pás no eixo errado, corrigida
+na 9.0.0). Na hora de fechar o marco ele estava jogando, e por isso as fotos
+ficaram para depois.
 
 **Achado no caminho:** a rotina antiga dos serviços tratava o transporte
 (estação, porto) como serviço de alcance; agora ele fica fora do cálculo de
@@ -1250,24 +1252,74 @@ alcance, como já era no trânsito.
 
 ---
 
-## M16: Transporte público (ônibus)
+## M16: Transporte público (ônibus) (feito, 9.0.0)
 
-Desenho: `DESIGN.md` seção 26.
+Desenho: `DESIGN.md` seção 26 (com o "como ficou").
 
-- [ ] **Linhas e pontos:** o jogador põe pontos na calçada e desenha a linha
+- [x] **Linhas e pontos:** o jogador põe pontos na calçada e desenha a linha
       (sequência de pontos), com garagem; ônibus é veículo do trânsito, com
       lotação, frequência pela quantidade de ônibus, tarifa e custo.
-- [ ] **Escolha de modo:** quem não tem carro vai a pé até o ponto (até uma
+- [x] **Escolha de modo:** quem não tem carro vai a pé até o ponto (até uma
       distância em dados) e pega o ônibus; quem tem escolhe pelo custo
       generalizado. Sem ônibus ao alcance, quem não tem carro não chega e
       conta como emprego perdido.
-- [ ] Faixa exclusiva de ônibus como opção de via, se couber.
-- [ ] Painel de linhas: passageiros, lotação, receita e custo. Overlay de
-      cobertura dos pontos.
-- [ ] Assets: ponto, garagem, ônibus com a cor da linha, ícones.
+- [ ] Faixa exclusiva de ônibus como opção de via, se couber. **Não coube:**
+      mexe na escolha e na troca de faixa do trânsito inteiro; foi para os
+      opcionais do M19.
+- [x] Painel de linhas: passageiros, lotação, receita e custo (embaixo do menu
+      Transporte, com menos e mais ônibus e apagar). Mapa dos pontos de ônibus.
+- [x] Assets: ponto (abrigo, poste e placa da cor da linha), garagem (estilo
+      novo na gramática), ônibus com a cor da linha, ícones (ponto, linha,
+      garagem). Carro comum não sorteia mais a forma de ônibus com o ônibus
+      ligado.
+- [x] Console: `quadra.Ponto x y`, `quadra.Linha x1 y1 x2 y2 ... [onibus]`,
+      `quadra.Onibus linha n` e `quadra.Linhas`.
 
 **Testes:** passageiro sem carro usa o ônibus; ônibus cheio deixa gente no
 ponto; tarifa entra no orçamento; rota respeita sentido e faixa; save.
+
+**Feito (todos passando, 250 no total):** `Quadra.Sim.Transit` (6): sem carro e
+sem ônibus a viagem longa se perde e com a linha a pessoa vai de ônibus e
+chega (a eficiência volta a subir; tarifa cobrada igual a quem embarcou e o
+mês projeta a média), ônibus cheio deixa gente no ponto e quem espera demais
+desiste, a rota nunca pega a contramão da mão única nem o calçadão e volta
+pela rua de cima, save com ônibus andando e gente esperando volta igual e
+segue igual por 600 passos, tirar ponto encurta a linha e com um ponto só ela
+some (sem ônibus sobrando na rua), trânsito v2 abre, e linha sem garagem, com
+ponto repetido ou ônibus demais é recusada. A sonda de balanço de dois anos
+continua no azul com o ônibus ligado. Roteiro escondido `onibus` (11 pontos,
+duas linhas, 7 ônibus, mapa dos pontos, ônibus na avenida e no ponto, garagem
+e o painel das linhas).
+
+**Regressão e fps:** todas as cenas nas duas resoluções passam. Duas cenas
+antigas foram atualizadas: a `servicos` escolhe a delegacia pelo id (desde o
+M15 há usinas antes dela na lista) e a `gente` não exige mais carro com cara
+de ônibus. Fps da cidade grande (trânsito, pedestres, chuva e noite), 3440 x
+1440, RTX 3060 livre: média 84,1, pior 1% em 32,5 ms.
+
+**Fotos na GPU integrada (pedido dele no meio do M16):** cena só de imagem
+roda no vídeo integrado do processador (`fotografar.ps1 -Placa auto`), com
+teto de 8 fps, qualidade baixa e metade da resolução de render
+(`-QuadraLeve`), medida de 44% de uso médio e uns 2 GB de RAM; a RTX 3060 só
+mede fps, e só livre. A compilação passou a usar no máximo 6 compiladores.
+
+**Achado no caminho:** a usina eólica do M15 tinha as pás girando no eixo
+errado (apareciam em pé ao lado da torre). Corrigido.
+
+**Roteiro de teste manual (fica para o fim do M19):**
+
+1. Cidade nova até o marco Povoado: o menu Transporte ganha Ponto de ônibus,
+   Linha de ônibus e Garagem de ônibus.
+2. Ponha a garagem, depois pontos nas calçadas (clique de novo num ponto
+   tira). O abrigo aparece com a placa cinza.
+3. Linha de ônibus: clique nos pontos na ordem e de novo no último. A placa
+   ganha a cor da linha e os ônibus saem da garagem com essa cor.
+4. Embaixo do menu Transporte, o painel mostra a linha: ônibus, intervalo,
+   passageiros, receita, custo, lotação e quem espera. "Mais ônibus" e
+   "Menos ônibus" mudam a frota; "Apagar" tira a linha.
+5. Mapas, Pontos de ônibus: azul onde dá para ir a pé até um ponto com linha.
+6. Orçamento (B): linhas novas de tarifa e de ônibus no mês.
+7. Abrir um save da 8.0.0: abre, sem pontos nem linhas.
 
 ---
 
@@ -1354,6 +1406,8 @@ O antigo M12, com o estado de todos os marcos.
       no relevo (se a medição pedir).
 - [ ] Painel do cruzamento na tela (tempo do sinal: ciclo e divisão). No M13
       isso existe só pelo console (`quadra.Sinal`).
+- [ ] Opcional, adiado do M16: **faixa exclusiva de ônibus** como opção de
+      via (avenida e avenida larga), se o resto do M19 fechar medido.
 - [ ] Opcional, adiado do M13: **viaduto e trevo** (cruzar em desnível, sem
       nó, reaproveitando o perfil da ponte; trevo como molde de rampas), se o
       resto do M19 fechar medido.

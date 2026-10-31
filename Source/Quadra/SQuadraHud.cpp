@@ -1,4 +1,6 @@
 #include "SQuadraHud.h"
+#include "Transit.h"
+#include "TransitCommands.h"
 #include "PoliticsCommands.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SWrapBox.h"
@@ -476,6 +478,7 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 		];
 	}
 	const bool bDistrict = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::District; });
+	const bool bBusLines = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::BusLine; });
 	return U.Panel(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
 		[
@@ -492,8 +495,128 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 		+ SVerticalBox::Slot().AutoHeight()[Row]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
 		[
-			bDistrict ? MakeDistrictOptions() : SNullWidget::NullWidget
+			bDistrict ? MakeDistrictOptions() : bBusLines ? MakeBusLines() : SNullWidget::NullWidget
 		], FMargin(FQuadraUi::S3, FQuadraUi::S3));
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeBusLines()
+{
+	const FQuadraUi& U = *Ui;
+	// Uma fileira por linha viva (até MaxRows): números do último dia, menos e mais ônibus, apagar.
+	constexpr int32 MaxRows = 12;
+	auto LineAt = [this](int32 Row) -> int32
+	{
+		if (!City.IsValid() || !City->IsReady())
+		{
+			return INDEX_NONE;
+		}
+		const FTransitSystem& Transit = City->GetSim().GetTransit();
+		for (int32 L = 0, Seen = 0; L < Transit.NumLineSlots(); ++L)
+		{
+			if (Transit.IsLineAlive(L) && Seen++ == Row)
+			{
+				return L;
+			}
+		}
+		return INDEX_NONE;
+	};
+	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)
+	[
+		U.TextBlock(TAttribute<FText>::CreateLambda([this]()
+		{
+			if (!City.IsValid() || !City->IsReady())
+			{
+				return FText::GetEmpty();
+			}
+			const FCitySimulation& Sim = City->GetSim();
+			const FTransitSystem& Transit = Sim.GetTransit();
+			if (!Sim.GetData().Traffic.Bus.bEnabled)
+			{
+				return LOCTEXT("OnibusDesligado", "Esta partida não tem ônibus.");
+			}
+			return Transit.CountLines() == 0
+				? LOCTEXT("SemLinhas", "Nenhuma linha ainda. Ponha uma garagem, alguns pontos e desenhe a linha clicando neles.")
+				: FText::Format(LOCTEXT("LinhasResumo", "{0} linha(s), {1} ônibus, {2} ponto(s). Tarifa {3} por pessoa; cada ônibus custa {4} por mês."),
+					Transit.CountLines(), Transit.TotalBuses(), Transit.CountStops(),
+					QuadraFormat::Money(FMath::RoundToInt64(Sim.GetData().Traffic.Bus.Fare), Sim.GetData().General.Currency),
+					QuadraFormat::Money(FMath::RoundToInt64(Sim.GetData().Traffic.Bus.BusCostPerMonth), Sim.GetData().General.Currency));
+		}), U.SmallSize, false, FSlateColor(U.Dim), 900.f)
+	];
+	for (int32 Row = 0; Row < MaxRows; ++Row)
+	{
+		auto Buses = [this, LineAt, Row](int32 Delta)
+		{
+			const int32 Line = LineAt(Row);
+			if (Line != INDEX_NONE)
+			{
+				City->Enqueue(MakeUnique<FCmdSetLineBuses>(Line, City->GetSim().GetTransit().GetLine(Line).WantedBuses + Delta));
+			}
+		};
+		Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)
+		[
+			SNew(SHorizontalBox)
+			.Visibility_Lambda([LineAt, Row]() { return LineAt(Row) != INDEX_NONE ? EVisibility::Visible : EVisibility::Collapsed; })
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, FQuadraUi::S2, 0.f)
+			[
+				SNew(SBox).WidthOverride(14.f).HeightOverride(14.f)
+				[
+					SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+					.BorderBackgroundColor_Lambda([this, LineAt, Row]()
+					{
+						const int32 Line = LineAt(Row);
+						const TArray<FLinearColor>& Colors = City->GetPresentation().Visual.BusLineColors;
+						return Line != INDEX_NONE && Colors.Num() ? FSlateColor(Colors[City->GetSim().GetTransit().GetLine(Line).Color % Colors.Num()]) : FSlateColor(FLinearColor::Gray);
+					})
+				]
+			]
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+			[
+				U.TextBlock(TAttribute<FText>::CreateLambda([this, LineAt, Row]()
+				{
+					const int32 Line = LineAt(Row);
+					if (Line == INDEX_NONE)
+					{
+						return FText::GetEmpty();
+					}
+					const FCitySimulation& Sim = City->GetSim();
+					const FTransitSystem& Transit = Sim.GetTransit();
+					const FBusLine& L = Transit.GetLine(Line);
+					FFormatNamedArguments Args;
+					Args.Add(TEXT("Numero"), Row + 1);
+					Args.Add(TEXT("Pontos"), L.Stops.Num());
+					Args.Add(TEXT("Onibus"), L.WantedBuses);
+					Args.Add(TEXT("Passageiros"), FMath::RoundToInt64(L.PeopleAvgDay * 30.0));
+					Args.Add(TEXT("Lotacao"), QuadraFormat::Percent(L.LoadDay));
+					Args.Add(TEXT("Esperando"), FMath::RoundToInt64(Transit.WaitingAt(Line)));
+					Args.Add(TEXT("Receita"), QuadraFormat::Money(FMath::RoundToInt64(L.FareAvgDay * 30.0), Sim.GetData().General.Currency));
+					Args.Add(TEXT("Custo"), QuadraFormat::Money(FMath::RoundToInt64(L.WantedBuses * Sim.GetData().Traffic.Bus.BusCostPerMonth), Sim.GetData().General.Currency));
+					Args.Add(TEXT("Intervalo"), FMath::RoundToInt64(Transit.HeadwaySeconds(Line, Sim.GetData())));
+					return FText::Format(LOCTEXT("LinhaLinha", "Linha {Numero}: {Pontos} pontos, {Onibus} ônibus (um a cada {Intervalo} s). Por mês: {Passageiros} passageiros, receita {Receita}, custo {Custo}. Lotação {Lotacao}, {Esperando} esperando."), Args);
+				}), U.SmallSize, false, FSlateColor(U.Text), 760.f)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S2, 0.f, 0.f, 0.f)
+			[
+				U.Button(LOCTEXT("MenosOnibus", "Menos ônibus"), [Buses]() { Buses(-1); }, nullptr, EQuadraButton::Quiet)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)
+			[
+				U.Button(LOCTEXT("MaisOnibus", "Mais ônibus"), [Buses]() { Buses(1); }, nullptr, EQuadraButton::Quiet)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)
+			[
+				U.Button(LOCTEXT("ApagarLinha", "Apagar"), [this, LineAt, Row]()
+				{
+					const int32 Line = LineAt(Row);
+					if (Line != INDEX_NONE)
+					{
+						City->Enqueue(MakeUnique<FCmdRemoveBusLine>(Line));
+					}
+				}, nullptr, EQuadraButton::Quiet)
+			]
+		];
+	}
+	return Rows;
 }
 
 FDistrictRequest* SQuadraHud::DistrictOptions() const
@@ -737,6 +860,8 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetSummary()
 	Line(LOCTEXT("ManutencaoPredios", "Manutenção dos prédios"), Money([](const FMonthReport& R) { return -R.BuildingUpkeep; }), false);
 	Line(LOCTEXT("ManutencaoServicos", "Manutenção dos serviços"), Money([](const FMonthReport& R) { return -R.ServiceUpkeep; }), false);
 	Line(LOCTEXT("LixoParaFora", "Lixo levado para fora"), Money([](const FMonthReport& R) { return -R.GarbageCost; }), false);
+	Line(LOCTEXT("TarifasOnibus", "Tarifas de ônibus"), Money([](const FMonthReport& R) { return R.FareIncome; }), false);
+	Line(LOCTEXT("CustoOnibus", "Ônibus rodando"), Money([](const FMonthReport& R) { return -R.BusCost; }), false);
 	Line(LOCTEXT("Exportacao", "Exportação"), Money([](const FMonthReport& R) { return R.ExportIncome; }), false);
 	Line(LOCTEXT("PerdidoTransito", "Perdido no trânsito"), Money([](const FMonthReport& R) { return -R.TrafficLoss; }), false);
 	Line(LOCTEXT("PerdidoInsumo", "Perdido por falta de insumo"), Money([](const FMonthReport& R) { return -R.IndustryLoss; }), false);
@@ -1607,6 +1732,7 @@ FText SQuadraHud::MapLegendText() const
 	case EQuadraMap::Leisure:
 	case EQuadraMap::Post:
 	case EQuadraMap::Library: Help = LOCTEXT("AjudaCobertura", "Azul: aonde o serviço chega."); break;
+	case EQuadraMap::Transit: Help = LOCTEXT("AjudaOnibus", "Azul: dá para ir a pé até um ponto com linha. Sem carro e longe disso, a pessoa não chega ao trabalho."); break;
 	case EQuadraMap::Sewage: Help = LOCTEXT("AjudaEsgoto", "Verde: prédios com esgoto. Vermelho: sem, poluindo e menos felizes."); break;
 	case EQuadraMap::Power:
 	case EQuadraMap::Water: Help = LOCTEXT("AjudaRede", "Verde: prédios atendidos. Vermelho: sem."); break;

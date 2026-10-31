@@ -209,6 +209,19 @@
 			"manutencao_mes": 600,
 			"capacidade": 400,
 			"raio_m": 700
+		},
+		{
+			"id": "garagem_onibus",
+			"nome": "Garagem de ônibus",
+			"servico": "transporte",
+			"largura_celulas": 3,
+			"profundidade_celulas": 4,
+			"altura_m": 9,
+			"custo": 12000,
+			"manutencao_mes": 300,
+			"capacidade": 24,
+			"raio_m": 8,
+			"garagem": true
 		}
 	]
 }

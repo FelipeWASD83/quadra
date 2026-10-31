@@ -117,7 +117,8 @@
 			"parque": "#4E9A45",
 			"praca": "#B8B0A0",
 			"correios": "#E2B53C",
-			"biblioteca": "#9C6B4E"
+			"biblioteca": "#9C6B4E",
+			"garagem_onibus": "#8A8F96"
 		},
 		"sem_energia": "#F2A33A",
 		"sem_agua": "#3AA0F2",
@@ -334,7 +335,9 @@
 		"controle": "#E5C04A",
 		"faixa": "#ECE8DE",
 		"bairro": "#5FA8E8",
-		"altura_m": 0.4
+		"altura_m": 0.4,
+		"ponto_onibus": "#E07A2E",
+		"linha_onibus": "#E07A2E"
 	},
 	"hud": {
 		"papel": "#0C1424EB",
@@ -486,7 +489,8 @@
 			"hospital": "hospital",
 			"aterro": "aterro",
 			"parque": "parque",
-			"praca": "praca"
+			"praca": "praca",
+			"garagem_onibus": "garagem"
 		}
 	},
 	"arvores": {
@@ -653,5 +657,19 @@
 		"nuvens_tiram_sol": 0.65,
 		"raio_lux": 10,
 		"raio_cor": "#DCE4FF"
+	},
+	"onibus": {
+		"cores_linhas": [
+			"#D2452F",
+			"#2F6FC4",
+			"#2E9A52",
+			"#E0A21E",
+			"#8B4FC0",
+			"#17A2A8",
+			"#D45C9E",
+			"#6F7A38"
+		],
+		"abrigo": "#9AA3AD",
+		"sem_linha": "#5B6067"
 	}
 }

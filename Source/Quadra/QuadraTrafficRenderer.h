@@ -61,6 +61,10 @@ private:
 	/** M13: a mesma vaga também tem uma instância de veículo de serviço; aparece a que a classe pedir. */
 	TArray<int32> SlotServiceMesh;
 	TArray<int32> SlotServiceIndex;
+	/** M16: a malha do ônibus de linha, a instância de ônibus de cada vaga e as dos ônibus parados no ponto. */
+	int32 BusMesh = INDEX_NONE;
+	TArray<int32> SlotBusIndex;
+	TArray<int32> ParkedIndex;
 	TArray<FLinearColor> SlotColor;
 	TArray<FLinearColor> SlotColor2;
 	TArray<double> SlotPhase;

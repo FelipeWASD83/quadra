@@ -30,7 +30,11 @@
 		"custo_sinal": 2000,
 		"custo_pare": 150,
 		"custo_preferencia": 100,
-		"custo_rotatoria": [3000, 6000, 10000],
+		"custo_rotatoria": [
+			3000,
+			6000,
+			10000
+		],
 		"custo_faixa_pedestre": 300,
 		"custo_ajuste_sinal": 50
 	},
@@ -77,5 +81,20 @@
 	},
 	"servico_publico": {
 		"viagens_por_segundo": 0.05
+	},
+	"onibus": {
+		"lotacao": 40,
+		"onibus_por_linha_max": 12,
+		"pontos_por_linha_max": 24,
+		"custo_mes_por_onibus": 350,
+		"tarifa": 3,
+		"custo_ponto": 300,
+		"custo_linha": 1000,
+		"caminhada_ate_ponto_m": 400,
+		"parada_s": 8,
+		"espera_max_s": 600,
+		"velocidade_media_kmh": 30,
+		"custo_viagem_carro": 4,
+		"chega_sem_onibus": 0.75
 	}
 }

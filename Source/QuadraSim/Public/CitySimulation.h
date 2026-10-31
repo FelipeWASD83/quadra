@@ -13,6 +13,7 @@
 #include "BuildingSet.h"
 #include "Economy.h"
 #include "Services.h"
+#include "Transit.h"
 #include "Traffic.h"
 #include "Pedestrians.h"
 #include "District.h"
@@ -39,6 +40,9 @@ struct FLoadedCity
 	FZoneGrid Zones;
 	FBuildingSet Buildings;
 	FTrafficSystem Traffic;
+	/** Falso em save de antes do M16: sem pontos nem linhas. */
+	bool bTransit = false;
+	FTransitSystem Transit;
 	/** Falso em save de antes do M13: ninguém andando a pé. */
 	bool bPedestrians = false;
 	FPedestrianSystem Pedestrians;
@@ -130,6 +134,9 @@ public:
 	FEconomy& GetEconomyMutable() { return Economy; }
 	const FCityServices& GetServices() const { return Services; }
 	const FTrafficSystem& GetTraffic() const { return Traffic; }
+	const FTransitSystem& GetTransit() const { return Transit; }
+	/** Os comandos de ônibus (M16) mexem no transporte e no trânsito juntos. */
+	FTransitSystem& GetTransitMutable() { return Transit; }
 	/** Comandos, console e testes (rota e veículos de teste). */
 	FTrafficSystem& GetTrafficMutable() { return Traffic; }
 	const FPedestrianSystem& GetPedestrians() const { return Pedestrians; }
@@ -208,6 +215,7 @@ private:
 	FEconomy Economy;
 	FCityServices Services;
 	FTrafficSystem Traffic;
+	FTransitSystem Transit;
 	FPedestrianSystem Pedestrians;
 	FDistrictRecord LastDistrict;
 	FLandValueGrid LandValue;

@@ -1,4 +1,5 @@
 #include "QuadraMapRenderer.h"
+#include "Transit.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraTerrainRenderer.h"
 #include "QuadraWorldVisuals.h"
@@ -133,6 +134,22 @@ void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Ma
 			}
 		});
 	}
+	// Ônibus (M16): os pontos que têm linha; o pedaço é coberto se o centro dele está a até a caminhada do ponto.
+	TArray<FVector2D> LineStops;
+	if (Map == EQuadraMap::Transit)
+	{
+		const FTransitSystem& Transit = City.GetSim().GetTransit();
+		for (int32 L = 0; L < Transit.NumLineSlots(); ++L)
+		{
+			if (Transit.IsLineAlive(L))
+			{
+				for (const int32 Stop : Transit.GetLine(L).Stops)
+				{
+					LineStops.AddUnique(Transit.GetStop(Stop).Point);
+				}
+			}
+		}
+	}
 	// Onde há lote (célula de zona, pintada ou não): o valor só pinta ali, não no mapa vazio.
 	TArray<bool> HasLots;
 	HasLots.Init(false, Size * Size);
@@ -203,6 +220,24 @@ void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Ma
 			const EServiceKind Kind = Kinds[static_cast<int32>(Map) - static_cast<int32>(EQuadraMap::Leisure)];
 			Color = Visual.CoverageColor;
 			Color.A = (Grid.GetCoverage(Cell) & (1u << static_cast<int32>(Kind))) ? 1.f : 0.f;
+			break;
+		}
+		case EQuadraMap::Transit:
+		{
+			const double Half = Size * Grid.GetCellM() * 0.5;
+			const FVector2D Center(((Cell % Size) + 0.5) * Grid.GetCellM() - Half, ((Cell / Size) + 0.5) * Grid.GetCellM() - Half);
+			const double Reach = Data.Traffic.Bus.WalkToStopM;
+			bool bNear = false;
+			for (const FVector2D& Stop : LineStops)
+			{
+				if (FVector2D::DistSquared(Stop, Center) <= Reach * Reach)
+				{
+					bNear = true;
+					break;
+				}
+			}
+			Color = Visual.CoverageColor;
+			Color.A = bNear && HasLots[Cell] ? 1.f : 0.f;
 			break;
 		}
 		case EQuadraMap::Sewage:

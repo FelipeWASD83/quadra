@@ -9,6 +9,7 @@
 #include "TrafficCommands.h"
 #include "District.h"
 #include "ClassCommands.h"
+#include "TransitCommands.h"
 #include "LandCommands.h"
 #include "QuadraWorldVisuals.h"
 #include "QuadraTreeRenderer.h"
@@ -779,6 +780,111 @@ namespace
 			Type.Storage > 0.0 ? *FString::Printf(TEXT("; guarda %.0f de %.0f"), B.Stored, Type.Storage) : TEXT("")));
 	}
 
+	void BusStop(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.Ponto x y (põe um ponto de ônibus na calçada perto; num ponto que já existe, tira)"));
+			return;
+		}
+		const FVector2D At(N[0], N[1]);
+		const int32 Existing = City->GetSim().GetTransit().FindStopNear(At, 8.0);
+		if (Existing != INDEX_NONE)
+		{
+			City->Enqueue(MakeUnique<FCmdRemoveBusStop>(Existing));
+			Report(true, FString::Printf(TEXT("quadra.Ponto: tira o ponto %d; na fila"), Existing));
+			return;
+		}
+		const FCommandResult Check = City->GetSim().Preview(FCmdPlaceBusStop(At));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdPlaceBusStop>(At));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Ponto: ponto em (%.0f, %.0f), custa %lld; na fila"), N[0], N[1], Check.Cost) : FString::Printf(TEXT("quadra.Ponto: %s"), *Check.Reason.ToString()));
+	}
+
+	void BusLine(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		// Pares x y dos pontos e, se sobrar um número, quantos ônibus.
+		const int32 Count = Args.Num();
+		if (!City || !City->IsReady() || Count < 4 || !ParseNumbers(Args, 0, Count, N))
+		{
+			Report(false, TEXT("uso: quadra.Linha x1 y1 x2 y2 [x3 y3 ...] [onibus] (pontos já postos, na ordem; padrão 2 ônibus)"));
+			return;
+		}
+		const FTransitSystem& Transit = City->GetSim().GetTransit();
+		TArray<int32> Stops;
+		for (int32 i = 0; i + 1 < Count; i += 2)
+		{
+			const int32 Stop = Transit.FindStopNear(FVector2D(N[i], N[i + 1]), 20.0);
+			if (Stop == INDEX_NONE)
+			{
+				Report(false, FString::Printf(TEXT("quadra.Linha: nenhum ponto perto de (%.0f, %.0f)"), N[i], N[i + 1]));
+				return;
+			}
+			Stops.Add(Stop);
+		}
+		const int32 Buses = Count % 2 == 1 ? FMath::RoundToInt32(N.Last()) : 2;
+		const FCommandResult Check = City->GetSim().Preview(FCmdCreateBusLine(Stops, Buses));
+		if (Check.bOk)
+		{
+			City->Enqueue(MakeUnique<FCmdCreateBusLine>(Stops, Buses));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Linha: %d pontos, %d ônibus, custa %lld; na fila"), Stops.Num(), Buses, Check.Cost) : FString::Printf(TEXT("quadra.Linha: %s"), *Check.Reason.ToString()));
+	}
+
+	void LineBuses(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.Onibus linha n (o número da linha é o do quadra.Linhas; n de 1 ao máximo; 0 apaga a linha)"));
+			return;
+		}
+		const int32 Line = FMath::RoundToInt32(N[0]);
+		const int32 Buses = FMath::RoundToInt32(N[1]);
+		TUniquePtr<FCityCommand> Command = Buses <= 0 ? TUniquePtr<FCityCommand>(MakeUnique<FCmdRemoveBusLine>(Line)) : TUniquePtr<FCityCommand>(MakeUnique<FCmdSetLineBuses>(Line, Buses));
+		const FCommandResult Check = City->GetSim().Preview(*Command);
+		if (Check.bOk)
+		{
+			City->Enqueue(MoveTemp(Command));
+		}
+		Report(Check.bOk, Check.bOk ? FString::Printf(TEXT("quadra.Onibus: linha %d %s; na fila"), Line, Buses <= 0 ? TEXT("apagada") : *FString::Printf(TEXT("com %d ônibus"), Buses))
+			: FString::Printf(TEXT("quadra.Onibus: %s"), *Check.Reason.ToString()));
+	}
+
+	void BusLines(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		const FCitySimulation& Sim = City->GetSim();
+		const FTransitSystem& Transit = Sim.GetTransit();
+		const FTransitStats& S = Transit.GetStats();
+		FString Text = FString::Printf(TEXT("quadra.Linhas: %s; %d ponto(s), %d linha(s), %d ônibus. Viagens: a pé %lld, carro %lld, ônibus %lld, sem modo chegaram %lld e perderam %lld; embarques %lld, chegadas %lld, desistências %lld; tarifa total %.0f"),
+			Sim.GetData().Traffic.Bus.bEnabled ? TEXT("ônibus ligado") : TEXT("ônibus desligado nos dados"), Transit.CountStops(), Transit.CountLines(), Transit.TotalBuses(),
+			S.Walked, S.ByCar, S.ByBus, S.NoModeReached, S.NoModeLost, S.Boarded, S.Arrived, S.GaveUp, S.FareTotal);
+		for (int32 L = 0; L < Transit.NumLineSlots(); ++L)
+		{
+			if (!Transit.IsLineAlive(L))
+			{
+				continue;
+			}
+			const FBusLine& Line = Transit.GetLine(L);
+			Text += FString::Printf(TEXT("\n  linha %d: %d pontos, %d de %d ônibus, garagem %d, volta %.0f s, um a cada %.0f s, %.1f passageiros/dia, lotação %.0f%%, esperando %.0f, deixados no último dia %.0f"),
+				L, Line.Stops.Num(), Transit.CountBuses(L), Line.WantedBuses, Line.Depot, Transit.LoopSeconds(L, Sim.GetData()), Transit.HeadwaySeconds(L, Sim.GetData()),
+				Line.PeopleAvgDay, Line.LoadDay * 100.0, Transit.WaitingAt(L), Line.LeftBehindDay);
+		}
+		Report(true, Text);
+	}
+
 	void LevelUp(const TArray<FString>& Args, UWorld* World)
 	{
 		UQuadraCitySubsystem* City = CityOf(World);
@@ -1163,6 +1269,18 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdPlaceBuilding(TEXT("quadra.Predio"),
 		TEXT("quadra.Predio x y tipo: põe um prédio de zona do tipo escolhido no ponto (para ver os estilos, M14)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&PlaceBuilding));
+	FAutoConsoleCommandWithWorldAndArgs CmdBusStop(TEXT("quadra.Ponto"),
+		TEXT("quadra.Ponto x y: põe um ponto de ônibus na calçada perto (num ponto que já existe, tira) (M16)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&BusStop));
+	FAutoConsoleCommandWithWorldAndArgs CmdBusLine(TEXT("quadra.Linha"),
+		TEXT("quadra.Linha x1 y1 x2 y2 [...] [onibus]: cria a linha pelos pontos perto de cada par, na ordem (M16)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&BusLine));
+	FAutoConsoleCommandWithWorldAndArgs CmdLineBuses(TEXT("quadra.Onibus"),
+		TEXT("quadra.Onibus linha n: muda quantos ônibus a linha tem; 0 apaga (M16)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&LineBuses));
+	FAutoConsoleCommandWithWorldAndArgs CmdBusLines(TEXT("quadra.Linhas"),
+		TEXT("quadra.Linhas: pontos, linhas, ônibus e como as viagens foram (a pé, carro, ônibus, sem modo) (M16)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&BusLines));
 	FAutoConsoleCommandWithWorldAndArgs CmdCommerce(TEXT("quadra.Comercio"),
 		TEXT("quadra.Comercio x y | tipo: o peso de cada tipo de comércio na célula de zona perto do ponto (clientes, avenida, concorrência), ou o resumo de um tipo (M15)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Commerce));

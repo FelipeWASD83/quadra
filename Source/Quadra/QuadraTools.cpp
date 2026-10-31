@@ -11,6 +11,7 @@
 #include "Traffic.h"
 #include "RoadGeometry.h"
 #include "QuadraText.h"
+#include "TransitCommands.h"
 
 #define LOCTEXT_NAMESPACE "Quadra.Ferramentas"
 
@@ -1238,6 +1239,207 @@ namespace
 		TArray<FQuadraPreviewShape> Shapes;
 	};
 
+	/** Ponto de ônibus (M16): clique na calçada para pôr; clique num ponto para tirar. */
+	class FBusStopTool final : public FQuadraTool
+	{
+	public:
+		virtual EQuadraTool GetKind() const override { return EQuadraTool::BusStop; }
+		virtual FText GetName() const override { return LOCTEXT("PontoOnibus", "Ponto de ônibus"); }
+		virtual bool UsesCellCursor() const override { return false; }
+
+		virtual FText GetStatus(const FQuadraCursor& Cursor) const override
+		{
+			if (Existing != INDEX_NONE)
+			{
+				return LOCTEXT("PontoTirar", "Ponto de ônibus: clique para tirar (as linhas que passam nele ficam sem ele)");
+			}
+			if (!bHasSpot)
+			{
+				return Reason.IsEmpty() ? LOCTEXT("PontoComo", "Ponto de ônibus: aponte para a calçada de uma rua e clique") : Reason;
+			}
+			return FText::Format(LOCTEXT("PontoCusto", "Ponto de ônibus, {0}"), CostText);
+		}
+
+		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			Shapes.Reset();
+			Existing = INDEX_NONE;
+			bHasSpot = false;
+			Reason = FText::GetEmpty();
+			if (!City.IsReady() || !Cursor.bOnGround)
+			{
+				return;
+			}
+			const FCitySimulation& Sim = City.GetSim();
+			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+			Existing = Sim.GetTransit().FindStopNear(Cursor.WorldM, 8.0);
+			if (Existing != INDEX_NONE)
+			{
+				const FVector2D P = Sim.GetTransit().GetStop(Existing).Point;
+				Shapes.Add({ { P - FVector2D(2.5, 0.0), P + FVector2D(2.5, 0.0) }, 5.0, Visual.PreviewBad });
+				return;
+			}
+			FRoadEdgeId Edge;
+			double Along = 0.0;
+			int8 Side = 1;
+			if (!FCmdPlaceBusStop::Locate(Sim, Cursor.WorldM, Edge, Along, Side, Reason))
+			{
+				return;
+			}
+			const FCommandResult Check = Sim.Preview(FCmdPlaceBusStop(Cursor.WorldM));
+			bHasSpot = Check.bOk;
+			Reason = Check.Reason;
+			CostText = MoneyText(City, Check.Cost);
+			const FRoadEdge& E = Sim.GetRoads().GetEdge(Edge);
+			const RoadGeometry::FPolylinePoint P = RoadGeometry::PointAt(E.Points, Along);
+			const FVector2D Right(P.Tangent.Y, -P.Tangent.X);
+			const double Half = Sim.GetData().Roads.Types.IsValidIndex(E.Type) ? Sim.GetData().Roads.Types[E.Type].WidthM * 0.5 : 4.0;
+			const FVector2D Curb = P.Point + Right * (Half + 1.0) * Side;
+			Shapes.Add({ { Curb - P.Tangent * 3.0, Curb + P.Tangent * 3.0 }, 2.0, Check.bOk ? Visual.CursorColors[static_cast<int32>(EQuadraTool::BusStop)] : Visual.PreviewBad });
+		}
+
+		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (Existing != INDEX_NONE)
+			{
+				City.Enqueue(MakeUnique<FCmdRemoveBusStop>(Existing));
+				return;
+			}
+			if (!bHasSpot)
+			{
+				City.PlaySound(EQuadraSound::Refused);
+				return;
+			}
+			City.Enqueue(MakeUnique<FCmdPlaceBusStop>(Cursor.WorldM));
+		}
+
+		virtual void GetPreview(FQuadraToolPreview& Out) const override { Out.Shapes.Append(Shapes); }
+
+	private:
+		int32 Existing = INDEX_NONE;
+		bool bHasSpot = false;
+		FText Reason;
+		FText CostText;
+		TArray<FQuadraPreviewShape> Shapes;
+	};
+
+	/** Linha de ônibus (M16): clique nos pontos na ordem; clique de novo no último para criar. O painel embaixo mexe nas linhas. */
+	class FBusLineTool final : public FQuadraTool
+	{
+	public:
+		virtual EQuadraTool GetKind() const override { return EQuadraTool::BusLine; }
+		virtual FText GetName() const override { return LOCTEXT("LinhaOnibus", "Linha de ônibus"); }
+		virtual bool UsesCellCursor() const override { return false; }
+
+		virtual FText GetStatus(const FQuadraCursor& Cursor) const override
+		{
+			if (Picked.Num() == 0)
+			{
+				return LOCTEXT("LinhaComo", "Linha de ônibus: clique nos pontos na ordem; clique de novo no último para criar. Botão direito desiste.");
+			}
+			if (Picked.Num() < 2)
+			{
+				return LOCTEXT("LinhaMais", "Linha de ônibus: escolha o próximo ponto");
+			}
+			return Check.bOk
+				? FText::Format(LOCTEXT("LinhaPronta", "Linha com {0} pontos e {1} ônibus: clique de novo no último ponto para criar ({2})"), Picked.Num(), Buses, CostText)
+				: FText::Format(LOCTEXT("LinhaNao", "Linha com {0} pontos: {1}"), Picked.Num(), Check.Reason);
+		}
+
+		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			Shapes.Reset();
+			Hovered = INDEX_NONE;
+			if (!City.IsReady())
+			{
+				return;
+			}
+			const FCitySimulation& Sim = City.GetSim();
+			const FTransitSystem& Transit = Sim.GetTransit();
+			Picked.RemoveAll([&Transit](int32 Stop) { return !Transit.IsStopAlive(Stop); });
+			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+			const FLinearColor Color = Visual.CursorColors[static_cast<int32>(EQuadraTool::BusLine)];
+			Hovered = Cursor.bOnGround ? Transit.FindStopNear(Cursor.WorldM, 14.0) : INDEX_NONE;
+			if (Picked.Num() >= 2)
+			{
+				Check = Sim.Preview(FCmdCreateBusLine(Picked, Buses));
+				CostText = MoneyText(City, Check.Cost);
+			}
+			TArray<FVector2D> Path;
+			for (const int32 Stop : Picked)
+			{
+				Path.Add(Transit.GetStop(Stop).Point);
+			}
+			if (Hovered != INDEX_NONE && !Picked.Contains(Hovered))
+			{
+				Path.Add(Transit.GetStop(Hovered).Point);
+			}
+			else if (Cursor.bOnGround && Picked.Num() > 0 && Hovered == INDEX_NONE)
+			{
+				Path.Add(Cursor.WorldM);
+			}
+			if (Path.Num() >= 2)
+			{
+				Shapes.Add({ Path, 2.0, Color });
+			}
+			for (const FVector2D& P : Path)
+			{
+				Shapes.Add({ { P - FVector2D(2.0, 0.0), P + FVector2D(2.0, 0.0) }, 4.0, Color });
+			}
+			// Todos os pontos da cidade aparecem, para dar onde clicar.
+			for (int32 i = 0; i < Transit.NumStopSlots(); ++i)
+			{
+				if (Transit.IsStopAlive(i) && !Picked.Contains(i))
+				{
+					const FVector2D P = Transit.GetStop(i).Point;
+					Shapes.Add({ { P - FVector2D(1.5, 0.0), P + FVector2D(1.5, 0.0) }, 3.0, i == Hovered ? Color : Visual.PreviewOk });
+				}
+			}
+		}
+
+		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (Hovered == INDEX_NONE)
+			{
+				return;
+			}
+			if (Picked.Num() >= 2 && Hovered == Picked.Last())
+			{
+				if (!Check.bOk)
+				{
+					City.PlaySound(EQuadraSound::Refused);
+					return;
+				}
+				City.Enqueue(MakeUnique<FCmdCreateBusLine>(Picked, Buses));
+				Picked.Reset();
+				return;
+			}
+			if (Picked.Contains(Hovered))
+			{
+				City.PlaySound(EQuadraSound::Refused);
+				return;
+			}
+			Picked.Add(Hovered);
+		}
+
+		virtual bool OnCancel() override
+		{
+			const bool bHad = Picked.Num() > 0;
+			Picked.Reset();
+			return bHad;
+		}
+
+		virtual void GetPreview(FQuadraToolPreview& Out) const override { Out.Shapes.Append(Shapes); }
+
+	private:
+		TArray<int32> Picked;
+		int32 Hovered = INDEX_NONE;
+		int32 Buses = 2;
+		FCommandResult Check;
+		FText CostText;
+		TArray<FQuadraPreviewShape> Shapes;
+	};
+
 	/** Bairro inteiro: escolhe o molde, arrasta a área, vê as ruas e o custo, e solta para construir. */
 	class FDistrictTool final : public FQuadraTool
 	{
@@ -1403,6 +1605,10 @@ TUniquePtr<FQuadraTool> MakeQuadraTool(EQuadraTool Kind)
 		return MakeUnique<FCrossingTool>();
 	case EQuadraTool::District:
 		return MakeUnique<FDistrictTool>();
+	case EQuadraTool::BusStop:
+		return MakeUnique<FBusStopTool>();
+	case EQuadraTool::BusLine:
+		return MakeUnique<FBusLineTool>();
 	default:
 		return MakeUnique<FSelectTool>();
 	}

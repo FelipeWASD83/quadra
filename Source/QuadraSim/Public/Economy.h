@@ -102,17 +102,20 @@ struct FMonthReport
 	int64 UnrestLoss = 0;
 	/** Lixo (M15): o que custou levar para fora o que não coube em aterro nem reciclagem. */
 	int64 GarbageCost = 0;
+	/** Ônibus (M16): as tarifas do mês e o custo dos ônibus rodando. */
+	int64 FareIncome = 0;
+	int64 BusCost = 0;
 
 	int64 Income() const
 	{
-		int64 Total = ExportIncome + TariffIncome;
+		int64 Total = ExportIncome + TariffIncome + FareIncome;
 		for (const int64 Value : TaxIncome)
 		{
 			Total += Value;
 		}
 		return Total;
 	}
-	int64 Expenses() const { return RoadUpkeep + BuildingUpkeep + ServiceUpkeep + PolicyCost + ArmyCost + GarbageCost; }
+	int64 Expenses() const { return RoadUpkeep + BuildingUpkeep + ServiceUpkeep + PolicyCost + ArmyCost + GarbageCost + BusCost; }
 	int64 Balance() const { return Income() - Expenses(); }
 };
 
@@ -167,6 +170,8 @@ public:
 	void SetTrade(const FTradeFigures& Figures) { Trade = Figures; }
 	/** Lixo levado para fora por dia (M15): entra no mês como despesa. */
 	void SetGarbageExport(double UnitsPerDay) { GarbageExportPerDay = UnitsPerDay; }
+	/** Ônibus (M16): tarifa do último dia e ônibus rodando; o mês projeta os dois. */
+	void SetTransit(double FarePerDay, int32 Buses) { TransitFarePerDay = FarePerDay; TransitBuses = Buses; }
 	/** Migração do dia (M10): sem chamar, a casa enche como antes (dados de teste). */
 	void SetMigration(const FMigrationDay& Day) { Migration = Day; }
 	const FMigrationDay& GetMigration() const { return Migration; }
@@ -192,8 +197,8 @@ public:
 	/** Depois de carregar um save: a contagem de meses no vermelho recomeça. */
 	void ResetAfterLoad(const FDateTime& Today);
 	void WriteState(FArchive& Ar) const;
-	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 3 (M8) com o comércio, 5 (M15) com o lixo. */
-	void SerializeSave(FArchive& Ar, int32 Version = 5);
+	/** Save (M7): grava e lê o estado inteiro; o que é calculado a partir do resto é refeito na leitura. Versão 3 (M8) com o comércio, 5 (M15) com o lixo, 6 (M16) com o ônibus. */
+	void SerializeSave(FArchive& Ar, int32 Version = 6);
 
 private:
 	void CloseMonth(int64& Money, const FDateTime& Today, int32 BankruptMonths);
@@ -214,6 +219,8 @@ private:
 	FEconomyExtras Extras;
 	FMigrationDay Migration;
 	double GarbageExportPerDay = 0.0;
+	double TransitFarePerDay = 0.0;
+	int32 TransitBuses = 0;
 	int32 CurrentMonth = 0;
 	int32 CurrentYear = 0;
 };

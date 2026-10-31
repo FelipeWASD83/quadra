@@ -74,6 +74,9 @@ enum class EQuadraTool : uint8
 	Control,
 	Crossing,
 	District,
+	/** M16: pôr e tirar ponto de ônibus; desenhar linha (e o painel das linhas). */
+	BusStop,
+	BusLine,
 	Count
 };
 
@@ -111,6 +114,8 @@ enum class EQuadraMap : uint8
 	Leisure,
 	Post,
 	Library,
+	/** Onde se anda até um ponto de ônibus com linha (M16). */
+	Transit,
 	Count
 };
 constexpr int32 QuadraMapCount = static_cast<int32>(EQuadraMap::Count);
@@ -364,6 +369,10 @@ struct FQuadraVisualConfig
 	/** Veículos paramétricos (M11) e os quadros da animação das rodas. */
 	TArray<FQuadraVehicleKind> VehicleKinds;
 	int32 VehicleVatFrames = 16;
+	/** Ônibus (M16): a cor de cada linha, na ordem, e o abrigo do ponto (sem linha, mais apagado). */
+	TArray<FLinearColor> BusLineColors = { FLinearColor(0.80f, 0.20f, 0.15f), FLinearColor(0.10f, 0.35f, 0.75f), FLinearColor(0.15f, 0.55f, 0.25f) };
+	FLinearColor StopShelterColor = FLinearColor(0.55f, 0.58f, 0.62f);
+	FLinearColor StopIdleColor = FLinearColor(0.35f, 0.36f, 0.38f);
 
 	/** Pedestres (M11): só desenho, andando nas calçadas perto da câmera. */
 	int32 PedestrianCount = 2500;

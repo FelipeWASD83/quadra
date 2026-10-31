@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 8.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 9.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -21,7 +21,7 @@ serviços, ônibus, educação, prédios públicos com pedágio e condomínio,
 fechamento) e mandou fazer **tudo de uma vez**: do M13 ao M19 sem parar
 entre marcos, cada um fechando com compilação, testes, fotos, versão,
 changelog, commit e backup, e **um teste manual só no fim do M19**, com os
-roteiros de todos juntos. **M12 (5.2.0), M13 (6.0.0), M14 (7.0.0) e M15 (8.0.0) feitos.**
+roteiros de todos juntos. **M12 (5.2.0), M13 (6.0.0), M14 (7.0.0), M15 (8.0.0) e M16 (9.0.0) feitos.**
 Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 `docs/DESIGN.md`; o que é gerado por código em `docs/ASSETS.md`.
 
@@ -226,6 +226,28 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   o tipo de comércio pesa os moradores a até 800 m em linha reta (grid do
   `FLandValueGrid`); o atendimento dos serviços anda pela rede. Não trocar
   um pelo outro sem medir: Dijkstra por célula a cada crescimento pesa.
+- **Ônibus só existe com o bloco `onibus` do `trafego.json`** (M16). Os dados
+  de teste não têm: ninguém escolhe modo e todo mundo vai de carro, como
+  antes. Teste de ônibus liga no próprio `FCityData` (`TransitSpec`) e põe uma
+  garagem nos prédios públicos. Com `Data/`, quem não tem carro e mora longe
+  de linha perde 25% das viagens.
+- **Ônibus andando é veículo do trânsito; parado, só do transporte** (M16):
+  o trânsito avisa a chegada por evento com a marca do ônibus (`VTag`). Tirar
+  um ônibus de linha da rua é sempre `RemoveSilently`, nunca `Despawn` comum
+  (que viraria evento de chegada).
+- **Foto na GPU integrada, fps na 3060** (pedido dele em 30/10/2026): o
+  `fotografar.ps1 -Placa auto` roda cena de imagem no vídeo integrado
+  (`-graphicsadapter`, índice da Intel no log da Unreal) com 8 fps,
+  `-QuadraLeve` (qualidade 1 e metade da resolução de render) e pool de
+  textura de 512 MB, e mede o uso: até 50% da integrada. A `fps` e a `ultra`
+  vão na 3060 e são puladas se ela estiver ocupada. Na integrada, janela e
+  roda dos veículos saem magenta (material dos veículos; na 3060 sai certo):
+  não é defeito do jogo.
+- **Compilação com no máximo 6 compiladores** (`-MaxParallelActions=6` no
+  `compilar.ps1`): um por núcleo estourava a RAM dele.
+- **Célula de zona começa na beira da via** (largura do tipo): o que fica na
+  calçada (abrigo do ponto, poste) cabe em 1,3 m da beira, senão entra na
+  fachada.
 - **Prédio público tem `Zone = INDEX_NONE`** e `Type` sem sentido: quem
   desenha prédio confere os dois (o crash do M11 foi indexar a zona dele).
 - **Hora da luz não é o dia da simulação** (o dia tem 3 s): segue
@@ -270,7 +292,7 @@ dados de verdade, de `Data/`).
 salvar), `FQuadraUi` (o sistema visual azul-marinho arredondado que os dois dividem, desde a 5.1.0),
 `FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
 (sons), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique|estradas2|classes|servicos2`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique|estradas2|classes|servicos2|onibus`), testes em `Tests/`.
 Estradas 2 (M13), na simulação: `RoadJunction` (recuo do cruzamento e anel da
 rotatória, a mesma conta para a malha, a zona e os postes), `Pedestrians`
 (pedestres em arrays), `District` (bairro inteiro e os comandos de sentido,

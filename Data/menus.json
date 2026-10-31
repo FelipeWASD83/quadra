@@ -262,9 +262,27 @@
 		},
 		{
 			"id": "transporte",
-			"nome": "Transporte externo",
+			"nome": "Transporte",
 			"icone": "transporte",
 			"itens": [
+				{
+					"id": "ponto_onibus",
+					"nome": "Ponto de ônibus",
+					"ferramenta": "ponto_onibus",
+					"icone": "ponto_onibus"
+				},
+				{
+					"id": "linha_onibus",
+					"nome": "Linha de ônibus",
+					"ferramenta": "linha_onibus",
+					"icone": "linha_onibus"
+				},
+				{
+					"id": "garagem_onibus",
+					"ferramenta": "servico",
+					"tipo": "garagem_onibus",
+					"icone": "garagem_onibus"
+				},
 				{
 					"id": "heliporto",
 					"ferramenta": "servico",
