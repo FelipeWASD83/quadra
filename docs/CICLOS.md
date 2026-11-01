@@ -591,7 +591,7 @@ de zona sem lote livre do ciclo 10 aparece na mesma foto, para a indústria.
 **Para o próximo:** L33 distritos, com plano; resto da L35 (painel do
 trecho).
 
-### Ciclo 16: distritos (12.11.0)
+### Ciclo 16 (01/11/2026): distritos (12.11.0)
 
 **Escolheu:** distritos (L33), a alta de infraestrutura que tinha ficado para
 um ciclo só dela.
