@@ -17,7 +17,7 @@ const TCHAR* QuadraMapId(EQuadraMap Map)
 		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("felicidade"), TEXT("aprovacao"), TEXT("classe"), TEXT("nivel"), TEXT("terrenos"), TEXT("fertilidade"),
 		TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"), TEXT("agua_subterranea"), TEXT("trafego"),
 		TEXT("esgoto"), TEXT("lazer"), TEXT("correio"), TEXT("biblioteca"), TEXT("onibus"),
-		TEXT("educacao"), TEXT("escola_fundamental"), TEXT("escola_media"), TEXT("escola_superior"), TEXT("escola_pos"), TEXT("vagas_livres") };
+		TEXT("educacao"), TEXT("escola_fundamental"), TEXT("escola_media"), TEXT("escola_superior"), TEXT("escola_pos"), TEXT("vagas_livres"), TEXT("crime") };
 	return Ids[static_cast<int32>(Map)];
 }
 
@@ -56,6 +56,7 @@ FText QuadraMapName(EQuadraMap Map)
 	case EQuadraMap::SchoolHigher: return LOCTEXT("MapaEscolaSuperior", "Faculdade e universidade");
 	case EQuadraMap::SchoolPost: return LOCTEXT("MapaEscolaPos", "Pós-graduação");
 	case EQuadraMap::OpenJobs: return LOCTEXT("MapaVagasLivres", "Vagas abertas");
+	case EQuadraMap::Crime: return LOCTEXT("MapaCrime", "Crime");
 	default: return LOCTEXT("MapaNenhum", "Nenhum");
 	}
 }
@@ -881,10 +882,14 @@ namespace
 		{
 			const FString P = TEXT("mapas");
 			R.OnlyFields(Maps, P, { TEXT("forca"), TEXT("valor"), TEXT("poluicao"), TEXT("poluicao_maxima"), TEXT("cobertura"), TEXT("energia_agua"), TEXT("trafego"), TEXT("recursos"), TEXT("terrenos"),
-				TEXT("ruido"), TEXT("ruido_maximo"), TEXT("classes") });
+				TEXT("ruido"), TEXT("ruido_maximo"), TEXT("crime_maximo"), TEXT("classes") });
 			R.Number(Maps, P, TEXT("forca"), 0.0, 1.0, C.MapStrength);
 			R.Number(Maps, P, TEXT("poluicao_maxima"), 0.01, 100000.0, C.PollutionScale);
 			R.Number(Maps, P, TEXT("ruido_maximo"), 0.01, 100000.0, C.NoiseScale);
+			if (Maps->HasField(TEXT("crime_maximo")))
+			{
+				R.Number(Maps, P, TEXT("crime_maximo"), 0.01, 100000.0, C.CrimeScale);
+			}
 			TSharedPtr<FJsonObject> ClassColors;
 			if (R.Object(Maps, P, TEXT("classes"), ClassColors))
 			{

@@ -34,7 +34,7 @@
 		}
 	],
 	"governo_inicial": "republica",
-	"felicidade": { "base": 0.55, "por_servico": 0.06, "sem_energia_ou_agua": 0.25, "peso_do_desemprego": 0.6, "teto_do_desemprego": 0.5, "por_ponto_de_imposto": 0.01, "por_poluicao": 0.05 },
+	"felicidade": { "base": 0.55, "por_servico": 0.06, "sem_energia_ou_agua": 0.25, "peso_do_desemprego": 0.6, "teto_do_desemprego": 0.5, "por_ponto_de_imposto": 0.01, "por_poluicao": 0.05, "por_crime": 0.02 },
 	"aprovacao": { "por_ponto_de_imposto": 0.008, "caixa_no_vermelho": 0.1 },
 	"agitacao": { "protesto_em": 0.34, "greve_em": 0.67, "perda_no_protesto": 0.15, "perda_na_greve": 0.4, "aviso_de_golpe_em": 0.5, "populacao_minima": 1000 },
 	"exercito": { "custo_por_nivel_mes": [0, 1500, 4000, 9000, 16000], "necessario_base": 2000, "necessario_por_morador": 0.5 },

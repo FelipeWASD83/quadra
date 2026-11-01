@@ -2040,3 +2040,22 @@ contagem antes, para serviço novo no fim ler o padrão; save antigo abre em
 - **Tela:** aba "Verbas" do orçamento, uma linha de setas por serviço que tem
   prédio público, com a manutenção do serviço na verba de agora. As abas
   compridas rolam até em cima da barra de construção (`BudgetScroll`).
+
+## 34. Crime (12.2, ciclo 6)
+
+O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
+(`FLandValueGrid::ComputeGrid`) e sem ir no save: sai inteiro do estado.
+
+- **Conta da célula:** moradores de cada classe vezes `crime.por_morador` (a
+  baixa pesa mais) mais vagas vezes `crime.por_vaga`, vezes `1 - policia_corta
+  x atendidos x força`, onde atendidos é a parte dos prédios da célula com
+  cobertura de polícia (respeita a capacidade da delegacia e o reforço da
+  cadeia) e força é a do alcance com a queda (11.2).
+- **Efeitos:** o valor do terreno perde `valor_por_crime` por ponto (no
+  prédio e na grade) e a felicidade da casa perde `felicidade.por_crime` do
+  `politica.json` por ponto (a dificuldade multiplica, como a poluição).
+- **Sem o bloco `crime`** no `valor_terreno.json` (dados de teste) não há
+  crime; o teste liga no próprio `FCityData` (`CrimeSpec`).
+- **Mapa:** `EQuadraMap::Crime`, com as cores do ruído e a escala
+  `mapas.crime_maximo` do `visual.json`. A cena `robo` fotografa a cidade
+  grande do robô com ele.

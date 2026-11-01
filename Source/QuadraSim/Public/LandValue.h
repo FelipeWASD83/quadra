@@ -80,6 +80,11 @@ public:
 	double GetNoise(int32 Cell) const { return Noise.IsValidIndex(Cell) ? Noise[Cell] : 0.0; }
 	double NoiseAt(const FVector2D& PointM) const { return GetNoise(CellOf(PointM)); }
 	void AddNoise(int32 Cell, double Amount) { if (Noise.IsValidIndex(Cell)) { Noise[Cell] += Amount; } }
+	/** Crime (ciclo 6): sai de quem mora e trabalha na célula e da polícia que atende ali; refeito com a grade, não vai no save. */
+	double GetCrime(int32 Cell) const { return Crime.IsValidIndex(Cell) ? Crime[Cell] : 0.0; }
+	double CrimeAt(const FVector2D& PointM) const { return GetCrime(CellOf(PointM)); }
+	/** Crime médio por pessoa onde mora gente (para o robô e o painel). */
+	double MeanCrime() const;
 	/** Vagas de indústria e de comércio e escritório na célula (do último cálculo). */
 	int32 GetIndustryJobs(int32 Cell) const { return IndustryJobs.IsValidIndex(Cell) ? IndustryJobs[Cell] : 0; }
 	int32 GetCommerceJobs(int32 Cell) const { return CommerceJobs.IsValidIndex(Cell) ? CommerceJobs[Cell] : 0; }
@@ -128,6 +133,7 @@ private:
 	FVector2D Origin = FVector2D::ZeroVector;
 	TArray<double> Pollution;
 	TArray<double> Noise;
+	TArray<double> Crime;
 	TArray<int32> IndustryJobs;
 	TArray<int32> CommerceJobs;
 	TArray<int32> Residents;

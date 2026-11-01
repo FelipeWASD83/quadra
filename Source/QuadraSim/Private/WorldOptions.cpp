@@ -189,6 +189,7 @@ void FWorldOptions::ApplyTo(FCityData& D) const
 	P.HappinessUnemployment *= X.Happiness;
 	P.HappinessPerTaxPoint *= X.Happiness;
 	P.HappinessPerPollution *= X.Happiness;
+	P.HappinessPerCrime *= X.Happiness;
 	P.ApprovalPerTaxPoint *= X.Happiness;
 	P.ApprovalInRed *= X.Happiness;
 	for (FGovernmentType& Government : P.Governments)

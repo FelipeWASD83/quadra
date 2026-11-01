@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 12.1.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 12.2.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,

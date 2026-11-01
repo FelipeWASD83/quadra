@@ -1471,7 +1471,7 @@ bool FCityData::ParseLandValue(const FString& Text, FLandValueConfig& Out, TArra
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("grade_m"), TEXT("poluicao"), TEXT("valor"), TEXT("niveis"), TEXT("ruido"), TEXT("camadas") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("grade_m"), TEXT("poluicao"), TEXT("valor"), TEXT("niveis"), TEXT("ruido"), TEXT("camadas"), TEXT("crime") });
 	FLandValueConfig C;
 	R.Number(Root, TEXT(""), TEXT("grade_m"), 8.0, 1024.0, C.GridM);
 
@@ -1494,6 +1494,27 @@ bool FCityData::ParseLandValue(const FString& Text, FLandValueConfig& Out, TArra
 		}
 		R.Number(Pollution, P, TEXT("decaimento_dia"), 0.0, 1.0, C.DecayPerDay);
 		R.Number(Pollution, P, TEXT("espalhamento_dia"), 0.0, 1.0, C.SpreadPerDay);
+	}
+
+	// Crime (ciclo 6): opcional; sem o objeto, a cidade não tem crime.
+	TSharedPtr<FJsonObject> Crime;
+	if (Root->HasField(TEXT("crime")) && R.Object(Root, TEXT(""), TEXT("crime"), Crime))
+	{
+		const FString P = TEXT("crime");
+		R.OnlyFields(Crime, P, { TEXT("por_morador"), TEXT("por_vaga"), TEXT("policia_corta"), TEXT("valor_por_crime") });
+		R.Number(Crime, P, TEXT("por_vaga"), 0.0, 10.0, C.CrimePerJob);
+		R.Number(Crime, P, TEXT("policia_corta"), 0.0, 1.0, C.CrimePoliceCut);
+		R.Number(Crime, P, TEXT("valor_por_crime"), 0.0, 100.0, C.ValuePerCrime);
+		TSharedPtr<FJsonObject> PerResident;
+		if (R.Object(Crime, P, TEXT("por_morador"), PerResident))
+		{
+			const FString PR = TEXT("crime.por_morador");
+			R.OnlyFields(PerResident, PR, { CitizenClassId(0), CitizenClassId(1), CitizenClassId(2) });
+			for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+			{
+				R.Number(PerResident, PR, CitizenClassId(Class), 0.0, 10.0, C.CrimePerResident[Class]);
+			}
+		}
 	}
 
 	// Ruído (M14): opcional, com o padrão do FLandValueConfig.

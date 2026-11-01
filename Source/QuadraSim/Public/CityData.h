@@ -628,6 +628,15 @@ struct FLandValueConfig
 	double NoisePerJob[ZoneRoleCount] = { 0.0, 0.002, 0.01, 0.001 };
 	double NoiseDecayPerDay = 0.5;
 	double NoiseSpreadPerDay = 0.25;
+	/**
+	 * Crime (ciclo 6), por célula da grade: cada morador (pela classe) e cada vaga somam, e a polícia corta até
+	 * CrimePoliceCut (a parte dos prédios atendidos vezes a força do alcance). Tira valor do terreno; a felicidade
+	 * fica no politica.json. Zero em tudo (dados de teste): sem crime.
+	 */
+	double CrimePerResident[CitizenClassCount] = { 0.0, 0.0, 0.0 };
+	double CrimePerJob = 0.0;
+	double CrimePoliceCut = 0.0;
+	double ValuePerCrime = 0.0;
 	/** Onde a camada vale a metade (nota de cada classe): a camada normalizada é x / (x + meio). */
 	double PollutionHalf = 5.0;
 	double NoiseHalf = 5.0;

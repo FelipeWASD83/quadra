@@ -276,3 +276,33 @@ ocupada).
 
 **Achados para os próximos:** o robô podia usar a verba (cortar onde a
 cobertura sobra); fica para quando a verba tiver mais efeito no balanço.
+
+### Ciclo 6 (01/11/2026): crime (12.2.0)
+
+**Avaliou:** ciclo 5. Nada quebrado; o benchmark tinha sido pulado.
+
+**Escolheu:** crime (L03), a próxima lacuna alta da simulação. A polícia só
+dava cobertura e valor, sem nada para combater.
+
+**Mudou:** crime por célula de 64 m (moradores pela classe e vagas, cortado
+pela polícia que atende), tirando valor do terreno e felicidade; números no
+`valor_terreno.json` e no `politica.json`; mapa de crime com legenda nos 9
+idiomas; coluna `crime` no CSV do robô e o mapa nas fotos fixas da cidade dele.
+Testes: `Quadra.Sim.Crime` (bairro sem polícia tem crime, a delegacia corta
+mais da metade, o valor sobe; sem o bloco nos dados, nada muda).
+
+**Antes e depois** (`docs/metricas/ciclo-006.md`): o robô mantém a polícia em
+uns 90% da cidade, e o crime médio fica em 0,24 a 0,30 por pessoa (efeito
+pequeno: menos de 1% de felicidade). Populações mudaram pouco (grande Normal
+42.431 → 41.465, média Normal 14.521 → 15.324), nenhum fim de jogo.
+
+**Medição com o PC em uso:** ele estava jogando (Among Us aberto, 3060 em uns
+37%). O benchmark passou no teste de placa livre do script (abaixo de 35% na
+hora) e deu 51 fps com 14,3 ms de GPU, contra 74,8 fps e 10 ms no ciclo 3; os
+tempos de simulação também subiram em todos os cenários. Nada deste ciclo mexe
+em renderização: não conta como regressão, e a próxima medição com a máquina
+livre confirma.
+
+**Achados para os próximos:** o limite de 35% do `fotografar.ps1` deixa
+passar jogo leve aberto; o mapa de crime com cidade bem policiada sai claro e
+uniforme (a cor baixa da rampa é parecida com o chão).

@@ -126,6 +126,8 @@ enum class EQuadraMap : uint8
 	SchoolHigher,
 	SchoolPost,
 	OpenJobs,
+	/** Ciclo 6: crime por célula (gente sem polícia). */
+	Crime,
 	Count
 };
 constexpr int32 QuadraMapCount = static_cast<int32>(EQuadraMap::Count);
@@ -416,6 +418,8 @@ struct FQuadraVisualConfig
 	/** Ruído (M14): escala e cores; e a cor de cada classe no mapa de classe. */
 	double NoiseScale = 6.0;
 	FQuadraRamp NoiseRamp;
+	/** Ciclo 6: o crime que pinta a cor cheia no mapa (as cores são as do ruído). */
+	double CrimeScale = 4.0;
 	FLinearColor ClassColors[3];
 	FLinearColor CoverageColor;
 	/** Uma cor por recurso, na ordem do EResource: a força da cor é quanto o solo tem. */

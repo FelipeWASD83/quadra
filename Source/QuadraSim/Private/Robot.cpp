@@ -787,7 +787,7 @@ FString FQuadraRobot::CsvHeader()
 	{
 		Header += FString::Printf(TEXT("cob_%s;"), S.Column);
 	}
-	Header += TEXT("energia_uso;energia_cap;agua_uso;agua_cap;esgoto_uso;esgoto_cap;predios;abandonados;n1;n2;n3;n4;n5;anel;terrenos;marco;chegaram;sairam;ms_dia;avisos;lixo_coletado;lixo_aterro;lixo_fora;aterro_cheio;aterro_cap;viagens;viagens_chegaram;desistiram;sem_caminho;faliu;manut_estradas;manut_predios;manut_servicos;imposto_res;imposto_com;imposto_ind;imposto_esc");
+	Header += TEXT("energia_uso;energia_cap;agua_uso;agua_cap;esgoto_uso;esgoto_cap;predios;abandonados;n1;n2;n3;n4;n5;anel;terrenos;marco;chegaram;sairam;ms_dia;avisos;lixo_coletado;lixo_aterro;lixo_fora;aterro_cheio;aterro_cap;viagens;viagens_chegaram;desistiram;sem_caminho;faliu;manut_estradas;manut_predios;manut_servicos;imposto_res;imposto_com;imposto_ind;imposto_esc;crime");
 	return Header;
 }
 
@@ -829,6 +829,7 @@ FString FQuadraRobot::CsvLine(const FCitySimulation& Sim, int32 Day, int32 RingN
 		static_cast<int32>(Mig.Arrived), static_cast<int32>(Mig.Left), MsPerDay, Warnings, G.Collected, G.Landfilled, G.Exported, G.LandfillStored, G.LandfillCapacity, T.Spawned, T.Arrived, T.GaveUp, T.NoRoute, E.IsBankrupt() ? 1 : 0,
 		M.RoadUpkeep, M.BuildingUpkeep, M.ServiceUpkeep, Res == INDEX_NONE ? 0 : E.GetTax(Res), Com == INDEX_NONE ? 0 : E.GetTax(Com), Ind == INDEX_NONE ? 0 : E.GetTax(Ind),
 		Off == INDEX_NONE ? 0 : E.GetTax(Off));
+	Line += FString::Printf(TEXT(";%.3f"), Sim.GetLandValue().MeanCrime());
 	return Line;
 }
 

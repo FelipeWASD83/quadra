@@ -839,6 +839,7 @@ void AQuadraTestRunner::TickClasses()
 		{ TEXT("c-mapa-classe"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::CitizenClass },
 		{ TEXT("c-mapa-nivel"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::BuildingLevel },
 		{ TEXT("c-mapa-ruido"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::Noise },
+		{ TEXT("c-mapa-crime"), 0.0, 0.0, 0.0, 560.0, 80.0, EQuadraMap::Crime },
 		{ TEXT("c-vitrine-baixa"), -150.0, 470.0, 75.0, 160.0, 36.0, EQuadraMap::None },
 		{ TEXT("c-vitrine-alta"), 50.0, 470.0, 75.0, 200.0, 34.0, EQuadraMap::None },
 		{ TEXT("c-vitrine-escritorios"), -120.0, 490.0, 255.0, 190.0, 30.0, EQuadraMap::None },
@@ -3709,8 +3710,8 @@ void AQuadraTestRunner::TickRobot()
 		{ FVector2D(40.0, -40.0), 215.0, 160.0, 28.0, TEXT("rua") },
 	};
 	constexpr int32 ViewCount = UE_ARRAY_COUNT(Views);
-	// Três luzes: dia limpo, noite e dia de chuva; em cada uma, as três câmeras.
-	static const TCHAR* Looks[] = { TEXT("dia"), TEXT("noite"), TEXT("chuva") };
+	// Três luzes (dia limpo, noite e dia de chuva) e o mapa de crime de dia (ciclo 6); em cada uma, as três câmeras.
+	static const TCHAR* Looks[] = { TEXT("dia"), TEXT("noite"), TEXT("chuva"), TEXT("crime") };
 	constexpr int32 LookCount = UE_ARRAY_COUNT(Looks);
 	if (After(0, 1.0))
 	{
@@ -3734,6 +3735,7 @@ void AQuadraTestRunner::TickRobot()
 			const double Sunset = CitySubsystem->GetPresentation().Visual.SunsetHour;
 			Console(*FString::Printf(TEXT("quadra.Hora %.1f"), Look == 1 ? FMath::Fmod(Sunset + 2.0, 24.0) : 11.0));
 			Console(Look == 2 ? TEXT("quadra.Clima chuva") : TEXT("quadra.Clima limpo"));
+			CitySubsystem->SetMapMode(Look == 3 ? EQuadraMap::Crime : EQuadraMap::None);
 			// A troca de tempo leva 400 passos (20 s em 1x): em 10x, com 10 s de espera, a chuva chega antes da primeira foto
 			// (na GPU integrada a foto roda a 8 quadros por segundo e o passo por quadro tem teto).
 			CitySubsystem->SetSpeedIndex(CitySubsystem->GetSim().GetClock().FindSpeed(Look == 2 ? TEXT("10x") : TEXT("1x")));

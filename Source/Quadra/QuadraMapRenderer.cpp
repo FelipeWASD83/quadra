@@ -235,6 +235,13 @@ void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Ma
 			Color.A = T < 0.01 ? 0.f : static_cast<float>(FMath::Lerp(0.5, 1.0, FMath::Min(1.0, T)));
 			break;
 		}
+		case EQuadraMap::Crime:
+		{
+			const double T = Grid.GetCrime(Cell) / Visual.CrimeScale;
+			Color = Visual.NoiseRamp.Eval(T);
+			Color.A = T < 0.01 ? 0.f : static_cast<float>(FMath::Lerp(0.5, 1.0, FMath::Min(1.0, T)));
+			break;
+		}
 		case EQuadraMap::CitizenClass:
 		{
 			// A classe que mais mora no pedaço; a força da cor diz quanto ela domina.

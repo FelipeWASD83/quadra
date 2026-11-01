@@ -212,7 +212,25 @@ double FLandValueGrid::BuildingValue(const FBuilding& Building, const FCityData&
 		V += Building.HasCoverage(Kind) ? L.ServiceValue[Kind] * StrengthOf(Building, Kind) : 0.0;
 	}
 	V -= L.ValuePerPollution * PollutionAt(Building.Center);
+	V -= L.ValuePerCrime * CrimeAt(Building.Center);
 	return FMath::Clamp(V, 0.0, L.MaxValue);
+}
+
+double FLandValueGrid::MeanCrime() const
+{
+	double Sum = 0.0;
+	double People = 0.0;
+	for (int32 Cell = 0; Cell < Crime.Num(); ++Cell)
+	{
+		int32 Here = 0;
+		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+		{
+			Here += Residents.IsValidIndex(Cell * CitizenClassCount + Class) ? Residents[Cell * CitizenClassCount + Class] : 0;
+		}
+		Sum += Crime[Cell] * Here;
+		People += Here;
+	}
+	return People > 0.0 ? Sum / People : 0.0;
 }
 
 double FLandValueGrid::StrengthOf(const FBuilding& Building, int32 Kind) const
@@ -269,6 +287,9 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 	TArray<int32> Total;
 	TArray<int32> Powered;
 	TArray<int32> Watered;
+	TArray<int32> Policed;
+	Policed.Init(0, Size * Size);
+	Crime.Init(0.0, Size * Size);
 	IndustryJobs.Init(0, Size * Size);
 	CommerceJobs.Init(0, Size * Size);
 	Residents.Init(0, Size * Size * CitizenClassCount);
@@ -309,6 +330,7 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 		if (Cell != INDEX_NONE && !Building.bAbandoned)
 		{
 			++Total[Cell];
+			Policed[Cell] += Building.HasCoverage(static_cast<int32>(EServiceKind::Police)) ? 1 : 0;
 			Powered[Cell] += Building.bPower ? 1 : 0;
 			Watered[Cell] += Building.bWater ? 1 : 0;
 			const EZoneRole Role = Data.Zones.Types.IsValidIndex(Building.Zone) ? Data.Zones.Types[Building.Zone].Role : EZoneRole::Housing;
@@ -329,7 +351,16 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 			const double S = bStrength ? GridStrength[Cell * ServiceKindCount + Kind] / 255.0 : 1.0;
 			V += (Coverage[Cell] & (1u << Kind)) ? L.ServiceValue[Kind] * S : 0.0;
 		}
-		Value[Cell] =FMath::Clamp(V - L.ValuePerPollution * Pollution[Cell], 0.0, L.MaxValue);
+		// Crime (ciclo 6): moradores pela classe e vagas, menos o que a polícia corta (prédios atendidos vezes a força do alcance).
+		double Raw = (IndustryJobs[Cell] + CommerceJobs[Cell]) * L.CrimePerJob;
+		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+		{
+			Raw += Residents[Cell * CitizenClassCount + Class] * L.CrimePerResident[Class];
+		}
+		const double Policed01 = Total[Cell] > 0 ? static_cast<double>(Policed[Cell]) / Total[Cell] : 0.0;
+		const double PoliceStrength = bStrength ? GridStrength[Cell * ServiceKindCount + static_cast<int32>(EServiceKind::Police)] / 255.0 : 1.0;
+		Crime[Cell] = Raw * (1.0 - L.CrimePoliceCut * Policed01 * PoliceStrength);
+		Value[Cell] = FMath::Clamp(V - L.ValuePerPollution * Pollution[Cell] - L.ValuePerCrime * Crime[Cell], 0.0, L.MaxValue);
 		PowerShare[Cell] = Total[Cell] > 0 ? static_cast<float>(Powered[Cell]) / Total[Cell] : -1.f;
 		WaterShare[Cell] = Total[Cell] > 0 ? static_cast<float>(Watered[Cell]) / Total[Cell] : -1.f;
 	}

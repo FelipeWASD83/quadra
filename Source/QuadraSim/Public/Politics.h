@@ -88,6 +88,8 @@ struct FPoliticsConfig
 	double HappinessUnemploymentCap = 0.5;
 	double HappinessPerTaxPoint = 0.01;
 	double HappinessPerPollution = 0.05;
+	/** Ciclo 6: felicidade que cada ponto de crime da célula tira de quem mora nela (zero sem o campo). */
+	double HappinessPerCrime = 0.0;
 	double ApprovalPerTaxPoint = 0.01;
 	double ApprovalInRed = 0.1;
 
@@ -199,7 +201,7 @@ public:
 
 	/** Felicidade de uma casa (fórmula pura, para os testes). */
 	static double HouseHappiness(bool bPower, bool bWater, int32 Services, double Pollution, double Unemployment, int32 TaxPoints, double PolicyHappiness,
-		const FCityData& Data);
+		const FCityData& Data, double Crime = 0.0);
 
 	uint32 Hash() const;
 	void SerializeSave(FArchive& Ar);

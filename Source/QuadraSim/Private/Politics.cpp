@@ -85,7 +85,8 @@ bool FPoliticsConfig::Parse(const FString& Text, FPoliticsConfig& Out, TArray<FS
 	if (R.Object(Root, TEXT(""), TEXT("felicidade"), O))
 	{
 		const FString P = TEXT("felicidade");
-		R.OnlyFields(O, P, { TEXT("base"), TEXT("por_servico"), TEXT("sem_energia_ou_agua"), TEXT("peso_do_desemprego"), TEXT("teto_do_desemprego"), TEXT("por_ponto_de_imposto"), TEXT("por_poluicao") });
+		R.OnlyFields(O, P, { TEXT("base"), TEXT("por_servico"), TEXT("sem_energia_ou_agua"), TEXT("peso_do_desemprego"), TEXT("teto_do_desemprego"), TEXT("por_ponto_de_imposto"), TEXT("por_poluicao"),
+			TEXT("por_crime") });
 		R.Number(O, P, TEXT("base"), 0.0, 1.0, C.HappinessBase);
 		R.Number(O, P, TEXT("por_servico"), 0.0, 1.0, C.HappinessPerService);
 		R.Number(O, P, TEXT("sem_energia_ou_agua"), 0.0, 1.0, C.HappinessNoUtility);
@@ -93,6 +94,10 @@ bool FPoliticsConfig::Parse(const FString& Text, FPoliticsConfig& Out, TArray<FS
 		R.Number(O, P, TEXT("teto_do_desemprego"), 0.0, 1.0, C.HappinessUnemploymentCap);
 		R.Number(O, P, TEXT("por_ponto_de_imposto"), 0.0, 1.0, C.HappinessPerTaxPoint);
 		R.Number(O, P, TEXT("por_poluicao"), 0.0, 1.0, C.HappinessPerPollution);
+		if (O->HasField(TEXT("por_crime")))
+		{
+			R.Number(O, P, TEXT("por_crime"), 0.0, 1.0, C.HappinessPerCrime);
+		}
 	}
 	if (R.Object(Root, TEXT(""), TEXT("aprovacao"), O))
 	{
@@ -285,10 +290,11 @@ void FPolitics::SetPolicy(int32 Policy, bool bOn)
 }
 
 double FPolitics::HouseHappiness(bool bPower, bool bWater, int32 Services, double Pollution, double Unemployment, int32 TaxPoints, double PolicyHappiness,
-	const FCityData& Data)
+	const FCityData& Data, double Crime)
 {
 	const FPoliticsConfig& C = Data.Politics;
 	double H = C.HappinessBase + Services * C.HappinessPerService + PolicyHappiness;
+	H -= Crime * C.HappinessPerCrime;
 	H -= (bPower && bWater) ? 0.0 : C.HappinessNoUtility;
 	H -= FMath::Min(Unemployment, C.HappinessUnemploymentCap) * C.HappinessUnemployment;
 	H -= FMath::Max(0, TaxPoints) * C.HappinessPerTaxPoint;
@@ -319,7 +325,7 @@ void FPolitics::ComputeHappiness(const FBuildingSet& Buildings, const FLandValue
 		const double ClassUnemployment = Stats.WorkforceByClass[Class] > 0 ? Stats.UnemploymentRateOf(Class) : Unemployment;
 		// Sem esgoto (M15), quem mora fica menos feliz.
 		const double H = HouseHappiness(B.bPower, B.bWater, FMath::CountBits(B.Coverage), Land.PollutionAt(B.Center), ClassUnemployment, Tax - Data.Economy.DefaultTax,
-			Effects.Happiness - (B.bSewage ? 0.0 : Data.Services.NoSewageHappiness) - CemeteryPenalty, Data);
+			Effects.Happiness - (B.bSewage ? 0.0 : Data.Services.NoSewageHappiness) - CemeteryPenalty, Data, Land.CrimeAt(B.Center));
 		Total += H * B.Occupants;
 		People += B.Occupants;
 		ClassTotal[Class] += H * B.Occupants;

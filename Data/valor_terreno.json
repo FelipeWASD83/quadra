@@ -10,6 +10,12 @@
 		"decaimento_dia": 0.15,
 		"espalhamento_dia": 0.25
 	},
+	"crime": {
+		"por_morador": { "baixa": 0.012, "media": 0.007, "alta": 0.003 },
+		"por_vaga": 0.002,
+		"policia_corta": 0.85,
+		"valor_por_crime": 2
+	},
 	"ruido": {
 		"por_veiculo": 0.05,
 		"por_vaga": {

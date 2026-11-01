@@ -1,5 +1,11 @@
 # Changelog
 
+## 12.2.0 (01/11/2026)
+
+**Novo**
+- Crime: cada pedaço da cidade tem crime, que sai de quem mora ali (a classe baixa pesa mais que a alta) e de quem trabalha ali. A polícia corta até 85% dele onde atende. O crime tira felicidade de quem mora e valor do terreno.
+- Mapa de crime (tecla M ou janela de mapas), com a legenda explicando de onde ele vem e o que corta.
+
 ## 12.1.0 (01/11/2026)
 
 **Novo**

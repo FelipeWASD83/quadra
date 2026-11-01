@@ -331,6 +331,7 @@
 			"alto": "#7A2E2E"
 		},
 		"ruido_maximo": 3,
+		"crime_maximo": 1.5,
 		"classes": {
 			"baixa": "#E0A93A",
 			"media": "#4C9BE0",
