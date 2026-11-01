@@ -83,6 +83,8 @@ public:
 	int32 GetCommandsOk() const { return CommandsOk; }
 	int32 GetCommandsRejected() const { return CommandsRejected; }
 	const FString& GetNotes() const { return Notes; }
+	/** Prédio público que o robô quis pôr e não coube em lugar nenhum: o dia e o motivo mais comum (o primeiro de cada tipo). */
+	const TMap<FString, FString>& GetPlaceFailures() const { return PlaceFailures; }
 
 	/**
 	 * Uma partida inteira: cria o mundo do cenário a partir dos dados, joga os anos, grava em OutDir o CSV mensal
@@ -126,6 +128,9 @@ private:
 	int32 LastTaxMonth = -1;
 	TMap<int32, int32> LastPlacedDay;
 	TSet<FString> CivicDone;
+	/** Juntando dinheiro para o quartel (a cidade chegou perto da população do golpe): não expande. */
+	bool bSavingForBarracks = false;
+	TMap<FString, FString> PlaceFailures;
 	/** Pedaços de rua (de um quarteirão, em coordenadas da grade) na fila, os já tentados e os quarteirões com zona. */
 	TArray<FIntVector4> Pending;
 	TSet<FIntVector4> Built;

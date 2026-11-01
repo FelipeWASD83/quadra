@@ -1,5 +1,13 @@
 # Changelog
 
+## 12.0.3 (01/11/2026)
+
+**Novo**
+- Aviso antes do golpe: quando a cidade passa de 70% da população em que o exército começa a cobrar soldo (8 mil na república), o painel avisa e diz o que fazer: construir um quartel (menu Governo) ou, com o quartel pronto, pagar o soldo no orçamento (aba Políticas).
+
+**Mudou**
+- O aviso de golpe a caminho diz o que fazer: construir o quartel ou aumentar o soldo.
+
 ## 12.0.2 (31/10/2026)
 
 **Mudou**

@@ -301,6 +301,24 @@ void FQuadraPoliticsSpec::Define()
 		Days(Fresh, 3);
 		TestEqual(TEXT("e segue igual"), Fresh.ComputeStateHash(), Played.ComputeStateHash());
 	});
+
+	It(TEXT("aviso do exército: antes da população do golpe, com o que fazer, e nada com exército pago"), [this]()
+	{
+		FPoliticsConfig Config;
+		Config.CoupWarnAt = 0.5;
+		FGovernmentType G;
+		G.CoupPerDay = 0.005;
+		G.CoupMinPopulation = 8000;
+		G.CoupBelow = 0.15;
+		TestEqual(TEXT("vila pequena: nada"), FPolitics::ArmyAlert(3000, 0.0, 0.0, false, G, Config), EArmyAlert::None);
+		TestEqual(TEXT("perto da população, sem quartel"), FPolitics::ArmyAlert(6000, 0.0, 0.0, false, G, Config), EArmyAlert::SoonBarracks);
+		TestEqual(TEXT("perto da população, com quartel e sem soldo"), FPolitics::ArmyAlert(6000, 0.0, 0.0, true, G, Config), EArmyAlert::SoonPay);
+		TestEqual(TEXT("exército pago: nada"), FPolitics::ArmyAlert(20000, 0.3, 0.0, true, G, Config), EArmyAlert::None);
+		TestEqual(TEXT("golpe a caminho sem quartel"), FPolitics::ArmyAlert(9000, 0.0, 0.6, false, G, Config), EArmyAlert::CoupBarracks);
+		TestEqual(TEXT("golpe a caminho com quartel"), FPolitics::ArmyAlert(9000, 0.05, 0.6, true, G, Config), EArmyAlert::CoupPay);
+		G.CoupPerDay = 0.0;
+		TestEqual(TEXT("governo sem golpe: nada"), FPolitics::ArmyAlert(9000, 0.0, 0.0, false, G, Config), EArmyAlert::None);
+	});
 }
 
 #endif

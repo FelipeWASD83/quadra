@@ -126,6 +126,20 @@ enum class EGameOver : uint8
 };
 
 /**
+ * Aviso do exército (ciclo 3): o golpe acabava com cidade feliz porque o aviso só vinha com ele a caminho e não dizia o
+ * que fazer. Soon*: a cidade passou de 70% da população em que o exército cobra soldo e a força ainda não basta.
+ * Coup*: o risco passou do aviso. *Barracks: falta o quartel para poder pagar; *Pay: o quartel existe, falta soldo.
+ */
+enum class EArmyAlert : uint8
+{
+	None,
+	SoonBarracks,
+	SoonPay,
+	CoupBarracks,
+	CoupPay
+};
+
+/**
  * Felicidade, aprovação e o governo (M9). Felicidade é de cada casa
  * (serviços, energia e água, emprego, imposto, poluição, políticas) e da
  * cidade (média pelos moradores). Aprovação é do governo: anda devagar para
@@ -137,6 +151,10 @@ enum class EGameOver : uint8
 class QUADRASIM_API FPolitics
 {
 public:
+	/** O aviso do exército para o painel; bArmyOpen: o soldo já pode ser pago (quartel funcionando). */
+	static EArmyAlert ArmyAlert(int64 Residents, double ArmyStrength, double CoupRisk, bool bArmyOpen, const struct FGovernmentType& Government,
+		const struct FPoliticsConfig& Config);
+
 	void Reset(const FCityData& Data);
 	/** O dia: felicidade das casas, aprovação, agitação, golpe. Depois, os efeitos do dia seguinte. */
 	void DailyUpdate(const FBuildingSet& Buildings, const FLandValueGrid& Land, const FCityStats& Stats, const TArray<int32>& Taxes, const int32 (&Brackets)[3],

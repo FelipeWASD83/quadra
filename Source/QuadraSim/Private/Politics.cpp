@@ -218,6 +218,21 @@ bool FPoliticsConfig::Parse(const FString& Text, FPoliticsConfig& Out, TArray<FS
 	return true;
 }
 
+EArmyAlert FPolitics::ArmyAlert(int64 Residents, double ArmyStrength, double CoupRisk, bool bArmyOpen, const FGovernmentType& Government,
+	const FPoliticsConfig& Config)
+{
+	if (CoupRisk >= Config.CoupWarnAt)
+	{
+		return bArmyOpen ? EArmyAlert::CoupPay : EArmyAlert::CoupBarracks;
+	}
+	if (Government.CoupPerDay > 0.0 && Government.CoupMinPopulation > 0 && Residents >= Government.CoupMinPopulation * 0.7
+		&& ArmyStrength < Government.CoupBelow)
+	{
+		return bArmyOpen ? EArmyAlert::SoonPay : EArmyAlert::SoonBarracks;
+	}
+	return EArmyAlert::None;
+}
+
 void FPolitics::Reset(const FCityData& Data)
 {
 	const FPoliticsConfig& C = Data.Politics;

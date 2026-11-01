@@ -3721,14 +3721,23 @@ void AQuadraTestRunner::TickRobot()
 			const double Sunset = CitySubsystem->GetPresentation().Visual.SunsetHour;
 			Console(*FString::Printf(TEXT("quadra.Hora %.1f"), Look == 1 ? FMath::Fmod(Sunset + 2.0, 24.0) : 11.0));
 			Console(Look == 2 ? TEXT("quadra.Clima chuva") : TEXT("quadra.Clima limpo"));
+			// A troca de tempo leva 400 passos (20 s em 1x): em 10x, com 10 s de espera, a chuva chega antes da primeira foto
+			// (na GPU integrada a foto roda a 8 quadros por segundo e o passo por quadro tem teto).
+			CitySubsystem->SetSpeedIndex(CitySubsystem->GetSim().GetClock().FindSpeed(Look == 2 ? TEXT("10x") : TEXT("1x")));
 			++Phase;
 			return;
 		}
 		for (int32 View = 0; View < ViewCount; ++View)
 		{
 			const int32 Place = Base + 1 + View * 2;
-			if (After(Place, View == 0 ? 3.0 : 0.5))
+			if (After(Place, View == 0 ? (Look == 2 ? 10.0 : 3.0) : 0.5))
 			{
+				if (View == 0 && Look == 2)
+				{
+					// De volta a 1x e à hora da foto (os 3 s em 10x andaram uns minutos de luz).
+					CitySubsystem->SetSpeedIndex(CitySubsystem->GetSim().GetClock().FindSpeed(TEXT("1x")));
+					Console(TEXT("quadra.Hora 11.0"));
+				}
 				const FView& V = Views[View];
 				Pawn->SetView(Home + V.Offset, V.Yaw, V.Distance);
 				Pawn->SetPitch(V.Pitch);

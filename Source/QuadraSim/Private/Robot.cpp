@@ -397,24 +397,27 @@ bool FQuadraRobot::Place(int32 Type, TFunctionRef<double(const FVector2D&)> Scor
 		}
 	}
 	Scored.Sort([](const TPair<double, FVector2D>& A, const TPair<double, FVector2D>& B) { return A.Key > B.Key; });
-	// Os 160 melhores; se nenhum couber (o miolo já está construído, e prédio grande não acha lugar), os do lado
-	// de fora do último anel, onde ainda não cresceu nada, na ordem da nota.
-	TArray<TPair<double, FVector2D>> Outside;
-	for (const TPair<double, FVector2D>& Item : Scored)
+	// Os 160 melhores; se nenhum couber (o miolo já está construído, e prédio grande não acha lugar), todos os
+	// outros, de fora para dentro: a borda da cidade é onde ainda sobra lote vazio. (Só o lado de fora do último
+	// anel não basta: com a expansão parada para juntar dinheiro, as ruas dele ainda não existem.)
+	if (Scored.Num() > 160)
 	{
-		const FVector2D Rel = Item.Value - Home;
-		if (FMath::Max(FMath::Abs(Rel.X), FMath::Abs(Rel.Y)) > Ring * Block)
+		TArray<TPair<double, FVector2D>> Rest(Scored.GetData() + 160, Scored.Num() - 160);
+		Rest.Sort([this](const TPair<double, FVector2D>& A, const TPair<double, FVector2D>& B)
 		{
-			Outside.Add(Item);
-		}
+			return FVector2D::DistSquared(A.Value, Home) > FVector2D::DistSquared(B.Value, Home);
+		});
+		Scored.SetNum(160);
+		Scored.Append(Rest);
 	}
-	Scored.SetNum(FMath::Min(Scored.Num(), 160));
-	Scored.Append(Outside);
+	// Por que não coube (o motivo que mais apareceu), para o resumo: prédio que nunca acha lugar é achado do ciclo.
+	TMap<FString, int32> Reasons;
 	for (const TPair<double, FVector2D>& Item : Scored)
 	{
 		FText Reason;
 		if (FCmdPlacePublicBuilding::FootprintAt(Sim, Item.Value, Type, Reason).Num() == 0)
 		{
+			Reasons.FindOrAdd(Reason.ToString())++;
 			continue;
 		}
 		if (Run(MakeUnique<FCmdPlacePublicBuilding>(Item.Value, Type)))
@@ -422,6 +425,12 @@ bool FQuadraRobot::Place(int32 Type, TFunctionRef<double(const FVector2D&)> Scor
 			LastPlacedDay.Add(Type, Day);
 			return true;
 		}
+	}
+	const FString& Id = Data.Services.Types[Type].Id;
+	if (!PlaceFailures.Contains(Id))
+	{
+		Reasons.ValueSort([](int32 A, int32 B) { return A > B; });
+		PlaceFailures.Add(Id, FString::Printf(TEXT("dia %d, %d lugares: %s"), Day, Scored.Num(), Reasons.Num() > 0 ? *Reasons.CreateIterator().Key() : TEXT("nenhum candidato")));
 	}
 	return false;
 }
@@ -598,10 +607,12 @@ void FQuadraRobot::KeepCivic()
 		const FGovernmentType& G = PC.Governments[P.GetGovernment()];
 		if (G.CoupMinPopulation > 0 && Sim.GetPopulation() > G.CoupMinPopulation * 0.6)
 		{
-			if (!CivicDone.Contains(TEXT("quartel")) && PlaceById(TEXT("quartel"), Near, P.GetCoupRisk() > 0.1))
+			// Perto da população do golpe o quartel é essencial: o robô para de expandir até juntar o dinheiro dele.
+			if (!CivicDone.Contains(TEXT("quartel")) && PlaceById(TEXT("quartel"), Near, true))
 			{
 				CivicDone.Add(TEXT("quartel"));
 			}
+			bSavingForBarracks = !CivicDone.Contains(TEXT("quartel")) && Sim.IsUnlocked(EUnlockKind::Public, Data.Services.FindType(TEXT("quartel")));
 			const double Needed = FMath::Max(1.0, PC.ArmyNeededBase + PC.ArmyNeededPerResident * Sim.GetPopulation());
 			int32 Level = PC.ArmyLevelCost.Num() - 1;
 			for (int32 L = 0; L < PC.ArmyLevelCost.Num(); ++L)
@@ -740,7 +751,7 @@ void FQuadraRobot::Think()
 		BuildRing(Ring + 1);
 		LastExpandDay = Day;
 	}
-	if (Pending.Num() > 0)
+	if (Pending.Num() > 0 && !bSavingForBarracks)
 	{
 		BuildPending();
 		ZoneReady();
@@ -993,6 +1004,12 @@ FRobotResult FQuadraRobot::Play(const FCityData& BaseData, const FRobotScenario&
 		}
 	}
 	Json->SetObjectField(TEXT("publicos"), Publics);
+	TSharedRef<FJsonObject> Failures = MakeShared<FJsonObject>();
+	for (const TPair<FString, FString>& Pair : Robot.GetPlaceFailures())
+	{
+		Failures->SetStringField(Pair.Key, Pair.Value);
+	}
+	Json->SetObjectField(TEXT("sem_lugar"), Failures);
 	Json->SetNumberField(TEXT("avisos"), Result.Warnings);
 	Json->SetNumberField(TEXT("erros"), Result.Errors);
 	TArray<TSharedPtr<FJsonValue>> Problems;

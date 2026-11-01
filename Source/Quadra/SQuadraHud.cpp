@@ -2276,9 +2276,30 @@ FText SQuadraHud::WarningText() const
 	{
 		Text = Text.IsEmpty() ? More : FText::Format(LOCTEXT("DoisAvisos", "{0}\n{1}"), Text, More);
 	};
-	if (P.GetCoupRisk() >= Sim.GetData().Politics.CoupWarnAt)
+	// Exército (ciclo 3): avisa antes da população em que ele cobra soldo, e diz o que fazer.
+	const FPoliticsConfig& PoliticsConfig = Sim.GetData().Politics;
+	if (PoliticsConfig.Governments.IsValidIndex(P.GetGovernment()) && !Sim.GetOptions().Sandbox.NoGameOver())
 	{
-		Add(LOCTEXT("AvisoGolpe", "O exército está insatisfeito com o pagamento: risco de golpe."));
+		const FGovernmentType& Government = PoliticsConfig.Governments[P.GetGovernment()];
+		const bool bArmyOpen = Sim.IsUnlocked(EUnlockKind::Feature, static_cast<int32>(EUnlockFeature::Army));
+		const FText MinPopulation = FText::AsNumber(Government.CoupMinPopulation);
+		switch (FPolitics::ArmyAlert(Sim.GetPopulation(), P.GetArmyStrength(), P.GetCoupRisk(), bArmyOpen, Government, PoliticsConfig))
+		{
+		case EArmyAlert::SoonBarracks:
+			Add(FText::Format(LOCTEXT("AvisoQuartelEmBreve", "Com {0} habitantes o exército passa a cobrar soldo. Construa um quartel (menu Governo) antes disso, ou há risco de golpe."), MinPopulation));
+			break;
+		case EArmyAlert::SoonPay:
+			Add(FText::Format(LOCTEXT("AvisoSoldoEmBreve", "Com {0} habitantes o exército passa a cobrar soldo. Pague no orçamento (aba Políticas) antes disso, ou há risco de golpe."), MinPopulation));
+			break;
+		case EArmyAlert::CoupBarracks:
+			Add(LOCTEXT("AvisoGolpeQuartel", "O exército está sem pagamento: risco de golpe. Construa um quartel (menu Governo) para poder pagar o soldo."));
+			break;
+		case EArmyAlert::CoupPay:
+			Add(LOCTEXT("AvisoGolpeSoldo", "O exército está insatisfeito com o pagamento: risco de golpe. Aumente o soldo no orçamento (aba Políticas)."));
+			break;
+		default:
+			break;
+		}
 	}
 	// Energia e água (11.2): sem folga nada novo cresce nem sobe de nível; faltando, o prédio é abandonado.
 	const FCityServices& Services = Sim.GetServices();

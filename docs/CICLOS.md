@@ -166,3 +166,47 @@ fps, pior 1% 203 → 152 ms.
 **Fica para depois:** o pico ainda passa de 150 ms. O que resolve de vez é
 espalhar o dia por vários passos ou rodar a simulação noutra thread, e isso é
 refatoração grande: foi para o `PERGUNTAS.md` (P1), com a recomendação.
+
+### Ciclo 3 (01/11/2026): golpe com cidade feliz (12.0.3)
+
+**Avaliou:** ciclo 2. O Normal médio e o grande acabavam em golpe no dia 1408
+com aprovação de 95%.
+
+**Escolheu:** o golpe (L60), trava que encerra a partida de quem não sabe do
+quartel. O exército, o golpe e o quartel são decisões dele e ficam; o que
+faltava era informação.
+
+**Mudou:**
+
+- `FPolitics::ArmyAlert`: o aviso agora vem antes (a 70% da população do
+  golpe, com a força do exército abaixo do limite) e diz o que fazer, em
+  quatro textos (falta quartel ou falta soldo, antes ou com o golpe a
+  caminho), nos 9 idiomas. Teste no `PoliticsSpec`.
+- Robô: o quartel virou essencial perto da população do golpe (ele para de
+  expandir até juntar o dinheiro), e o lugar do prédio público procura em
+  todos os candidatos, de fora para dentro, quando os 160 melhores estão
+  ocupados. Antes, com a expansão parada, ele tentava as ruas do anel novo,
+  que ainda não existiam, e nunca achava lugar. O resumo ganhou `sem_lugar`
+  (o prédio que não coube e por quê).
+- Cena `robo`: a chuva leva 400 passos para chegar e a foto saía de sol; a
+  troca agora roda em 10x com 10 s de espera.
+
+**Antes e depois** (`docs/metricas/ciclo-003.md`):
+
+| cenário | população | fim |
+|---|---|---|
+| grande Normal | 10.797 → 46.820 | golpe no dia 1408 → 10 anos inteiros |
+| média Normal | 10.797 → 16.521 | golpe → 6 anos |
+| pequena Normal | 2.470 → 2.504 | 3 anos |
+| média Fácil | 14.428 → 14.569 | 6 anos |
+| média Difícil | 423 | 6 anos |
+| grande sandbox | 36.951 → 36.711 | 6 anos |
+
+Benchmark 76,8 → 74,8 fps, pior 1% 152 → 173 ms (a cidade sandbox mudou um
+pouco com o robô novo; a variação está dentro do ruído das medições
+anteriores). Nenhum cenário termina mais em falência ou golpe.
+
+**Achados para os próximos:** a cidade grande do Normal (46,8 mil) tem 12% de
+desemprego, viagem média de 156 s e congestionamento 1,51 (era 1,29): o
+trânsito começa a pesar; e o dia dela leva 218 ms (P1). O Difícil continua
+parado em uns 400 habitantes (L61).
