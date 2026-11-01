@@ -100,6 +100,10 @@ private:
 	mutable TArray<int32> CondoHouseholdCache;
 	mutable double CondoCacheAt = -1.0;
 	TSharedRef<SWidget> MakeMapLegend();
+	/** Ciclo 14: o painel do prédio clicado com Selecionar. */
+	TSharedRef<SWidget> MakeBuildingPanel();
+	FText BuildingPanelTitle() const;
+	FText BuildingPanelText() const;
 	TSharedRef<SWidget> MakeMapPicker();
 	/** Sandbox com clima (11.3): botões de tempo e de hora. */
 	TSharedRef<SWidget> MakeSandboxPanel();

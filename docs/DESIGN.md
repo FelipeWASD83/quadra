@@ -2201,3 +2201,18 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
   mais velho (`FQuadraUserSettings::PickAutosave`). Roteiro e teste nunca
   gravam (`UsesPlayerSettings`). O HUD mostra "Salvo automaticamente" embaixo
   da data por 5 segundos.
+
+## 42. Painel do prédio (12.9, ciclo 14)
+
+- **Selecionar** guarda o prédio de zona clicado (clicar fora, Esc ou
+  "Fechar" larga); o HUD mostra o painel no meio do lado direito enquanto a
+  ferramenta está ativa e o prédio existe: nome e nível, zona e classe,
+  moradores ou vagas, valor do terreno, energia, água e esgoto, e o que
+  falta para subir.
+- **O que falta para subir** vem da simulação (`FCitySimulation::DescribeLevel`),
+  com as mesmas condições do `FLandValueGrid::RefreshValues`: nível acima
+  existente na zona, classe e recurso (e dentro da faixa da densidade), marco
+  da cidade, valor mínimo do nível, serviços do nível, energia e água,
+  procura da classe (moradia) e correio (escritório do nível dele para cima).
+  Com tudo cumprido, diz em quantos dias sobe; o freio da subida (folga da
+  rede, um por quadrado) não entra na conta.

@@ -38,6 +38,9 @@ public:
 	/** O painel do Bairro (M13) mexe nas opções da ferramenta. */
 	FQuadraTool& GetToolMutable(EQuadraTool Tool) { return *Tools[static_cast<int32>(Tool)]; }
 	FText GetToolStatus() const;
+	/** Ciclo 14: o prédio aberto no painel (da ferramenta Selecionar, ativa), ou INDEX_NONE. */
+	int32 GetSelectedBuilding() const;
+	void ClearSelection();
 	/** Item do submenu de construção: escolhe ferramenta e tipo, ou liga e desliga a curva. */
 	void ChooseMenuItem(const FQuadraMenuItem& Item);
 	/** O item é o que está valendo agora (ferramenta e tipo, ou curva ligada). */

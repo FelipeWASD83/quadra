@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.9.0 (01/11/2026)
+
+**Novo**
+- Painel do prédio: com Selecionar, clique num prédio para ver nome, nível, zona e classe, moradores ou vagas, valor do terreno, energia, água e esgoto, e o que falta para ele subir de nível (valor do terreno, serviços, rede, procura da classe, correio ou o marco da cidade). Com tudo pronto, diz em quantos dias sobe. Fecha com Esc, com "Fechar" ou clicando fora.
+
 ## 12.8.0 (01/11/2026)
 
 **Novo**

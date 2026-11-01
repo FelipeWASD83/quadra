@@ -547,3 +547,21 @@ warning.
 
 **Para o próximo:** L33 distritos (M) e informação (L35 painel do prédio, L36
 gráficos ao longo do tempo).
+
+### Ciclo 14 (01/11/2026): painel do prédio (12.9.0)
+
+**Escolheu:** painel ao clicar em prédio (L35), alta da informação.
+
+**Mudou:** Selecionar guarda o prédio clicado e o HUD abre um painel com o
+básico dele e o que falta para subir de nível; essa lista sai de
+`FCitySimulation::DescribeLevel`, a mesma conta da subida, para o painel
+nunca dizer uma coisa e a cidade fazer outra. Textos nos 9 idiomas. Teste
+`Quadra.Sim.RelatorioDeNivel` e foto `predio-painel` na cena `zonas` (um
+restaurante de nível 1 mostrando que falta valor 50, tem 27, e energia e
+água).
+
+**Testes:** só o filtro novo e a cena `zonas` numa resolução; sem robô (o
+relatório só lê a simulação). Compilação sem warning.
+
+**Para o próximo:** painel do trecho e do veículo (resto da L35), L36
+gráficos ao longo do tempo, L33 distritos.

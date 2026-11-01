@@ -54,6 +54,9 @@ public:
 	virtual bool IsCurve() const { return false; }
 	virtual void SetCurve(bool bCurve) {}
 	/** Modo que um item de menu liga e desliga ("curva"; "converter", ciclo 12). */
+	/** Ciclo 14: o prédio que a ferramenta Selecionar escolheu (INDEX_NONE se nenhum). */
+	virtual int32 GetSelectedBuilding() const { return INDEX_NONE; }
+	virtual void ClearSelection() {}
 	virtual bool IsToggleOn(const FString& Toggle) const { return Toggle == TEXT("curva") && IsCurve(); }
 	virtual void SetToggle(const FString& Toggle, bool bOn) { if (Toggle == TEXT("curva")) { SetCurve(bOn); } }
 	/** O quadrado de célula só faz sentido em ferramenta que trabalha por célula. */

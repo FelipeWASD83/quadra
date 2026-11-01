@@ -264,6 +264,20 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 			]
 		]
 
+		// Ciclo 14: painel do prédio clicado, no meio do lado direito (o mapa fica embaixo e a data em cima).
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(ScreenMargin)
+		[
+			SNew(SBox)
+			.Visibility_Lambda([this, bReady]()
+			{
+				const int32 Selected = Controller.IsValid() ? Controller->GetSelectedBuilding() : INDEX_NONE;
+				return bReady && City.IsValid() && City->IsReady() && City->GetSim().GetBuildings().IsAlive(Selected) ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
+			})
+			[
+				bReady ? MakeBuildingPanel() : SNullWidget::NullWidget
+			]
+		]
+
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom)
 			.Padding(TAttribute<FMargin>::CreateLambda([this]() { return FMargin(ScreenMargin, ScreenMargin, ScreenMargin, ScreenMargin + (bNarrow ? NarrowLift() : 0.f)); }))
 		[
@@ -2076,6 +2090,120 @@ TSharedRef<SWidget> SQuadraHud::MakeSpeedButtons()
 		];
 	}
 	return Row;
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeBuildingPanel()
+{
+	const FQuadraUi& U = *Ui;
+	constexpr float Width = 380.f;
+	return SNew(SBox).WidthOverride(Width)
+	[
+		U.Panel(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[U.Caption(LOCTEXT("PainelPredio", "Prédio"))]
+				+ SHorizontalBox::Slot().AutoWidth()
+				[
+					U.Button(LOCTEXT("Fechar", "Fechar"), [this]() { if (Controller.IsValid()) { Controller->ClearSelection(); } }, nullptr, EQuadraButton::Quiet)
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, FQuadraUi::S2)
+			[
+				U.TextBlock(TAttribute<FText>::CreateSP(this, &SQuadraHud::BuildingPanelTitle), U.FontSize + 2, true, FSlateColor(U.Text), Width - FQuadraUi::S5 * 2.f)
+			]
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				U.TextBlock(TAttribute<FText>::CreateSP(this, &SQuadraHud::BuildingPanelText), U.SmallSize, false, FSlateColor(U.Text), Width - FQuadraUi::S5 * 2.f)
+			])
+	];
+}
+
+FText SQuadraHud::BuildingPanelTitle() const
+{
+	const int32 Index = Controller.IsValid() ? Controller->GetSelectedBuilding() : INDEX_NONE;
+	if (!City.IsValid() || !City->IsReady() || !City->GetSim().GetBuildings().IsAlive(Index))
+	{
+		return FText::GetEmpty();
+	}
+	const FCityData& Data = City->GetSim().GetData();
+	const FBuildingType& Type = Data.Buildings.Types[City->GetSim().GetBuildings().Get(Index).Type];
+	return FText::Format(LOCTEXT("PredioTitulo", "{0}, nível {1}"), QuadraText::Name(TEXT("predios"), Type.Id, Type.Name), Type.Level);
+}
+
+FText SQuadraHud::BuildingPanelText() const
+{
+	const int32 Index = Controller.IsValid() ? Controller->GetSelectedBuilding() : INDEX_NONE;
+	if (!City.IsValid() || !City->IsReady() || !City->GetSim().GetBuildings().IsAlive(Index))
+	{
+		return FText::GetEmpty();
+	}
+	const FCitySimulation& Sim = City->GetSim();
+	const FCityData& Data = Sim.GetData();
+	const FBuilding& B = Sim.GetBuildings().Get(Index);
+	const FBuildingType& Type = Data.Buildings.Types[B.Type];
+	const bool bHousing = Data.Zones.Types.IsValidIndex(B.Zone) && Data.Zones.Types[B.Zone].Role == EZoneRole::Housing;
+	TArray<FText> Lines;
+	const FText ZoneName = Data.Zones.Types.IsValidIndex(B.Zone) ? QuadraText::Name(TEXT("zonas"), Data.Zones.Types[B.Zone].Id, Data.Zones.Types[B.Zone].Name) : FText::GetEmpty();
+	Lines.Add(bHousing ? FText::Format(LOCTEXT("PredioZonaClasse", "{0}, classe {1}"), ZoneName, CitizenClassName(FMath::Clamp(B.Class, 0, CitizenClassCount - 1))) : ZoneName);
+	if (bHousing)
+	{
+		const int32 Capacity = FMath::RoundToInt32(Type.Households * Data.Economy.PeoplePerHousehold);
+		Lines.Add(FText::Format(LOCTEXT("PredioMoradores", "Moradores: {0} de {1} ({2} domicílio(s))"), B.Occupants, Capacity, Type.Households));
+	}
+	else
+	{
+		Lines.Add(FText::Format(LOCTEXT("PredioVagas", "Vagas: {0}"), Type.Jobs));
+	}
+	Lines.Add(FText::Format(LOCTEXT("PredioValor", "Valor do terreno: {0}"), FText::AsNumber(FMath::RoundToInt64(B.LandValue))));
+	auto Yes = [](bool b) { return b ? LOCTEXT("Tem", "tem") : LOCTEXT("Falta", "falta"); };
+	Lines.Add(FText::Format(LOCTEXT("PredioRedes", "Energia: {0} · água: {1} · esgoto: {2}"), Yes(B.bPower), Yes(B.bWater), Yes(B.bSewage)));
+	if (B.bAbandoned)
+	{
+		Lines.Add(LOCTEXT("PredioAbandonado", "Abandonado: ninguém mora nem trabalha aqui."));
+		return FText::Join(FText::AsCultureInvariant(TEXT("\n")), Lines);
+	}
+
+	// O que falta para subir, pela mesma conta da simulação.
+	const FCitySimulation::FLevelReport R = Sim.DescribeLevel(Index);
+	Lines.Add(FText::GetEmpty());
+	if (R.bTop)
+	{
+		Lines.Add(LOCTEXT("PredioNoTopo", "Já está no nível mais alto desta zona."));
+	}
+	else if (R.Ready())
+	{
+		Lines.Add(FText::Format(LOCTEXT("PredioPronto", "Pronto para o nível {0}: sobe em {1} dia(s), se a rede tiver folga."), R.Level + 1, FMath::Max(0, R.DaysNeeded - R.DaysReady)));
+	}
+	else
+	{
+		Lines.Add(FText::Format(LOCTEXT("PredioFalta", "Para o nível {0} falta:"), R.Level + 1));
+		if (!R.bMilestone)
+		{
+			Lines.Add(FText::Format(LOCTEXT("FaltaMarco", "· a cidade crescer: o marco de agora deixa até o nível {0}"), R.MilestoneLevel));
+		}
+		if (R.Value < R.ValueNeeded)
+		{
+			Lines.Add(FText::Format(LOCTEXT("FaltaValor", "· valor do terreno {0} (tem {1})"), FText::AsNumber(FMath::RoundToInt64(R.ValueNeeded)), FText::AsNumber(FMath::RoundToInt64(R.Value))));
+		}
+		if (R.Services < R.ServicesNeeded)
+		{
+			Lines.Add(FText::Format(LOCTEXT("FaltaServicos", "· {0} serviço(s) atendendo (tem {1})"), R.ServicesNeeded, R.Services));
+		}
+		if (!R.bPower || !R.bWater)
+		{
+			Lines.Add(LOCTEXT("FaltaRede", "· energia e água"));
+		}
+		if (!R.bDemand)
+		{
+			Lines.Add(LOCTEXT("FaltaProcura", "· procura de moradia da classe dele"));
+		}
+		if (!R.bPost)
+		{
+			Lines.Add(LOCTEXT("FaltaCorreio", "· correio no alcance"));
+		}
+	}
+	return FText::Join(FText::AsCultureInvariant(TEXT("\n")), Lines);
 }
 
 TSharedRef<SWidget> SQuadraHud::MakeMapLegend()

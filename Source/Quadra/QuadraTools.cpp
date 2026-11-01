@@ -214,10 +214,28 @@ namespace
 		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
 		{
 			UE_LOG(LogCity, Log, TEXT("Selecionar: %s"), *(Hovered.IsEmpty() ? CellText(Cursor) : Hovered).ToString());
+			// Ciclo 14: o prédio de zona clicado abre o painel dele; clicar fora fecha.
+			Selected = INDEX_NONE;
+			if (City.IsReady() && Cursor.bOnGround)
+			{
+				const FCitySimulation& Sim = City.GetSim();
+				const int32 Cell = Sim.GetZones().FindCellContaining(Cursor.WorldM);
+				const int32 Building = Cell == INDEX_NONE ? INDEX_NONE : Sim.GetZones().GetCell(Cell).Building;
+				Selected = Building != INDEX_NONE && !Sim.GetBuildings().Get(Building).IsPublic() ? Building : INDEX_NONE;
+			}
 		}
+		virtual bool OnCancel() override
+		{
+			const bool bHad = Selected != INDEX_NONE;
+			Selected = INDEX_NONE;
+			return bHad;
+		}
+		virtual int32 GetSelectedBuilding() const override { return Selected; }
+		virtual void ClearSelection() override { Selected = INDEX_NONE; }
 
 	private:
 		FText Hovered;
+		int32 Selected = INDEX_NONE;
 	};
 
 	class FRoadTool final : public FQuadraTool

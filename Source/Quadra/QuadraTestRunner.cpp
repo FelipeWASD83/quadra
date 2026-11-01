@@ -2931,7 +2931,27 @@ void AQuadraTestRunner::TickZones()
 		CheckGraph(TEXT("depois de converter a via"));
 		++Phase;
 	}
-	if (At(20, 9.5)) { Quit(); ++Phase; }
+	// Ciclo 14: clicar num prédio com Selecionar abre o painel dele.
+	if (At(20, 9.5))
+	{
+		PC->SetActiveTool(EQuadraTool::Select);
+		int32 House = INDEX_NONE;
+		Sim.GetBuildings().ForEach([&House](int32 Index, const FBuilding& B) { House = House == INDEX_NONE && !B.IsPublic() && FVector2D::Distance(B.Center, FVector2D(80.0, 20.0)) < 40.0 ? Index : House; });
+		if (House != INDEX_NONE)
+		{
+			PC->SetTestCursor(Sim.GetBuildings().Get(House).Center);
+		}
+		++Phase;
+	}
+	if (At(21, 9.7)) { PC->SimulateConfirm(true); ++Phase; }
+	if (At(22, 9.8))
+	{
+		PC->SimulateConfirm(false);
+		Check(PC->GetSelectedBuilding() != INDEX_NONE, TEXT("clicar no prédio abre o painel dele"));
+		++Phase;
+	}
+	if (At(23, 10.3)) { Photo(TEXT("predio-painel")); ++Phase; }
+	if (At(24, 10.5)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickEconomy()

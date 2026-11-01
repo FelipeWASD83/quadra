@@ -492,6 +492,21 @@ void AQuadraPlayerController::ChooseBarSlot(int32 Slot)
 	++BarRequestSerial;
 }
 
+int32 AQuadraPlayerController::GetSelectedBuilding() const
+{
+	const int32 Select = static_cast<int32>(EQuadraTool::Select);
+	return ActiveTool == EQuadraTool::Select && Tools.IsValidIndex(Select) ? Tools[Select]->GetSelectedBuilding() : INDEX_NONE;
+}
+
+void AQuadraPlayerController::ClearSelection()
+{
+	const int32 Select = static_cast<int32>(EQuadraTool::Select);
+	if (Tools.IsValidIndex(Select))
+	{
+		Tools[Select]->ClearSelection();
+	}
+}
+
 bool AQuadraPlayerController::IsMenuItemActive(const FQuadraMenuItem& Item) const
 {
 	const UQuadraCitySubsystem* CitySubsystem = City();

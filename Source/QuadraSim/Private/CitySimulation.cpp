@@ -172,6 +172,40 @@ void FCitySimulation::UpdateLockedZones()
 	Economy.SetLockedZones(Locked);
 }
 
+FCitySimulation::FLevelReport FCitySimulation::DescribeLevel(int32 Index) const
+{
+	FLevelReport R;
+	if (!Buildings.IsAlive(Index) || Buildings.Get(Index).IsPublic())
+	{
+		return R;
+	}
+	const FBuilding& B = Buildings.Get(Index);
+	const FBuildingType& Type = Data.Buildings.Types[B.Type];
+	const FLandValueConfig& L = Data.LandValue;
+	const EZoneRole Role = Data.Zones.Types.IsValidIndex(B.Zone) ? Data.Zones.Types[B.Zone].Role : EZoneRole::Housing;
+	const bool bHousing = Role == EZoneRole::Housing;
+	R.bValid = true;
+	R.Level = Type.Level;
+	const int32 Next = Type.Level + 1;
+	R.bTop = Next > Data.Buildings.MaxLevelIn(B.Zone) || !Data.Buildings.Types.ContainsByPredicate([&](const FBuildingType& T)
+	{
+		return T.Zone == Data.Buildings.TypesZone(B.Zone) && T.Level == Next && T.Resource == Type.Resource && (!bHousing || T.Class == Type.Class);
+	});
+	R.MilestoneLevel = Data.Progression.MaxLevelAt(Progression.GetReached());
+	R.bMilestone = Type.Level < R.MilestoneLevel;
+	R.Value = LandValue.BuildingValue(B, Data);
+	R.ValueNeeded = L.LevelMinimum.IsValidIndex(Type.Level) ? L.LevelMinimum[Type.Level] : 0.0;
+	R.Services = FLandValueGrid::ServiceCount(B);
+	R.ServicesNeeded = L.LevelServices.IsValidIndex(Type.Level) ? L.LevelServices[Type.Level] : 0;
+	R.bPower = B.bPower;
+	R.bWater = B.bWater;
+	R.bDemand = !bHousing || Economy.GetClassDemand(FMath::Clamp(Type.Class, 0, CitizenClassCount - 1)) > 0.0;
+	R.bPost = Role != EZoneRole::Office || Next < Data.Services.OfficePostLevel || B.HasCoverage(static_cast<int32>(EServiceKind::Post));
+	R.DaysReady = B.DaysToLevelUp;
+	R.DaysNeeded = L.DaysToLevelUp;
+	return R;
+}
+
 void FCitySimulation::CountFreeLots()
 {
 	const int32 ZoneCount = Data.Zones.Types.Num();

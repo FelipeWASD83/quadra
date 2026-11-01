@@ -176,6 +176,32 @@ public:
 	const FPedestrianSystem& GetPedestrians() const { return Pedestrians; }
 	FPedestrianSystem& GetPedestriansMutable() { return Pedestrians; }
 	const FLandValueGrid& GetLandValue() const { return LandValue; }
+	/**
+	 * Ciclo 14: o que falta para o prédio subir de nível, com a mesma conta do FLandValueGrid::RefreshValues
+	 * (valor, serviços, energia e água, procura da classe, correio no escritório, marco e faixa da densidade).
+	 */
+	struct FLevelReport
+	{
+		bool bValid = false;
+		int32 Level = 0;
+		/** Não há nível acima para a zona, a classe e o recurso (ou a faixa da zona de densidade acaba aqui). */
+		bool bTop = false;
+		/** O marco da cidade deixa o próximo nível? MilestoneLevel é o mais alto que ele deixa. */
+		bool bMilestone = true;
+		int32 MilestoneLevel = 0;
+		double Value = 0.0;
+		double ValueNeeded = 0.0;
+		int32 Services = 0;
+		int32 ServicesNeeded = 0;
+		bool bPower = true;
+		bool bWater = true;
+		bool bDemand = true;
+		bool bPost = true;
+		int32 DaysReady = 0;
+		int32 DaysNeeded = 0;
+		bool Ready() const { return bValid && !bTop && bMilestone && Value >= ValueNeeded && Services >= ServicesNeeded && bPower && bWater && bDemand && bPost; }
+	};
+	FLevelReport DescribeLevel(int32 Building) const;
 	const FTerrain& GetTerrain() const { return Terrain; }
 	const FLandPlots& GetPlots() const { return Plots; }
 	/** Centro do terreno inicial (12.0): onde a câmera começa e de onde sai a rodovia de fora. */
