@@ -252,3 +252,27 @@ medido com a máquina livre.
 **Achados para os próximos:** a grade do robô bate na rodovia de fora a
 partir do anel 7 (avisos de "rodovia só se liga por rampa"): defeito do robô,
 que deveria desviar dela.
+
+### Ciclo 5 (01/11/2026): verba por serviço (12.1.0)
+
+**Avaliou:** ciclo 4. Nada quebrado nem travado nos seis cenários; o fps não
+deu para medir (ele usando a 3060).
+
+**Escolheu:** a primeira lacuna alta da simulação, a verba por serviço (L02).
+
+**Mudou:** a verba de cada serviço, de 50% a 150%, mexendo na capacidade, no
+alcance (75% a 125%) e na manutenção; aba "Verbas" no orçamento, comando e
+`quadra.Verba`; save versão 9 da economia. Teste novo (`Quadra.Sim.Funding`:
+capacidade e manutenção pela metade com 50%, faixa recusada, save de ida e
+volta). A cena `politica` fotografa a aba nas duas telas; a foto mostrou que
+as abas compridas (a de Políticas já tinha o defeito) entravam atrás da barra
+de construção no monitor largo, e a rolagem passou a medir o espaço até ela.
+
+**Antes e depois** (`docs/metricas/ciclo-005.md`): o robô joga com a verba
+em 100%, e os seis cenários saíram iguais ao ciclo 4, mês a mês. Os tempos de
+simulação voltaram ao normal (grande Normal 373 → 237 ms por dia), o que
+confirma que o pico do ciclo 4 foi a máquina dividida. Benchmark pulado (3060
+ocupada).
+
+**Achados para os próximos:** o robô podia usar a verba (cortar onde a
+cobertura sobra); fica para quando a verba tiver mais efeito no balanço.

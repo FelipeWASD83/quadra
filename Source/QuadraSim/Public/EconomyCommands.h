@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "CityCommands.h"
+#include "CityData.h"
 
 /** Muda o imposto de uma zona (painel de orçamento, quadra.Imposto). */
 class QUADRASIM_API FCmdSetTax final : public FCityCommand
@@ -30,6 +31,21 @@ public:
 
 private:
 	int32 Count;
+};
+
+/** Verba de um serviço (ciclo 5), em por cento do normal, dentro da faixa do economia.json. */
+class QUADRASIM_API FCmdSetFunding final : public FCityCommand
+{
+public:
+	FCmdSetFunding(EServiceKind InKind, int32 InPercent) : Kind(InKind), Percent(InPercent) {}
+
+	virtual FString Describe() const override;
+	virtual FCommandResult Validate(const FCitySimulation& Sim) const override;
+	virtual void Apply(FCitySimulation& Sim) const override;
+
+private:
+	EServiceKind Kind;
+	int32 Percent;
 };
 
 /** Depuração (quadra.AvancarDias): roda Days dias inteiros de simulação agora. */

@@ -42,7 +42,7 @@ namespace QuadraSave
 		constexpr int32 LandVersion = 3;
 		constexpr int32 MaxVersionLength = 64;
 		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia; 3 (M8) com o comércio; 4 (M9) com impostos novos e política. */
-		constexpr int32 EconomyVersion = 8;
+		constexpr int32 EconomyVersion = 9;
 		/** Trânsito: 2 (M13) com a classe do veículo. */
 		constexpr int32 TrafficVersion = 4;
 

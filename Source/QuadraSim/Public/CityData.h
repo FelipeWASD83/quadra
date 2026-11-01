@@ -695,6 +695,10 @@ struct FEconomyConfig
 	int32 DefaultTax = 9;
 	int32 MinTax = 0;
 	int32 MaxTax = 29;
+	/** Verba por serviço (ciclo 5), em por cento do normal: capacidade, alcance e manutenção andam com ela. */
+	int32 FundingMin = 50;
+	int32 FundingMax = 150;
+	int32 FundingStep = 10;
 	double TaxableIncomePerHousehold = 400.0;
 	double TaxableIncomePerJob = 300.0;
 	double DemandPerTaxPoint = 0.03;

@@ -842,7 +842,7 @@ bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FS
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("populacao"), TEXT("demanda"), TEXT("impostos"), TEXT("falencia") , TEXT("migracao"), TEXT("classes"), TEXT("emprestimos"), TEXT("condominio") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("populacao"), TEXT("demanda"), TEXT("impostos"), TEXT("falencia") , TEXT("migracao"), TEXT("classes"), TEXT("emprestimos"), TEXT("condominio"), TEXT("verba") });
 	FEconomyConfig C;
 
 	TSharedPtr<FJsonObject> Population;
@@ -935,6 +935,17 @@ bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FS
 		{
 			R.Error(TEXT("impostos.padrao_percentual"), TEXT("precisa ficar entre o mínimo e o máximo"));
 		}
+	}
+
+	// Verba por serviço (ciclo 5): sem o objeto, de 50% a 150% em passos de 10.
+	TSharedPtr<FJsonObject> Funding;
+	if (Root->HasField(TEXT("verba")) && R.Object(Root, TEXT(""), TEXT("verba"), Funding))
+	{
+		const FString P = TEXT("verba");
+		R.OnlyFields(Funding, P, { TEXT("minima_percentual"), TEXT("maxima_percentual"), TEXT("passo_percentual") });
+		R.Integer32(Funding, P, TEXT("minima_percentual"), 0, 100, C.FundingMin);
+		R.Integer32(Funding, P, TEXT("maxima_percentual"), 100, 300, C.FundingMax);
+		R.Integer32(Funding, P, TEXT("passo_percentual"), 1, 100, C.FundingStep);
 	}
 
 	// Classes (M14): sem o objeto, as três ficam com o padrão e a nota do lugar não pesa (dados de teste).

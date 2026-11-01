@@ -2020,3 +2020,23 @@ rascunho; com partida em andamento, pede o segundo clique.
   quem carrega pega das opções do mundo (`MUND`).
 - **Mundo novo e save carregado** sobem `GetWorldSerial`; o controle refaz a
   câmera, o chão e o céu (tamanho do mapa e noite do mundo).
+
+## 33. Verba por serviço (12.1, ciclo 5)
+
+A verba de cada serviço mora na economia (`FEconomyExtras::Funding`, índice
+`EServiceKind`, em por cento) e vai no save (seção `ECON` versão 9, com a
+contagem antes, para serviço novo no fim ler o padrão; save antigo abre em
+100%). Os limites e o passo vêm do `economia.json` (`verba`).
+
+- **Efeito:** a capacidade de cada prédio do serviço e a manutenção dele
+  multiplicam pela verba; o alcance multiplica por `0,5 + 0,5 x verba`
+  (`FEconomyExtras::ReachShare`). Vale para utilidades, serviços de alcance,
+  o reforço da cadeia, a reciclagem por dia e as escolas públicas (a privada
+  vive da mensalidade). O aterro guarda o mesmo.
+- **Quem lê:** `FCityServices` e `FEducationSystem` recebem um ponteiro para
+  os extras da economia (`SetFunding`, ligado no `LinkParts`); a manutenção
+  sai do `FEconomy` no fechamento e na projeção.
+- **Comando:** `FCmdSetFunding` (fora da faixa é recusado), `quadra.Verba`.
+- **Tela:** aba "Verbas" do orçamento, uma linha de setas por serviço que tem
+  prédio público, com a manutenção do serviço na verba de agora. As abas
+  compridas rolam até em cima da barra de construção (`BudgetScroll`).

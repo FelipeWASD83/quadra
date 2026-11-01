@@ -433,6 +433,34 @@ namespace
 		Report(true, TEXT("quadra.Imposto: na fila"));
 	}
 
+	void Funding(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady())
+		{
+			return;
+		}
+		if (Args.Num() == 0)
+		{
+			FString Text;
+			for (int32 Kind = 0; Kind < ServiceKindCount; ++Kind)
+			{
+				Text += FString::Printf(TEXT(" %s %d%%"), ServiceKindId(static_cast<EServiceKind>(Kind)), City->GetSim().GetEconomy().GetExtras().Funding[Kind]);
+			}
+			Report(true, TEXT("quadra.Verba:") + Text);
+			return;
+		}
+		int32 Percent = 0;
+		const int32 Kind = FindServiceKind(Args[0]);
+		if (Args.Num() != 2 || Kind == INDEX_NONE || !LexTryParseString(Percent, *Args[1]))
+		{
+			Report(false, TEXT("uso: quadra.Verba [servico percentual] (sem nada lista; servico: energia, agua, policia...)"));
+			return;
+		}
+		City->Enqueue(MakeUnique<FCmdSetFunding>(static_cast<EServiceKind>(Kind), Percent));
+		Report(true, TEXT("quadra.Verba: na fila"));
+	}
+
 	void PlaceService(const TArray<FString>& Args, UWorld* World)
 	{
 		UQuadraCitySubsystem* City = CityOf(World);
@@ -1512,6 +1540,9 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdAdvanceDays(TEXT("quadra.AvancarDias"),
 		TEXT("quadra.AvancarDias <n>: roda n dias de simulação agora (mudança, crescimento, orçamento)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&AdvanceDays));
+	FAutoConsoleCommandWithWorldAndArgs CmdFunding(TEXT("quadra.Verba"),
+		TEXT("quadra.Verba [servico percentual]: lista a verba de cada serviço ou muda uma (ciclo 5; limites no economia.json)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Funding));
 	FAutoConsoleCommandWithWorldAndArgs CmdTax(TEXT("quadra.Imposto"),
 		TEXT("quadra.Imposto <zona> <percentual>: muda o imposto da zona (limites no economia.json)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Tax));

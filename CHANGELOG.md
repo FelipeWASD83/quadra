@@ -1,5 +1,14 @@
 # Changelog
 
+## 12.1.0 (01/11/2026)
+
+**Novo**
+- Verba por serviço: a aba nova "Verbas" do orçamento tem uma linha para cada serviço (energia, água, esgoto, polícia, bombeiros, saúde, lixo, lazer, correio, biblioteca, educação e cemitério), de 50% a 150% do normal, em passos de 10%. A capacidade e a manutenção andam junto com a verba, e o alcance vai de 75% (com 50%) a 125% (com 150%). A escola privada não depende dela. Fica salva com a cidade; save antigo abre com tudo em 100%.
+- Comando de console `quadra.Verba` (lista ou muda a verba de um serviço).
+
+**Corrigido**
+- As abas compridas do orçamento (Políticas e Verbas) entravam por trás da barra de construção no monitor largo; agora a rolagem para em cima dela.
+
 ## 12.0.4 (01/11/2026)
 
 **Mudou**

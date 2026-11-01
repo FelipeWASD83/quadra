@@ -36,6 +36,31 @@ void FCmdSetTax::Apply(FCitySimulation& Sim) const
 	UE_LOG(LogEconomy, Log, TEXT("Imposto %s: %d%%"), *Sim.GetData().Zones.Types[Zone].Name, Percent);
 }
 
+FString FCmdSetFunding::Describe() const
+{
+	return FString::Printf(TEXT("verba de %s em %d%%"), ServiceKindId(Kind), Percent);
+}
+
+FCommandResult FCmdSetFunding::Validate(const FCitySimulation& Sim) const
+{
+	const FEconomyConfig& E = Sim.GetData().Economy;
+	if (static_cast<int32>(Kind) < 0 || Kind >= EServiceKind::Count)
+	{
+		return FCommandResult::Fail(LOCTEXT("ServicoDesconhecido", "serviço desconhecido"));
+	}
+	if (Percent < E.FundingMin || Percent > E.FundingMax)
+	{
+		return FCommandResult::Fail(FText::Format(LOCTEXT("FaixaVerba", "a verba vai de {0}% a {1}%"), E.FundingMin, E.FundingMax));
+	}
+	return FCommandResult::Ok();
+}
+
+void FCmdSetFunding::Apply(FCitySimulation& Sim) const
+{
+	Sim.GetEconomyMutable().SetFunding(Kind, Percent);
+	UE_LOG(LogEconomy, Log, TEXT("Verba de %s: %d%%"), ServiceKindId(Kind), Percent);
+}
+
 FString FCmdAddResidents::Describe() const
 {
 	return FString::Printf(TEXT("pôr %d morador(es)"), Count);

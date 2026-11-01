@@ -2439,7 +2439,20 @@ void AQuadraTestRunner::TickPolitics()
 		++Phase;
 	}
 	if (At(4, 3.1)) { Photo(TEXT("orcamento-politicas")); ++Phase; }
-	if (At(5, 3.2))
+	if (At(5, 3.15))
+	{
+		// Ciclo 5: a aba das verbas, com a da polícia fora do normal.
+		Console(TEXT("quadra.Verba policia 70"));
+		Hud->GetHudWidget()->SetBudgetTab(EQuadraBudgetTab::Funding);
+		++Phase;
+	}
+	if (At(6, 3.3))
+	{
+		Photo(TEXT("orcamento-verbas"));
+		Check(Sim.GetEconomy().GetExtras().Funding[static_cast<int32>(EServiceKind::Police)] == 70, TEXT("verba da polícia em 70%"));
+		++Phase;
+	}
+	if (At(7, 3.4))
 	{
 		// Agitação perto do protesto e aprovação no chão: o aviso aparece no HUD.
 		CitySubsystem->SetBudgetVisible(false);
@@ -2448,26 +2461,26 @@ void AQuadraTestRunner::TickPolitics()
 		Console(TEXT("quadra.AvancarDias 1"));
 		++Phase;
 	}
-	if (At(6, 4.0))
+	if (At(8, 4.1))
 	{
 		Photo(TEXT("aviso-protesto"));
 		Check(Sim.GetPolitics().GetStage() >= 1, FString::Printf(TEXT("protesto com a agitação em %.0f%%"), Sim.GetPolitics().GetUnrest() * 100.0));
 		++Phase;
 	}
-	if (At(7, 4.1))
+	if (At(9, 4.2))
 	{
 		Console(TEXT("quadra.Politica agitacao 0.999"));
 		Console(TEXT("quadra.AvancarDias 2"));
 		++Phase;
 	}
-	if (At(8, 4.6))
+	if (At(10, 4.7))
 	{
 		Check(Sim.IsGameOver(), TEXT("a revolta acabou o jogo"));
 		Check(CitySubsystem->GetMenu() == EQuadraMenu::GameOver, TEXT("a tela de fim de jogo abriu"));
 		++Phase;
 	}
-	if (At(9, 5.4)) { Photo(TEXT("fim-de-jogo")); ++Phase; }
-	if (At(10, 5.8)) { Quit(); ++Phase; }
+	if (At(11, 5.5)) { Photo(TEXT("fim-de-jogo")); ++Phase; }
+	if (At(12, 5.9)) { Quit(); ++Phase; }
 }
 
 bool AQuadraTestRunner::FindBridgeSite(FVector2D& OutFrom, FVector2D& OutTo) const

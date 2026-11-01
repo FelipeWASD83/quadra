@@ -78,6 +78,8 @@ public:
 
 	/** M18: condomínio pago tem segurança e coleta próprias (cobertura de polícia e lixo dentro). */
 	void SetCondos(const class FCondominiums* InCondos) { Condos = InCondos; }
+	/** Ciclo 5: a verba de cada serviço (da economia); nulo é 100% em tudo. */
+	void SetFunding(const struct FEconomyExtras* InExtras) { FundingFrom = InExtras; }
 	/** Prédio novo só cresce onde a rede da estrada tem energia e água sobrando. */
 	bool CanGrowAt(const FZoneCell& Front) const;
 	/** Folga na rede do lote para mais Amount de energia e de água (11.2), e o desconto quando o prédio nasce. */
@@ -114,6 +116,8 @@ private:
 	FGarbageDay Garbage;
 	double UpdateMs[6] = {};
 	const class FCondominiums* Condos = nullptr;
+	const struct FEconomyExtras* FundingFrom = nullptr;
+	double ShareOf(EServiceKind Kind) const;
 	TArray<double> SparePower;
 	TArray<double> SpareWater;
 	FServiceTotals Totals[ServiceKindCount];

@@ -16,6 +16,8 @@ enum class EQuadraBudgetTab : uint8
 {
 	Summary,
 	Taxes,
+	/** Ciclo 5: verba de cada serviço. */
+	Funding,
 	Policies,
 	/** M18: empréstimos do banco. */
 	Bank,
@@ -83,6 +85,12 @@ private:
 	TSharedRef<SWidget> MakeBudgetPolicies();
 	/** M18: ofertas do banco e empréstimos ativos. */
 	TSharedRef<SWidget> MakeBudgetBank();
+	TSharedRef<SWidget> MakeBudgetFunding();
+	/**
+	 * Aba comprida do orçamento numa rolagem que para em cima da barra de construção (ciclo 5): no monitor largo o
+	 * orçamento fica embaixo do painel de cima, e com altura fixa a lista entrava por trás da barra e da régua.
+	 */
+	TSharedRef<SWidget> BudgetScroll(const TSharedRef<SWidget>& Rows);
 	/** M18: lista dos condomínios (mensalidade, quem mora, tirar), embaixo do menu de zoneamento. */
 	TSharedRef<SWidget> MakeCondoList();
 	/** Vazio se o recurso está liberado; senão o que falta (o prédio que libera). */

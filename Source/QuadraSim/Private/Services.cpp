@@ -4,6 +4,7 @@
 #include "QuadraSimLog.h"
 #include "RoadReach.h"
 #include "Condo.h"
+#include "Economy.h"
 
 namespace
 {
@@ -158,6 +159,11 @@ namespace
 	};
 }
 
+double FCityServices::ShareOf(EServiceKind Kind) const
+{
+	return FundingFrom ? FundingFrom->FundingShare(Kind) : 1.0;
+}
+
 void FCityServices::Reset()
 {
 	EdgeComponent.Reset();
@@ -302,12 +308,14 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 		if (Building.IsPublic())
 		{
 			const FPublicBuildingType& Type = Data.Services.Types[Building.PublicType];
-			Place.Capacity = Type.Capacity;
-			Place.RadiusM = Type.RadiusM;
+			// Verba (ciclo 5): capacidade com ela, alcance de 75% a 125%.
+			const double Share = ShareOf(Type.Service);
+			Place.Capacity = Type.Capacity * Share;
+			Place.RadiusM = Type.RadiusM * FEconomyExtras::ReachShare(Share);
 			if (Type.BoostCapacity > 0.0)
 			{
-				Place.Capacity = Type.BoostCapacity;
-				Place.RadiusM = Type.BoostRadiusM;
+				Place.Capacity = Type.BoostCapacity * Share;
+				Place.RadiusM = Type.BoostRadiusM * FEconomyExtras::ReachShare(Share);
 				Boosters[static_cast<int32>(Type.Service)].Add(Place);
 				Buildings.SetServiceState(Index, true, true, 0, 0.0);
 				return;
@@ -319,7 +327,7 @@ void FCityServices::Update(FBuildingSet& Buildings, const FZoneGrid& Zones, cons
 			}
 			Providers[static_cast<int32>(Type.Service)].Add(Place);
 			Totals[static_cast<int32>(Type.Service)].Providers += 1;
-			Totals[static_cast<int32>(Type.Service)].Capacity += Type.Capacity;
+			Totals[static_cast<int32>(Type.Service)].Capacity += Place.Capacity;
 		}
 		else if (Building.bAbandoned)
 		{
@@ -670,7 +678,7 @@ int32 FCityServices::DailyUpdate(FBuildingSet& Buildings, FZoneGrid& Zones, cons
 		const FPublicBuildingType& Type = Data.Services.Types[B.PublicType];
 		if (Type.GarbageRole == EGarbageRole::Recycling)
 		{
-			const double Taken = FMath::Min(Left, Type.RecyclePerDay);
+			const double Taken = FMath::Min(Left, Type.RecyclePerDay * ShareOf(EServiceKind::Garbage));
 			Garbage.Recycled += Taken;
 			Left -= Taken;
 		}

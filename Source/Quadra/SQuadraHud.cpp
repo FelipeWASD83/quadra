@@ -1046,7 +1046,8 @@ TSharedRef<SWidget> SQuadraHud::MakeBuildBar()
 TSharedRef<SWidget> SQuadraHud::MakeBudgetWindow()
 {
 	const FQuadraUi& U = *Ui;
-	const FText TabNames[] = { LOCTEXT("AbaResumo", "Resumo"), LOCTEXT("AbaImpostos", "Impostos"), LOCTEXT("AbaPoliticas", "Políticas"), LOCTEXT("AbaBanco", "Banco") };
+	const FText TabNames[] = { LOCTEXT("AbaResumo", "Resumo"), LOCTEXT("AbaImpostos", "Impostos"), LOCTEXT("AbaVerbas", "Verbas"), LOCTEXT("AbaPoliticas", "Políticas"),
+		LOCTEXT("AbaBanco", "Banco") };
 	TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
 	for (int32 i = 0; i < static_cast<int32>(EQuadraBudgetTab::Count); ++i)
 	{
@@ -1075,6 +1076,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetWindow()
 				.WidgetIndex_Lambda([this]() { return static_cast<int32>(BudgetTab); })
 				+ SWidgetSwitcher::Slot()[MakeBudgetSummary()]
 				+ SWidgetSwitcher::Slot()[MakeBudgetTaxes()]
+				+ SWidgetSwitcher::Slot()[MakeBudgetFunding()]
 				+ SWidgetSwitcher::Slot()[MakeBudgetPolicies()]
 				+ SWidgetSwitcher::Slot()[MakeBudgetBank()]
 			], FMargin(FQuadraUi::S4, FQuadraUi::S3))
@@ -1412,7 +1414,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetPolicies()
 		];
 	}
 	// A lista cresce com as políticas do JSON: rola dentro de uma altura que cabe na tela.
-	return SNew(SBox).MaxDesiredHeight(560.f)[SNew(SScrollBox) + SScrollBox::Slot()[Rows]];
+	return BudgetScroll(Rows);
 }
 
 FText SQuadraHud::FeatureLock(uint8 Feature) const
@@ -1422,6 +1424,86 @@ FText SQuadraHud::FeatureLock(uint8 Feature) const
 		return FText::GetEmpty();
 	}
 	return City->GetSim().UnlockReason(EUnlockKind::Feature, Feature);
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeBudgetFunding()
+{
+	const FQuadraUi& U = *Ui;
+	const FCityData& Data = City->GetSim().GetData();
+	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	auto Ready = [this]() { return City.IsValid() && City->IsReady(); };
+	Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
+	[
+		U.TextBlock(FText::Format(LOCTEXT("VerbaComo", "Verba de cada serviço, de {0}% a {1}% do normal: a capacidade e a manutenção andam junto, e o alcance vai de 75% a 125%."),
+			Data.Economy.FundingMin, Data.Economy.FundingMax), U.LabelSize, false, FSlateColor(U.Label), BudgetWidth - FQuadraUi::S6)
+	];
+	// Só os serviços que têm prédio público (o transporte e os prédios que liberam não têm capacidade a dividir).
+	const EServiceKind Kinds[] = { EServiceKind::Power, EServiceKind::Water, EServiceKind::Sewage, EServiceKind::Police, EServiceKind::Fire, EServiceKind::Health,
+		EServiceKind::Garbage, EServiceKind::Leisure, EServiceKind::Post, EServiceKind::Library, EServiceKind::Education, EServiceKind::Cemetery };
+	for (const EServiceKind Kind : Kinds)
+	{
+		if (!Data.Services.Types.ContainsByPredicate([Kind](const FPublicBuildingType& T) { return T.Service == Kind && !T.bPrivateSchool; }))
+		{
+			continue;
+		}
+		Rows->AddSlot().AutoHeight().Padding(0.f, 2.f)
+		[
+			U.StepperRow(ServiceKindName(Kind),
+				[this, Ready, Kind]()
+				{
+					if (!Ready())
+					{
+						return FText::GetEmpty();
+					}
+					// A manutenção dos prédios deste serviço com a verba de agora.
+					const FCitySimulation& Sim = City->GetSim();
+					const double Share = Sim.GetEconomy().GetExtras().FundingShare(Kind);
+					double Upkeep = 0.0;
+					Sim.GetBuildings().ForEach([&](int32, const FBuilding& B)
+					{
+						if (B.IsPublic() && Sim.GetData().Services.Types[B.PublicType].Service == Kind && !Sim.GetData().Services.Types[B.PublicType].bPrivateSchool)
+						{
+							Upkeep += Sim.GetData().Services.Types[B.PublicType].UpkeepPerMonth * Share;
+						}
+					});
+					return FText::Format(LOCTEXT("VerbaValor", "{0}% · {1}/mês"), Sim.GetEconomy().GetExtras().Funding[static_cast<int32>(Kind)],
+						QuadraFormat::Money(FMath::RoundToInt64(Upkeep), Sim.GetData().General.Currency));
+				},
+				[this, Ready, Kind](int32 Delta)
+				{
+					if (Ready())
+					{
+						const FCitySimulation& Sim = City->GetSim();
+						const FEconomyConfig& E = Sim.GetData().Economy;
+						const int32 Now = Sim.GetEconomy().GetExtras().Funding[static_cast<int32>(Kind)];
+						City->Enqueue(MakeUnique<FCmdSetFunding>(Kind, FMath::Clamp(Now + Delta * E.FundingStep, E.FundingMin, E.FundingMax)));
+					}
+				},
+				[]() { return FText::GetEmpty(); }, BudgetWidth * 0.35f, 220.f)
+		];
+	}
+	return BudgetScroll(Rows);
+}
+
+TSharedRef<SWidget> SQuadraHud::BudgetScroll(const TSharedRef<SWidget>& Rows)
+{
+	TSharedPtr<SScrollBox> Scroll;
+	TSharedRef<SBox> Box = SNew(SBox)[SAssignNew(Scroll, SScrollBox) + SScrollBox::Slot()[Rows]];
+	TWeakPtr<SScrollBox> Weak = Scroll;
+	Box->SetMaxDesiredHeight(TAttribute<FOptionalSize>::CreateLambda([this, Weak]() -> FOptionalSize
+	{
+		// Do topo da rolagem até a barra de construção (com a folga dela), em unidades do HUD; entre 160 e 560.
+		const TSharedPtr<SScrollBox> Pinned = Weak.Pin();
+		const FGeometry& Hud = GetCachedGeometry();
+		if (!Pinned.IsValid() || Hud.GetLocalSize().Y <= 0.f)
+		{
+			return 560.f;
+		}
+		const float Top = Hud.AbsoluteToLocal(Pinned->GetCachedGeometry().GetAbsolutePosition()).Y;
+		const float Room = Hud.GetLocalSize().Y - NarrowLift() - FQuadraUi::S4 - Top;
+		return FMath::Clamp(Room, 160.f, 560.f);
+	}));
+	return Box;
 }
 
 TSharedRef<SWidget> SQuadraHud::MakeBudgetBank()

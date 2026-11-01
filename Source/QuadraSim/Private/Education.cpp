@@ -342,7 +342,9 @@ void FEducationSystem::Enroll(FBuildingSet& Buildings, const FZoneGrid& Zones, c
 		{
 			return;
 		}
-		Schools.Add({ Index, T.SchoolLevel, T.bPrivateSchool, T.Capacity, Edge, B.Center, T.RadiusM });
+		// Verba (ciclo 5): só a escola pública; a privada vive da mensalidade.
+		const double Share = T.bPrivateSchool || !FundingFrom ? 1.0 : FundingFrom->FundingShare(EServiceKind::Education);
+		Schools.Add({ Index, T.SchoolLevel, T.bPrivateSchool, T.Capacity * Share, Edge, B.Center, T.RadiusM * FEconomyExtras::ReachShare(Share) });
 		// A vaga da universidade serve o superior e o pós: conta nas duas etapas.
 		for (int32 s = 1; s <= SchoolStageCount; ++s)
 		{

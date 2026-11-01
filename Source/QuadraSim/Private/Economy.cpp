@@ -351,7 +351,8 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 	{
 		if (Building.IsPublic())
 		{
-			ServiceUpkeep += Data.Services.Types[Building.PublicType].UpkeepPerMonth;
+			const FPublicBuildingType& Type = Data.Services.Types[Building.PublicType];
+			ServiceUpkeep += Type.UpkeepPerMonth * (Type.bPrivateSchool ? 1.0 : X.FundingShare(Type.Service));
 			return;
 		}
 		if (Building.bAbandoned)
@@ -727,5 +728,32 @@ void FEconomy::SerializeSave(FArchive& Ar, int32 Version)
 		Loans.Reset();
 		TollPerDay = 0.0;
 		Extras.CondoTax = FEconomyExtras().CondoTax;
+	}
+	if (Version >= 9)
+	{
+		// Ciclo 5: a verba de cada serviço, com a contagem antes (serviço novo no fim lê o padrão).
+		int32 Count = ServiceKindCount;
+		Ar << Count;
+		for (int32 Kind = 0; Kind < Count; ++Kind)
+		{
+			int32 Percent = Kind < ServiceKindCount ? Extras.Funding[Kind] : 100;
+			Ar << Percent;
+			if (Ar.IsLoading() && Kind < ServiceKindCount)
+			{
+				Extras.Funding[Kind] = Percent;
+			}
+		}
+		for (int32 Kind = Count; Ar.IsLoading() && Kind < ServiceKindCount; ++Kind)
+		{
+			Extras.Funding[Kind] = 100;
+		}
+	}
+	else if (Ar.IsLoading())
+	{
+		// Save de antes do ciclo 5: todo serviço com a verba normal.
+		for (int32& Percent : Extras.Funding)
+		{
+			Percent = 100;
+		}
 	}
 }

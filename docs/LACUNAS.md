@@ -58,7 +58,7 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 | Id | Recurso | Estado | Prioridade | Depende de | Tamanho |
 |---|---|---|---|---|---|
 | L01 | Densidade escolhida pelo jogador (baixa, média, alta para residencial e comercial; nível sobe dentro da faixa) | não existe | alta | zonas, `predios.json` (tipos por densidade, índice no fim) | M |
-| L02 | Verba por serviço ajustável (barra de 50% a 150%: cobertura, capacidade e custo) | não existe | alta | `Services`, orçamento | P |
+| L02 | Verba por serviço ajustável (barra de 50% a 150%: cobertura, capacidade e custo) | existe (12.1.0, ciclo 5) | alta | `Services`, orçamento | P |
 | L03 | Crime como taxa que sobe sem polícia, afeta felicidade, valor e migração; cadeia esvazia a delegacia | parcial (só cobertura de polícia) | alta | `LandValue`, `Politics` | M |
 | L04 | Incêndio como evento: prédio pega fogo, bombeiro apaga ou ele queima e vira ruína; risco maior sem cobertura | não existe | alta | veículos de serviço (existem), `BuildingSet` | M |
 | L05 | Saúde e doença: poluição e água suja adoecem, hospital trata, morte sobe sem saúde | parcial (cobertura de saúde mexe em felicidade; mortes por coorte fixas) | alta | `Education` (coortes), `LandValue` | M |

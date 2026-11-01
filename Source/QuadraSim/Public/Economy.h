@@ -78,6 +78,20 @@ struct FMigrationDay
 /** Impostos além do da zona (M9) e o efeito da política do dia. */
 struct FEconomyExtras
 {
+	FEconomyExtras()
+	{
+		for (int32& Percent : Funding)
+		{
+			Percent = 100;
+		}
+	}
+	/**
+	 * Verba de cada serviço (ciclo 5, índice EServiceKind), em por cento do normal: a capacidade e a manutenção
+	 * andam junto, e o alcance vai de 75% (verba de 50%) a 125% (150%).
+	 */
+	int32 Funding[ServiceKindCount];
+	double FundingShare(EServiceKind Kind) const { return Funding[static_cast<int32>(Kind)] / 100.0; }
+	static double ReachShare(double Share) { return 0.5 + 0.5 * Share; }
 	/** Pontos somados ao imposto residencial pela faixa de renda: a classe de quem mora (M14; até o M13 era o nível 1, 2 e 3). */
 	int32 Brackets[3] = { 0, 0, 0 };
 	/** M17: com educação, a faixa passa a ser o nível de educação de quem mora (pontos por nível, média dos adultos da casa). */
@@ -228,6 +242,7 @@ public:
 	double GetTollPerDay() const { return TollPerDay; }
 	void SetCondos(const FCondominiums* InCondos) { Extras.Condos = InCondos; }
 	void SetCondoTax(int32 Points) { Extras.CondoTax = Points; }
+	void SetFunding(EServiceKind Kind, int32 Percent) { Extras.Funding[static_cast<int32>(Kind)] = Percent; }
 	const TArray<FLoan>& GetLoans() const { return Loans; }
 	/** Testes: fecha um mês agora (o empréstimo amortiza), sem falência. */
 	void CloseMonthForTests(int64& Money, const FDateTime& Today) { CloseMonth(Money, Today, TNumericLimits<int32>::Max()); }

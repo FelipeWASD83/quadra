@@ -138,6 +138,8 @@ class QUADRASIM_API FEducationSystem
 public:
 	void Reset();
 	static bool IsEnabled(const FCityData& Data) { return Data.Education.bEnabled; }
+	/** Ciclo 5: a verba das escolas públicas (da economia); nulo é 100%. A privada não depende dela. */
+	void SetFunding(const struct FEconomyExtras* InExtras) { FundingFrom = InExtras; }
 
 	/**
 	 * O dia: acerta as coortes com os moradores (quem chegou ou saiu na migração), vida (nascer, envelhecer,
@@ -173,6 +175,7 @@ public:
 	void SerializeSave(FArchive& Ar, int32 Version = 1);
 
 private:
+	const struct FEconomyExtras* FundingFrom = nullptr;
 	/** Distribuição de educação de quem chega, por classe, puxada para o nível com vaga aberta. */
 	void ArrivalShares(const FCityData& Data, const FCityStats* Stats, double (&Out)[CitizenClassCount][EducationLevelCount]) const;
 	void Live(FBuildingSet& Buildings, const FCityData& Data);
