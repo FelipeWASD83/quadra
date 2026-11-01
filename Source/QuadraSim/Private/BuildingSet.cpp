@@ -369,6 +369,31 @@ int32 FBuildingSet::AddPublic(FZoneGrid& Zones, const FCityData& Data, int32 Pub
 	return Insert(MoveTemp(Building), Zones);
 }
 
+void FBuildingSet::RemapPublicTypes(const TArray<int32>& Map)
+{
+	for (FBuilding& Building : Buildings)
+	{
+		if (Building.PublicType != INDEX_NONE)
+		{
+			Building.PublicType = Map.IsValidIndex(Building.PublicType) ? Map[Building.PublicType] : INDEX_NONE - 1;
+		}
+	}
+}
+
+void FBuildingSet::SetFireDays(int32 Index, int32 Days)
+{
+	if (!IsAlive(Index) || Buildings[Index].FireDays == Days)
+	{
+		return;
+	}
+	const bool bVisible = (Buildings[Index].FireDays > 0) != (Days > 0);
+	Buildings[Index].FireDays = Days;
+	if (bVisible)
+	{
+		Changes.Mark(BoundsOf(Buildings[Index]));
+	}
+}
+
 void FBuildingSet::SetServiceState(int32 Index, bool bPower, bool bWater, uint16 Coverage, double UsedCapacity)
 {
 	if (!IsAlive(Index))
@@ -598,7 +623,7 @@ void FBuildingSet::WriteState(FArchive& Ar) const
 namespace
 {
 	/** Versão da seção que está sendo lida ou gravada (o FBuilding não sabe dela sozinho). */
-	int32 GBuildingVersion = 4;
+	int32 GBuildingVersion = 5;
 }
 
 static FArchive& operator<<(FArchive& Ar, FBuilding& B)
@@ -632,6 +657,14 @@ static FArchive& operator<<(FArchive& Ar, FBuilding& B)
 	{
 		B.Class = -1;
 	}
+	if (GBuildingVersion >= 5)
+	{
+		Ar << B.FireDays;
+	}
+	else if (Ar.IsLoading())
+	{
+		B.FireDays = 0;
+	}
 	return Ar;
 }
 
@@ -639,7 +672,7 @@ void FBuildingSet::SerializeSave(FArchive& Ar, int32 Version)
 {
 	GBuildingVersion = Version;
 	Ar << Buildings << FreeSlots << AliveCount << ZoneCounts;
-	GBuildingVersion = 4;
+	GBuildingVersion = 5;
 	if (Ar.IsLoading())
 	{
 		Changes.Reset();

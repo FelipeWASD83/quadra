@@ -22,7 +22,8 @@ struct FLevelRules
 	 * Com o atendimento do dia (11.2), o prédio só sobe se a rede dele tem energia e água sobrando para o que o
 	 * prédio novo pede a mais; sem folga, espera pronto para subir (senão a cidade inteira subia e ficava sem luz).
 	 */
-	const class FCityServices* Services = nullptr;
+	/** Ciclo 7: não é const porque a subida desconta da folga da rede (antes só olhava, e o crescimento do mesmo dia passava da capacidade). */
+	class FCityServices* Services = nullptr;
 	/** Saída: quantos moravam nos prédios reconstruídos, por classe (voltam para a fila de moradia). */
 	int32 Displaced[CitizenClassCount] = { 0, 0, 0 };
 };

@@ -5,8 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-01 01:21\n"
-"PO-Revision-Date: 2026-11-01 01:21\n"
+"POT-Creation-Date: 2026-11-01 02:31\n"
+"PO-Revision-Date: 2026-11-01 02:31\n"
 "Language-Team: \n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -1110,6 +1110,14 @@ msgctxt "QuadraDados,servicos.garagem_onibus.nome"
 msgid "Garagem de ônibus"
 msgstr "Dépôt de bus"
 
+#. Key:	servicos.gerador.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/utilidades.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,servicos.gerador.nome"
+msgid "Gerador a diesel"
+msgstr "Groupe électrogène diesel"
+
 #. Key:	servicos.heliporto.nome
 #. SourceLocation:	Localization/QuadraDados.csv
 #. InfoMetaData:	"Comment" : "Data/servicos.json"
@@ -1133,6 +1141,14 @@ msgstr "Hôpital"
 msgctxt "QuadraDados,servicos.parque.nome"
 msgid "Parque"
 msgstr "Parc"
+
+#. Key:	servicos.poco.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/utilidades.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,servicos.poco.nome"
+msgid "Poço artesiano"
+msgstr "Puits artésien"
 
 #. Key:	servicos.porto.nome
 #. SourceLocation:	Localization/QuadraDados.csv
@@ -3803,191 +3819,205 @@ msgctxt "Quadra.Hud,AvisoFaltaEsgoto"
 msgid "Esgoto no limite ({0} de {1}): o que passa polui e deixa a cidade menos feliz."
 msgstr "Eaux usées à la limite ({0} sur {1}) : le surplus pollue et rend la ville moins heureuse."
 
+#. Key:	AvisoIncendioSemBombeiro
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2445)
+#: Source/Quadra/SQuadraHud.cpp(2445)
+msgctxt "Quadra.Hud,AvisoIncendioSemBombeiro"
+msgid "Incêndio: {0} prédio(s) pegando fogo, {1} sem bombeiro perto. Sem bombeiro, o prédio queima até o chão em poucos dias."
+msgstr "Incendie : {0} bâtiment(s) en feu, dont {1} sans pompiers à proximité. Sans pompiers, le bâtiment brûle entièrement en quelques jours."
+
+#. Key:	AvisoIncendio
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2447)
+#: Source/Quadra/SQuadraHud.cpp(2447)
+msgctxt "Quadra.Hud,AvisoIncendio"
+msgid "Incêndio: {0} prédio(s) pegando fogo; os bombeiros estão a caminho."
+msgstr "Incendie : {0} bâtiment(s) en feu ; les pompiers arrivent."
+
 #. Key:	AvisoLixoParaFora
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2434)
-#: Source/Quadra/SQuadraHud.cpp(2434)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2454)
+#: Source/Quadra/SQuadraHud.cpp(2454)
 msgctxt "Quadra.Hud,AvisoLixoParaFora"
 msgid "Lixo sem aterro: {0} por dia vai para fora e custa {1} por mês. Construa um aterro ou uma reciclagem."
 msgstr "Ordures sans décharge : {0} par jour partent hors de la ville et coûtent {1} par mois. Construisez une décharge ou un centre de recyclage."
 
 #. Key:	AvisoAterroEnchendo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2440)
-#: Source/Quadra/SQuadraHud.cpp(2440)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2460)
+#: Source/Quadra/SQuadraHud.cpp(2460)
 msgctxt "Quadra.Hud,AvisoAterroEnchendo"
 msgid "Aterro quase cheio: enche em {0} dias. Depois o lixo vai para fora, e isso custa caro."
 msgstr "Décharge presque pleine : pleine dans {0} jours. Ensuite les ordures partent hors de la ville, et cela coûte cher."
 
 #. Key:	AvisoSemLote
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2449)
-#: Source/Quadra/SQuadraHud.cpp(2449)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2469)
+#: Source/Quadra/SQuadraHud.cpp(2469)
 msgctxt "Quadra.Hud,AvisoSemLote"
 msgid "{0} tem demanda e nenhum lote livre: pinte mais área dessa zona."
 msgstr "{0} a de la demande et aucun terrain libre : zonez plus de surface de ce type."
 
 #. Key:	ZonaTravada
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2470)
-#: Source/Quadra/SQuadraHud.cpp(2470)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2490)
+#: Source/Quadra/SQuadraHud.cpp(2490)
 msgctxt "Quadra.Hud,ZonaTravada"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. Key:	NovoMarco
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2493)
-#: Source/Quadra/SQuadraHud.cpp(2493)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2513)
+#: Source/Quadra/SQuadraHud.cpp(2513)
 msgctxt "Quadra.Hud,NovoMarco"
 msgid "{0}! Liberou {1}."
 msgstr "{0} ! {1} débloqué."
 
 #. Key:	MarcoAlcancado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2496)
-#: Source/Quadra/SQuadraHud.cpp(2496)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2516)
+#: Source/Quadra/SQuadraHud.cpp(2516)
 msgctxt "Quadra.Hud,MarcoAlcancado"
 msgid "Marco alcançado"
 msgstr "Palier atteint"
 
 #. Key:	Liberado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2522)
-#: Source/Quadra/SQuadraHud.cpp(2522)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2542)
+#: Source/Quadra/SQuadraHud.cpp(2542)
 msgctxt "Quadra.Hud,Liberado"
 msgid "Liberado"
 msgstr "Débloqué"
 
 #. Key:	LiberadoPorPopulacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2523)
-#: Source/Quadra/SQuadraHud.cpp(2523)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2543)
+#: Source/Quadra/SQuadraHud.cpp(2543)
 msgctxt "Quadra.Hud,LiberadoPorPopulacao"
 msgid "{0} com {1} habitantes."
 msgstr "{0} à {1} habitants."
 
 #. Key:	AjudaValor
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2553)
-#: Source/Quadra/SQuadraHud.cpp(2553)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2573)
+#: Source/Quadra/SQuadraHud.cpp(2573)
 msgctxt "Quadra.Hud,AjudaValor"
 msgid "Vermelho barato, verde caro. Sobe com serviço, cai com poluição."
 msgstr "Rouge bon marché, vert cher. Monte avec les services, baisse avec la pollution."
 
 #. Key:	AjudaPoluicao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2554)
-#: Source/Quadra/SQuadraHud.cpp(2554)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2574)
+#: Source/Quadra/SQuadraHud.cpp(2574)
 msgctxt "Quadra.Hud,AjudaPoluicao"
 msgid "A indústria polui; a poluição espalha e some aos poucos."
 msgstr "L'industrie pollue ; la pollution se répand et disparaît peu à peu."
 
 #. Key:	AjudaRuido
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2555)
-#: Source/Quadra/SQuadraHud.cpp(2555)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2575)
+#: Source/Quadra/SQuadraHud.cpp(2575)
 msgctxt "Quadra.Hud,AjudaRuido"
 msgid "Trânsito, indústria e comércio fazem barulho; a classe alta foge dele."
 msgstr "La circulation, l'industrie et le commerce font du bruit ; la classe aisée l'évite."
 
 #. Key:	AjudaCrime
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2556)
-#: Source/Quadra/SQuadraHud.cpp(2556)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2576)
+#: Source/Quadra/SQuadraHud.cpp(2576)
 msgctxt "Quadra.Hud,AjudaCrime"
 msgid "Crime: sai de onde mora e trabalha muita gente sem polícia; tira felicidade e valor do terreno. Delegacia e cadeia cortam."
 msgstr "Criminalité : elle naît là où beaucoup de gens vivent et travaillent sans police ; elle baisse le bonheur et la valeur du terrain. Le commissariat et la prison la réduisent."
 
 #. Key:	AjudaClasse
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2557)
-#: Source/Quadra/SQuadraHud.cpp(2557)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2577)
+#: Source/Quadra/SQuadraHud.cpp(2577)
 msgctxt "Quadra.Hud,AjudaClasse"
 msgid "Amarelo: classe baixa. Azul: média. Roxo: alta. Cor forte: quase só ela mora ali."
 msgstr "Jaune : classe modeste. Bleu : moyenne. Violet : aisée. Couleur forte : presque seule cette classe y vit."
 
 #. Key:	AjudaNivel
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2558)
-#: Source/Quadra/SQuadraHud.cpp(2558)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2578)
+#: Source/Quadra/SQuadraHud.cpp(2578)
 msgctxt "Quadra.Hud,AjudaNivel"
 msgid "Vermelho: nível 1. Verde: nível 5. Sobe com valor, serviço, demanda da classe e o marco da cidade."
 msgstr "Rouge : niveau 1. Vert : niveau 5. Monte avec la valeur, les services, la demande de la classe et le palier de la ville."
 
 #. Key:	AjudaCobertura
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2565)
-#: Source/Quadra/SQuadraHud.cpp(2565)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2585)
+#: Source/Quadra/SQuadraHud.cpp(2585)
 msgctxt "Quadra.Hud,AjudaCobertura"
 msgid "Azul: aonde o serviço chega."
 msgstr "Bleu : là où le service arrive."
 
 #. Key:	AjudaEducacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2566)
-#: Source/Quadra/SQuadraHud.cpp(2566)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2586)
+#: Source/Quadra/SQuadraHud.cpp(2586)
 msgctxt "Quadra.Hud,AjudaEducacao"
 msgid "Educação média dos adultos de cada pedaço: vermelho sem estudo, verde com pós."
 msgstr "Éducation moyenne des adultes de chaque zone : rouge sans études, vert avec troisième cycle."
 
 #. Key:	AjudaEscola
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2570)
-#: Source/Quadra/SQuadraHud.cpp(2570)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2590)
+#: Source/Quadra/SQuadraHud.cpp(2590)
 msgctxt "Quadra.Hud,AjudaEscola"
 msgid "Azul: há escola desta etapa ao alcance pelo caminho das ruas (pública ou privada)."
 msgstr "Bleu : une école de ce niveau est accessible par les rues (publique ou privée)."
 
 #. Key:	AjudaVagas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2571)
-#: Source/Quadra/SQuadraHud.cpp(2571)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2591)
+#: Source/Quadra/SQuadraHud.cpp(2591)
 msgctxt "Quadra.Hud,AjudaVagas"
 msgid "Vagas abertas: forte onde o emprego não acha gente com a educação que pede."
 msgstr "Postes vacants : fort là où l'emploi ne trouve personne avec l'éducation demandée."
 
 #. Key:	AjudaOnibus
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2572)
-#: Source/Quadra/SQuadraHud.cpp(2572)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2592)
+#: Source/Quadra/SQuadraHud.cpp(2592)
 msgctxt "Quadra.Hud,AjudaOnibus"
 msgid "Azul: dá para ir a pé até um ponto com linha. Sem carro e longe disso, a pessoa não chega ao trabalho."
 msgstr "Bleu : on peut marcher jusqu'à un arrêt desservi. Sans voiture et loin de ça, les gens n'arrivent pas au travail."
 
 #. Key:	AjudaEsgoto
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2573)
-#: Source/Quadra/SQuadraHud.cpp(2573)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2593)
+#: Source/Quadra/SQuadraHud.cpp(2593)
 msgctxt "Quadra.Hud,AjudaEsgoto"
 msgid "Verde: prédios com esgoto. Vermelho: sem, poluindo e menos felizes."
 msgstr "Vert : bâtiments raccordés aux égouts. Rouge : sans, ils polluent et sont moins heureux."
 
 #. Key:	AjudaRede
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2575)
-#: Source/Quadra/SQuadraHud.cpp(2575)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2595)
+#: Source/Quadra/SQuadraHud.cpp(2595)
 msgctxt "Quadra.Hud,AjudaRede"
 msgid "Verde: prédios atendidos. Vermelho: sem."
 msgstr "Vert : bâtiments desservis. Rouge : non desservis."
 
 #. Key:	AjudaFelicidade
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2576)
-#: Source/Quadra/SQuadraHud.cpp(2576)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2596)
+#: Source/Quadra/SQuadraHud.cpp(2596)
 msgctxt "Quadra.Hud,AjudaFelicidade"
 msgid "Felicidade de quem mora: vermelho triste, verde feliz. Serviço, emprego e ar limpo sobem; imposto e poluição descem."
 msgstr "Bonheur des habitants : rouge malheureux, vert heureux. Services, emploi et air pur l’augmentent ; impôts et pollution le baissent."
 
 #. Key:	AjudaAprovacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2577)
-#: Source/Quadra/SQuadraHud.cpp(2577)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2597)
+#: Source/Quadra/SQuadraHud.cpp(2597)
 msgctxt "Quadra.Hud,AjudaAprovacao"
 msgid "Aprovação do governo por bairro: segue a da cidade, mais alta onde o povo é mais feliz."
 msgstr "Approbation du gouvernement par quartier : suit celle de la ville, plus haute là où les gens sont plus heureux."
 
 #. Key:	AjudaTerrenos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2578)
-#: Source/Quadra/SQuadraHud.cpp(2578)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2598)
+#: Source/Quadra/SQuadraHud.cpp(2598)
 msgctxt "Quadra.Hud,AjudaTerrenos"
 msgid "Verde: seus. Amarelo: dá para comprar agora. Cinza: ainda não."
 msgstr "Vert : à vous. Jaune : achetable maintenant. Gris : pas encore."
 
 #. Key:	AjudaRecurso
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2583)
-#: Source/Quadra/SQuadraHud.cpp(2583)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2603)
+#: Source/Quadra/SQuadraHud.cpp(2603)
 msgctxt "Quadra.Hud,AjudaRecurso"
 msgid "Cor forte: o solo tem muito. Sem cor: quase nada."
 msgstr "Couleur forte : le sol en a beaucoup. Sans couleur : presque rien."
 
 #. Key:	AjudaTransito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2584)
-#: Source/Quadra/SQuadraHud.cpp(2584)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2604)
+#: Source/Quadra/SQuadraHud.cpp(2604)
 msgctxt "Quadra.Hud,AjudaTransito"
 msgid "Ruas pela ocupação: verde livre, vermelho cheia."
 msgstr "Rues selon l'occupation : vert libre, rouge saturée."
 
 #. Key:	ErroDados
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2694)
-#: Source/Quadra/SQuadraHud.cpp(2694)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2714)
+#: Source/Quadra/SQuadraHud.cpp(2714)
 msgctxt "Quadra.Hud,ErroDados"
 msgid "Os dados do jogo têm erro; corrija em Data/ e rode quadra.RecarregarDados no console.{0}"
 msgstr "Les données du jeu contiennent des erreurs ; corrigez-les dans Data/ et lancez quadra.RecarregarDados dans la console.{0}"
@@ -5330,36 +5360,36 @@ msgid "valor zero"
 msgstr "montant nul"
 
 #. Key:	NivelNenhuma
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1798)
-#: Source/QuadraSim/Private/CityData.cpp(1798)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1815)
+#: Source/QuadraSim/Private/CityData.cpp(1815)
 msgctxt "Quadra.Educacao,NivelNenhuma"
 msgid "sem estudo"
 msgstr "sans études"
 
 #. Key:	NivelFundamental
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1799)
-#: Source/QuadraSim/Private/CityData.cpp(1799)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1816)
+#: Source/QuadraSim/Private/CityData.cpp(1816)
 msgctxt "Quadra.Educacao,NivelFundamental"
 msgid "fundamental"
 msgstr "primaire"
 
 #. Key:	NivelMedio
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1800)
-#: Source/QuadraSim/Private/CityData.cpp(1800)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1817)
+#: Source/QuadraSim/Private/CityData.cpp(1817)
 msgctxt "Quadra.Educacao,NivelMedio"
 msgid "médio"
 msgstr "lycée"
 
 #. Key:	NivelSuperior
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1801)
-#: Source/QuadraSim/Private/CityData.cpp(1801)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1818)
+#: Source/QuadraSim/Private/CityData.cpp(1818)
 msgctxt "Quadra.Educacao,NivelSuperior"
 msgid "superior"
 msgstr "supérieur"
 
 #. Key:	NivelPos
-#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1802)
-#: Source/QuadraSim/Private/CityData.cpp(1802)
+#. SourceLocation:	Source/QuadraSim/Private/CityData.cpp(1819)
+#: Source/QuadraSim/Private/CityData.cpp(1819)
 msgctxt "Quadra.Educacao,NivelPos"
 msgid "pós"
 msgstr "troisième cycle"
@@ -5484,134 +5514,134 @@ msgid "lixo"
 msgstr "ordures"
 
 #. Key:	AssinaturaErrada
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(161)
-#: Source/QuadraSim/Private/CitySave.cpp(161)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(181)
+#: Source/QuadraSim/Private/CitySave.cpp(181)
 msgctxt "Quadra.Save,AssinaturaErrada"
 msgid "não é um save do Quadra (assinatura errada)"
 msgstr "ce n'est pas une sauvegarde de Quadra (mauvaise signature)"
 
 #. Key:	CabecalhoCorrompido
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(167)
-#: Source/QuadraSim/Private/CitySave.cpp(167)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(187)
+#: Source/QuadraSim/Private/CitySave.cpp(187)
 msgctxt "Quadra.Save,CabecalhoCorrompido"
 msgid "cabeçalho corrompido"
 msgstr "en-tête corrompu"
 
 #. Key:	FormatoNovo
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(172)
-#: Source/QuadraSim/Private/CitySave.cpp(172)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(192)
+#: Source/QuadraSim/Private/CitySave.cpp(192)
 msgctxt "Quadra.Save,FormatoNovo"
 msgid "save de formato {0}, mais novo que o deste jogo ({1})"
 msgstr "sauvegarde au format {0}, plus récent que celui de ce jeu ({1})"
 
 #. Key:	CabecalhoVersao
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(177)
-#: Source/QuadraSim/Private/CitySave.cpp(177)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(197)
+#: Source/QuadraSim/Private/CitySave.cpp(197)
 msgctxt "Quadra.Save,CabecalhoVersao"
 msgid "cabeçalho corrompido (versão do jogo)"
 msgstr "en-tête corrompu (version du jeu)"
 
 #. Key:	VersaoSecao
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(198)
-#: Source/QuadraSim/Private/CitySave.cpp(198)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(218)
+#: Source/QuadraSim/Private/CitySave.cpp(218)
 msgctxt "Quadra.Save,VersaoSecao"
 msgid "seção {0} em versão {1} desconhecida"
 msgstr "section {0} en version {1} inconnue"
 
 #. Key:	SecaoCortada
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(338)
-#: Source/QuadraSim/Private/CitySave.cpp(338)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(364)
+#: Source/QuadraSim/Private/CitySave.cpp(364)
 msgctxt "Quadra.Save,SecaoCortada"
 msgid "seção cortada no meio"
 msgstr "section coupée en plein milieu"
 
 #. Key:	TiposSumiram
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(362)
-#: Source/QuadraSim/Private/CitySave.cpp(362)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(388)
+#: Source/QuadraSim/Private/CitySave.cpp(388)
 msgctxt "Quadra.Save,TiposSumiram"
 msgid "o save usa tipos de estrada, zona ou prédio que os dados de agora não têm"
 msgstr "la sauvegarde utilise des types de route, de zone ou de bâtiment absents des données actuelles"
 
 #. Key:	OutroMapa
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(368)
-#: Source/QuadraSim/Private/CitySave.cpp(368)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(394)
+#: Source/QuadraSim/Private/CitySave.cpp(394)
 msgctxt "Quadra.Save,OutroMapa"
 msgid "o save é de um mapa de outro tamanho"
 msgstr "la sauvegarde provient d'une carte d'une autre taille"
 
 #. Key:	OutrasZonas
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(378)
-#: Source/QuadraSim/Private/CitySave.cpp(378)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(404)
+#: Source/QuadraSim/Private/CitySave.cpp(404)
 msgctxt "Quadra.Save,OutrasZonas"
 msgid "o save tem outro número de zonas"
 msgstr "la sauvegarde a un autre nombre de zones"
 
 #. Key:	ArquivoCortado
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(423)
-#: Source/QuadraSim/Private/CitySave.cpp(423)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(449)
+#: Source/QuadraSim/Private/CitySave.cpp(449)
 msgctxt "Quadra.Save,ArquivoCortado"
 msgid "arquivo cortado"
 msgstr "fichier tronqué"
 
 #. Key:	TamanhoInvalido
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(462)
-#: Source/QuadraSim/Private/CitySave.cpp(462)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(488)
+#: Source/QuadraSim/Private/CitySave.cpp(488)
 msgctxt "Quadra.Save,TamanhoInvalido"
 msgid "seção com tamanho inválido (arquivo cortado?)"
 msgstr "section de taille invalide (fichier tronqué ?)"
 
 #. Key:	SobraDados
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(474)
-#: Source/QuadraSim/Private/CitySave.cpp(474)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(500)
+#: Source/QuadraSim/Private/CitySave.cpp(500)
 msgctxt "Quadra.Save,SobraDados"
 msgid "seção com sobra de dados"
 msgstr "section avec des données en trop"
 
 #. Key:	FaltamSecoes
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(482)
-#: Source/QuadraSim/Private/CitySave.cpp(482)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(508)
+#: Source/QuadraSim/Private/CitySave.cpp(508)
 msgctxt "Quadra.Save,FaltamSecoes"
 msgid "faltam seções obrigatórias (relógio, economia ou sorteio)"
 msgstr "sections obligatoires manquantes (horloge, économie ou graine)"
 
 #. Key:	Juntos
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(487)
-#: Source/QuadraSim/Private/CitySave.cpp(487)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(513)
+#: Source/QuadraSim/Private/CitySave.cpp(513)
 msgctxt "Quadra.Save,Juntos"
 msgid "estradas, zonas e prédios precisam vir juntos"
 msgstr "routes, zones et bâtiments doivent venir ensemble"
 
 #. Key:	NaoGravou
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(516)
-#: Source/QuadraSim/Private/CitySave.cpp(516)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(568)
+#: Source/QuadraSim/Private/CitySave.cpp(568)
 msgctxt "Quadra.Save,NaoGravou"
 msgid "não consegui gravar {0}"
 msgstr "impossible d'écrire {0}"
 
 #. Key:	NaoTrocou
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(521)
-#: Source/QuadraSim/Private/CitySave.cpp(521)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(573)
+#: Source/QuadraSim/Private/CitySave.cpp(573)
 msgctxt "Quadra.Save,NaoTrocou"
 msgid "não consegui trocar {0}"
 msgstr "impossible de remplacer {0}"
 
 #. Key:	NaoEncontrado
-#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(533)
-#: Source/QuadraSim/Private/CitySave.cpp(533)
+#. SourceLocation:	Source/QuadraSim/Private/CitySave.cpp(585)
+#: Source/QuadraSim/Private/CitySave.cpp(585)
 msgctxt "Quadra.Save,NaoEncontrado"
 msgid "save não encontrado: {0}"
 msgstr "sauvegarde introuvable : {0}"
 
 #. Key:	Faliu
-#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(651)
-#: Source/QuadraSim/Private/CitySimulation.cpp(651)
+#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(735)
+#: Source/QuadraSim/Private/CitySimulation.cpp(735)
 msgctxt "Quadra.Simulacao,Faliu"
 msgid "a cidade faliu; carregue um save para continuar"
 msgstr "la ville a fait faillite ; chargez une sauvegarde pour continuer"
 
 #. Key:	SemDinheiro
-#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(656)
-#: Source/QuadraSim/Private/CitySimulation.cpp(656)
+#. SourceLocation:	Source/QuadraSim/Private/CitySimulation.cpp(740)
+#: Source/QuadraSim/Private/CitySimulation.cpp(740)
 msgctxt "Quadra.Simulacao,SemDinheiro"
 msgid "dinheiro insuficiente (custa {0}, caixa {1})"
 msgstr "fonds insuffisants (coûte {0}, trésorerie {1})"

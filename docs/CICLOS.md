@@ -306,3 +306,43 @@ livre confirma.
 **Achados para os próximos:** o limite de 35% do `fotografar.ps1` deixa
 passar jogo leve aberto; o mapa de crime com cidade bem policiada sai claro e
 uniforme (a cor baixa da rampa é parecida com o chão).
+
+### Ciclo 7 (01/11/2026): incêndio e o começo do Difícil (12.3.0)
+
+**Avaliou:** ciclo 6. Nada quebrado; o benchmark do ciclo 6 tinha rodado com
+jogo aberto.
+
+**Escolheu:** incêndio (L04), a próxima lacuna alta da simulação.
+
+**Mudou:** fogo nos prédios (sem bombeiro queima até o chão, com bombeiro
+apaga), aviso no painel, prédio escurecido, `quadra.Fogo`, fotos do fogo na
+cena `robo`, colunas de fogo no CSV do robô, teste `Quadra.Sim.Fire`.
+
+**O que o fogo expôs e foi corrigido no mesmo ciclo:**
+
+- A subida de nível não descontava a folga de energia: com o fogo mudando o
+  caminho da cidade, o teste de jogabilidade pegou a rede passando da
+  capacidade (804 de 800). Corrigido.
+- O Difícil caiu de 6.355 para mil e poucos, com revolta. Testando uma
+  mudança por vez: a regra nova do robô de baixar imposto perto da revolta
+  piorava (saiu), o fogo usando o sorteio da simulação mudava a cidade inteira
+  (ganhou sorteio próprio), e o fogo na vila, antes de dar para pagar
+  bombeiro, ainda derrubava (o fogo só começa com 2 mil habitantes, e o
+  bombeiro foi para o povoado). A causa de fundo era a usina e a estação
+  grandes demais para a vila (70% da despesa): entraram o gerador a diesel e
+  o poço artesiano (L61). Para isso o tipo público passou a ir no save pelo
+  id (os prédios novos entram no meio da lista).
+- O robô juntando dinheiro para o quartel ainda gastava com serviço, e o
+  Normal voltou a levar golpe; a poupança agora para os serviços também.
+
+**Antes e depois:** a avaliação completa deste ciclo foi interrompida
+porque ele mandou parar; ficam as rodadas por cenário com o código final:
+média Normal 15.324 → 15.861 (com quartel, sem golpe), média Difícil 6.355 →
+7.713 (felicidade 59% → 67%, aprovação 69% → 81%). Na rodada completa
+anterior (antes da poupança do quartel), o benchmark com a máquina livre deu
+76,6 fps e pior 1% em 178 ms, e a sandbox ficou em 34.882. 288 testes
+passando; compilação sem warning.
+
+**Para o próximo:** rodar `robo.ps1 -Ciclo 7` de novo (ou já o 8) para ter a
+tabela completa com o código final; o fogo aparece só como prédio escurecido
+(chama e fumaça ficam como polimento).

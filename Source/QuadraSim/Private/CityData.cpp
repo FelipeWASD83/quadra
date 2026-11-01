@@ -1055,7 +1055,7 @@ bool FCityData::ParseServices(const FString& UtilitiesText, const FString& Servi
 		if (Root.IsValid())
 		{
 			R.OnlyFields(Root, TEXT(""), { TEXT("consumo_por_domicilio"), TEXT("consumo_por_vaga"), TEXT("dias_ate_abandonar"),
-				TEXT("dias_abandonado_ate_sumir"), TEXT("predios"), TEXT("esgoto"), TEXT("lixo"), TEXT("correio") });
+				TEXT("dias_abandonado_ate_sumir"), TEXT("predios"), TEXT("esgoto"), TEXT("lixo"), TEXT("correio"), TEXT("incendio") });
 			// M15: esgoto, lixo e correio, opcionais (os dados de teste não têm).
 			TSharedPtr<FJsonObject> Sewage;
 			if (Root->HasField(TEXT("esgoto")) && R.Object(Root, TEXT(""), TEXT("esgoto"), Sewage))
@@ -1070,6 +1070,23 @@ bool FCityData::ParseServices(const FString& UtilitiesText, const FString& Servi
 				R.OnlyFields(Garbage, TEXT("lixo"), { TEXT("por_predio_dia"), TEXT("custo_sem_destino") });
 				R.Number(Garbage, TEXT("lixo"), TEXT("por_predio_dia"), 0.0, 1000.0, Config.GarbagePerBuildingDay);
 				R.Number(Garbage, TEXT("lixo"), TEXT("custo_sem_destino"), 0.0, 100000.0, Config.GarbageExportCostPerUnit);
+			}
+			// Ciclo 7: incêndio, opcional (os dados de teste não têm).
+			TSharedPtr<FJsonObject> Fire;
+			if (Root->HasField(TEXT("incendio")) && R.Object(Root, TEXT(""), TEXT("incendio"), Fire))
+			{
+				const FString P = TEXT("incendio");
+				R.OnlyFields(Fire, P, { TEXT("chance_dia_sem_bombeiro"), TEXT("chance_dia_com_bombeiro"), TEXT("dias_para_queimar"), TEXT("chance_de_passar"),
+					TEXT("distancia_de_passar_m"), TEXT("populacao_minima") });
+				R.Number(Fire, P, TEXT("chance_dia_sem_bombeiro"), 0.0, 1.0, Config.FireChanceUncovered);
+				R.Number(Fire, P, TEXT("chance_dia_com_bombeiro"), 0.0, 1.0, Config.FireChanceCovered);
+				R.Integer32(Fire, P, TEXT("dias_para_queimar"), 1, 365, Config.FireDaysToBurn);
+				R.Number(Fire, P, TEXT("chance_de_passar"), 0.0, 1.0, Config.FireSpreadChance);
+				R.Number(Fire, P, TEXT("distancia_de_passar_m"), 0.0, 200.0, Config.FireSpreadM);
+				if (Fire->HasField(TEXT("populacao_minima")))
+				{
+					R.Integer(Fire, P, TEXT("populacao_minima"), 0, 10000000, Config.FireMinPopulation);
+				}
 			}
 			TSharedPtr<FJsonObject> Post;
 			if (Root->HasField(TEXT("correio")) && R.Object(Root, TEXT(""), TEXT("correio"), Post))

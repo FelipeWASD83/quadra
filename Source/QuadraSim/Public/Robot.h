@@ -94,7 +94,8 @@ public:
 
 	/** O cabeçalho e uma linha do CSV mensal. */
 	static FString CsvHeader();
-	static FString CsvLine(const FCitySimulation& Sim, int32 Day, int32 RingNow, double MsPerDay, double TripSeconds, double Congestion, int32 Warnings);
+	static FString CsvLine(const FCitySimulation& Sim, int32 Day, int32 RingNow, double MsPerDay, double TripSeconds, double Congestion, int32 Warnings,
+		int32 BurnedThisMonth = 0);
 
 private:
 	bool Run(TUniquePtr<FCityCommand> Command);

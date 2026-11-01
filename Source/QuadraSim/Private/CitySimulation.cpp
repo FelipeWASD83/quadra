@@ -351,6 +351,7 @@ void FCitySimulation::OnNewDay()
 	UpdateLockedZones();
 	Services.Update(Buildings, Zones, Roads, Data);
 	Services.DailyUpdate(Buildings, Zones, Data);
+	UpdateFires();
 	Lap(Mark, DayProfile.Ms[FDayProfile::Services]);
 	// Poluição, ruído, valor do terreno e níveis, com a cobertura de serviço do dia. Desde o M14 o prédio que
 	// sobe de nível pode reconstruir maior (só com demanda da classe e dentro do nível que o marco deixa).
@@ -463,6 +464,89 @@ void FCitySimulation::OnNewDay()
 	Lap(Mark, DayProfile.Ms[FDayProfile::Rest]);
 	LastDayProfile = DayProfile;
 	DayProfile = FDayProfile();
+}
+
+void FCitySimulation::UpdateFires()
+{
+	const FServicesConfig& S = Data.Services;
+	FireDay = FFireDay();
+	if (S.FireChanceUncovered <= 0.0 && S.FireChanceCovered <= 0.0)
+	{
+		return;
+	}
+	const int32 FireKind = static_cast<int32>(EServiceKind::Fire);
+	// Primeiro o fogo que já existe: com bombeiro apaga; sem, anda um dia, passa para os vizinhos e, no fim, derruba.
+	TArray<int32> Burning;
+	Buildings.ForEach([&](int32 Index, const FBuilding& B)
+	{
+		if (B.FireDays > 0)
+		{
+			Burning.Add(Index);
+		}
+	});
+	TArray<FVector2D> Spreading;
+	TArray<int32> Down;
+	for (const int32 Index : Burning)
+	{
+		const FBuilding& B = Buildings.Get(Index);
+		if (B.HasCoverage(FireKind))
+		{
+			Buildings.SetFireDays(Index, 0);
+			++FireDay.PutOut;
+			continue;
+		}
+		Spreading.Add(B.Center);
+		if (B.FireDays >= S.FireDaysToBurn)
+		{
+			Down.Add(Index);
+		}
+		else
+		{
+			Buildings.SetFireDays(Index, B.FireDays + 1);
+		}
+	}
+	for (const int32 Index : Down)
+	{
+		UE_LOG(LogCity, Log, TEXT("Incêndio: o prédio %d em (%.0f, %.0f) queimou até o chão"), Index, Buildings.Get(Index).Center.X, Buildings.Get(Index).Center.Y);
+		Buildings.Remove(Index, Zones);
+		++FireDay.BurnedDown;
+	}
+	if (GetPopulation() < S.FireMinPopulation)
+	{
+		Buildings.ForEach([&](int32, const FBuilding& B) { FireDay.Burning += B.FireDays > 0 ? 1 : 0; });
+		return;
+	}
+	// Fogo novo: a chance do dia (menor com bombeiro) e a de passar de um vizinho que queima sem bombeiro. O sorteio
+	// é próprio (semente do mundo e dia): usar o da simulação mudava onde as casas nascem, e o Difícil, que vive no
+	// limite, mudava inteiro por causa disso (ciclo 7).
+	FRandomStream FireRandom(static_cast<int32>(HashCombineFast(GetTypeHash(Options.Seed), GetTypeHash(Clock.GetDayIndex()))));
+	TArray<int32> Ignite;
+	const double SpreadSq = S.FireSpreadM * S.FireSpreadM;
+	Buildings.ForEach([&](int32 Index, const FBuilding& B)
+	{
+		if (B.IsPublic() || B.bAbandoned || B.FireDays > 0)
+		{
+			return;
+		}
+		double Chance = B.HasCoverage(FireKind) ? S.FireChanceCovered : S.FireChanceUncovered;
+		for (const FVector2D& Source : Spreading)
+		{
+			if (FVector2D::DistSquared(Source, B.Center) <= SpreadSq)
+			{
+				Chance = 1.0 - (1.0 - Chance) * (1.0 - S.FireSpreadChance);
+			}
+		}
+		if (FireRandom.FRand() < Chance)
+		{
+			Ignite.Add(Index);
+		}
+	});
+	for (const int32 Index : Ignite)
+	{
+		Buildings.SetFireDays(Index, 1);
+		++FireDay.Started;
+	}
+	Buildings.ForEach([&](int32, const FBuilding& B) { FireDay.Burning += B.FireDays > 0 ? 1 : 0; });
 }
 
 bool FCitySimulation::SandboxWeather(int32 State)

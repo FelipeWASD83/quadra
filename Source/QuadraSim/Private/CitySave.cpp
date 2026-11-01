@@ -35,10 +35,21 @@ namespace QuadraSave
 		constexpr uint32 TagCondos = Tag('C', 'O', 'N', 'D');
 		/** Opções do mundo (11.3): nome, semente, mapa, relevo, recursos, clima, dificuldade e sandbox. */
 		constexpr uint32 TagWorld = Tag('M', 'U', 'N', 'D');
+		/**
+		 * Ids dos prédios públicos na ordem dos índices gravados nos prédios (ciclo 7). O prédio guarda o tipo
+		 * público pelo índice; com tipo novo no meio da lista (o gerador e o poço entraram nas utilidades, antes dos
+		 * serviços), o índice antigo apontaria para outro prédio. Na carga, cada índice passa pelo id.
+		 */
+		constexpr uint32 TagPublicTypes = Tag('P', 'T', 'Y', 'P');
+		/**
+		 * Tipos públicos que nasceram junto com a tabela (12.3): um save sem ela foi gravado sem eles, então a ordem dele
+		 * é a de hoje tirando estes. Tipo novo daqui para frente não precisa entrar aqui (o save já leva a tabela).
+		 */
+		const TCHAR* PublicIdsSinceTable[] = { TEXT("gerador"), TEXT("poco") };
 		constexpr int32 WorldVersion = 1;
 		/** Relevo: 2 (M8) com as regiões dos terrenos. Prédios: 2 (M8) com os dias sem recurso. */
 		constexpr int32 TerrainVersion = 2;
-		constexpr int32 BuildingsVersion = 4;
+		constexpr int32 BuildingsVersion = 5;
 		constexpr int32 LandVersion = 3;
 		constexpr int32 MaxVersionLength = 64;
 		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia; 3 (M8) com o comércio; 4 (M9) com impostos novos e política. */
@@ -115,6 +126,15 @@ namespace QuadraSave
 			Section(Ar, TagEducation, 1, [&Sim](FArchive& W) { const_cast<FEducationSystem&>(Sim.GetEducation()).SerializeSave(W); });
 			Section(Ar, TagCondos, 1, [&Sim](FArchive& W) { const_cast<FCondominiums&>(Sim.GetCondos()).SerializeSave(W); });
 			Section(Ar, TagWorld, WorldVersion, [&Sim](FArchive& W) { const_cast<FWorldOptions&>(Sim.GetOptions()).Serialize(W, WorldVersion); });
+			Section(Ar, TagPublicTypes, 1, [&Sim](FArchive& W)
+			{
+				TArray<FString> Ids;
+				for (const FPublicBuildingType& Type : Sim.GetBaseData().Services.Types)
+				{
+					Ids.Add(Type.Id);
+				}
+				W << Ids;
+			});
 		}
 
 		void WriteShortString(FArchive& Ar, const FString& Text)
@@ -292,6 +312,12 @@ namespace QuadraSave
 				if (!Expect(1, TEXT("pedestres"))) { return false; }
 				City.Pedestrians.SerializeSave(Ar);
 				City.bPedestrians = !Ar.IsError();
+			}
+			else if (SectionTag == TagPublicTypes)
+			{
+				if (!Expect(1, TEXT("tipos públicos"))) { return false; }
+				Ar << City.PublicTypeIds;
+				City.bPublicTypes = !Ar.IsError();
 			}
 			else if (SectionTag == TagCondos)
 			{
@@ -486,6 +512,32 @@ namespace QuadraSave
 		{
 			OutError = LOCTEXT("Juntos", "estradas, zonas e prédios precisam vir juntos");
 			return false;
+		}
+		// Tipo público pelo id (ciclo 7): o índice gravado vira o índice de hoje do mesmo prédio.
+		{
+			TArray<FString> Ids = City->PublicTypeIds;
+			if (!City->bPublicTypes)
+			{
+				Ids.Reset();
+				for (const FPublicBuildingType& Type : Sim.GetBaseData().Services.Types)
+				{
+					bool bNew = false;
+					for (const TCHAR* Since : PublicIdsSinceTable)
+					{
+						bNew |= Type.Id == Since;
+					}
+					if (!bNew)
+					{
+						Ids.Add(Type.Id);
+					}
+				}
+			}
+			TArray<int32> Map;
+			for (const FString& Id : Ids)
+			{
+				Map.Add(Sim.GetBaseData().Services.FindType(Id));
+			}
+			City->Buildings.RemapPublicTypes(Map);
 		}
 		// O tamanho do mapa e o resto das opções do mundo vêm do save: confere contra os dados com elas.
 		FCityData Effective = Sim.GetBaseData();

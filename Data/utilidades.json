@@ -5,6 +5,30 @@
 	"dias_abandonado_ate_sumir": 20,
 	"predios": [
 		{
+			"id": "gerador",
+			"nome": "Gerador a diesel",
+			"servico": "energia",
+			"largura_celulas": 2,
+			"profundidade_celulas": 2,
+			"altura_m": 6,
+			"custo": 4500,
+			"manutencao_mes": 180,
+			"capacidade": 160,
+			"poluicao_dia": 2,
+			"ruido_dia": 1
+		},
+		{
+			"id": "poco",
+			"nome": "Poço artesiano",
+			"servico": "agua",
+			"largura_celulas": 1,
+			"profundidade_celulas": 2,
+			"altura_m": 4,
+			"custo": 3000,
+			"manutencao_mes": 120,
+			"capacidade": 160
+		},
+		{
 			"id": "usina",
 			"nome": "Usina a gás",
 			"servico": "energia",
@@ -84,6 +108,14 @@
 	"lixo": {
 		"por_predio_dia": 0.5,
 		"custo_sem_destino": 0.8
+	},
+	"incendio": {
+		"chance_dia_sem_bombeiro": 0.00006,
+		"chance_dia_com_bombeiro": 0.00001,
+		"dias_para_queimar": 3,
+		"chance_de_passar": 0.06,
+		"distancia_de_passar_m": 14,
+		"populacao_minima": 2000
 	},
 	"correio": {
 		"escritorio_a_partir_do_nivel": 3

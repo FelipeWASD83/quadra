@@ -235,6 +235,18 @@
 			"icone": "utilidades",
 			"itens": [
 				{
+					"id": "gerador",
+					"ferramenta": "servico",
+					"tipo": "gerador",
+					"icone": "usina"
+				},
+				{
+					"id": "poco",
+					"ferramenta": "servico",
+					"tipo": "poco",
+					"icone": "estacao_agua"
+				},
+				{
 					"id": "usina",
 					"ferramenta": "servico",
 					"tipo": "usina",

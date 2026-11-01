@@ -569,7 +569,7 @@ namespace
 		if (R.Object(Root, TEXT(""), TEXT("servicos"), Services))
 		{
 			const FString P = TEXT("servicos");
-			R.OnlyFields(Services, P, { TEXT("tipos"), TEXT("sem_energia"), TEXT("sem_agua"), TEXT("abandonado"), TEXT("mistura_alerta"), TEXT("raio") });
+			R.OnlyFields(Services, P, { TEXT("tipos"), TEXT("sem_energia"), TEXT("sem_agua"), TEXT("abandonado"), TEXT("queimando"), TEXT("mistura_alerta"), TEXT("raio") });
 			TSharedPtr<FJsonObject> Types;
 			if (R.Object(Services, P, TEXT("tipos"), Types))
 			{
@@ -586,6 +586,10 @@ namespace
 			R.Color(Services, P, TEXT("sem_energia"), C.NoPower);
 			R.Color(Services, P, TEXT("sem_agua"), C.NoWater);
 			R.Color(Services, P, TEXT("abandonado"), C.Abandoned);
+			if (Services->HasField(TEXT("queimando")))
+			{
+				R.Color(Services, P, TEXT("queimando"), C.Burning);
+			}
 			R.Number(Services, P, TEXT("mistura_alerta"), 0.0, 1.0, C.AlertMix);
 			R.Color(Services, P, TEXT("raio"), C.ServiceRadius);
 		}

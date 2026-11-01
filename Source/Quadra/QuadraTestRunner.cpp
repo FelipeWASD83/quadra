@@ -3711,7 +3711,7 @@ void AQuadraTestRunner::TickRobot()
 	};
 	constexpr int32 ViewCount = UE_ARRAY_COUNT(Views);
 	// Três luzes (dia limpo, noite e dia de chuva) e o mapa de crime de dia (ciclo 6); em cada uma, as três câmeras.
-	static const TCHAR* Looks[] = { TEXT("dia"), TEXT("noite"), TEXT("chuva"), TEXT("crime") };
+	static const TCHAR* Looks[] = { TEXT("dia"), TEXT("noite"), TEXT("chuva"), TEXT("crime"), TEXT("fogo") };
 	constexpr int32 LookCount = UE_ARRAY_COUNT(Looks);
 	if (After(0, 1.0))
 	{
@@ -3736,9 +3736,28 @@ void AQuadraTestRunner::TickRobot()
 			Console(*FString::Printf(TEXT("quadra.Hora %.1f"), Look == 1 ? FMath::Fmod(Sunset + 2.0, 24.0) : 11.0));
 			Console(Look == 2 ? TEXT("quadra.Clima chuva") : TEXT("quadra.Clima limpo"));
 			CitySubsystem->SetMapMode(Look == 3 ? EQuadraMap::Crime : EQuadraMap::None);
+			if (Look == 4)
+			{
+				// Ciclo 7: fogo nos seis prédios de zona mais perto da câmera da rua, para ver o prédio queimando.
+				const FVector2D Focus = Home + Views[2].Offset;
+				TArray<TPair<double, int32>> Near;
+				CitySubsystem->GetSim().GetBuildings().ForEach([&](int32 Index, const FBuilding& B)
+				{
+					if (!B.IsPublic())
+					{
+						Near.Add({ FVector2D::DistSquared(B.Center, Focus), Index });
+					}
+				});
+				Near.Sort([](const TPair<double, int32>& A, const TPair<double, int32>& B) { return A.Key < B.Key; });
+				for (int32 i = 0; i < FMath::Min(6, Near.Num()); ++i)
+				{
+					CitySubsystem->GetSim().GetBuildingsMutable().SetFireDays(Near[i].Value, 2);
+				}
+			}
 			// A troca de tempo leva 400 passos (20 s em 1x): em 10x, com 10 s de espera, a chuva chega antes da primeira foto
 			// (na GPU integrada a foto roda a 8 quadros por segundo e o passo por quadro tem teto).
-			CitySubsystem->SetSpeedIndex(CitySubsystem->GetSim().GetClock().FindSpeed(Look == 2 ? TEXT("10x") : TEXT("1x")));
+			// O fogo fica parado na foto: em 1x o bombeiro apaga no dia seguinte (3 s).
+			CitySubsystem->SetSpeedIndex(CitySubsystem->GetSim().GetClock().FindSpeed(Look == 2 ? TEXT("10x") : Look == 4 ? TEXT("pausa") : TEXT("1x")));
 			++Phase;
 			return;
 		}

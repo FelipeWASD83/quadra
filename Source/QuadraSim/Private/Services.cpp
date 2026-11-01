@@ -228,6 +228,15 @@ void FCityServices::Consume(const FZoneCell& Front, double Amount)
 	}
 }
 
+void FCityServices::ConsumeComponent(int32 Component, double Amount)
+{
+	if (SparePower.IsValidIndex(Component))
+	{
+		SparePower[Component] -= Amount;
+		SpareWater[Component] -= Amount;
+	}
+}
+
 void FCityServices::BuildComponents(const FRoadGraph& Roads)
 {
 	EdgeComponent.Reset();

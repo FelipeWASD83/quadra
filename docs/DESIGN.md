@@ -2059,3 +2059,26 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
 - **Mapa:** `EQuadraMap::Crime`, com as cores do ruído e a escala
   `mapas.crime_maximo` do `visual.json`. A cena `robo` fotografa a cidade
   grande do robô com ele.
+
+## 35. Incêndio, utilidades pequenas e tipo público pelo id (12.3, ciclo 7)
+
+- **Fogo** (`FCitySimulation::UpdateFires`, no começo do dia, depois do
+  atendimento): o prédio guarda os dias de fogo (`FBuilding::FireDays`, save
+  `BLDG` versão 5). Com bombeiro cobrindo, apaga no dia seguinte; sem, anda
+  um dia e, passando de `dias_para_queimar`, sai (`Remove`). Fogo novo: a
+  chance do dia (com ou sem bombeiro) e a de passar de um vizinho a até
+  `distancia_de_passar_m` que queima sem bombeiro. Abaixo de
+  `populacao_minima` nada pega fogo. Tudo no `utilidades.json` (`incendio`);
+  sem o bloco (dados de teste), não há fogo.
+- **Sorteio próprio do fogo:** semente do mundo e dia, sem estado. Com o
+  sorteio da simulação, o fogo mudava onde as casas nasciam e o Difícil, que
+  vive perto do limite da revolta, mudava inteiro.
+- **Gerador a diesel e poço artesiano** no `utilidades.json`, liberados na
+  vila: 160 de capacidade, custo e manutenção de uns 20% da usina e da
+  estação.
+- **Subida de nível desconta a folga da rede** (`FCityServices::ConsumeComponent`):
+  antes ela olhava a folga numa cópia e o crescimento do mesmo dia usava a
+  folga cheia.
+- **Tipo público pelo id no save:** seção `PTYP` com os ids na ordem dos
+  índices; na carga, `FBuildingSet::RemapPublicTypes`. Save sem ela usa a
+  ordem de hoje sem `PublicIdsSinceTable`.

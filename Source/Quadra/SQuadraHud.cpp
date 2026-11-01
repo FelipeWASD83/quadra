@@ -2427,6 +2427,26 @@ FText SQuadraHud::WarningText() const
 			: FText::Format(LOCTEXT("AvisoFaltaEsgoto", "Esgoto no limite ({0} de {1}): o que passa polui e deixa a cidade menos feliz."),
 				FText::AsNumber(FMath::RoundToInt64(Sewage.Demand)), FText::AsNumber(FMath::RoundToInt64(Sewage.Capacity))));
 	}
+	// Incêndio (ciclo 7): quantos prédios queimam, e quantos sem bombeiro (esses vão ao chão).
+	{
+		int32 Burning = 0;
+		int32 Unprotected = 0;
+		Sim.GetBuildings().ForEach([&](int32, const FBuilding& B)
+		{
+			if (B.FireDays > 0)
+			{
+				++Burning;
+				Unprotected += B.HasCoverage(static_cast<int32>(EServiceKind::Fire)) ? 0 : 1;
+			}
+		});
+		if (Burning > 0)
+		{
+			Add(Unprotected > 0
+				? FText::Format(LOCTEXT("AvisoIncendioSemBombeiro", "Incêndio: {0} prédio(s) pegando fogo, {1} sem bombeiro perto. Sem bombeiro, o prédio queima até o chão em poucos dias."),
+					Burning, Unprotected)
+				: FText::Format(LOCTEXT("AvisoIncendio", "Incêndio: {0} prédio(s) pegando fogo; os bombeiros estão a caminho."), Burning));
+		}
+	}
 	// Lixo coletado sem aterro com espaço nem reciclagem: vai para fora, e a conta chega no fim do mês.
 	const FGarbageDay& Garbage = Services.GetGarbage();
 	if (Garbage.Exported > 0.0)

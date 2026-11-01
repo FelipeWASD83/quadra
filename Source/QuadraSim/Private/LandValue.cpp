@@ -516,7 +516,6 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 	}
 	const int32 DayCap = L.DailyLimitShare > 0.0 ? FMath::Max(1, FMath::CeilToInt32(Changes.Num() * L.DailyLimitShare)) : TNumericLimits<int32>::Max();
 	int32 UpsToday = 0;
-	TMap<int32, double> SparePower, SpareWater;
 	auto IsUp = [&](const FChange& Change)
 	{
 		return Change.NewType != INDEX_NONE && Data.Buildings.Types[Change.NewType].Level > Data.Buildings.Types[Buildings.Get(Change.Building).Type].Level;
@@ -546,14 +545,12 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 				{
 					return true;
 				}
-				double& Power = SparePower.FindOrAdd(Component, Rules->Services->GetSpare(Component, EServiceKind::Power));
-				double& Water = SpareWater.FindOrAdd(Component, Rules->Services->GetSpare(Component, EServiceKind::Water));
-				if (Power < Extra || Water < Extra)
+				// A folga é a da rede, descontada aqui: o crescimento que vem depois no mesmo dia já vê o que a subida usou.
+				if (Rules->Services->GetSpare(Component, EServiceKind::Power) < Extra || Rules->Services->GetSpare(Component, EServiceKind::Water) < Extra)
 				{
 					return true;
 				}
-				Power -= Extra;
-				Water -= Extra;
+				Rules->Services->ConsumeComponent(Component, Extra);
 			}
 		}
 		if (L.AreaLimitM > 0.0 && L.AreaLimitDays > 0)

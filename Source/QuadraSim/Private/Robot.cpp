@@ -492,8 +492,11 @@ void FQuadraRobot::KeepUtilities()
 		const double Angle = FMath::Abs(FMath::RadiansToDegrees(FMath::Atan2(Rel.Y, Rel.X)));
 		return Rel.Size() + (Angle < 35.0 ? 2000.0 : 0.0);
 	};
+	// Vila pequena (ciclo 7): gerador e poço, que custam e mantêm pouco; depois, usina e estação.
+	const bool bSmall = Sim.GetPopulation() < 700;
 	const struct { EServiceKind Kind; const TCHAR* Id; } Utilities[] = {
-		{ EServiceKind::Power, TEXT("usina") }, { EServiceKind::Water, TEXT("estacao_agua") }, { EServiceKind::Sewage, TEXT("tratamento_esgoto") } };
+		{ EServiceKind::Power, bSmall ? TEXT("gerador") : TEXT("usina") }, { EServiceKind::Water, bSmall ? TEXT("poco") : TEXT("estacao_agua") },
+		{ EServiceKind::Sewage, TEXT("tratamento_esgoto") } };
 	bSavingForUtility = false;
 	for (const auto& U : Utilities)
 	{
@@ -740,8 +743,12 @@ void FQuadraRobot::Think()
 	KeepUtilities();
 	if (Day % 5 == 0 && !bSavingForUtility)
 	{
-		KeepServices();
-		KeepSchools();
+		// Juntando para o quartel: só ele (o KeepCivic põe) e nada de serviço novo até sair.
+		if (!bSavingForBarracks)
+		{
+			KeepServices();
+			KeepSchools();
+		}
 		KeepCivic();
 	}
 	KeepTaxes();
@@ -787,11 +794,12 @@ FString FQuadraRobot::CsvHeader()
 	{
 		Header += FString::Printf(TEXT("cob_%s;"), S.Column);
 	}
-	Header += TEXT("energia_uso;energia_cap;agua_uso;agua_cap;esgoto_uso;esgoto_cap;predios;abandonados;n1;n2;n3;n4;n5;anel;terrenos;marco;chegaram;sairam;ms_dia;avisos;lixo_coletado;lixo_aterro;lixo_fora;aterro_cheio;aterro_cap;viagens;viagens_chegaram;desistiram;sem_caminho;faliu;manut_estradas;manut_predios;manut_servicos;imposto_res;imposto_com;imposto_ind;imposto_esc;crime");
+	Header += TEXT("energia_uso;energia_cap;agua_uso;agua_cap;esgoto_uso;esgoto_cap;predios;abandonados;n1;n2;n3;n4;n5;anel;terrenos;marco;chegaram;sairam;ms_dia;avisos;lixo_coletado;lixo_aterro;lixo_fora;aterro_cheio;aterro_cap;viagens;viagens_chegaram;desistiram;sem_caminho;faliu;manut_estradas;manut_predios;manut_servicos;imposto_res;imposto_com;imposto_ind;imposto_esc;crime;fogo_agora;queimados_mes");
 	return Header;
 }
 
-FString FQuadraRobot::CsvLine(const FCitySimulation& Sim, int32 Day, int32 RingNow, double MsPerDay, double TripSeconds, double Congestion, int32 Warnings)
+FString FQuadraRobot::CsvLine(const FCitySimulation& Sim, int32 Day, int32 RingNow, double MsPerDay, double TripSeconds, double Congestion, int32 Warnings,
+	int32 BurnedThisMonth)
 {
 	const FCityData& Data = Sim.GetData();
 	const FEconomy& E = Sim.GetEconomy();
@@ -829,7 +837,7 @@ FString FQuadraRobot::CsvLine(const FCitySimulation& Sim, int32 Day, int32 RingN
 		static_cast<int32>(Mig.Arrived), static_cast<int32>(Mig.Left), MsPerDay, Warnings, G.Collected, G.Landfilled, G.Exported, G.LandfillStored, G.LandfillCapacity, T.Spawned, T.Arrived, T.GaveUp, T.NoRoute, E.IsBankrupt() ? 1 : 0,
 		M.RoadUpkeep, M.BuildingUpkeep, M.ServiceUpkeep, Res == INDEX_NONE ? 0 : E.GetTax(Res), Com == INDEX_NONE ? 0 : E.GetTax(Com), Ind == INDEX_NONE ? 0 : E.GetTax(Ind),
 		Off == INDEX_NONE ? 0 : E.GetTax(Off));
-	Line += FString::Printf(TEXT(";%.3f"), Sim.GetLandValue().MeanCrime());
+	Line += FString::Printf(TEXT(";%.3f;%d;%d"), Sim.GetLandValue().MeanCrime(), Sim.GetFireDay().Burning, BurnedThisMonth);
 	return Line;
 }
 
@@ -872,6 +880,7 @@ FRobotResult FQuadraRobot::Play(const FCityData& BaseData, const FRobotScenario&
 	int64 TimedMark = T.TimedTrips;
 	double TripSeconds = 0.0, Congestion = 1.0;
 	int64 StallBase = 0;
+	int32 Burned = 0;
 	int32 StallFrom = 0;
 	for (int32 Day = 1; Day <= Days; ++Day)
 	{
@@ -886,6 +895,7 @@ FRobotResult FQuadraRobot::Play(const FCityData& BaseData, const FRobotScenario&
 		++MonthDays;
 		DayMs.Add(Ms);
 		Profiles.Add(Sim.GetDayProfile());
+		Burned += Sim.GetFireDay().BurnedDown;
 		Robot.Think();
 
 		const int64 Pop = Sim.GetPopulation();
@@ -926,7 +936,8 @@ FRobotResult FQuadraRobot::Play(const FCityData& BaseData, const FRobotScenario&
 				FScopeLock Lock(&Log.Guard);
 				Warnings = Log.Warnings;
 			}
-			Lines.Add(CsvLine(Sim, Day, Robot.GetRing(), MonthDays > 0 ? MonthMs / MonthDays : 0.0, TripSeconds, Congestion, Warnings));
+			Lines.Add(CsvLine(Sim, Day, Robot.GetRing(), MonthDays > 0 ? MonthMs / MonthDays : 0.0, TripSeconds, Congestion, Warnings, Burned));
+			Burned = 0;
 			MonthMs = 0.0;
 			MonthDays = 0;
 		}

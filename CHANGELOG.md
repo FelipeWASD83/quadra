@@ -1,5 +1,19 @@
 # Changelog
 
+## 12.3.0 (01/11/2026)
+
+**Novo**
+- Incêndio: a partir de 2 mil habitantes, prédios podem pegar fogo. Com bombeiro cobrindo, o fogo apaga no dia seguinte; sem bombeiro, o prédio queima até o chão em três dias e o fogo pode passar para o vizinho. O prédio queimando fica escuro e o painel avisa quantos queimam e quantos estão sem bombeiro.
+- Gerador a diesel e poço artesiano: energia e água pequenas e baratas para a vila do começo (160 de capacidade cada, desde o primeiro marco).
+- Comando de console `quadra.Fogo x y` (põe fogo num prédio, para testar).
+
+**Mudou**
+- O quartel de bombeiros é liberado no povoado (300 habitantes), não mais no bairro.
+
+**Corrigido**
+- A subida de nível de um prédio olhava a folga de energia e água sem descontar dela, e o crescimento do mesmo dia passava da capacidade da rede.
+- Save: o tipo dos prédios públicos agora vai no save pelo nome; com os prédios novos no meio da lista, um save antigo trocaria um prédio por outro. Save antigo continua abrindo certo.
+
 ## 12.2.0 (01/11/2026)
 
 **Novo**

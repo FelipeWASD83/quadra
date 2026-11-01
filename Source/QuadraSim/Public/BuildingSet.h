@@ -48,6 +48,8 @@ struct FBuilding
 
 	/** Valor do terreno do último dia (valor_terreno.json). */
 	double LandValue = 0.0;
+	/** Ciclo 7: dias pegando fogo (0 = sem fogo). */
+	int32 FireDays = 0;
 	/** Dias seguidos com valor para subir (ou para descer) de nível. */
 	int32 DaysToLevelUp = 0;
 	int32 DaysToLevelDown = 0;
@@ -128,6 +130,10 @@ public:
 	void SetServiceState(int32 Building, bool bPower, bool bWater, uint16 Coverage, double UsedCapacity);
 	void SetSewage(int32 Building, bool bOn) { if (IsAlive(Building)) { Buildings[Building].bSewage = bOn; } }
 	void SetStored(int32 Building, double Amount) { if (IsAlive(Building)) { Buildings[Building].Stored = Amount; } }
+	/** Ciclo 7: começa, anda ou apaga o fogo; a tela refaz o pedaço (o prédio muda de cor). */
+	void SetFireDays(int32 Building, int32 Days);
+	/** Ciclo 7 (carga do save): troca o índice do tipo público pelo de hoje; Map[índice gravado] = índice novo. */
+	void RemapPublicTypes(const TArray<int32>& Map);
 	/** Conta um dia sem energia ou água (ou zera); devolve true se o prédio acabou de ser abandonado. */
 	bool CountUnservedDay(int32 Building, bool bUnserved, int32 DaysToAbandon);
 	/** Extrativa: conta um dia sem recurso (ou zera); devolve true se ela acabou de ser abandonada. */

@@ -60,7 +60,7 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 | L01 | Densidade escolhida pelo jogador (baixa, média, alta para residencial e comercial; nível sobe dentro da faixa) | não existe | alta | zonas, `predios.json` (tipos por densidade, índice no fim) | M |
 | L02 | Verba por serviço ajustável (barra de 50% a 150%: cobertura, capacidade e custo) | existe (12.1.0, ciclo 5) | alta | `Services`, orçamento | P |
 | L03 | Crime como taxa que sobe sem polícia, afeta felicidade, valor e migração; cadeia esvazia a delegacia | existe (12.2.0, ciclo 6: por célula, cortado pela polícia, tira felicidade e valor; a migração sente pela felicidade) | alta | `LandValue`, `Politics` | M |
-| L04 | Incêndio como evento: prédio pega fogo, bombeiro apaga ou ele queima e vira ruína; risco maior sem cobertura | não existe | alta | veículos de serviço (existem), `BuildingSet` | M |
+| L04 | Incêndio como evento: prédio pega fogo, bombeiro apaga ou ele queima e vira ruína; risco maior sem cobertura | existe (12.3.0, ciclo 7; sem chama nem fumaça ainda) | alta | veículos de serviço (existem), `BuildingSet` | M |
 | L05 | Saúde e doença: poluição e água suja adoecem, hospital trata, morte sobe sem saúde | parcial (cobertura de saúde mexe em felicidade; mortes por coorte fixas) | alta | `Education` (coortes), `LandValue` | M |
 | L06 | Lixo que acumula no prédio sem coleta (o prédio sem coleta suja, perde valor e abandona) | parcial (a coleta conta no dia, sem acúmulo por prédio) | média | `Services` | P |
 | L07 | Cadeia de mercadorias local: comércio precisa de produto da indústria local ou importado; falta de produto tira o comércio | parcial (estoque e insumo existem, sem casar indústria com loja) | alta | `Trade` | M |
@@ -142,7 +142,7 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 | L58 | Imposto com efeito por classe visível no orçamento (quanto cada classe rende) | parcial | baixa | balanço | P |
 | L59 | Lixo: aterro enche em meses e lixo para fora custa mais que o imposto (achado do robô) | existe (12.0.1, ciclo 1) | alta | — | P |
 | L60 | Golpe com cidade feliz: sem quartel não dá para pagar o exército; o aviso não diz o que fazer | existe (12.0.3, ciclo 3) | alta | — | P |
-| L61 | Começo do Difícil: usina e estação grandes demais para a vila; falta opção pequena e barata | parcial (12.0.4: imigração com 25% e aviso do porquê; a usina pequena ainda não existe) | média | — | P |
+| L61 | Começo do Difícil: usina e estação grandes demais para a vila; falta opção pequena e barata | existe (12.0.4 e 12.3.0: gerador a diesel e poço artesiano) | média | — | P |
 | L62 | Engasgo na cidade grande: o dia inteiro da simulação num quadro só (255 ms com 33 mil; 155 ms são o `Services.Update`, duas vezes por dia) | parcial (12.0.2: 203 → 159 ms; o resto espera a P1) | alta | perfil do dia | M |
 | L63 | Cor da zona aparece debaixo dos prédios mesmo sem a ferramenta de zona (o chão da cidade fica amarelo, roxo e azul) | polimento | baixa | — | P |
 

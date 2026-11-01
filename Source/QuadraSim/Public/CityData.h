@@ -465,6 +465,18 @@ struct FServicesConfig
 	double GarbageExportCostPerUnit = 0.0;
 	/** Escritório deste nível para cima precisa de correio no alcance (M15). */
 	int32 OfficePostLevel = 99;
+	/**
+	 * Incêndio (ciclo 7): chance por dia de um prédio de zona pegar fogo, com e sem bombeiro cobrindo. Com bombeiro
+	 * o fogo apaga no dia seguinte; sem, o prédio queima até o chão em FireDaysToBurn dias e pode passar para quem
+	 * está a FireSpreadM dele. Zero (dados de teste): sem fogo.
+	 */
+	double FireChanceUncovered = 0.0;
+	double FireChanceCovered = 0.0;
+	int32 FireDaysToBurn = 3;
+	double FireSpreadChance = 0.0;
+	double FireSpreadM = 12.0;
+	/** Abaixo desta população nada pega fogo (a vila ainda não tem como pagar bombeiro; como a revolta, que só vem acima de mil). */
+	int64 FireMinPopulation = 0;
 	TArray<FPublicBuildingType> Types;
 
 	int32 FindType(const FString& Id) const

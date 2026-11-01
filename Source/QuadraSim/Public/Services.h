@@ -85,6 +85,8 @@ public:
 	/** Folga na rede do lote para mais Amount de energia e de água (11.2), e o desconto quando o prédio nasce. */
 	bool HasRoomAt(const FZoneCell& Front, double Amount) const;
 	void Consume(const FZoneCell& Front, double Amount);
+	/** Ciclo 7: o mesmo, pelo componente da rede (a subida de nível desconta daqui). */
+	void ConsumeComponent(int32 Component, double Amount);
 
 	const FServiceTotals& GetTotals(EServiceKind Kind) const { return Totals[static_cast<int32>(Kind)]; }
 	int32 GetAbandoned() const { return Abandoned; }

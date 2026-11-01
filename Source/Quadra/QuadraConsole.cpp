@@ -461,6 +461,27 @@ namespace
 		Report(true, TEXT("quadra.Verba: na fila"));
 	}
 
+	void Fire(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || Args.Num() != 2 || !ParseNumbers(Args, 0, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.Fogo x y (põe fogo no prédio de zona da célula; depuração do ciclo 7)"));
+			return;
+		}
+		FCitySimulation& Sim = City->GetSim();
+		const int32 Cell = Sim.GetZones().FindCellContaining(FVector2D(N[0], N[1]));
+		const int32 Building = Cell == INDEX_NONE ? INDEX_NONE : Sim.GetZones().GetCell(Cell).Building;
+		if (Building == INDEX_NONE || Sim.GetBuildings().Get(Building).IsPublic())
+		{
+			Report(false, TEXT("quadra.Fogo: nenhum prédio de zona aí"));
+			return;
+		}
+		Sim.GetBuildingsMutable().SetFireDays(Building, 1);
+		Report(true, FString::Printf(TEXT("quadra.Fogo: prédio %d pegando fogo"), Building));
+	}
+
 	void PlaceService(const TArray<FString>& Args, UWorld* World)
 	{
 		UQuadraCitySubsystem* City = CityOf(World);
@@ -1540,6 +1561,9 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdAdvanceDays(TEXT("quadra.AvancarDias"),
 		TEXT("quadra.AvancarDias <n>: roda n dias de simulação agora (mudança, crescimento, orçamento)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&AdvanceDays));
+	FAutoConsoleCommandWithWorldAndArgs CmdFire(TEXT("quadra.Fogo"),
+		TEXT("quadra.Fogo x y: põe fogo no prédio de zona da célula (ciclo 7; sem bombeiro ele queima até o chão)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Fire));
 	FAutoConsoleCommandWithWorldAndArgs CmdFunding(TEXT("quadra.Verba"),
 		TEXT("quadra.Verba [servico percentual]: lista a verba de cada serviço ou muda uma (ciclo 5; limites no economia.json)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Funding));

@@ -338,7 +338,7 @@ void AQuadraZoneRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 			const FVector Pivot = Rotation.RotateVector(FVector(-Bounds.GetCenter().X, -Bounds.GetCenter().Y, -Bounds.Min.Z) * Scale);
 			CustomTransforms.FindOrAdd(Custom).Add(FTransform(Rotation, FVector(B.Center.X, B.Center.Y, Bottom) * QuadraUnitsPerMeter + Pivot, Scale));
 			const FLinearColor* Base = Visual.ZoneBuildingColors.Find(Sim.GetData().Zones.Types.IsValidIndex(B.Zone) ? Sim.GetData().Zones.Types[B.Zone].Id : FString());
-			AddColor(CustomData.FindOrAdd(Custom), B.bAbandoned ? Visual.Abandoned : (Base ? *Base : FLinearColor::Gray));
+			AddColor(CustomData.FindOrAdd(Custom), B.FireDays > 0 ? Visual.Burning : B.bAbandoned ? Visual.Abandoned : (Base ? *Base : FLinearColor::Gray));
 			CustomSlots.Add(Custom, Slot);
 			continue;
 		}
@@ -399,7 +399,12 @@ void AQuadraZoneRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 			const int32 Kind = static_cast<int32>(P.Kind);
 			PartTransforms[Kind].Add(FTransform(BaseQuat * P.Rotation.Quaternion(), FVector(At.X, At.Y, Floor + Center.Z) * QuadraUnitsPerMeter, Size * U));
 			FLinearColor Color = ColorOf(P);
-			if (B.bAbandoned)
+			if (B.FireDays > 0)
+			{
+				// Ciclo 7: queimando, a cor escurece e avermelha a cada dia de fogo.
+				Color = FMath::Lerp(Color, Visual.Burning, FMath::Min(0.9f, 0.5f + 0.15f * B.FireDays));
+			}
+			else if (B.bAbandoned)
 			{
 				Color = FMath::Lerp(Color, Visual.Abandoned, 0.75f);
 			}

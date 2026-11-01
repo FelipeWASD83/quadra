@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 12.2.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 12.3.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -312,6 +312,11 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   robô, e grava `docs\metricas\ciclo-NNN`. O robô só usa comandos: mudança de
   regra que ele não acompanha é defeito do robô, não do jogo, e se corrige no
   robô antes de comparar ciclos.
+- **Tipo público no save pelo id** (12.3, seção `PTYP` do `CitySave`): o prédio
+  ainda guarda o índice, e a carga troca cada índice pelo de hoje pelo id. Tipo
+  público novo pode entrar em qualquer lugar da lista daqui para frente. Save
+  sem a tabela (antes da 12.3) usa a ordem de hoje sem os ids de
+  `PublicIdsSinceTable` (o gerador e o poço); não mexer nessa lista.
 - **A cena `fps` mede à noite fechada** (11.2): duas horas depois do pôr do
   sol do `visual.json`. Com o pôr do sol às 21, medir às 21 pegava o
   crepúsculo (sol no horizonte e luzes acesas), uns 4 ms de GPU a mais

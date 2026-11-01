@@ -41,6 +41,9 @@ struct FLoadedCity
 	FRoadGraph Roads;
 	FZoneGrid Zones;
 	FBuildingSet Buildings;
+	/** Ciclo 7: os ids dos tipos públicos na ordem dos índices do save (vazio em save antigo). */
+	TArray<FString> PublicTypeIds;
+	bool bPublicTypes = false;
 	FTrafficSystem Traffic;
 	/** Falso em save de antes do M16: sem pontos nem linhas. */
 	bool bTransit = false;
@@ -195,6 +198,15 @@ public:
 	/** Testes: troca o relevo de uma partida recém-começada (antes de qualquer estrada). */
 	void ReplaceTerrainForTests(FTerrain InTerrain) { Terrain = MoveTemp(InTerrain); Zones.SetTerrain(&Terrain); Trade.Reset(Data, Terrain); Trade.SetSources(&Terrain, &LandValue); }
 	const FProgression& GetProgression() const { return Progression; }
+	/** Ciclo 7: o fogo do último dia (não vai no save: sai do estado dos prédios). */
+	struct FFireDay
+	{
+		int32 Burning = 0;
+		int32 Started = 0;
+		int32 PutOut = 0;
+		int32 BurnedDown = 0;
+	};
+	const FFireDay& GetFireDay() const { return FireDay; }
 	/** Quanto cada parte do último dia levou (ms de parede; não entra no estado nem no save): o robô mede onde pesa. */
 	struct FDayProfile
 	{
@@ -284,6 +296,8 @@ private:
 	int64 Money = 0;
 	FRandomStream Random;
 	FDayProfile DayProfile;
+	FFireDay FireDay;
+	void UpdateFires();
 	FDayProfile LastDayProfile;
 
 	TArray<TUniquePtr<FCityCommand>> Pending;

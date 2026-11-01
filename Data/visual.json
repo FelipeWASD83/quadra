@@ -96,6 +96,8 @@
 	},
 	"servicos": {
 		"tipos": {
+			"gerador": "#8C5A3A",
+			"poco": "#4F8FB0",
 			"usina": "#B5653A",
 			"estacao_agua": "#3A86B5",
 			"delegacia": "#3F51A8",
@@ -136,6 +138,7 @@
 		"sem_energia": "#F2A33A",
 		"sem_agua": "#3AA0F2",
 		"abandonado": "#5B5752",
+		"queimando": "#5A1A0A",
 		"mistura_alerta": 0.65,
 		"raio": "#F2B544"
 	},
@@ -497,6 +500,7 @@
 		"madeira": "#7B5A3C",
 		"metal": "#9AA1A8",
 		"estilos_publicos": {
+			"gerador": "usina",
 			"usina": "usina",
 			"usina_carvao": "usina_carvao",
 			"usina_solar": "solar",

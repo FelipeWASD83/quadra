@@ -312,6 +312,8 @@ struct FQuadraVisualConfig
 	FLinearColor NoPower;
 	FLinearColor NoWater;
 	FLinearColor Abandoned;
+	/** Ciclo 7: prédio pegando fogo. */
+	FLinearColor Burning = FLinearColor(0.35f, 0.08f, 0.03f);
 	/** Quanto o prédio sem energia ou sem água puxa para a cor de alerta (0 a 1). */
 	double AlertMix = 0.6;
 	FLinearColor ServiceRadius;
