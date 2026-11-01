@@ -5,8 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-01 16:06\n"
-"PO-Revision-Date: 2026-11-01 16:06\n"
+"POT-Creation-Date: 2026-11-01 16:44\n"
+"PO-Revision-Date: 2026-11-01 16:44\n"
 "Language-Team: \n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
@@ -221,6 +221,14 @@ msgstr "Vicoli ciechi"
 msgctxt "QuadraDados,menus.educacao.nome"
 msgid "Educação"
 msgstr "Istruzione"
+
+#. Key:	menus.estradas.converter.nome
+#. SourceLocation:	Localization/QuadraDados.csv
+#. InfoMetaData:	"Comment" : "Data/menus.json"
+#: Localization/QuadraDados.csv
+msgctxt "QuadraDados,menus.estradas.converter.nome"
+msgid "Converter"
+msgstr "Converti"
 
 #. Key:	menus.estradas.curva.nome
 #. SourceLocation:	Localization/QuadraDados.csv
@@ -2228,130 +2236,18 @@ msgid "Esta placa de vídeo não faz ray tracing."
 msgstr "Questa scheda video non supporta il ray tracing."
 
 #. Key:	Caixa
-#. SourceLocation:	Source/Quadra/QuadraTestRunner.cpp(1898)
-#: Source/Quadra/QuadraTestRunner.cpp(1898)
+#. SourceLocation:	Source/Quadra/QuadraTestRunner.cpp(1918)
+#: Source/Quadra/QuadraTestRunner.cpp(1918)
 msgctxt "Quadra.Hud,Caixa"
 msgid "Caixa"
 msgstr "Cassa"
 
-#. Key:	ControleAuto
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1017)
-#: Source/Quadra/QuadraTools.cpp(1017)
-msgctxt "Quadra.Ferramentas,ControleAuto"
-msgid "Automático"
-msgstr "Automatico"
-
-#. Key:	ControleNenhum
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1018)
-#: Source/Quadra/QuadraTools.cpp(1018)
-msgctxt "Quadra.Ferramentas,ControleNenhum"
-msgid "Sem controle"
-msgstr "Senza controllo"
-
-#. Key:	ControleSinal
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1019)
-#: Source/Quadra/QuadraTools.cpp(1019)
-msgctxt "Quadra.Ferramentas,ControleSinal"
-msgid "Sinal"
-msgstr "Semaforo"
-
-#. Key:	ControlePare
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1020)
-#: Source/Quadra/QuadraTools.cpp(1020)
-msgctxt "Quadra.Ferramentas,ControlePare"
-msgid "Pare"
-msgstr "Stop"
-
-#. Key:	ControlePreferencia
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1021)
-#: Source/Quadra/QuadraTools.cpp(1021)
-msgctxt "Quadra.Ferramentas,ControlePreferencia"
-msgid "Dê a preferência"
-msgstr "Dare precedenza"
-
-#. Key:	ControleRotP
+#. Key:	TerrenoInfo
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(1022)
 #: Source/Quadra/QuadraTools.cpp(1022)
-msgctxt "Quadra.Ferramentas,ControleRotP"
-msgid "Rotatória pequena"
-msgstr "Rotatoria piccola"
-
-#. Key:	ControleRotM
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1023)
-#: Source/Quadra/QuadraTools.cpp(1023)
-msgctxt "Quadra.Ferramentas,ControleRotM"
-msgid "Rotatória média"
-msgstr "Rotatoria media"
-
-#. Key:	ControleRotG
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1024)
-#: Source/Quadra/QuadraTools.cpp(1024)
-msgctxt "Quadra.Ferramentas,ControleRotG"
-msgid "Rotatória grande"
-msgstr "Rotatoria grande"
-
-#. Key:	MoldeGrade
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1033)
-#: Source/Quadra/QuadraTools.cpp(1033)
-msgctxt "Quadra.Ferramentas,MoldeGrade"
-msgid "grade"
-msgstr "griglia"
-
-#. Key:	MoldeLongos
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1034)
-#: Source/Quadra/QuadraTools.cpp(1034)
-msgctxt "Quadra.Ferramentas,MoldeLongos"
-msgid "quarteirões longos"
-msgstr "isolati lunghi"
-
-#. Key:	MoldeRadial
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1035)
-#: Source/Quadra/QuadraTools.cpp(1035)
-msgctxt "Quadra.Ferramentas,MoldeRadial"
-msgid "radial"
-msgstr "radiale"
-
-#. Key:	MoldeOrganico
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1036)
-#: Source/Quadra/QuadraTools.cpp(1036)
-msgctxt "Quadra.Ferramentas,MoldeOrganico"
-msgid "orgânico"
-msgstr "organico"
-
-#. Key:	MoldeSemSaida
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1037)
-#: Source/Quadra/QuadraTools.cpp(1037)
-msgctxt "Quadra.Ferramentas,MoldeSemSaida"
-msgid "ruas sem saída"
-msgstr "vicoli ciechi"
-
-#. Key:	Sentido
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1047)
-#: Source/Quadra/QuadraTools.cpp(1047)
-msgctxt "Quadra.Ferramentas,Sentido"
-msgid "Inverter sentido"
-msgstr "Inverti senso"
-
-#. Key:	SentidoComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1054)
-#: Source/Quadra/QuadraTools.cpp(1054)
-msgctxt "Quadra.Ferramentas,SentidoComo"
-msgid "Inverter sentido: aponte para uma via de mão única e clique"
-msgstr "Inverti senso: punta una strada a senso unico e clicca"
-
-#. Key:	SentidoClique
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1056)
-#: Source/Quadra/QuadraTools.cpp(1056)
-msgctxt "Quadra.Ferramentas,SentidoClique"
-msgid "Inverter sentido: clique para a mão única ir para o outro lado"
-msgstr "Inverti senso: clicca perché il senso unico vada dall'altra parte"
-
-#. Key:	SentidoDupla
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1057)
-#: Source/Quadra/QuadraTools.cpp(1057)
-msgctxt "Quadra.Ferramentas,SentidoDupla"
-msgid "Inverter sentido: esta via é de mão dupla"
-msgstr "Inverti senso: questa strada è a doppio senso"
+msgctxt "Quadra.Ferramentas,TerrenoInfo"
+msgid "Terreno {0}-{1} ({2})"
+msgstr "Terreno {0}-{1} ({2})"
 
 #. Key:	CemiterioUso
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(108)
@@ -2360,12 +2256,103 @@ msgctxt "Quadra.Ferramentas,CemiterioUso"
 msgid "{0}: {1} de {2} lugares ocupados"
 msgstr "{0}: {1} di {2} posti occupati"
 
-#. Key:	Controle
+#. Key:	ControleAuto
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1083)
+#: Source/Quadra/QuadraTools.cpp(1083)
+msgctxt "Quadra.Ferramentas,ControleAuto"
+msgid "Automático"
+msgstr "Automatico"
+
+#. Key:	ControleNenhum
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1084)
+#: Source/Quadra/QuadraTools.cpp(1084)
+msgctxt "Quadra.Ferramentas,ControleNenhum"
+msgid "Sem controle"
+msgstr "Senza controllo"
+
+#. Key:	ControleSinal
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1085)
+#: Source/Quadra/QuadraTools.cpp(1085)
+msgctxt "Quadra.Ferramentas,ControleSinal"
+msgid "Sinal"
+msgstr "Semaforo"
+
+#. Key:	ControlePare
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1086)
+#: Source/Quadra/QuadraTools.cpp(1086)
+msgctxt "Quadra.Ferramentas,ControlePare"
+msgid "Pare"
+msgstr "Stop"
+
+#. Key:	ControlePreferencia
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1087)
+#: Source/Quadra/QuadraTools.cpp(1087)
+msgctxt "Quadra.Ferramentas,ControlePreferencia"
+msgid "Dê a preferência"
+msgstr "Dare precedenza"
+
+#. Key:	ControleRotP
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1088)
+#: Source/Quadra/QuadraTools.cpp(1088)
+msgctxt "Quadra.Ferramentas,ControleRotP"
+msgid "Rotatória pequena"
+msgstr "Rotatoria piccola"
+
+#. Key:	ControleRotM
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1089)
+#: Source/Quadra/QuadraTools.cpp(1089)
+msgctxt "Quadra.Ferramentas,ControleRotM"
+msgid "Rotatória média"
+msgstr "Rotatoria media"
+
+#. Key:	ControleRotG
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1090)
+#: Source/Quadra/QuadraTools.cpp(1090)
+msgctxt "Quadra.Ferramentas,ControleRotG"
+msgid "Rotatória grande"
+msgstr "Rotatoria grande"
+
+#. Key:	MoldeGrade
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1099)
+#: Source/Quadra/QuadraTools.cpp(1099)
+msgctxt "Quadra.Ferramentas,MoldeGrade"
+msgid "grade"
+msgstr "griglia"
+
+#. Key:	MoldeLongos
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1100)
+#: Source/Quadra/QuadraTools.cpp(1100)
+msgctxt "Quadra.Ferramentas,MoldeLongos"
+msgid "quarteirões longos"
+msgstr "isolati lunghi"
+
+#. Key:	MoldeRadial
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1101)
+#: Source/Quadra/QuadraTools.cpp(1101)
+msgctxt "Quadra.Ferramentas,MoldeRadial"
+msgid "radial"
+msgstr "radiale"
+
+#. Key:	MoldeOrganico
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1102)
+#: Source/Quadra/QuadraTools.cpp(1102)
+msgctxt "Quadra.Ferramentas,MoldeOrganico"
+msgid "orgânico"
+msgstr "organico"
+
+#. Key:	MoldeSemSaida
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1103)
+#: Source/Quadra/QuadraTools.cpp(1103)
+msgctxt "Quadra.Ferramentas,MoldeSemSaida"
+msgid "ruas sem saída"
+msgstr "vicoli ciechi"
+
+#. Key:	Sentido
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(1113)
 #: Source/Quadra/QuadraTools.cpp(1113)
-msgctxt "Quadra.Ferramentas,Controle"
-msgid "Controle de cruzamento"
-msgstr "Controllo dell'incrocio"
+msgctxt "Quadra.Ferramentas,Sentido"
+msgid "Inverter sentido"
+msgstr "Inverti senso"
 
 #. Key:	EscolaUso
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(112)
@@ -2374,33 +2361,33 @@ msgctxt "Quadra.Ferramentas,EscolaUso"
 msgid "{0}: {1} vagas de aluno, até {2} pelo caminho das ruas{3}"
 msgstr "{0}: {1} posti per studenti, fino a {2} per le strade{3}"
 
+#. Key:	SentidoComo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1120)
+#: Source/Quadra/QuadraTools.cpp(1120)
+msgctxt "Quadra.Ferramentas,SentidoComo"
+msgid "Inverter sentido: aponte para uma via de mão única e clique"
+msgstr "Inverti senso: punta una strada a senso unico e clicca"
+
+#. Key:	SentidoClique
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1122)
+#: Source/Quadra/QuadraTools.cpp(1122)
+msgctxt "Quadra.Ferramentas,SentidoClique"
+msgid "Inverter sentido: clique para a mão única ir para o outro lado"
+msgstr "Inverti senso: clicca perché il senso unico vada dall'altra parte"
+
+#. Key:	SentidoDupla
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1123)
+#: Source/Quadra/QuadraTools.cpp(1123)
+msgctxt "Quadra.Ferramentas,SentidoDupla"
+msgid "Inverter sentido: esta via é de mão dupla"
+msgstr "Inverti senso: questa strada è a doppio senso"
+
 #. Key:	EscolaPrivadaUso
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(113)
 #: Source/Quadra/QuadraTools.cpp(113)
 msgctxt "Quadra.Ferramentas,EscolaPrivadaUso"
 msgid " (particular: cobra mensalidade; dá para desapropriar no menu Educação)"
 msgstr " (privata: costa la retta; espropriabile nel menu Istruzione)"
-
-#. Key:	ControleApontar
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1141)
-#: Source/Quadra/QuadraTools.cpp(1141)
-msgctxt "Quadra.Ferramentas,ControleApontar"
-msgid "{0}: aponte para um cruzamento e clique"
-msgstr "{0}: punta su un incrocio e clicca"
-
-#. Key:	ControleCusto
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1143)
-#: Source/Quadra/QuadraTools.cpp(1143)
-msgctxt "Quadra.Ferramentas,ControleCusto"
-msgid "{0} aqui (agora: {1}), {2}"
-msgstr "{0} qui (ora: {1}), {2}"
-
-#. Key:	ControleNao
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1144)
-#: Source/Quadra/QuadraTools.cpp(1144)
-msgctxt "Quadra.Ferramentas,ControleNao"
-msgid "{0}: {1}"
-msgstr "{0}: {1}"
 
 #. Key:	UtilidadeUso
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(116)
@@ -2416,33 +2403,33 @@ msgctxt "Quadra.Ferramentas,ServicoUso"
 msgid "{0} ({1}), atende {2} de {3} prédios, raio {4}"
 msgstr "{0} ({1}), serve {2} edifici su {3}, raggio {4}"
 
-#. Key:	Faixa
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1211)
-#: Source/Quadra/QuadraTools.cpp(1211)
-msgctxt "Quadra.Ferramentas,Faixa"
-msgid "Faixa de pedestres"
-msgstr "Strisce pedonali"
+#. Key:	Controle
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1179)
+#: Source/Quadra/QuadraTools.cpp(1179)
+msgctxt "Quadra.Ferramentas,Controle"
+msgid "Controle de cruzamento"
+msgstr "Controllo dell'incrocio"
 
-#. Key:	FaixaComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1218)
-#: Source/Quadra/QuadraTools.cpp(1218)
-msgctxt "Quadra.Ferramentas,FaixaComo"
-msgid "Faixa de pedestres: aponte para a rua (perto do cruzamento ou no meio) e clique; clicar onde já tem tira"
-msgstr "Strisce pedonali: punta la strada (vicino all'incrocio o a metà) e clicca; cliccare dove ci sono già le toglie"
+#. Key:	ControleApontar
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1207)
+#: Source/Quadra/QuadraTools.cpp(1207)
+msgctxt "Quadra.Ferramentas,ControleApontar"
+msgid "{0}: aponte para um cruzamento e clique"
+msgstr "{0}: punta su un incrocio e clicca"
 
-#. Key:	FaixaCruzamento
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1220)
-#: Source/Quadra/QuadraTools.cpp(1220)
-msgctxt "Quadra.Ferramentas,FaixaCruzamento"
-msgid "Faixa no cruzamento, {0}"
-msgstr "Strisce all'incrocio, {0}"
+#. Key:	ControleCusto
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1209)
+#: Source/Quadra/QuadraTools.cpp(1209)
+msgctxt "Quadra.Ferramentas,ControleCusto"
+msgid "{0} aqui (agora: {1}), {2}"
+msgstr "{0} qui (ora: {1}), {2}"
 
-#. Key:	FaixaMeio
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1220)
-#: Source/Quadra/QuadraTools.cpp(1220)
-msgctxt "Quadra.Ferramentas,FaixaMeio"
-msgid "Faixa no meio da rua, {0}"
-msgstr "Strisce a metà strada, {0}"
+#. Key:	ControleNao
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1210)
+#: Source/Quadra/QuadraTools.cpp(1210)
+msgctxt "Quadra.Ferramentas,ControleNao"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
 
 #. Key:	Abandonado
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(125)
@@ -2451,33 +2438,33 @@ msgctxt "Quadra.Ferramentas,Abandonado"
 msgid ", abandonado (some em {0} dia(s))"
 msgstr ", abbandonato (sparisce tra {0} giorno/i)"
 
-#. Key:	PontoOnibus
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1275)
-#: Source/Quadra/QuadraTools.cpp(1275)
-msgctxt "Quadra.Ferramentas,PontoOnibus"
-msgid "Ponto de ônibus"
-msgstr "Fermata dell'autobus"
+#. Key:	Faixa
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1277)
+#: Source/Quadra/QuadraTools.cpp(1277)
+msgctxt "Quadra.Ferramentas,Faixa"
+msgid "Faixa de pedestres"
+msgstr "Strisce pedonali"
 
-#. Key:	PontoTirar
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1282)
-#: Source/Quadra/QuadraTools.cpp(1282)
-msgctxt "Quadra.Ferramentas,PontoTirar"
-msgid "Ponto de ônibus: clique para tirar (as linhas que passam nele ficam sem ele)"
-msgstr "Fermata dell'autobus: clicca per toglierla (le linee che ci passano continuano senza)"
+#. Key:	FaixaComo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1284)
+#: Source/Quadra/QuadraTools.cpp(1284)
+msgctxt "Quadra.Ferramentas,FaixaComo"
+msgid "Faixa de pedestres: aponte para a rua (perto do cruzamento ou no meio) e clique; clicar onde já tem tira"
+msgstr "Strisce pedonali: punta la strada (vicino all'incrocio o a metà) e clicca; cliccare dove ci sono già le toglie"
 
-#. Key:	PontoComo
+#. Key:	FaixaCruzamento
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(1286)
 #: Source/Quadra/QuadraTools.cpp(1286)
-msgctxt "Quadra.Ferramentas,PontoComo"
-msgid "Ponto de ônibus: aponte para a calçada de uma rua e clique"
-msgstr "Fermata dell'autobus: punta al marciapiede di una strada e clicca"
+msgctxt "Quadra.Ferramentas,FaixaCruzamento"
+msgid "Faixa no cruzamento, {0}"
+msgstr "Strisce all'incrocio, {0}"
 
-#. Key:	PontoCusto
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1288)
-#: Source/Quadra/QuadraTools.cpp(1288)
-msgctxt "Quadra.Ferramentas,PontoCusto"
-msgid "Ponto de ônibus, {0}"
-msgstr "Fermata dell'autobus, {0}"
+#. Key:	FaixaMeio
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1286)
+#: Source/Quadra/QuadraTools.cpp(1286)
+msgctxt "Quadra.Ferramentas,FaixaMeio"
+msgid "Faixa no meio da rua, {0}"
+msgstr "Strisce a metà strada, {0}"
 
 #. Key:	SemAmbos
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(130)
@@ -2507,40 +2494,61 @@ msgctxt "Quadra.Ferramentas,SemHaDias"
 msgid ", {0} há {1} de {2} dia(s)"
 msgstr ", {0} da {1} di {2} giorno/i"
 
+#. Key:	PontoOnibus
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1341)
+#: Source/Quadra/QuadraTools.cpp(1341)
+msgctxt "Quadra.Ferramentas,PontoOnibus"
+msgid "Ponto de ônibus"
+msgstr "Fermata dell'autobus"
+
+#. Key:	PontoTirar
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1348)
+#: Source/Quadra/QuadraTools.cpp(1348)
+msgctxt "Quadra.Ferramentas,PontoTirar"
+msgid "Ponto de ônibus: clique para tirar (as linhas que passam nele ficam sem ele)"
+msgstr "Fermata dell'autobus: clicca per toglierla (le linee che ci passano continuano senza)"
+
+#. Key:	PontoComo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1352)
+#: Source/Quadra/QuadraTools.cpp(1352)
+msgctxt "Quadra.Ferramentas,PontoComo"
+msgid "Ponto de ônibus: aponte para a calçada de uma rua e clique"
+msgstr "Fermata dell'autobus: punta al marciapiede di una strada e clicca"
+
+#. Key:	PontoCusto
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1354)
+#: Source/Quadra/QuadraTools.cpp(1354)
+msgctxt "Quadra.Ferramentas,PontoCusto"
+msgid "Ponto de ônibus, {0}"
+msgstr "Fermata dell'autobus, {0}"
+
 #. Key:	LinhaOnibus
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1359)
-#: Source/Quadra/QuadraTools.cpp(1359)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1425)
+#: Source/Quadra/QuadraTools.cpp(1425)
 msgctxt "Quadra.Ferramentas,LinhaOnibus"
 msgid "Linha de ônibus"
 msgstr "Linea di autobus"
 
 #. Key:	LinhaComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1366)
-#: Source/Quadra/QuadraTools.cpp(1366)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1432)
+#: Source/Quadra/QuadraTools.cpp(1432)
 msgctxt "Quadra.Ferramentas,LinhaComo"
 msgid "Linha de ônibus: clique nos pontos na ordem; clique de novo no último para criar. Botão direito desiste."
 msgstr "Linea di autobus: clicca le fermate in ordine; clicca di nuovo l'ultima per crearla. Il tasto destro annulla."
 
 #. Key:	LinhaMais
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1370)
-#: Source/Quadra/QuadraTools.cpp(1370)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1436)
+#: Source/Quadra/QuadraTools.cpp(1436)
 msgctxt "Quadra.Ferramentas,LinhaMais"
 msgid "Linha de ônibus: escolha o próximo ponto"
 msgstr "Linea di autobus: scegli la fermata successiva"
 
 #. Key:	LinhaPronta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1373)
-#: Source/Quadra/QuadraTools.cpp(1373)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1439)
+#: Source/Quadra/QuadraTools.cpp(1439)
 msgctxt "Quadra.Ferramentas,LinhaPronta"
 msgid "Linha com {0} pontos e {1} ônibus: clique de novo no último ponto para criar ({2})"
 msgstr "Linea con {0} fermate e {1} autobus: clicca di nuovo l'ultima fermata per crearla ({2})"
-
-#. Key:	LinhaNao
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1374)
-#: Source/Quadra/QuadraTools.cpp(1374)
-msgctxt "Quadra.Ferramentas,LinhaNao"
-msgid "Linha com {0} pontos: {1}"
-msgstr "Linea con {0} fermate: {1}"
 
 #. Key:	ComServicos
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(144)
@@ -2549,61 +2557,61 @@ msgctxt "Quadra.Ferramentas,ComServicos"
 msgid "{0}, com {1}"
 msgstr "{0}, con {1}"
 
+#. Key:	LinhaNao
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1440)
+#: Source/Quadra/QuadraTools.cpp(1440)
+msgctxt "Quadra.Ferramentas,LinhaNao"
+msgid "Linha com {0} pontos: {1}"
+msgstr "Linea con {0} fermate: {1}"
+
 #. Key:	Pedagio
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1476)
-#: Source/Quadra/QuadraTools.cpp(1476)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1542)
+#: Source/Quadra/QuadraTools.cpp(1542)
 msgctxt "Quadra.Ferramentas,Pedagio"
 msgid "Pedágio"
 msgstr "Pedaggio"
 
 #. Key:	PedagioComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1483)
-#: Source/Quadra/QuadraTools.cpp(1483)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1549)
+#: Source/Quadra/QuadraTools.cpp(1549)
 msgctxt "Quadra.Ferramentas,PedagioComo"
 msgid "Pedágio: clique na estrada para pôr a cabine; clique onde já tem para tirar. Quem passa paga, e a cabine tem fila."
 msgstr "Pedaggio: clicca sulla strada per mettere il casello; clicca dove c'è già per toglierlo. Chi passa paga, e il casello fa la coda."
 
 #. Key:	PedagioTirar
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1485)
-#: Source/Quadra/QuadraTools.cpp(1485)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1551)
+#: Source/Quadra/QuadraTools.cpp(1551)
 msgctxt "Quadra.Ferramentas,PedagioTirar"
 msgid "Pedágio: clique para tirar a cabine deste trecho"
 msgstr "Pedaggio: clicca per togliere il casello da questo tratto"
 
 #. Key:	PedagioCusto
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1486)
-#: Source/Quadra/QuadraTools.cpp(1486)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1552)
+#: Source/Quadra/QuadraTools.cpp(1552)
 msgctxt "Quadra.Ferramentas,PedagioCusto"
 msgid "Pedágio: cabine aqui, {0}"
 msgstr "Pedaggio: casello qui, {0}"
 
 #. Key:	Condominio
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1543)
-#: Source/Quadra/QuadraTools.cpp(1543)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1609)
+#: Source/Quadra/QuadraTools.cpp(1609)
 msgctxt "Quadra.Ferramentas,Condominio"
 msgid "Condomínio"
 msgstr "Condominio"
 
 #. Key:	CondominioComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1550)
-#: Source/Quadra/QuadraTools.cpp(1550)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1616)
+#: Source/Quadra/QuadraTools.cpp(1616)
 msgctxt "Quadra.Ferramentas,CondominioComo"
 msgid "Condomínio: arraste a área; a borda encosta na calçada da rua mais perto. Dentro só mora média e alta, com segurança e coleta pagas pela mensalidade. Botão direito desiste."
 msgstr "Condominio: trascina l'area; il bordo si aggancia al marciapiede della strada più vicina. Dentro vivono solo classe media e alta, con sicurezza e raccolta pagate dalla quota. Clic destro annulla."
 
 #. Key:	CondominioCusto
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1552)
-#: Source/Quadra/QuadraTools.cpp(1552)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1618)
+#: Source/Quadra/QuadraTools.cpp(1618)
 msgctxt "Quadra.Ferramentas,CondominioCusto"
 msgid "Condomínio de {0} x {1}: solte para construir o muro, {2}"
 msgstr "Condominio di {0} x {1}: rilascia per costruire il muro, {2}"
-
-#. Key:	Bairro
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1622)
-#: Source/Quadra/QuadraTools.cpp(1622)
-msgctxt "Quadra.Ferramentas,Bairro"
-msgid "Bairro"
-msgstr "Quartiere"
 
 #. Key:	Selecionar
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(164)
@@ -2612,26 +2620,33 @@ msgctxt "Quadra.Ferramentas,Selecionar"
 msgid "Selecionar"
 msgstr "Seleziona"
 
-#. Key:	BairroComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1652)
-#: Source/Quadra/QuadraTools.cpp(1652)
-msgctxt "Quadra.Ferramentas,BairroComo"
-msgid "Bairro ({0}): clique e arraste a área; o painel ao lado muda quarteirão, vias e giro"
-msgstr "Quartiere ({0}): clicca e trascina l'area; il pannello accanto cambia isolato, strade e rotazione"
-
-#. Key:	BairroPrevia
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1654)
-#: Source/Quadra/QuadraTools.cpp(1654)
-msgctxt "Quadra.Ferramentas,BairroPrevia"
-msgid "Bairro ({0}): {1} ruas, {2}; {3} recusadas (em vermelho). Solte para construir"
-msgstr "Quartiere ({0}): {1} strade, {2}; {3} rifiutate (in rosso). Rilascia per costruire"
-
 #. Key:	SelecionarStatus
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(167)
 #: Source/Quadra/QuadraTools.cpp(167)
 msgctxt "Quadra.Ferramentas,SelecionarStatus"
 msgid "Selecionar: {0}"
 msgstr "Seleziona: {0}"
+
+#. Key:	Bairro
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1688)
+#: Source/Quadra/QuadraTools.cpp(1688)
+msgctxt "Quadra.Ferramentas,Bairro"
+msgid "Bairro"
+msgstr "Quartiere"
+
+#. Key:	BairroComo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1718)
+#: Source/Quadra/QuadraTools.cpp(1718)
+msgctxt "Quadra.Ferramentas,BairroComo"
+msgid "Bairro ({0}): clique e arraste a área; o painel ao lado muda quarteirão, vias e giro"
+msgstr "Quartiere ({0}): clicca e trascina l'area; il pannello accanto cambia isolato, strade e rotazione"
+
+#. Key:	BairroPrevia
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(1720)
+#: Source/Quadra/QuadraTools.cpp(1720)
+msgctxt "Quadra.Ferramentas,BairroPrevia"
+msgid "Bairro ({0}): {1} ruas, {2}; {3} recusadas (em vermelho). Solte para construir"
+msgstr "Quartiere ({0}): {1} strade, {2}; {3} rifiutate (in rosso). Rilascia per costruire"
 
 #. Key:	Trecho
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(179)
@@ -2668,58 +2683,79 @@ msgctxt "Quadra.Ferramentas,Estrada"
 msgid "Estrada"
 msgstr "Strada"
 
+#. Key:	ComoConverter
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(237)
+#: Source/Quadra/QuadraTools.cpp(237)
+msgctxt "Quadra.Ferramentas,ComoConverter"
+msgid "Converter para {0}: clique numa via"
+msgstr "Converti in {0}: clicca su una strada"
+
+#. Key:	ConverterOk
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(239)
+#: Source/Quadra/QuadraTools.cpp(239)
+msgctxt "Quadra.Ferramentas,ConverterOk"
+msgid "Converter para {0}: {1}, {2}"
+msgstr "Converti in {0}: {1}, {2}"
+
+#. Key:	ConverterNaoDa
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(240)
+#: Source/Quadra/QuadraTools.cpp(240)
+msgctxt "Quadra.Ferramentas,ConverterNaoDa"
+msgid "Converter para {0}: não dá, {1}"
+msgstr "Converti in {0}: non si può, {1}"
+
 #. Key:	ModoCurva
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(232)
-#: Source/Quadra/QuadraTools.cpp(232)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(242)
+#: Source/Quadra/QuadraTools.cpp(242)
 msgctxt "Quadra.Ferramentas,ModoCurva"
 msgid "{0} em curva"
 msgstr "{0} in curva"
 
 #. Key:	ModoReta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(232)
-#: Source/Quadra/QuadraTools.cpp(232)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(242)
+#: Source/Quadra/QuadraTools.cpp(242)
 msgctxt "Quadra.Ferramentas,ModoReta"
 msgid "{0} em reta"
 msgstr "{0} dritta"
 
 #. Key:	PuxarCurva
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(235)
-#: Source/Quadra/QuadraTools.cpp(235)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(245)
+#: Source/Quadra/QuadraTools.cpp(245)
 msgctxt "Quadra.Ferramentas,PuxarCurva"
 msgid "{0}: clique onde a curva deve puxar"
 msgstr "{0}: clicca dove la curva deve tirare"
 
 #. Key:	PlanoPonte
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(241)
-#: Source/Quadra/QuadraTools.cpp(241)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(251)
+#: Source/Quadra/QuadraTools.cpp(251)
 msgctxt "Quadra.Ferramentas,PlanoPonte"
 msgid "{0}: {1} ({2} de ponte), {3}"
 msgstr "{0}: {1} ({2} di ponte), {3}"
 
 #. Key:	PlanoOk
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(243)
-#: Source/Quadra/QuadraTools.cpp(243)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(253)
+#: Source/Quadra/QuadraTools.cpp(253)
 msgctxt "Quadra.Ferramentas,PlanoOk"
 msgid "{0}: {1}, {2}"
 msgstr "{0}: {1}, {2}"
 
 #. Key:	NaoDa
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(244)
-#: Source/Quadra/QuadraTools.cpp(244)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(254)
+#: Source/Quadra/QuadraTools.cpp(254)
 msgctxt "Quadra.Ferramentas,NaoDa"
 msgid "{0}: não dá, {1}"
 msgstr "{0}: non si può, {1}"
 
 #. Key:	ComoCurva
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(247)
-#: Source/Quadra/QuadraTools.cpp(247)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(257)
+#: Source/Quadra/QuadraTools.cpp(257)
 msgctxt "Quadra.Ferramentas,ComoCurva"
 msgid "{0}: clique no começo, no ponto da curva e no fim"
 msgstr "{0}: clicca l'inizio, il punto della curva e la fine"
 
 #. Key:	ComoReta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(248)
-#: Source/Quadra/QuadraTools.cpp(248)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(258)
+#: Source/Quadra/QuadraTools.cpp(258)
 msgctxt "Quadra.Ferramentas,ComoReta"
 msgid "{0}: clique e arraste (ou clique no começo e no fim)"
 msgstr "{0}: clicca e trascina (o clicca inizio e fine)"
@@ -2746,116 +2782,74 @@ msgid "{0} m"
 msgstr "{0} m"
 
 #. Key:	Demolir
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(484)
-#: Source/Quadra/QuadraTools.cpp(484)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(550)
+#: Source/Quadra/QuadraTools.cpp(550)
 msgctxt "Quadra.Ferramentas,Demolir"
 msgid "Demolir"
 msgstr "Demolisci"
 
 #. Key:	DemolirVolta
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(489)
-#: Source/Quadra/QuadraTools.cpp(489)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(555)
+#: Source/Quadra/QuadraTools.cpp(555)
 msgctxt "Quadra.Ferramentas,DemolirVolta"
 msgid "Demolir: {0}, volta {1}"
 msgstr "Demolisci: {0}, rimborso {1}"
 
 #. Key:	DemolirComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(490)
-#: Source/Quadra/QuadraTools.cpp(490)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(556)
+#: Source/Quadra/QuadraTools.cpp(556)
 msgctxt "Quadra.Ferramentas,DemolirComo"
 msgid "Demolir: aponte para uma estrada ou um prédio público (segure e arraste para demolir várias)"
 msgstr "Demolisci: punta una strada o un edificio pubblico (tieni premuto e trascina per demolirne diversi)"
 
 #. Key:	Zona
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(590)
-#: Source/Quadra/QuadraTools.cpp(590)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(656)
+#: Source/Quadra/QuadraTools.cpp(656)
 msgctxt "Quadra.Ferramentas,Zona"
 msgid "Zona"
 msgstr "Zona"
 
 #. Key:	Celulas
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(597)
-#: Source/Quadra/QuadraTools.cpp(597)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(663)
+#: Source/Quadra/QuadraTools.cpp(663)
 msgctxt "Quadra.Ferramentas,Celulas"
 msgid "{0}: {1} célula(s)"
 msgstr "{0}: {1} cella/e"
 
 #. Key:	ZonaNada
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(598)
-#: Source/Quadra/QuadraTools.cpp(598)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(664)
+#: Source/Quadra/QuadraTools.cpp(664)
 msgctxt "Quadra.Ferramentas,ZonaNada"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. Key:	NadaApagar
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(599)
-#: Source/Quadra/QuadraTools.cpp(599)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(665)
+#: Source/Quadra/QuadraTools.cpp(665)
 msgctxt "Quadra.Zonas,NadaApagar"
 msgid "nada para apagar aqui"
 msgstr "niente da cancellare qui"
 
 #. Key:	NadaZonear
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(599)
-#: Source/Quadra/QuadraTools.cpp(599)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(665)
+#: Source/Quadra/QuadraTools.cpp(665)
 msgctxt "Quadra.Zonas,NadaZonear"
 msgid "nenhuma célula para zonear aqui"
 msgstr "nessuna cella da zonizzare qui"
 
 #. Key:	ZonaComo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(601)
-#: Source/Quadra/QuadraTools.cpp(601)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(667)
+#: Source/Quadra/QuadraTools.cpp(667)
 msgctxt "Quadra.Ferramentas,ZonaComo"
 msgid "{0}: clique e arraste sobre as células ao lado das estradas"
 msgstr "{0}: clicca e trascina sulle celle accanto alle strade"
 
 #. Key:	ApagarZona
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(639)
-#: Source/Quadra/QuadraTools.cpp(639)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(705)
+#: Source/Quadra/QuadraTools.cpp(705)
 msgctxt "Quadra.Ferramentas,ApagarZona"
 msgid "Apagar zona"
 msgstr "Cancella zona"
-
-#. Key:	Servicos
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(764)
-#: Source/Quadra/QuadraTools.cpp(764)
-msgctxt "Quadra.Ferramentas,Servicos"
-msgid "Serviços"
-msgstr "Servizi"
-
-#. Key:	CliqueConstruir
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(775)
-#: Source/Quadra/QuadraTools.cpp(775)
-msgctxt "Quadra.Ferramentas,CliqueConstruir"
-msgid "{0}: clique para construir"
-msgstr "{0}: clicca per costruire"
-
-#. Key:	ApontePublico
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(778)
-#: Source/Quadra/QuadraTools.cpp(778)
-msgctxt "Quadra.Ferramentas,ApontePublico"
-msgid "{0}: aponte para as células ao lado de uma estrada"
-msgstr "{0}: punta le celle accanto a una strada"
-
-#. Key:	TransporteInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(820)
-#: Source/Quadra/QuadraTools.cpp(820)
-msgctxt "Quadra.Ferramentas,TransporteInfo"
-msgid "{0}, {1}, manutenção {2}/mês, traz até {3} pessoas e {4} de carga por dia{5}"
-msgstr "{0}, {1}, manutenzione {2}/mese, porta fino a {3} persone e {4} di merci al giorno{5}"
-
-#. Key:	NaMargem
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(822)
-#: Source/Quadra/QuadraTools.cpp(822)
-msgctxt "Quadra.Ferramentas,NaMargem"
-msgid ", na beira da água"
-msgstr ", in riva all’acqua"
-
-#. Key:	UtilidadeInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(828)
-#: Source/Quadra/QuadraTools.cpp(828)
-msgctxt "Quadra.Ferramentas,UtilidadeInfo"
-msgid "{0}, {1}, manutenção {2}/mês, capacidade {3}"
-msgstr "{0}, {1}, manutenzione {2}/mese, capacità {3}"
 
 #. Key:	EstradaCurva
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(83)
@@ -2864,26 +2858,12 @@ msgctxt "Quadra.Ferramentas,EstradaCurva"
 msgid "{0} em curva, {1}"
 msgstr "{0} in curva, {1}"
 
-#. Key:	EscolaInfo
+#. Key:	Servicos
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(830)
 #: Source/Quadra/QuadraTools.cpp(830)
-msgctxt "Quadra.Ferramentas,EscolaInfo"
-msgid "{0}, {1}, manutenção {2}/mês, {3} alunos até {4} pelo caminho das ruas"
-msgstr "{0}, {1}, manutenzione {2}/mese, {3} studenti fino a {4} per le strade"
-
-#. Key:	CemiterioInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(832)
-#: Source/Quadra/QuadraTools.cpp(832)
-msgctxt "Quadra.Ferramentas,CemiterioInfo"
-msgid "{0}, {1}, manutenção {2}/mês, {3} lugares"
-msgstr "{0}, {1}, manutenzione {2}/mese, {3} posti"
-
-#. Key:	ServicoInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(833)
-#: Source/Quadra/QuadraTools.cpp(833)
-msgctxt "Quadra.Ferramentas,ServicoInfo"
-msgid "{0}, {1}, manutenção {2}/mês, atende {3} prédios num raio de {4}"
-msgstr "{0}, {1}, manutenzione {2}/mese, serve {3} edifici in un raggio di {4}"
+msgctxt "Quadra.Ferramentas,Servicos"
+msgid "Serviços"
+msgstr "Servizi"
 
 #. Key:	EstradaReta
 #. SourceLocation:	Source/Quadra/QuadraTools.cpp(84)
@@ -2892,47 +2872,96 @@ msgctxt "Quadra.Ferramentas,EstradaReta"
 msgid "{0}, {1}"
 msgstr "{0}, {1}"
 
+#. Key:	CliqueConstruir
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(841)
+#: Source/Quadra/QuadraTools.cpp(841)
+msgctxt "Quadra.Ferramentas,CliqueConstruir"
+msgid "{0}: clique para construir"
+msgstr "{0}: clicca per costruire"
+
+#. Key:	ApontePublico
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(844)
+#: Source/Quadra/QuadraTools.cpp(844)
+msgctxt "Quadra.Ferramentas,ApontePublico"
+msgid "{0}: aponte para as células ao lado de uma estrada"
+msgstr "{0}: punta le celle accanto a una strada"
+
+#. Key:	TransporteInfo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(886)
+#: Source/Quadra/QuadraTools.cpp(886)
+msgctxt "Quadra.Ferramentas,TransporteInfo"
+msgid "{0}, {1}, manutenção {2}/mês, traz até {3} pessoas e {4} de carga por dia{5}"
+msgstr "{0}, {1}, manutenzione {2}/mese, porta fino a {3} persone e {4} di merci al giorno{5}"
+
+#. Key:	NaMargem
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(888)
+#: Source/Quadra/QuadraTools.cpp(888)
+msgctxt "Quadra.Ferramentas,NaMargem"
+msgid ", na beira da água"
+msgstr ", in riva all’acqua"
+
+#. Key:	UtilidadeInfo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(894)
+#: Source/Quadra/QuadraTools.cpp(894)
+msgctxt "Quadra.Ferramentas,UtilidadeInfo"
+msgid "{0}, {1}, manutenção {2}/mês, capacidade {3}"
+msgstr "{0}, {1}, manutenzione {2}/mese, capacità {3}"
+
+#. Key:	EscolaInfo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(896)
+#: Source/Quadra/QuadraTools.cpp(896)
+msgctxt "Quadra.Ferramentas,EscolaInfo"
+msgid "{0}, {1}, manutenção {2}/mês, {3} alunos até {4} pelo caminho das ruas"
+msgstr "{0}, {1}, manutenzione {2}/mese, {3} studenti fino a {4} per le strade"
+
+#. Key:	CemiterioInfo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(898)
+#: Source/Quadra/QuadraTools.cpp(898)
+msgctxt "Quadra.Ferramentas,CemiterioInfo"
+msgid "{0}, {1}, manutenção {2}/mês, {3} lugares"
+msgstr "{0}, {1}, manutenzione {2}/mese, {3} posti"
+
+#. Key:	ServicoInfo
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(899)
+#: Source/Quadra/QuadraTools.cpp(899)
+msgctxt "Quadra.Ferramentas,ServicoInfo"
+msgid "{0}, {1}, manutenção {2}/mês, atende {3} prédios num raio de {4}"
+msgstr "{0}, {1}, manutenzione {2}/mese, serve {3} edifici in un raggio di {4}"
+
 #. Key:	Terrenos
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(914)
-#: Source/Quadra/QuadraTools.cpp(914)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(980)
+#: Source/Quadra/QuadraTools.cpp(980)
 msgctxt "Quadra.Ferramentas,Terrenos"
 msgid "Terrenos"
 msgstr "Terreni"
 
 #. Key:	ApontaTerreno
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(923)
-#: Source/Quadra/QuadraTools.cpp(923)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(989)
+#: Source/Quadra/QuadraTools.cpp(989)
 msgctxt "Quadra.Ferramentas,ApontaTerreno"
 msgid "Terrenos: aponte para um terreno vizinho dos seus"
 msgstr "Terreni: punta un terreno vicino ai tuoi"
 
 #. Key:	TerrenoSeu
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(927)
-#: Source/Quadra/QuadraTools.cpp(927)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(993)
+#: Source/Quadra/QuadraTools.cpp(993)
 msgctxt "Quadra.Ferramentas,TerrenoSeu"
 msgid "{0}: já é seu"
 msgstr "{0}: è già tuo"
 
 #. Key:	TerrenoComprar
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(929)
-#: Source/Quadra/QuadraTools.cpp(929)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(995)
+#: Source/Quadra/QuadraTools.cpp(995)
 msgctxt "Quadra.Ferramentas,TerrenoComprar"
 msgid "{0}: {1}, clique para comprar"
 msgstr "{0}: {1}, clic per comprare"
 
 #. Key:	TerrenoNaoDa
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(930)
-#: Source/Quadra/QuadraTools.cpp(930)
+#. SourceLocation:	Source/Quadra/QuadraTools.cpp(996)
+#: Source/Quadra/QuadraTools.cpp(996)
 msgctxt "Quadra.Ferramentas,TerrenoNaoDa"
 msgid "{0}: não dá, {1}"
 msgstr "{0}: non si può, {1}"
-
-#. Key:	TerrenoInfo
-#. SourceLocation:	Source/Quadra/QuadraTools.cpp(956)
-#: Source/Quadra/QuadraTools.cpp(956)
-msgctxt "Quadra.Ferramentas,TerrenoInfo"
-msgid "Terreno {0}-{1} ({2})"
-msgstr "Terreno {0}-{1} ({2})"
 
 #. Key:	TeclaEspacoCurta
 #. SourceLocation:	Source/Quadra/QuadraUi.cpp(141)
@@ -6153,6 +6182,34 @@ msgstr "{0}, {1}"
 msgctxt "Quadra.Texto,ListaE"
 msgid "{0} e {1}"
 msgstr "{0} e {1}"
+
+#. Key:	TipoNaoExiste
+#. SourceLocation:	Source/QuadraSim/Private/RoadCommands.cpp(103)
+#: Source/QuadraSim/Private/RoadCommands.cpp(103)
+msgctxt "Quadra.Estradas,TipoNaoExiste"
+msgid "esse tipo de via não existe"
+msgstr "questo tipo di strada non esiste"
+
+#. Key:	RodoviaNaoConverte
+#. SourceLocation:	Source/QuadraSim/Private/RoadCommands.cpp(108)
+#: Source/QuadraSim/Private/RoadCommands.cpp(108)
+msgctxt "Quadra.Estradas,RodoviaNaoConverte"
+msgid "a rodovia de fora não pode ser convertida"
+msgstr "l'autostrada esterna non si può convertire"
+
+#. Key:	JaEDesseTipo
+#. SourceLocation:	Source/QuadraSim/Private/RoadCommands.cpp(121)
+#: Source/QuadraSim/Private/RoadCommands.cpp(121)
+msgctxt "Quadra.Estradas,JaEDesseTipo"
+msgid "o trecho já é desse tipo"
+msgstr "il tratto è già di questo tipo"
+
+#. Key:	RampaDemais
+#. SourceLocation:	Source/QuadraSim/Private/RoadCommands.cpp(127)
+#: Source/QuadraSim/Private/RoadCommands.cpp(127)
+msgctxt "Quadra.Estradas,RampaDemais"
+msgid "subida forte demais para esse tipo de via"
+msgstr "salita troppo ripida per questo tipo di strada"
 
 #. Key:	NaoDoJogador
 #. SourceLocation:	Source/QuadraSim/Private/RoadCommands.cpp(17)

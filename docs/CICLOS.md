@@ -496,3 +496,31 @@ aviso, os do robô); compilação sem warning.
 liberar; o resto da fila alta é infraestrutura (L33 distritos, L15 converter
 via) e informação (L35 painel do prédio, L36 gráficos, L38 salvamento
 automático).
+
+### Ciclo 12 (01/11/2026): converter via no lugar (12.7.0)
+
+**Avaliou:** ciclo 11. Nada quebrado.
+
+**Escolheu:** converter via (L15), a primeira alta da infraestrutura que
+cabe num ciclo.
+
+**Mudou:** comando `FCmdConvertRoad` (troca o tipo do trecho, mesmo id; custa
+a via nova menos o reembolso da velha; recusa o mesmo tipo, a rodovia de
+fora, tipo travado e subida acima da rampa do tipo novo). Quando a largura
+muda, os prédios com frente para o trecho e as células dele andam meia
+diferença de largura antes da sincronia, e a `Relink` de sempre põe cada
+prédio nas células novas. Modo "Converter" na ferramenta de estrada, ao lado
+da curva (ícone novo, textos nos 9 idiomas), e `quadra.ConverterVia`. Testes
+`Quadra.Sim.ConverterVia` (rua vira avenida sem perder prédio nem zona, com
+os prédios recuados 4 m, e volta; recusas; mão única no sentido do desenho).
+Cena `zonas` com fotos `via-antes` e `via-convertida`: a avenida de quatro
+faixas no lugar da rua e os prédios dos dois lados recuados; saem só 3 de 318,
+na esquina, onde a faixa mais larga disputa as células do cruzamento.
+
+**Antes e depois** (`docs/metricas/ciclo-012.md`): populações iguais (o robô
+não converte via). Benchmark pulado de novo (3060 ocupada). 302 testes (299
+limpos, 3 com aviso, os do robô); compilação sem warning.
+
+**Para o próximo:** a fila alta que sobra é L33 distritos (M) e a informação
+(L35 painel do prédio, L36 gráficos, L38 salvamento automático); o robô
+poderia converter a rua mais congestionada em avenida quando liberar.

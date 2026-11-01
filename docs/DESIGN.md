@@ -2165,3 +2165,25 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
   do zoneamento. A barra de demanda não mostra as zonas de densidade (a
   demanda é pelo papel, igual à da origem). Cada uma tem o próprio imposto,
   como qualquer zona.
+
+## 40. Converter via no lugar (12.7, ciclo 12)
+
+- **Comando** `FCmdConvertRoad` (trecho, tipo): troca o tipo do trecho sem
+  mudar o grafo (o id do trecho fica). Custa a via nova no comprimento dele
+  menos o reembolso de demolir a velha, nunca abaixo de zero. Recusa o mesmo
+  tipo, a rodovia de fora, tipo travado pelos marcos e subida (entre as
+  pontas, pelo relevo) acima da rampa máxima do tipo novo. Para mão única, o
+  sentido é o do desenho (de A para B); de volta a mão dupla, os dois.
+- **Largura que muda:** a faixa de zona começa na beira da via, então ela
+  anda meia diferença de largura. Antes de trocar, os prédios com frente para
+  o trecho andam junto (`FBuildingSet::ShiftFrontedBy`) e a grade marca o
+  trecho (`FZoneGrid::ShiftOnNextSync`): na sincronia, as células que saem
+  dele ficam registradas já deslocadas, e a pintura e os prédios caem nas
+  células novas pela `Relink` de sempre. Sai só o que não cabe mais: na
+  esquina, a faixa mais larga disputa as células do cruzamento com a
+  transversal (3 prédios de 318 na cena `zonas`).
+- **Ferramenta:** terceiro modo da estrada, "Converter", ao lado da curva
+  (`alterna: converter` no `menus.json`; `IsToggleOn`/`SetToggle` no
+  `FQuadraTool`). Escolhe-se o tipo como sempre, e o clique num trecho
+  converte; a prévia pinta o trecho na largura nova, verde ou vermelho.
+  Console: `quadra.ConverterVia x y tipo`.

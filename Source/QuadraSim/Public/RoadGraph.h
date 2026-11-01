@@ -196,6 +196,10 @@ private:
 	void RemoveNodeIfEmpty(FRoadNodeId Id);
 	void TryMergeAt(FRoadNodeId Id);
 	void MarkChanged(const FBox2D& Area);
+public:
+	/** Ciclo 11: troca o tipo (e o sentido) de um trecho no lugar; a largura muda, os nós e o entorno são refeitos. */
+	void SetType(FRoadEdgeId Edge, int32 Type, ERoadOneway Oneway, double ReachM);
+private:
 	void MarkNodeChanged(FRoadNodeId Id);
 	void BuildGeometry(FRoadEdge& Edge) const;
 

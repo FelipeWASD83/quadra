@@ -147,6 +147,11 @@ private:
 	TMap<FIntPoint, TArray<int32>> Buckets;
 	TMap<FKey, int32> ByKey;
 	TMap<FRoadEdgeId, TArray<int32>> ByEdge;
+	/** Trecho que mudou de largura (ciclo 12): as células dele saem deslocadas na profundidade, e a zona passa adiante. */
+	TMap<FRoadEdgeId, double> PendingShift;
+public:
+	void ShiftOnNextSync(FRoadEdgeId Edge, double DeltaM) { PendingShift.Add(Edge, DeltaM); }
+private:
 	/** Células refeitas nesta sincronia no lugar de uma que tinha prédio: o prédio ainda vai voltar para elas, ninguém toma. */
 	TSet<int32> KeepCells;
 	int64 RoadVersionSeen = -1;

@@ -204,9 +204,16 @@ void FZoneGrid::SyncWithRoads(const FRoadGraph& Roads, const FCityData& Data, TA
 	{
 		if (!bIncremental || !Roads.IsAlive(Owner) || Rebuild.Contains(Owner))
 		{
+			const double* Shift = PendingShift.Find(Owner);
 			for (const int32 Index : ByEdge[Owner])
 			{
+				const FVector2D Away = Cells[Index].Right;
+				const bool bWasAlive = Cells[Index].bAlive;
 				RemoveCell(Index, OutRemoved);
+				if (Shift && bWasAlive && OutRemoved.Num() > 0)
+				{
+					OutRemoved.Last().Center += Away * *Shift;
+				}
 			}
 			ByEdge.Remove(Owner);
 		}
@@ -230,6 +237,7 @@ void FZoneGrid::SyncWithRoads(const FRoadGraph& Roads, const FCityData& Data, TA
 		}
 	}
 	RoadVersionSeen = Roads.GetVersion();
+	PendingShift.Reset();
 }
 
 void FZoneGrid::BuildStrip(FRoadEdgeId EdgeId, const FRoadGraph& Roads, const FCityData& Data, const TMap<FIntPoint, TArray<int32>>& RemovedIndex, const TArray<FRemovedZoneCell>& Removed)

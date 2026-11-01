@@ -310,6 +310,20 @@ void FRoadGraph::TryMergeAt(FRoadNodeId Id)
 	}
 }
 
+void FRoadGraph::SetType(FRoadEdgeId Edge, int32 Type, ERoadOneway Oneway, double ReachM)
+{
+	if (!IsAlive(Edge))
+	{
+		return;
+	}
+	FRoadEdge& E = Edges[Edge.Index];
+	E.Type = Type;
+	E.Oneway = Oneway;
+	MarkChanged(E.Bounds.ExpandBy(ReachM));
+	MarkNodeChanged(E.A);
+	MarkNodeChanged(E.B);
+}
+
 void FRoadGraph::SetOneway(FRoadEdgeId Edge, ERoadOneway Oneway)
 {
 	if (IsAlive(Edge) && Edges[Edge.Index].Oneway != Oneway)

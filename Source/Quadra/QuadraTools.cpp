@@ -229,6 +229,16 @@ namespace
 
 		virtual FText GetStatus(const FQuadraCursor& Cursor) const override
 		{
+			if (bConvert)
+			{
+				// Ciclo 12: converter o trecho embaixo do cursor para o tipo escolhido.
+				if (!ConvertEdge.IsSet())
+				{
+					return FText::Format(LOCTEXT("ComoConverter", "Converter para {0}: clique numa via"), TypeName);
+				}
+				return ConvertCheck.bOk ? FText::Format(LOCTEXT("ConverterOk", "Converter para {0}: {1}, {2}"), TypeName, Meters(ConvertLengthM), ConvertCost)
+					: FText::Format(LOCTEXT("ConverterNaoDa", "Converter para {0}: não dá, {1}"), TypeName, ConvertCheck.Reason);
+			}
 			const FText Mode = FText::Format(bCurve ? LOCTEXT("ModoCurva", "{0} em curva") : LOCTEXT("ModoReta", "{0} em reta"), TypeName);
 			if (Phase == EPhase::CurveControl)
 			{
@@ -270,8 +280,24 @@ namespace
 			if (bInCurve != bCurve)
 			{
 				bCurve = bInCurve;
+				bConvert = bConvert && !bCurve;
 				Phase = EPhase::Idle;
 			}
+		}
+		virtual bool IsToggleOn(const FString& Toggle) const override
+		{
+			return Toggle == TEXT("converter") ? bConvert : FQuadraTool::IsToggleOn(Toggle);
+		}
+		virtual void SetToggle(const FString& Toggle, bool bOn) override
+		{
+			if (Toggle != TEXT("converter"))
+			{
+				FQuadraTool::SetToggle(Toggle, bOn);
+				return;
+			}
+			bConvert = bOn;
+			bCurve = bCurve && !bConvert;
+			Phase = EPhase::Idle;
 		}
 
 		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
@@ -279,6 +305,7 @@ namespace
 			bHasPlan = false;
 			bHasGuide = false;
 			bHasHover = false;
+			ConvertEdge = FRoadEdgeId();
 			if (!City.IsReady())
 			{
 				return;
@@ -303,6 +330,19 @@ namespace
 			}
 			LastCursorM = Cursor.WorldM;
 
+			if (bConvert)
+			{
+				ConvertEdge = Sim.GetRoads().FindNearestEdge(Cursor.WorldM, Roads.MaxWidthM() * 0.5 + 2.0);
+				if (ConvertEdge.IsSet())
+				{
+					const FRoadEdge& Edge = Sim.GetRoads().GetEdge(ConvertEdge);
+					ConvertPoints = Edge.Points;
+					ConvertLengthM = Edge.Length;
+					ConvertCheck = Sim.Preview(FCmdConvertRoad(ConvertEdge, TypeIndex));
+					ConvertCost = MoneyText(City, FCmdConvertRoad::CostOf(Sim, ConvertEdge, TypeIndex));
+				}
+				return;
+			}
 			if (Phase == EPhase::Idle)
 			{
 				Hover = FRoadPlanner::Snap(Sim.GetRoads(), Sim.GetData(), Cursor.WorldM);
@@ -329,6 +369,18 @@ namespace
 			UE_LOG(LogRoads, Verbose, TEXT("Estrada: apertou em (%.1f, %.1f), no chão %d, fase %d"), Cursor.WorldM.X, Cursor.WorldM.Y, Cursor.bOnGround ? 1 : 0, static_cast<int32>(Phase));
 			if (!Cursor.bOnGround)
 			{
+				return;
+			}
+			if (bConvert)
+			{
+				if (ConvertEdge.IsSet() && ConvertCheck.bOk)
+				{
+					City.Enqueue(MakeUnique<FCmdConvertRoad>(ConvertEdge, TypeIndex));
+				}
+				else if (ConvertEdge.IsSet())
+				{
+					City.PlaySound(EQuadraSound::Refused);
+				}
 				return;
 			}
 			switch (Phase)
@@ -391,6 +443,14 @@ namespace
 
 		virtual void GetPreview(FQuadraToolPreview& Out) const override
 		{
+			if (bConvert)
+			{
+				if (ConvertEdge.IsSet() && ConvertPoints.Num() >= 2)
+				{
+					Out.Shapes.Add({ ConvertPoints, TypeWidthM, ConvertCheck.bOk ? OkColor : BadColor });
+				}
+				return;
+			}
 			if (bHasPlan && Plan.Points.Num() >= 2)
 			{
 				Out.Shapes.Add({ Plan.Points, TypeWidthM, Check.bOk ? OkColor : BadColor });
@@ -462,6 +522,12 @@ namespace
 		FVector2D GuideFrom = FVector2D::ZeroVector;
 		int32 TypeIndex = INDEX_NONE;
 		bool bCurve = false;
+		bool bConvert = false;
+		FRoadEdgeId ConvertEdge;
+		TArray<FVector2D> ConvertPoints;
+		double ConvertLengthM = 0.0;
+		FCommandResult ConvertCheck;
+		FText ConvertCost;
 
 		bool bHasPlan = false;
 		bool bHasGuide = false;

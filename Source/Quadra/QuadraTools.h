@@ -53,6 +53,9 @@ public:
 	virtual FString GetTypeId(const FCitySimulation& Sim) const { return FString(); }
 	virtual bool IsCurve() const { return false; }
 	virtual void SetCurve(bool bCurve) {}
+	/** Modo que um item de menu liga e desliga ("curva"; "converter", ciclo 12). */
+	virtual bool IsToggleOn(const FString& Toggle) const { return Toggle == TEXT("curva") && IsCurve(); }
+	virtual void SetToggle(const FString& Toggle, bool bOn) { if (Toggle == TEXT("curva")) { SetCurve(bOn); } }
 	/** O quadrado de célula só faz sentido em ferramenta que trabalha por célula. */
 	virtual bool UsesCellCursor() const { return true; }
 	virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) {}

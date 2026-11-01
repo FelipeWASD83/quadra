@@ -170,6 +170,16 @@ def comercial_alto(d):
     linha(d, [(24, 72), (24, 86), (72, 86), (72, 72)])
 
 
+def converter(d):
+    # Duas setas em círculo sobre um trecho de rua: trocar o tipo no lugar.
+    linha(d, [(10, 84), (86, 84)])
+    tracejado(d, (14, 74), (82, 74), 4)
+    arco(d, 48, 38, 24, 200, 340)
+    arco(d, 48, 38, 24, 20, 160)
+    cheio(d, [(70, 22), (80, 34), (66, 36)])
+    cheio(d, [(26, 54), (16, 42), (30, 40)])
+
+
 def escritorio(d):
     # Torre de escritórios com a grade de janelas e a porta de vidro (M14).
     linha(d, [(28, 84), (28, 14), (68, 14), (68, 84)])
@@ -752,7 +762,7 @@ ICONES = {
     "transito": transito, "sentido": sentido, "faixa_pedestre": faixa_pedestre, "sinal": sinal, "pare": pare, "preferencia": preferencia,
     "rotatoria_p": rotatoria_p, "rotatoria": rotatoria, "rotatoria_g": rotatoria_g, "sem_controle": sem_controle, "controle_auto": controle_auto,
     "bairro": bairro, "grade": grade, "quarteiroes_longos": quarteiroes_longos, "radial": radial, "organico": organico, "sem_saida": sem_saida,
-    "estradas": estradas, "rua": rua, "avenida": avenida, "curva": curva,
+    "estradas": estradas, "rua": rua, "avenida": avenida, "curva": curva, "converter": converter,
     "zoneamento": zoneamento, "residencial": residencial, "residencial_baixo": residencial_baixo, "residencial_alto": residencial_alto, "comercial": comercial, "comercial_baixo": comercial_baixo, "comercial_alto": comercial_alto, "industrial": industrial, "escritorio": escritorio, "apagar_zona": apagar_zona,
     "utilidades": utilidades, "usina": usina, "estacao_agua": estacao_agua, "usina_carvao": usina_carvao, "usina_solar": usina_solar, "usina_eolica": usina_eolica, "tratamento_esgoto": tratamento_esgoto,
     "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo, "hospital": hospital, "cadeia": cadeia, "aterro": aterro, "reciclagem": reciclagem, "parque": parque, "praca": praca, "correios": correios, "biblioteca": biblioteca, "ponto_onibus": ponto_onibus, "linha_onibus": linha_onibus, "garagem_onibus": garagem_onibus, "educacao": educacao, "escola_fundamental": escola_fundamental, "escola_media": escola_media, "faculdade": faculdade, "universidade": universidade, "cemiterio": cemiterio, "governo": governo, "prefeitura": prefeitura, "banco": banco, "quartel": quartel, "tribunal": tribunal, "pedagio": pedagio, "condominio": condominio,

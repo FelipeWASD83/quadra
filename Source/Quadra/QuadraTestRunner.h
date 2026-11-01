@@ -133,6 +133,8 @@ private:
 	int64 MoneyBeforeCommand = 0;
 	int32 BuiltEdgesBefore = 0;
 	int32 BuildingsBefore = 0;
+	/** Ciclo 12: prédios antes de converter a via na cena de zonas. */
+	int32 ConvertBuildings = 0;
 	int32 ZonedBefore = 0;
 	double DemandBefore = 0.0;
 	int32 IslandBuildings = 0;

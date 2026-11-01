@@ -59,6 +59,13 @@
 					"ferramenta": "estrada",
 					"alterna": "curva",
 					"icone": "curva"
+				},
+				{
+					"id": "converter",
+					"nome": "Converter",
+					"ferramenta": "estrada",
+					"alterna": "converter",
+					"icone": "converter"
 				}
 			]
 		},

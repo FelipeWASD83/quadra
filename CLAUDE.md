@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 12.6.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 12.7.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -320,6 +320,11 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   `Data.Buildings.TypesZone(Zone)` e respeita `MinLevelOf`/`MaxLevelIn`;
   comparar `Type.Zone == Building.Zone` direto quebra as zonas de densidade.
   Teste que acrescenta zona chama `Data.Buildings.LinkZones(Data.Zones)`.
+- **Converter via** (12.7): o trecho fica o mesmo e só o tipo muda
+  (`FRoadGraph::SetType`); a faixa de zona e os prédios andam meia diferença
+  de largura (`ShiftOnNextSync` e `ShiftFrontedBy`, antes do `SetType`).
+  Prédio não mudava de lugar antes disso: quem guarda posição de prédio em
+  cache precisa ouvir o registro de mudanças do `FBuildingSet`.
 - **Lote livre** (12.5.1, `CountFreeLots`): frente onde cabe um prédio de
   nível 1 que nasceria ali, com a escolha de recurso do crescimento. O aviso
   de "pinte mais área" do HUD e o robô dependem dessa conta.

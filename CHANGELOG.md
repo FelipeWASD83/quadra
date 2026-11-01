@@ -1,5 +1,11 @@
 # Changelog
 
+## 12.7.0 (01/11/2026)
+
+**Novo**
+- Converter via: modo "Converter" na ferramenta de estrada (ao lado de Curva). Escolha o tipo de via e clique num trecho para trocar o tipo no lugar, sem demolir: rua vira avenida, avenida vira rua, mão dupla vira mão única. Custa a via nova menos o reembolso da velha. Os prédios e a zona dos lados recuam ou avançam junto com a largura; só sai prédio de esquina que deixa de caber.
+- Comando de console `quadra.ConverterVia x y tipo`.
+
 ## 12.6.0 (01/11/2026)
 
 **Novo**

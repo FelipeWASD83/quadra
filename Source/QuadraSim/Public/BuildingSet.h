@@ -156,6 +156,8 @@ public:
 
 	/** Depois de as faixas serem refeitas: prédio acha as células novas no mesmo lugar ou some. */
 	void Relink(FZoneGrid& Zones, const TArray<FRemovedZoneCell>& Removed);
+	/** Ciclo 12: os prédios com frente para o trecho andam DeltaM na profundidade (a via mudou de largura). */
+	void ShiftFrontedBy(const FZoneGrid& Zones, FRoadEdgeId Edge, double DeltaM);
 
 	void Remove(int32 Building, FZoneGrid& Zones);
 	void SetOccupants(int32 Building, int32 Count)

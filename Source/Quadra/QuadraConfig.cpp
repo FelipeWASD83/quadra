@@ -1115,9 +1115,9 @@ namespace
 					{
 						R.String(ItemObject, ItemPath, TEXT("tipo"), Item.Type);
 					}
-					else if (R.String(ItemObject, ItemPath, TEXT("alterna"), Item.Toggle) && (Item.Toggle != TEXT("curva") || Item.Tool != EQuadraTool::Road))
+					else if (R.String(ItemObject, ItemPath, TEXT("alterna"), Item.Toggle) && ((Item.Toggle != TEXT("curva") && Item.Toggle != TEXT("converter")) || Item.Tool != EQuadraTool::Road))
 					{
-						R.Error(FDataReader::Join(ItemPath, TEXT("alterna")), TEXT("só existe \"curva\", na ferramenta estrada"));
+						R.Error(FDataReader::Join(ItemPath, TEXT("alterna")), TEXT("só existem \"curva\" e \"converter\", na ferramenta estrada"));
 					}
 					if (bToggle && Item.Name.IsEmpty())
 					{

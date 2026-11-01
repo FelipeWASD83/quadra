@@ -76,7 +76,7 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 
 | Id | Recurso | Estado | Prioridade | Depende de | Tamanho |
 |---|---|---|---|---|---|
-| L15 | Converter via no lugar (trocar tipo sem demolir, mantendo os prédios) | não existe (sentido e faixa já trocam no lugar) | alta | `RoadCommands` | P |
+| L15 | Converter via no lugar (trocar tipo sem demolir, mantendo os prédios) | existe (12.7.0, ciclo 12: modo Converter na estrada; só a esquina perde prédio) | alta | `RoadCommands` | P |
 | L16 | Linhas de transmissão de energia como rede própria (usina longe da cidade) | não existe (energia anda pela rua, decisão do M4) | baixa | decisão do M4: estender, não trocar | M |
 | L17 | Eólica dependente de mapa de vento; solar dependente de clima | parcial (as duas têm capacidade fixa) | média | `Terrain`, `Weather` | P |
 | L18 | Hidrelétrica (barragem no rio), nuclear, geotérmica, petróleo | parcial (gás, carvão, solar, eólica) | baixa | `Terrain` | M |

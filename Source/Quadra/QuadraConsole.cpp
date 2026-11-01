@@ -266,6 +266,27 @@ namespace
 		}
 	}
 
+	void ConvertRoad(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || Args.Num() < 3 || !ParseNumbers(Args, 0, 2, N))
+		{
+			Report(false, TEXT("uso: quadra.ConverterVia x y tipo (converte o trecho mais perto, até 20 m)"));
+			return;
+		}
+		const FCitySimulation& Sim = City->GetSim();
+		const int32 Type = Sim.GetData().Roads.FindType(Args[2]);
+		const FRoadEdgeId Edge = Sim.GetRoads().FindNearestEdge(FVector2D(N[0], N[1]), 20.0);
+		if (Type == INDEX_NONE || !Edge.IsSet())
+		{
+			Report(false, Type == INDEX_NONE ? TEXT("quadra.ConverterVia: tipo de via desconhecido") : TEXT("quadra.ConverterVia: nenhuma estrada perto desse ponto"));
+			return;
+		}
+		City->Enqueue(MakeUnique<FCmdConvertRoad>(Edge, Type));
+		Report(true, FString::Printf(TEXT("quadra.ConverterVia: trecho %d na fila"), Edge.Index));
+	}
+
 	void Demolish(const TArray<FString>& Args, UWorld* World)
 	{
 		UQuadraCitySubsystem* City = CityOf(World);
@@ -1540,6 +1561,9 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdRoad(TEXT("quadra.Estrada"),
 		TEXT("quadra.Estrada x1 y1 x2 y2 [tipo] [cx cy]: constrói uma estrada (metros; com cx cy vira curva), pelas mesmas regras da ferramenta."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Road));
+	FAutoConsoleCommandWithWorldAndArgs CmdConvertRoad(TEXT("quadra.ConverterVia"),
+		TEXT("quadra.ConverterVia x y tipo: converte o trecho de estrada mais perto para o tipo (rua, avenida...), pelas regras da ferramenta."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&ConvertRoad));
 	FAutoConsoleCommandWithWorldAndArgs CmdDemolish(TEXT("quadra.Demolir"),
 		TEXT("quadra.Demolir x y: demole o prédio público no ponto ou, se não houver, o trecho de estrada mais perto."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Demolish));

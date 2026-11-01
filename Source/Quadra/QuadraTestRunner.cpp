@@ -2898,7 +2898,37 @@ void AQuadraTestRunner::TickZones()
 		CheckGraph(TEXT("depois da ferramenta de zona"));
 		++Phase;
 	}
-	if (At(16, 7.5)) { Quit(); ++Phase; }
+	// Ciclo 12: a rua de y = 0 entre x = 0 e 160 vira avenida no lugar; os prédios dos lados recuam junto.
+	if (At(16, 7.5))
+	{
+		PC->SetActiveTool(EQuadraTool::Select);
+		Pawn->SetView(FVector2D(80.0, 0.0), 30.0, 220.0);
+		// Parada: com o tempo andando, a subida de nível reconstrói prédio e a contagem não diz nada da conversão.
+		City()->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("pausa")));
+		++Phase;
+	}
+	if (At(17, 8.3))
+	{
+		Photo(TEXT("via-antes"));
+		ConvertBuildings = Sim.GetBuildings().Num();
+		++Phase;
+	}
+	if (At(18, 8.5))
+	{
+		Console(TEXT("quadra.ConverterVia 80 0 avenida"));
+		++Phase;
+	}
+	if (At(19, 9.3))
+	{
+		Photo(TEXT("via-convertida"));
+		const FRoadEdgeId Edge = Sim.GetRoads().FindNearestEdge(FVector2D(80.0, 0.0), 5.0);
+		Check(Edge.IsSet() && Sim.GetRoads().GetEdge(Edge).Type == Sim.GetData().Roads.FindType(TEXT("avenida")), TEXT("a rua virou avenida no lugar"));
+		// Só a esquina perde: a faixa da avenida, mais larga, passa a disputar as células do cruzamento com a transversal.
+		Check(ConvertBuildings - Sim.GetBuildings().Num() <= 4, FString::Printf(TEXT("a conversão tirou só prédios de esquina (%d -> %d)"), ConvertBuildings, Sim.GetBuildings().Num()));
+		CheckGraph(TEXT("depois de converter a via"));
+		++Phase;
+	}
+	if (At(20, 9.5)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickEconomy()

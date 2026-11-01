@@ -509,6 +509,34 @@ void FBuildingSet::Remove(int32 Index, FZoneGrid& Zones)
 	--AliveCount;
 }
 
+void FBuildingSet::ShiftFrontedBy(const FZoneGrid& Zones, FRoadEdgeId Edge, double DeltaM)
+{
+	for (int32 Index = 0; Index < Buildings.Num(); ++Index)
+	{
+		FBuilding& Building = Buildings[Index];
+		if (!Building.bAlive)
+		{
+			continue;
+		}
+		const int32* Front = Building.Cells.FindByPredicate([&Zones, Edge](int32 Cell)
+		{
+			return Zones.IsAlive(Cell) && Zones.GetCell(Cell).Edge == Edge && Zones.GetCell(Cell).Depth == 0;
+		});
+		if (!Front)
+		{
+			continue;
+		}
+		const FVector2D Step = Zones.GetCell(*Front).Right * DeltaM;
+		Changes.Mark(BoundsOf(Building));
+		Building.Center += Step;
+		for (FVector2D& Center : Building.CellCenters)
+		{
+			Center += Step;
+		}
+		Changes.Mark(BoundsOf(Building));
+	}
+}
+
 void FBuildingSet::Relink(FZoneGrid& Zones, const TArray<FRemovedZoneCell>& Removed)
 {
 	TSet<int32> Touched;

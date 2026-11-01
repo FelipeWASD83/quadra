@@ -402,10 +402,10 @@ void AQuadraPlayerController::ChooseMenuItem(const FQuadraMenuItem& Item)
 	FQuadraTool& Tool = *Tools[static_cast<int32>(Item.Tool)];
 	if (!Item.Toggle.IsEmpty())
 	{
-		// A curva só faz sentido com a estrada na mão: ligar a curva também pega a estrada.
+		// A curva (e o converter) só faz sentido com a estrada na mão: ligar o modo também pega a estrada.
 		const bool bWasActive = ActiveTool == Item.Tool;
 		SetActiveTool(Item.Tool);
-		Tool.SetCurve(bWasActive ? !Tool.IsCurve() : true);
+		Tool.SetToggle(Item.Toggle, bWasActive ? !Tool.IsToggleOn(Item.Toggle) : true);
 		return;
 	}
 	Tool.SelectType(Item.Type, CitySubsystem->GetSim());
@@ -500,7 +500,7 @@ bool AQuadraPlayerController::IsMenuItemActive(const FQuadraMenuItem& Item) cons
 		return false;
 	}
 	const FQuadraTool& Tool = *Tools[static_cast<int32>(Item.Tool)];
-	return Item.Toggle.IsEmpty() ? Tool.GetTypeId(CitySubsystem->GetSim()) == Item.Type : Tool.IsCurve();
+	return Item.Toggle.IsEmpty() ? Tool.GetTypeId(CitySubsystem->GetSim()) == Item.Type : Tool.IsToggleOn(Item.Toggle);
 }
 
 UQuadraCitySubsystem* AQuadraPlayerController::City() const
