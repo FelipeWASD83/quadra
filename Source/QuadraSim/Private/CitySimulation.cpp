@@ -50,6 +50,9 @@ void FCitySimulation::StartNewWorld(const FCityData& InData, const FWorldOptions
 	Condos.Reset();
 	History.Reset();
 	Wards.Reset();
+	DayPhase = 0;
+	PendingBuildingsBefore = 0;
+	FMemory::Memzero(PendingDisplaced);
 	Pedestrians.Reset(Data.General.Seed);
 	LandValue.Reset(Data);
 	Progression.Reset();
@@ -408,130 +411,197 @@ void FCitySimulation::Step()
 	{
 		UE_LOG(LogCity, Verbose, TEXT("Dia %lld (%s)"), Clock.GetDayIndex(), *Clock.GetDate().ToString(TEXT("%d/%m/%Y")));
 		OnNewDay();
+		return;
+	}
+	// As duas fases mais pesadas saem antes da virada: os serviços dois passos antes, o valor do terreno no último
+	// passo do dia. Na virada roda o resto, e o dia fica pronto no mesmo passo de antes (quem confere o dia logo
+	// depois da virada vê tudo feito).
+	const int32 Steps = Data.General.bDayPhases ? Clock.GetStepsPerDay() : 0;
+	if (Steps >= DayPhaseCount && DayPhase == 0 && Clock.GetStepInDay() == Steps - 2)
+	{
+		RunDayPhase(1);
+	}
+	else if (Steps >= DayPhaseCount && DayPhase == 2 && Clock.GetStepInDay() == Steps - 1)
+	{
+		RunDayPhase(2);
 	}
 }
 
 void FCitySimulation::OnNewDay()
 {
-	// Atendimento do dia, depois os prazos de abandono, depois o crescimento só onde a rede tem folga.
-	double Mark = FPlatformTime::Seconds();
-	Economy.SetTrafficEfficiency(Traffic.GetStats().CommuteEfficiency, Traffic.GetStats().ShoppingEfficiency);
-	UpdateLockedZones();
-	Services.Update(Buildings, Zones, Roads, Data);
-	Services.DailyUpdate(Buildings, Zones, Data);
-	UpdateFires();
-	UpdateTrash();
-	Lap(Mark, DayProfile.Ms[FDayProfile::Services]);
-	// Poluição, ruído, valor do terreno e níveis, com a cobertura de serviço do dia. Desde o M14 o prédio que
-	// sobe de nível pode reconstruir maior (só com demanda da classe e dentro do nível que o marco deixa).
-	FLevelRules LevelRules;
-	LevelRules.Zones = &Zones;
-	LevelRules.MaxLevel = Data.Progression.MaxLevelAt(Progression.GetReached());
-	LevelRules.Services = &Services;
-	LevelRules.Wards = &Wards;
+	// O que não rodou antes da virada (partida que começou no fim do dia, dia curto) roda agora, em ordem.
+	DayPhase = DayPhase == 0 ? 1 : DayPhase;
+	FinishPendingDay();
+}
+
+void FCitySimulation::SettleDay()
+{
+	for (int32 Guard = 0; DayPhase != 0 && Guard < DayPhaseCount; ++Guard)
+	{
+		Step();
+	}
+}
+
+void FCitySimulation::FinishPendingDay()
+{
+	while (DayPhase > 0)
+	{
+		RunDayPhase(DayPhase);
+	}
+}
+
+void FCitySimulation::WriteDayPhase(FArchive& Ar) const
+{
+	int32 Phase = DayPhase;
+	int32 Before = PendingBuildingsBefore;
+	Ar << Phase << Before;
 	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
 	{
-		LevelRules.ClassDemand[Class] = Economy.GetClassDemand(Class);
+		int32 Displaced = PendingDisplaced[Class];
+		Ar << Displaced;
 	}
-	for (int32 Slot = 0; Slot < Traffic.GetSlotCount(); ++Slot)
+}
+
+void FCitySimulation::RunDayPhase(int32 Phase)
+{
+	DayPhase = Phase >= DayPhaseCount ? 0 : Phase + 1;
+	double Mark = FPlatformTime::Seconds();
+	if (Phase == 1)
 	{
-		if (Traffic.IsAlive(Slot))
-		{
-			const FDirectedEdge Step = Traffic.GetEdgeOf(Slot);
-			const int32 Type = Roads.IsAlive(Step.Edge) ? Roads.GetEdge(Step.Edge).Type : INDEX_NONE;
-			const double Speed = Data.Roads.Types.IsValidIndex(Type) ? Data.Roads.Types[Type].SpeedKmh : 40.0;
-			LevelRules.NoiseSources.Add({ Traffic.GetView(Slot).XY, Speed / 40.0 });
-		}
+		// Atendimento do dia, depois os prazos de abandono, depois o crescimento só onde a rede tem folga.
+		Economy.SetTrafficEfficiency(Traffic.GetStats().CommuteEfficiency, Traffic.GetStats().ShoppingEfficiency);
+		UpdateLockedZones();
+		Services.Update(Buildings, Zones, Roads, Data);
+		Services.DailyUpdate(Buildings, Zones, Data);
+		UpdateFires();
+		UpdateTrash();
+		Lap(Mark, DayProfile.Ms[FDayProfile::Services]);
+		return;
 	}
-	LandValue.DailyUpdate(Buildings, Data, Politics.GetEffects().PollutionScale, &LevelRules);
-	Lap(Mark, DayProfile.Ms[FDayProfile::LandValue]);
-	// Conexões externas (M10) funcionando: somam carga e gente.
-	double ExtraTrade = 0.0, ExtraPeople = 0.0;
-	Buildings.ForEach([&](int32, const FBuilding& B)
+	if (Phase == 2)
 	{
-		if (B.IsPublic() && B.bPower && B.bWater && Data.Services.Types.IsValidIndex(B.PublicType))
-		{
-			ExtraTrade += Data.Services.Types[B.PublicType].TradePerDay;
-			ExtraPeople += Data.Services.Types[B.PublicType].MigrationPerDay;
-		}
-	});
-	// Comércio do dia (M8): extrativas tiram do estoque, a indústria consome, a rodovia leva o resto.
-	const FCityStats& Stats = Economy.GetStats();
-	Trade.DailyUpdate(Buildings, Zones, Roads, Data, Stats.Jobs > 0 ? static_cast<double>(Stats.Employed) / Stats.Jobs : 0.0, ExtraTrade);
-	Economy.SetTrade(Trade.GetFigures());
-	Lap(Mark, DayProfile.Ms[FDayProfile::Trade]);
-	// Lixo sem aterro nem reciclagem (M15): a cidade paga para levar embora.
-	Economy.SetGarbageExport(Services.GetGarbage().Exported);
-	// Ônibus (M16): a tarifa do dia que fechou e os ônibus rodando entram no mês.
-	Transit.OnNewDay();
-	Economy.SetTransit(Transit.GetFarePerDay(), Transit.TotalBuses());
-	// Pedágio (M18): a média do dia das cabines vai para o mês.
-	Traffic.OnNewDay();
-	Economy.SetTolls(Traffic.GetTollPerDay());
-	// Política do dia (M9): felicidade, aprovação, agitação; os efeitos valem para o crescimento e o mês.
-	Politics.DailyUpdate(Buildings, LandValue, Stats, Economy.GetTaxes(), Economy.GetExtras().Brackets, Economy.GetMonthsInRed(), Data);
-	Economy.SetPolicyEffects(Politics.GetEffects());
-	Lap(Mark, DayProfile.Ms[FDayProfile::Politics]);
-	// Migração (M10): vem quem cabe se a cidade é feliz e tem emprego, sai quem não aguenta, tudo pelo limite das conexões.
-	{
-		const FEconomyConfig& E = Data.Economy;
-		const bool bHighway = Trade.HasConnection() && Trade.IsConnectedToRole(Buildings, Zones, Roads, Data, static_cast<int32>(EZoneRole::Housing));
-		FMigrationDay Day;
-		Day.Capacity = E.NoConnectionMigrationPerDay + (bHighway ? E.HighwayMigrationPerDay : 0.0) + ExtraPeople;
-		const double Happy = Politics.GetHappiness();
-		const double HappyAttraction = E.MigrationHappyFull <= E.MigrationHappyMin ? 1.0
-			: FMath::Clamp((Happy - E.MigrationHappyMin) / (E.MigrationHappyFull - E.MigrationHappyMin), 0.0, 1.0);
-		const double Unemployment = Stats.UnemploymentRate();
-		Day.Attraction = HappyAttraction * FMath::Clamp((E.MigrationUnemploymentStop - Unemployment) / (E.MigrationUnemploymentStop * 0.5), 0.0, 1.0);
-		// Cada classe (M14) vem atrás de vaga para ela: com o desemprego dela no de parar, ela não vem.
+		// Poluição, ruído, valor do terreno e níveis, com a cobertura de serviço do dia. Desde o M14 o prédio que
+		// sobe de nível pode reconstruir maior (só com demanda da classe e dentro do nível que o marco deixa).
+		FLevelRules LevelRules;
+		LevelRules.Zones = &Zones;
+		LevelRules.MaxLevel = Data.Progression.MaxLevelAt(Progression.GetReached());
+		LevelRules.Services = &Services;
+		LevelRules.Wards = &Wards;
 		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
 		{
-			Day.ClassAttraction[Class] = Stats.WorkforceByClass[Class] > 0
-				? FMath::Clamp((E.MigrationUnemploymentStop - Stats.UnemploymentRateOf(Class)) / (E.MigrationUnemploymentStop * 0.5), 0.0, 1.0)
-				: 1.0;
+			LevelRules.ClassDemand[Class] = Economy.GetClassDemand(Class);
 		}
-		const double Unhappy = E.LeaveBelowHappiness > 0.0 ? FMath::Clamp((E.LeaveBelowHappiness - Happy) / E.LeaveBelowHappiness, 0.0, 1.0) : 0.0;
-		const double Jobless = FMath::Clamp(Unemployment / E.MigrationUnemploymentStop - 1.0, 0.0, 1.0);
-		Day.Leaving = Stats.Residents * E.LeavePerDay * FMath::Max(Unhappy, Jobless);
-		Economy.SetMigration(Day);
-	}
-	// Quem morava num prédio reconstruído (M14) procura outra casa antes de quem chega de fora (11.2): primeiro da
-	// classe, depois qualquer uma; sem casa, vai embora.
-	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
-	{
-		if (LevelRules.Displaced[Class] > 0)
+		for (int32 Slot = 0; Slot < Traffic.GetSlotCount(); ++Slot)
 		{
-			Economy.Rehouse(Buildings, Data, Class, LevelRules.Displaced[Class], TSet<int32>());
+			if (Traffic.IsAlive(Slot))
+			{
+				const FDirectedEdge Step = Traffic.GetEdgeOf(Slot);
+				const int32 Type = Roads.IsAlive(Step.Edge) ? Roads.GetEdge(Step.Edge).Type : INDEX_NONE;
+				const double Speed = Data.Roads.Types.IsValidIndex(Type) ? Data.Roads.Types[Type].SpeedKmh : 40.0;
+				LevelRules.NoiseSources.Add({ Traffic.GetView(Slot).XY, Speed / 40.0 });
+			}
 		}
-	}
-	const int32 BuildingsBefore = Buildings.Num();
-	const FGrowRules Rules = MakeGrowRules();
-	const int32 MonthBefore = Economy.GetLastMonth().Year * 12 + Economy.GetLastMonth().Month;
-	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
-		[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); }, &Rules);
-	// Ciclo 15: o mês fechou, um ponto no histórico dos gráficos.
-	const FMonthReport& Closed = Economy.GetLastMonth();
-	if (Closed.Month > 0 && Closed.Year * 12 + Closed.Month != MonthBefore)
-	{
-		FHistorySample Sample;
-		Sample.Year = Closed.Year;
-		Sample.Month = Closed.Month;
-		Sample.Population = Economy.GetStats().Residents;
-		Sample.Money = Money;
-		Sample.Income = Closed.Income();
-		Sample.Expenses = Closed.Expenses();
-		Sample.Unemployment = static_cast<float>(Economy.GetStats().UnemploymentRate());
-		Sample.Happiness = static_cast<float>(Politics.GetHappiness());
-		Sample.Approval = static_cast<float>(Politics.GetApproval());
-		const EZoneRole Roles[3] = { EZoneRole::Housing, EZoneRole::Commerce, EZoneRole::Industry };
-		for (int32 k = 0; k < 3; ++k)
+		LandValue.DailyUpdate(Buildings, Data, Politics.GetEffects().PollutionScale, &LevelRules);
+		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
 		{
-			const int32 Zone = Data.Zones.Types.IndexOfByPredicate([&](const FZoneType& Z) { return Z.Role == Roles[k]; });
-			Sample.Demand[k] = static_cast<float>(Economy.GetDemand(Zone));
+			PendingDisplaced[Class] = LevelRules.Displaced[Class];
 		}
-		History.Add(Sample);
+		Lap(Mark, DayProfile.Ms[FDayProfile::LandValue]);
+		return;
 	}
-	Lap(Mark, DayProfile.Ms[FDayProfile::Economy]);
+	if (Phase == 3)
+	{
+		// Conexões externas (M10) funcionando: somam carga e gente.
+		double ExtraTrade = 0.0, ExtraPeople = 0.0;
+		Buildings.ForEach([&](int32, const FBuilding& B)
+		{
+			if (B.IsPublic() && B.bPower && B.bWater && Data.Services.Types.IsValidIndex(B.PublicType))
+			{
+				ExtraTrade += Data.Services.Types[B.PublicType].TradePerDay;
+				ExtraPeople += Data.Services.Types[B.PublicType].MigrationPerDay;
+			}
+		});
+		// Comércio do dia (M8): extrativas tiram do estoque, a indústria consome, a rodovia leva o resto.
+		const FCityStats& Stats = Economy.GetStats();
+		Trade.DailyUpdate(Buildings, Zones, Roads, Data, Stats.Jobs > 0 ? static_cast<double>(Stats.Employed) / Stats.Jobs : 0.0, ExtraTrade);
+		Economy.SetTrade(Trade.GetFigures());
+		Lap(Mark, DayProfile.Ms[FDayProfile::Trade]);
+		// Lixo sem aterro nem reciclagem (M15): a cidade paga para levar embora.
+		Economy.SetGarbageExport(Services.GetGarbage().Exported);
+		// Ônibus (M16): a tarifa do dia que fechou e os ônibus rodando entram no mês.
+		Transit.OnNewDay();
+		Economy.SetTransit(Transit.GetFarePerDay(), Transit.TotalBuses());
+		// Pedágio (M18): a média do dia das cabines vai para o mês.
+		Traffic.OnNewDay();
+		Economy.SetTolls(Traffic.GetTollPerDay());
+		// Política do dia (M9): felicidade, aprovação, agitação; os efeitos valem para o crescimento e o mês.
+		Politics.DailyUpdate(Buildings, LandValue, Stats, Economy.GetTaxes(), Economy.GetExtras().Brackets, Economy.GetMonthsInRed(), Data);
+		Economy.SetPolicyEffects(Politics.GetEffects());
+		Lap(Mark, DayProfile.Ms[FDayProfile::Politics]);
+		// Migração (M10): vem quem cabe se a cidade é feliz e tem emprego, sai quem não aguenta, tudo pelo limite das conexões.
+		{
+			const FEconomyConfig& E = Data.Economy;
+			const bool bHighway = Trade.HasConnection() && Trade.IsConnectedToRole(Buildings, Zones, Roads, Data, static_cast<int32>(EZoneRole::Housing));
+			FMigrationDay Day;
+			Day.Capacity = E.NoConnectionMigrationPerDay + (bHighway ? E.HighwayMigrationPerDay : 0.0) + ExtraPeople;
+			const double Happy = Politics.GetHappiness();
+			const double HappyAttraction = E.MigrationHappyFull <= E.MigrationHappyMin ? 1.0
+				: FMath::Clamp((Happy - E.MigrationHappyMin) / (E.MigrationHappyFull - E.MigrationHappyMin), 0.0, 1.0);
+			const double Unemployment = Stats.UnemploymentRate();
+			Day.Attraction = HappyAttraction * FMath::Clamp((E.MigrationUnemploymentStop - Unemployment) / (E.MigrationUnemploymentStop * 0.5), 0.0, 1.0);
+			// Cada classe (M14) vem atrás de vaga para ela: com o desemprego dela no de parar, ela não vem.
+			for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+			{
+				Day.ClassAttraction[Class] = Stats.WorkforceByClass[Class] > 0
+					? FMath::Clamp((E.MigrationUnemploymentStop - Stats.UnemploymentRateOf(Class)) / (E.MigrationUnemploymentStop * 0.5), 0.0, 1.0)
+					: 1.0;
+			}
+			const double Unhappy = E.LeaveBelowHappiness > 0.0 ? FMath::Clamp((E.LeaveBelowHappiness - Happy) / E.LeaveBelowHappiness, 0.0, 1.0) : 0.0;
+			const double Jobless = FMath::Clamp(Unemployment / E.MigrationUnemploymentStop - 1.0, 0.0, 1.0);
+			Day.Leaving = Stats.Residents * E.LeavePerDay * FMath::Max(Unhappy, Jobless);
+			Economy.SetMigration(Day);
+		}
+		// Quem morava num prédio reconstruído (M14) procura outra casa antes de quem chega de fora (11.2): primeiro da
+		// classe, depois qualquer uma; sem casa, vai embora.
+		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+		{
+			if (PendingDisplaced[Class] > 0)
+			{
+				Economy.Rehouse(Buildings, Data, Class, PendingDisplaced[Class], TSet<int32>());
+			}
+			PendingDisplaced[Class] = 0;
+		}
+		PendingBuildingsBefore = Buildings.Num();
+		const FGrowRules Rules = MakeGrowRules();
+		const int32 MonthBefore = Economy.GetLastMonth().Year * 12 + Economy.GetLastMonth().Month;
+		Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
+			[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); }, &Rules);
+		// Ciclo 15: o mês fechou, um ponto no histórico dos gráficos.
+		const FMonthReport& Closed = Economy.GetLastMonth();
+		if (Closed.Month > 0 && Closed.Year * 12 + Closed.Month != MonthBefore)
+		{
+			FHistorySample Sample;
+			Sample.Year = Closed.Year;
+			Sample.Month = Closed.Month;
+			Sample.Population = Economy.GetStats().Residents;
+			Sample.Money = Money;
+			Sample.Income = Closed.Income();
+			Sample.Expenses = Closed.Expenses();
+			Sample.Unemployment = static_cast<float>(Economy.GetStats().UnemploymentRate());
+			Sample.Happiness = static_cast<float>(Politics.GetHappiness());
+			Sample.Approval = static_cast<float>(Politics.GetApproval());
+			const EZoneRole Roles[3] = { EZoneRole::Housing, EZoneRole::Commerce, EZoneRole::Industry };
+			for (int32 k = 0; k < 3; ++k)
+			{
+				const int32 Zone = Data.Zones.Types.IndexOfByPredicate([&](const FZoneType& Z) { return Z.Role == Roles[k]; });
+				Sample.Demand[k] = static_cast<float>(Economy.GetDemand(Zone));
+			}
+			History.Add(Sample);
+		}
+		Lap(Mark, DayProfile.Ms[FDayProfile::Economy]);
+		return;
+	}
+	// Fase 4: educação, a rede de novo se nasceu prédio, marcos e desbloqueios.
 	// Idade e educação (M17): quem chegou ou saiu na migração, vida, escola, formatura, fuga de cérebros e escola privada.
 	if (FEducationSystem::IsEnabled(Data))
 	{
@@ -541,7 +611,7 @@ void FCitySimulation::OnNewDay()
 	}
 	Lap(Mark, DayProfile.Ms[FDayProfile::Education]);
 	// Prédio que acabou de crescer já aparece com energia e água (sem prédio novo, nada muda).
-	if (Buildings.Num() != BuildingsBefore)
+	if (Buildings.Num() != PendingBuildingsBefore)
 	{
 		Services.Update(Buildings, Zones, Roads, Data);
 	}
@@ -1141,6 +1211,9 @@ void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 	Out.bHistory = false;
 	Out.Wards.Reset();
 	Out.bWards = false;
+	Out.DayPhase = 0;
+	Out.PendingBuildingsBefore = 0;
+	FMemory::Memzero(Out.PendingDisplaced);
 	Out.Pedestrians.Reset(Data.General.Seed);
 	Out.bPedestrians = false;
 	Out.LandValue.Reset(Data);
@@ -1214,6 +1287,9 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	{
 		Wards.Reset();
 	}
+	DayPhase = FMath::Clamp(City.DayPhase, 0, DayPhaseCount);
+	PendingBuildingsBefore = City.PendingBuildingsBefore;
+	FMemory::Memcpy(PendingDisplaced, City.PendingDisplaced, sizeof(PendingDisplaced));
 	if (City.bPedestrians)
 	{
 		Pedestrians = MoveTemp(City.Pedestrians);
@@ -1301,6 +1377,12 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	// vieram no save do jeito que o dia deixou; recalcular agora mudaria a cidade.
 	Economy.Refresh(Buildings, Roads, Data);
 	LandValue.RefreshGrid(Buildings, Data);
+	// P1: save gravado no meio das fases do dia (o do jogo nunca é: ele chama SettleDay). A rede não vai no save;
+	// sem refazê-la, a fase seguinte leria a rede vazia da partida anterior.
+	if (DayPhase >= 2)
+	{
+		Services.Update(Buildings, Zones, Roads, Data);
+	}
 	// A grade de felicidade não vai no save: sai dos prédios, como a do valor.
 	Politics.RebuildGrid(Buildings, LandValue, Economy.GetStats(), Economy.GetTaxes(), Economy.GetExtras().Brackets, Data);
 	CountFreeLots();

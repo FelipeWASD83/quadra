@@ -10,6 +10,7 @@
 		"hora_inicial": 9,
 		"max_passos_por_quadro": 40,
 		"orcamento_ms_por_quadro": 6,
+		"dia_em_fases": true,
 		"data_inicial": { "ano": 2031, "mes": 1, "dia": 1 },
 		"velocidades": [
 			{ "id": "pausa", "multiplicador": 0 },

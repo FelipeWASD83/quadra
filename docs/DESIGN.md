@@ -2289,3 +2289,25 @@ recomendações.
 - **P5:** a zona de densidade segue o imposto da origem: `FCmdSetTax` muda o
   grupo inteiro (origem e densidades), a aba Impostos esconde as densidades,
   e a carga de um save copia o imposto da origem para elas.
+
+## 47. O dia em fases (12.15, ciclo 20, pergunta P1)
+
+- **Antes:** o trabalho inteiro do dia (serviços, valor e níveis, comércio,
+  política, migração, crescimento, educação) rodava no passo da virada, e a
+  cidade grande engasgava a tela esse tempo todo uma vez por dia de jogo.
+- **Agora** (`FCitySimulation::RunDayPhase`): fase 1 (serviços, fogo e
+  lixo) dois passos antes da virada; fase 2 (valor do terreno e níveis) no
+  último passo do dia; fases 3 (comércio, política, migração, crescimento e
+  histórico) e 4 (educação, marcos, desbloqueios) na virada. O dia continua
+  pronto no mesmo passo de antes (quem confere logo depois da virada vê tudo
+  feito), e os testes de dia inteiro não mudaram.
+- **O que passa entre fases** (`DayPhase`, os desalojados da subida de nível,
+  a contagem de prédios) vai no save, seção `DAYP`. A folga da rede que a
+  fase 2 desconta não vai: o save do jogo chama `SettleDay` (no máximo dois
+  passos) e nunca grava no meio; um save gravado no meio por outro caminho
+  recalcula a rede na carga.
+- Dia com menos de 4 passos roda tudo na virada, como antes.
+- **Ganho, pelo perfil do dia da cidade grande do robô (sandbox):** antes, uns
+  137 ms num passo só; agora 61 ms (serviços), 4 ms (valor) e 73 ms na
+  virada, onde o maior pedaço é o recálculo da rede depois do crescimento
+  (60 ms), o próximo candidato a sair dela.

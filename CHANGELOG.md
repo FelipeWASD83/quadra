@@ -1,5 +1,11 @@
 # Changelog
 
+## 12.15.0 (01/11/2026)
+
+**Mudou**
+- A virada do dia pesa menos na cidade grande: os serviços e o valor do terreno são calculados nos dois últimos passos do dia, e só o resto fica na virada. Pela medição do dia da cidade grande do robô, o passo mais pesado cai de uns 137 ms para uns 73 ms. Dá para voltar ao jeito antigo com `"dia_em_fases": false` no `geral.json`.
+- Salvar (na mão ou no automático) anda no máximo dois passos antes de gravar, para o save nunca cair no meio das fases do dia.
+
 ## 12.14.0 (01/11/2026)
 
 **Mudou**

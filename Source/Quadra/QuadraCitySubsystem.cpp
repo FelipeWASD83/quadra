@@ -506,6 +506,8 @@ bool UQuadraCitySubsystem::SaveGame(const FString& Slot, FText& OutMessage)
 		return false;
 	}
 	IFileManager::Get().MakeDirectory(*SaveDirectory(), true);
+	// P1: o dia sem fase pendente antes de gravar (no máximo dois passos, 0,1 s de jogo).
+	Sim->SettleDay();
 	FText Error;
 	if (!QuadraSave::SaveToFile(*Sim, GameVersion(), SlotPath(Slot), Error))
 	{

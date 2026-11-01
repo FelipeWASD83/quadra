@@ -23,6 +23,8 @@ struct FGeneralConfig
 
 	double StepSeconds = 0.0;
 	int32 StepsPerDay = 0;
+	/** P1 (01/11/2026): serviços e valor do terreno antes da virada (falso: o dia inteiro na virada, como antes). */
+	bool bDayPhases = true;
 	int32 MaxStepsPerFrame = 0;
 	/**
 	 * Tempo máximo de simulação por quadro, em ms (0: sem limite). Nas velocidades altas a cidade grande

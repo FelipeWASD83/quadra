@@ -37,6 +37,8 @@ namespace QuadraSave
 		constexpr uint32 TagHistory = Tag('H', 'I', 'S', 'T');
 		/** Ciclo 16: distritos (áreas, imposto e políticas locais). */
 		constexpr uint32 TagWards = Tag('D', 'I', 'S', 'T');
+		/** P1: a fase do dia pendente e o que passa de uma fase para a outra. */
+		constexpr uint32 TagDayPhase = Tag('D', 'A', 'Y', 'P');
 		/** Opções do mundo (11.3): nome, semente, mapa, relevo, recursos, clima, dificuldade e sandbox. */
 		constexpr uint32 TagWorld = Tag('M', 'U', 'N', 'D');
 		/**
@@ -132,6 +134,7 @@ namespace QuadraSave
 			Section(Ar, TagCondos, 1, [&Sim](FArchive& W) { const_cast<FCondominiums&>(Sim.GetCondos()).SerializeSave(W); });
 			Section(Ar, TagHistory, 1, [&Sim](FArchive& W) { const_cast<FCityHistory&>(Sim.GetHistory()).SerializeSave(W); });
 			Section(Ar, TagWards, 1, [&Sim](FArchive& W) { const_cast<FCityWards&>(Sim.GetWards()).SerializeSave(W); });
+			Section(Ar, TagDayPhase, 1, [&Sim](FArchive& W) { Sim.WriteDayPhase(W); });
 			Section(Ar, TagWorld, WorldVersion, [&Sim](FArchive& W) { const_cast<FWorldOptions&>(Sim.GetOptions()).Serialize(W, WorldVersion); });
 			Section(Ar, TagPublicTypes, 1, [&Sim](FArchive& W)
 			{
@@ -331,6 +334,15 @@ namespace QuadraSave
 				if (!Expect(1, TEXT("condomínios"))) { return false; }
 				City.Condos.SerializeSave(Ar);
 				City.bCondos = !Ar.IsError();
+			}
+			else if (SectionTag == TagDayPhase)
+			{
+				if (!Expect(1, TEXT("fase do dia"))) { return false; }
+				Ar << City.DayPhase << City.PendingBuildingsBefore;
+				for (int32& Displaced : City.PendingDisplaced)
+				{
+					Ar << Displaced;
+				}
 			}
 			else if (SectionTag == TagWards)
 			{

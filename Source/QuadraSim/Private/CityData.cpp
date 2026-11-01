@@ -293,7 +293,11 @@ bool FCityData::ParseGeneral(const FString& Text, FGeneralConfig& Out, TArray<FS
 	{
 		R.OnlyFields(Time, TEXT("tempo"), { TEXT("passo_s"), TEXT("passos_por_dia"), TEXT("max_passos_por_quadro"),
 			TEXT("data_inicial"), TEXT("velocidades"), TEXT("velocidade_inicial"), TEXT("passos_por_ciclo_de_luz"), TEXT("hora_inicial"),
-			TEXT("orcamento_ms_por_quadro") });
+			TEXT("orcamento_ms_por_quadro"), TEXT("dia_em_fases") });
+		if (Time->HasField(TEXT("dia_em_fases")))
+		{
+			R.Bool(Time, TEXT("tempo"), TEXT("dia_em_fases"), Config.bDayPhases);
+		}
 		if (Time->HasField(TEXT("orcamento_ms_por_quadro")))
 		{
 			R.Number(Time, TEXT("tempo"), TEXT("orcamento_ms_por_quadro"), 0.0, 1000.0, Config.StepBudgetMs);

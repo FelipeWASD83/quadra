@@ -62,6 +62,10 @@ struct FLoadedCity
 	/** Falso em save de antes do ciclo 16: sem distritos. */
 	bool bWards = false;
 	FCityWards Wards;
+	/** P1: fase do dia pendente (save de antes: nenhuma). */
+	int32 DayPhase = 0;
+	int32 PendingDisplaced[CitizenClassCount] = { 0, 0, 0 };
+	int32 PendingBuildingsBefore = 0;
 	/** Falso em save de antes do M13: ninguém andando a pé. */
 	bool bPedestrians = false;
 	FPedestrianSystem Pedestrians;
@@ -298,6 +302,28 @@ private:
 	/** Refaz as faixas de zona onde o grafo mudou e religa os prédios. */
 	void SyncZones();
 	void OnNewDay();
+	/**
+	 * P1 (01/11/2026): o trabalho do dia em fases, para a tela não engasgar o dia inteiro num quadro só.
+	 * 1 serviços, fogo e lixo (dois passos antes da virada); 2 valor do terreno e níveis (no último passo do dia);
+	 * 3 comércio, política, migração, crescimento e histórico, e 4 educação, marcos e desbloqueios (na virada).
+	 * DayPhase é a próxima a rodar (0 = o dia ainda não começou).
+	 */
+	void RunDayPhase(int32 Phase);
+	void FinishPendingDay();
+	int32 DayPhase = 0;
+	int32 PendingDisplaced[CitizenClassCount] = { 0, 0, 0 };
+	int32 PendingBuildingsBefore = 0;
+public:
+	static constexpr int32 DayPhaseCount = 4;
+	/**
+	 * Anda os passos que faltam até o dia não ter fase pendente (no máximo dois). O save do jogo chama antes de
+	 * gravar: a folga da rede que a fase 2 desconta não vai no save, e um save no meio continuaria diferente.
+	 */
+	void SettleDay();
+	/** Fase do dia pendente e o que passa de uma fase para a outra (vai no save, seção DAYP). */
+	int32 GetDayPhase() const { return DayPhase; }
+	void WriteDayPhase(FArchive& Ar) const;
+private:
 	/** Aponta terreno, terrenos e comércio para quem lê deles (depois de partida nova e de carga). */
 	void LinkParts();
 	/** As zonas travadas de hoje para a demanda (11.2). */

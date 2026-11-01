@@ -143,7 +143,7 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 | L59 | Lixo: aterro enche em meses e lixo para fora custa mais que o imposto (achado do robô) | existe (12.0.1, ciclo 1) | alta | — | P |
 | L60 | Golpe com cidade feliz: sem quartel não dá para pagar o exército; o aviso não diz o que fazer | existe (12.0.3, ciclo 3) | alta | — | P |
 | L61 | Começo do Difícil: usina e estação grandes demais para a vila; falta opção pequena e barata | existe (12.0.4 e 12.3.0: gerador a diesel e poço artesiano) | média | — | P |
-| L62 | Engasgo na cidade grande: o dia inteiro da simulação num quadro só (255 ms com 33 mil; 155 ms são o `Services.Update`, duas vezes por dia) | parcial (12.0.2: 203 → 159 ms; o resto espera a P1) | alta | perfil do dia | M |
+| L62 | Engasgo na cidade grande: o dia inteiro da simulação num quadro só (255 ms com 33 mil; 155 ms são o `Services.Update`, duas vezes por dia) | parcial (12.0.2: 203 → 159 ms; 12.15.0, ciclo 20: o dia em fases, o passo da virada de uns 137 para uns 73 ms pelo perfil; falta medir o pior 1% com a placa livre e tirar da virada o recálculo da rede depois do crescimento) | alta | perfil do dia | M |
 | L63 | Cor da zona aparece debaixo dos prédios mesmo sem a ferramenta de zona (o chão da cidade fica amarelo, roxo e azul) | polimento | baixa | — | P |
 
 ## Próximos da fila

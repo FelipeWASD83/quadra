@@ -695,3 +695,34 @@ da 12.6 à 12.13).
 **Testes:** `Quadra.Sim.Distritos` (5), `Quadra.Sim.Densidade` (4),
 `Quadra.Sim.Politics` (9) e `Quadra.Sim.Economy` (10). Sem robô: ele não usa
 distrito e põe o mesmo imposto em todas as zonas. Compilação sem warning.
+
+### Ciclo 20 (01/11/2026): o dia em fases (12.15.0, pergunta P1)
+
+**Escolheu:** a P1, delegada por ele, com a recomendação (fatiar a virada).
+
+**Mudou:** serviços dois passos antes da virada, valor e níveis no último
+passo do dia, o resto na virada (DESIGN.md, seção 47). Foi a segunda versão:
+a primeira punha as fases depois da virada e quebrava dez testes que conferem
+o dia logo depois dela; adiantar as pesadas mantém o dia pronto no mesmo
+passo. Seção `DAYP` no save, `SettleDay` antes de gravar o save do jogo, a
+rede refeita na carga de um save do meio, e a chave `dia_em_fases` no
+`geral.json` para voltar ao jeito antigo.
+
+**O que a avaliação expôs:** a primeira rodada derrubou a grande Normal 29%.
+Não era a P1: com as fases desligadas a pequena Normal também mudava. Era a
+P5 do ciclo 19 com o robô: ele ajusta o imposto zona por zona, e as zonas de
+densidade passaram a mudar o grupo inteiro, então residencial e comercial
+levavam o passo três vezes por mês. O robô pula agora as zonas de densidade;
+com as fases desligadas a pequena Normal voltou exatamente aos 2.802 do ciclo
+18, e com elas ligadas deu 2.799.
+
+**Antes e depois** (`docs/metricas/ciclo-020.md`, contra o ciclo 18): nenhum
+fim de jogo; grande Normal 41.362 → 40.149, sandbox 31.676 → 33.866, Difícil
+7.106 → 7.257, Fácil 12.838 → 12.913, média Normal 15.331 → 15.142, pequena
+2.802 → 2.799. O benchmark foi pulado (3060 ocupada); pelo perfil do dia, o
+passo mais pesado cai de uns 137 para uns 73 ms. Testes: `Quadra.Sim` inteiro
+(290, todos passando, com o novo `Quadra.Sim.FasesDoDia`), `Quadra.Sim.Save`
+e `Quadra.Jogo`.
+
+**Para o próximo:** medir o pior 1% dos quadros com a placa livre e tirar da
+virada o recálculo da rede depois do crescimento (60 ms).

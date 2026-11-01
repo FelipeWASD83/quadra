@@ -735,6 +735,11 @@ void FQuadraRobot::KeepTaxes()
 	{
 		for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
 		{
+			// P5: a zona de densidade segue o imposto da origem; mudar as duas daria o passo duas ou três vezes.
+			if (Data.Buildings.TypesZone(Zone) != Zone)
+			{
+				continue;
+			}
 			const int32 Now = Sim.GetEconomy().GetTax(Zone);
 			const int32 Next = FMath::Clamp(Now + Step, FMath::Max(Data.Economy.MinTax, Data.Economy.DefaultTax - 3), FMath::Min(Data.Economy.MaxTax, Data.Economy.DefaultTax + 6));
 			if (Next != Now)
