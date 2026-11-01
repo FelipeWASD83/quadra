@@ -174,32 +174,56 @@ void FCitySimulation::UpdateLockedZones()
 
 void FCitySimulation::CountFreeLots()
 {
-	FreeLots.Init(0, Data.Zones.Types.Num());
-	// Só conta a frente onde cabe o prédio mais raso da zona: pedaço de uma célula de fundo (perto de esquina) não serve.
-	TArray<int32> MinDepth;
-	MinDepth.Init(TNumericLimits<int32>::Max(), Data.Zones.Types.Num());
+	const int32 ZoneCount = Data.Zones.Types.Num();
+	FreeLots.Init(0, ZoneCount);
+	// Lote livre é a frente onde cabe algum prédio de nível 1 que nasceria ali, com a escolha do crescimento: na
+	// indústria, o recurso do chão decide entre a extrativa e a comum. Ciclo 10: contar só o fundo do tipo mais raso
+	// (o poço de petróleo, 1 x 2) dava como livre a sobra estreita entre galpões, e o aviso de "pinte mais área" não saía.
+	constexpr int32 Kinds = ResourceCount + 1;
+	TArray<TArray<FIntPoint>> Shapes;
+	Shapes.SetNum(ZoneCount * Kinds);
 	for (const FBuildingType& Type : Data.Buildings.Types)
 	{
-		if (MinDepth.IsValidIndex(Type.Zone))
+		if (Type.Level == 1 && Data.Zones.Types.IsValidIndex(Type.Zone))
 		{
-			MinDepth[Type.Zone] = FMath::Min(MinDepth[Type.Zone], Type.DepthCells);
+			Shapes[Type.Zone * Kinds + (Type.Resource == INDEX_NONE ? ResourceCount : Type.Resource)].AddUnique(FIntPoint(Type.WidthCells, Type.DepthCells));
 		}
 	}
-	Zones.ForEachCell([this, &MinDepth](int32, const FZoneCell& Cell)
+	auto Fits = [this](const FZoneCell& Cell, const FIntPoint& Shape)
 	{
-		if (!FreeLots.IsValidIndex(Cell.Zone) || Cell.Building != INDEX_NONE || Cell.Depth != 0 || MinDepth[Cell.Zone] == TNumericLimits<int32>::Max())
+		for (int32 Column = 0; Column < Shape.X; ++Column)
+		{
+			for (int32 Row = 0; Row < Shape.Y; ++Row)
+			{
+				const int32 Found = Zones.FindCell(Cell.Edge, Cell.Side, Cell.Column + Column, Row);
+				if (Found == INDEX_NONE || Zones.GetCell(Found).Zone != Cell.Zone || Zones.GetCell(Found).Building != INDEX_NONE)
+				{
+					return false;
+				}
+			}
+		}
+		return true;
+	};
+	Zones.ForEachCell([&](int32, const FZoneCell& Cell)
+	{
+		if (!FreeLots.IsValidIndex(Cell.Zone) || Cell.Building != INDEX_NONE || Cell.Depth != 0)
 		{
 			return;
 		}
-		for (int32 Depth = 1; Depth < MinDepth[Cell.Zone]; ++Depth)
+		int32 Resource = INDEX_NONE;
+		if (Data.Zones.Types[Cell.Zone].Role == EZoneRole::Industry)
 		{
-			const int32 Behind = Zones.FindCell(Cell.Edge, Cell.Side, Cell.Column, Depth);
-			if (Behind == INDEX_NONE || Zones.GetCell(Behind).Zone != Cell.Zone || Zones.GetCell(Behind).Building != INDEX_NONE)
+			Resource = Trade.BestResourceAt(Cell.Center, Data);
+			Resource = Resource != INDEX_NONE && Data.Buildings.HasExtractor(Resource) ? Resource : INDEX_NONE;
+		}
+		for (const FIntPoint& Shape : Shapes[Cell.Zone * Kinds + (Resource == INDEX_NONE ? ResourceCount : Resource)])
+		{
+			if (Fits(Cell, Shape))
 			{
+				++FreeLots[Cell.Zone];
 				return;
 			}
 		}
-		++FreeLots[Cell.Zone];
 	});
 }
 

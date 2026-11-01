@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 12.5.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 12.5.1. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -311,7 +311,12 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   fixas (cena `robo`) e o benchmark (cena `fpsrobo`) na cidade sandbox do
   robô, e grava `docs\metricas\ciclo-NNN`. O robô só usa comandos: mudança de
   regra que ele não acompanha é defeito do robô, não do jogo, e se corrige no
-  robô antes de comparar ciclos.
+  robô antes de comparar ciclos. Sondas fora da suíte (filtro `QuadraDiag`):
+  `Servicos` (tempo do cálculo de serviços) e `Crescimento` (o que barra os
+  lotes livres de cada zona), as duas sobre o save do robô.
+- **Lote livre** (12.5.1, `CountFreeLots`): frente onde cabe um prédio de
+  nível 1 que nasceria ali, com a escolha de recurso do crescimento. O aviso
+  de "pinte mais área" do HUD e o robô dependem dessa conta.
 - **Doença só com o bloco `doenca`** (12.4, `valor_terreno.json`): os dados de
   teste não têm, e ninguém adoece; teste de doença liga no próprio `FCityData`
   (`DiseaseSpec`). Com `Data/`, abaixo de 2 mil moradores também não (a vila

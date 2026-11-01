@@ -2131,3 +2131,13 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
   abre com elas zeradas e o comércio rende cheio até o dia seguinte.
 - **Sem o bloco** (dados de teste), o comércio rende como antes; o teste liga
   no próprio `FCityData` (`GoodsSpec`).
+
+## 38. Lote livre (12.5.1, ciclo 10)
+
+- `FCitySimulation::CountFreeLots` conta a frente livre (fundo 0, sem prédio)
+  onde cabe, inteiro, na mesma zona e sem prédio, algum tipo de nível 1 que o
+  crescimento escolheria ali: na indústria, a extrativa do recurso do chão
+  (se existe) ou a comum. Antes era só o fundo do tipo mais raso da zona, sem
+  largura nem recurso: o poço de petróleo (1 x 2) fazia toda sobra de uma
+  coluna entre galpões contar como livre (215 frentes livres na média Normal
+  do robô, 2 utilizáveis), e o aviso de zona sem lote nunca saía.

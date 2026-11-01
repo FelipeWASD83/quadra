@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.5.1 (01/11/2026)
+
+**Corrigido**
+- O aviso "tem demanda e nenhum lote livre: pinte mais área" não aparecia para a indústria quando sobravam só faixas estreitas entre galpões: a contagem de lotes livres olhava só o fundo do prédio mais raso (o poço de petróleo, de uma célula de largura). Agora um lote só conta como livre se cabe nele um prédio que nasceria ali.
+
 ## 12.5.0 (01/11/2026)
 
 **Novo**

@@ -436,3 +436,32 @@ compilação sem warning.
 **Para o próximo:** a falta de mercadoria tira renda do comércio, não a
 demanda dele (resto da L07); o desemprego da média Normal em 20% merece
 olhar; o benchmark está pulado há três ciclos.
+
+### Ciclo 10 (01/11/2026): lote livre que não cabia nada (12.5.1)
+
+**Avaliou:** ciclo 9. Nada quebrado; o desemprego da média Normal em 20%
+era o primeiro da fila (balanço antes de lacuna).
+
+**Escolheu:** investigar o desemprego. A indústria tinha demanda de 0,85 e
+106 "lotes livres" no CSV, e não crescia. Sonda nova `QuadraDiag.Crescimento`
+(carrega o save do robô e diz o que barra cada lote livre): das 215 frentes
+industriais livres, só 2 cabiam um prédio. O resto eram sobras de uma coluna
+entre galpões, que a contagem dava como livres porque olhava só o fundo do
+tipo mais raso da zona (o poço de petróleo, 1 x 2) e nem a largura nem o
+recurso do chão. Defeito do jogo, não do robô: o aviso "tem demanda e nenhum
+lote livre: pinte mais área" usa a mesma conta e nunca saía.
+
+**Mudou:** a contagem usa a mesma escolha do crescimento (recurso do chão,
+tipos de nível 1, largura e fundo, mesma zona). Teste
+`Quadra.Sim.LotesLivres` (faixa industrial de uma coluna: nenhum lote; de
+duas: um).
+
+**Antes e depois** (`docs/metricas/ciclo-010.md`): todos os cenários iguais
+ao ciclo 9 (o robô já abria anel pela falta de casa, e a média Normal está no
+último anel, 6 de 6: o desemprego de lá é a cidade sem mapa para crescer, não
+defeito). O ms por dia ficou igual ou um pouco menor. 296 testes (293 limpos,
+3 com aviso, os do robô); compilação sem warning.
+
+**Para o próximo:** o robô poderia repintar zona sem demanda (o escritório,
+com 150 lotes livres e demanda zero) para a que pede; o benchmark está pulado
+há quatro ciclos (3060 ocupada).
