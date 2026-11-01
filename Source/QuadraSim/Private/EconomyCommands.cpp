@@ -32,8 +32,17 @@ FCommandResult FCmdSetTax::Validate(const FCitySimulation& Sim) const
 
 void FCmdSetTax::Apply(FCitySimulation& Sim) const
 {
-	Sim.GetEconomyMutable().SetTax(Zone, Percent);
-	UE_LOG(LogEconomy, Log, TEXT("Imposto %s: %d%%"), *Sim.GetData().Zones.Types[Zone].Name, Percent);
+	// P5 (01/11/2026): a zona de densidade usa o imposto da origem; mudar uma muda todas as do mesmo grupo.
+	const FCityData& Data = Sim.GetData();
+	const int32 Origin = Data.Buildings.TypesZone(Zone);
+	for (int32 Z = 0; Z < Data.Zones.Types.Num(); ++Z)
+	{
+		if (Data.Buildings.TypesZone(Z) == Origin)
+		{
+			Sim.GetEconomyMutable().SetTax(Z, Percent);
+		}
+	}
+	UE_LOG(LogEconomy, Log, TEXT("Imposto %s: %d%%"), *Data.Zones.Types[Origin].Name, Percent);
 }
 
 FString FCmdSetFunding::Describe() const

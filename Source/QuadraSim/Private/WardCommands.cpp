@@ -91,6 +91,10 @@ FCommandResult FCmdSetWardPolicy::Validate(const FCitySimulation& Sim) const
 	{
 		return FCommandResult::Fail(LOCTEXT("PoliticaSoDaCidade", "essa política vale só para a cidade inteira"));
 	}
+	if (bOn && Sim.GetPolitics().IsPolicyActive(Policy))
+	{
+		return FCommandResult::Fail(LOCTEXT("JaNaCidade", "essa política já está ligada na cidade inteira"));
+	}
 	if (bOn && !Sim.IsUnlocked(EUnlockKind::Feature, static_cast<int32>(EUnlockFeature::Policies)))
 	{
 		return FCommandResult::Fail(Sim.UnlockReason(EUnlockKind::Feature, static_cast<int32>(EUnlockFeature::Policies)));

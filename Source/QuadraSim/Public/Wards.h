@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 
 class FBuildingSet;
+class FPolitics;
 struct FCityData;
 
 /**
@@ -67,11 +68,25 @@ public:
 	FWardEffects EffectsAt(const FVector2D& Point, const FCityData& Data) const;
 	/** Custo do mês das políticas ligadas nos distritos (pela parte da população de cada um). */
 	int64 PolicyCost(const FBuildingSet& Buildings, const FCityData& Data) const;
+	/** P2 (01/11/2026): a aprovação das políticas de distrito, pela parte da população de cada um. */
+	double ApprovalEffect(const FBuildingSet& Buildings, const FCityData& Data) const;
+	/** P4: desliga nos distritos o que o governo de agora não permite (ao trocar de governo). */
+	void DropDisallowed(const FPolitics& Politics, const FCityData& Data);
+	/**
+	 * P3: a política ligada na cidade inteira não soma com a do distrito (nem cobra duas vezes). A simulação aponta
+	 * a política da cidade aqui.
+	 */
+	void SetCity(const FPolitics* InCity) { City = InCity; }
+	bool CountsLocally(int32 Ward, int32 Policy, const FCityData& Data) const;
 	int32 GetVersion() const { return Version; }
 
 	void SerializeSave(FArchive& Ar) { Ar << Wards; if (Ar.IsLoading()) { ++Version; } }
 
 private:
+	/** Parte da população de cada distrito (a soma dos de dentro sobre a cidade). */
+	TArray<double> Shares(const FBuildingSet& Buildings) const;
+
 	TArray<FWard> Wards;
 	int32 Version = 0;
+	const FPolitics* City = nullptr;
 };

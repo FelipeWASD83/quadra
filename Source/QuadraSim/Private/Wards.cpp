@@ -99,7 +99,7 @@ FWardEffects FCityWards::EffectsAt(const FVector2D& Point, const FCityData& Data
 	const TArray<FPolicyType>& Policies = Data.Politics.Policies;
 	for (int32 P = 0; P < Policies.Num(); ++P)
 	{
-		if (Policies[P].bWard && HasPolicy(Ward, P))
+		if (CountsLocally(Ward, P, Data))
 		{
 			E.Happiness += Policies[P].Happiness;
 			E.PollutionScale *= Policies[P].PollutionScale;
@@ -109,15 +109,17 @@ FWardEffects FCityWards::EffectsAt(const FVector2D& Point, const FCityData& Data
 	return E;
 }
 
-int64 FCityWards::PolicyCost(const FBuildingSet& Buildings, const FCityData& Data) const
+bool FCityWards::CountsLocally(int32 Ward, int32 Policy, const FCityData& Data) const
 {
-	if (Count() == 0)
-	{
-		return 0;
-	}
-	TArray<int64> People;
-	People.Init(0, Wards.Num());
-	int64 Total = 0;
+	return Data.Politics.Policies.IsValidIndex(Policy) && Data.Politics.Policies[Policy].bWard && HasPolicy(Ward, Policy)
+		&& !(City && City->IsPolicyActive(Policy));
+}
+
+TArray<double> FCityWards::Shares(const FBuildingSet& Buildings) const
+{
+	TArray<double> Out;
+	Out.Init(0.0, Wards.Num());
+	double Total = 0.0;
 	Buildings.ForEach([&](int32, const FBuilding& B)
 	{
 		if (B.IsPublic())
@@ -128,18 +130,65 @@ int64 FCityWards::PolicyCost(const FBuildingSet& Buildings, const FCityData& Dat
 		const int32 Ward = Find(B.Center);
 		if (Ward != INDEX_NONE)
 		{
-			People[Ward] += B.Occupants;
+			Out[Ward] += B.Occupants;
 		}
 	});
+	for (double& Share : Out)
+	{
+		Share = Total > 0.0 ? Share / Total : 0.0;
+	}
+	return Out;
+}
+
+int64 FCityWards::PolicyCost(const FBuildingSet& Buildings, const FCityData& Data) const
+{
+	if (Count() == 0)
+	{
+		return 0;
+	}
+	const TArray<double> Share = Shares(Buildings);
 	double Cost = 0.0;
 	const TArray<FPolicyType>& Policies = Data.Politics.Policies;
 	for (int32 W = 0; W < Wards.Num(); ++W)
 	{
-		const double Share = FMath::Max(MinCostShare, Total > 0 ? static_cast<double>(People[W]) / Total : 0.0);
 		for (int32 P = 0; P < Policies.Num(); ++P)
 		{
-			Cost += Policies[P].bWard && HasPolicy(W, P) ? Policies[P].CostPerMonth * Share : 0.0;
+			Cost += CountsLocally(W, P, Data) ? Policies[P].CostPerMonth * FMath::Max(MinCostShare, Share[W]) : 0.0;
 		}
 	}
 	return FMath::RoundToInt64(Cost);
+}
+
+double FCityWards::ApprovalEffect(const FBuildingSet& Buildings, const FCityData& Data) const
+{
+	if (Count() == 0)
+	{
+		return 0.0;
+	}
+	const TArray<double> Share = Shares(Buildings);
+	double Approval = 0.0;
+	const TArray<FPolicyType>& Policies = Data.Politics.Policies;
+	for (int32 W = 0; W < Wards.Num(); ++W)
+	{
+		for (int32 P = 0; P < Policies.Num(); ++P)
+		{
+			Approval += CountsLocally(W, P, Data) ? Policies[P].Approval * Share[W] : 0.0;
+		}
+	}
+	return Approval;
+}
+
+void FCityWards::DropDisallowed(const FPolitics& Politics, const FCityData& Data)
+{
+	for (int32 W = 0; W < Wards.Num(); ++W)
+	{
+		for (int32 P = 0; P < Wards[W].Policies.Num(); ++P)
+		{
+			if (Wards[W].Policies[P] && !Politics.IsPolicyAllowed(P, Data))
+			{
+				Wards[W].Policies[P] = 0;
+				++Version;
+			}
+		}
+	}
 }

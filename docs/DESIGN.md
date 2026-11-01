@@ -2273,3 +2273,19 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
 - **Robô:** com mais de 10% dos prédios sujos, aterro e coleta viram
   essenciais (antes, a coleta esperava o aterro e o aterro só era essencial
   com lixo indo para fora). Coluna `lixo_sujo` no CSV.
+
+## 46. Decisões das perguntas P2 a P5 (12.14, ciclo 19)
+
+Ele delegou ("pode fazer o que você achar melhor das decisões"); valeram as
+recomendações.
+
+- **P2:** a política de distrito soma na aprovação da cidade o efeito dela
+  vezes a parte da população do distrito (`FCityWards::ApprovalEffect`).
+- **P3:** política ligada na cidade inteira não conta no distrito
+  (`CountsLocally`: nem efeito, nem custo, nem aprovação) e o comando recusa
+  ligar no distrito o que a cidade já tem.
+- **P4:** trocar de governo desliga nos distritos o que o governo novo não
+  permite (`DropDisallowed`, no `FCmdSetGovernment`).
+- **P5:** a zona de densidade segue o imposto da origem: `FCmdSetTax` muda o
+  grupo inteiro (origem e densidades), a aba Impostos esconde as densidades,
+  e a carga de um save copia o imposto da origem para elas.

@@ -679,3 +679,19 @@ anotados: carro que já estava no trecho convertido segue na faixa antiga até
 sair dele (não visto na tela), e o histórico e os distritos não entraram no
 teste da cidade grande do `SaveSpec` (cada um tem o próprio teste de ida e
 volta).
+
+### Ciclo 19 (01/11/2026): as decisões P2 a P5 (12.14.0)
+
+**Escolheu:** ele delegou as perguntas; P2 a P5 são pequenas e foram juntas,
+com as recomendações (DESIGN.md, seção 46). A P1 é maior e fica para o
+próximo.
+
+**Mudou:** política de distrito com aprovação pela parte da população;
+política da cidade não soma nem cobra no distrito (e não liga de novo);
+troca de governo desliga nos distritos; zona de densidade com o imposto da
+origem (aba Impostos de volta a uma linha por zona, e a carga corrige saves
+da 12.6 à 12.13).
+
+**Testes:** `Quadra.Sim.Distritos` (5), `Quadra.Sim.Densidade` (4),
+`Quadra.Sim.Politics` (9) e `Quadra.Sim.Economy` (10). Sem robô: ele não usa
+distrito e põe o mesmo imposto em todas as zonas. Compilação sem warning.

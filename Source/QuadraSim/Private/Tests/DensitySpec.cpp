@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ClassCommands.h"
+#include "EconomyCommands.h"
 #include "CitySimulation.h"
 #include "RoadCommands.h"
 #include "ZoneCommands.h"
@@ -96,6 +97,20 @@ void FQuadraDensitySpec::Define()
 		TestEqual(TEXT("nenhum acima do nível 1"), AboveOne, 0);
 		TestFalse(TEXT("subir de nível é recusado"), FCmdLevelUpBuilding(First).Validate(City).bOk);
 		TestEqual(TEXT("e a próxima faixa não existe para ela"), Data.Buildings.MaxLevelOf(Low, Data.Buildings.Types[City.GetBuildings().Get(First).Type].Class), 1);
+	});
+
+	It(TEXT("a zona de densidade usa o imposto da origem (P5)"), [this]()
+	{
+		FCitySimulation City;
+		City.StartNew(Data);
+		const int32 Housing = Data.Zones.FindType(TEXT("residencial"));
+		City.Enqueue(MakeUnique<FCmdSetTax>(Housing, 15));
+		City.ApplyPendingCommands();
+		TestEqual(TEXT("mudar a residencial muda a alta"), City.GetEconomy().GetTax(High), 15);
+		TestEqual(TEXT("e a baixa"), City.GetEconomy().GetTax(Low), 15);
+		City.Enqueue(MakeUnique<FCmdSetTax>(High, 12));
+		City.ApplyPendingCommands();
+		TestEqual(TEXT("mudar a alta muda a origem"), City.GetEconomy().GetTax(Housing), 12);
 	});
 
 	It(TEXT("os dados do jogo têm as zonas de densidade ligadas na origem"), [this]()

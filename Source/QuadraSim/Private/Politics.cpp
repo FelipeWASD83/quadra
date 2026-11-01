@@ -432,7 +432,8 @@ void FPolitics::DailyUpdate(const FBuildingSet& Buildings, const FLandValueGrid&
 	}
 	TaxPoints = Data.Zones.Types.Num() > 0 ? TaxPoints / Data.Zones.Types.Num() : 0.0;
 	ApprovalTarget = FMath::Clamp(G.ApprovalBase + G.HappinessWeight * (Happiness - 0.5) - FMath::Max(0.0, TaxPoints) * C.ApprovalPerTaxPoint
-		- (MonthsInRed > 0 ? C.ApprovalInRed : 0.0) - Effects.Repression * G.RepressionApprovalCost + Effects.Approval, 0.0, 1.0);
+		- (MonthsInRed > 0 ? C.ApprovalInRed : 0.0) - Effects.Repression * G.RepressionApprovalCost + Effects.Approval
+		+ (Wards ? Wards->ApprovalEffect(Buildings, Data) : 0.0), 0.0, 1.0);
 	Approval += (ApprovalTarget - Approval) * G.ApprovalInertia;
 
 	// Agitação: cresce enquanto a aprovação fica abaixo do limite, mais devagar com repressão.

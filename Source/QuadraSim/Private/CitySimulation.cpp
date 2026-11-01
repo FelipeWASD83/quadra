@@ -155,6 +155,7 @@ void FCitySimulation::LinkParts()
 	Economy.SetCondos(Data.Economy.bCondos ? &Condos : nullptr);
 	Economy.SetWards(&Wards);
 	Politics.SetWards(&Wards);
+	Wards.SetCity(&Politics);
 	Economy.SetEducation(FEducationSystem::IsEnabled(Data) ? &Education : nullptr);
 	// Sandbox sem fim de jogo (11.3): ninguém se revolta, ninguém dá golpe, a cidade não fale.
 	Economy.SetBankruptcyAllowed(!Options.Sandbox.NoGameOver());
@@ -1284,6 +1285,14 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	}
 	// A economia lida não sabe da educação (ponteiro): liga de novo.
 	LinkParts();
+	// P5 (01/11/2026): a zona de densidade usa o imposto da origem (saves da 12.6 à 12.13 podiam ter outro).
+	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
+	{
+		if (Data.Buildings.TypesZone(Zone) != Zone)
+		{
+			Economy.SetTax(Zone, Economy.GetTax(Data.Buildings.TypesZone(Zone)));
+		}
+	}
 	// As faixas e as rotas lidas já valem para o grafo lido: nada de refazer (a cidade seguiria outro caminho).
 	Zones.MarkSyncedWith(Roads);
 	Traffic.MarkSyncedWith(Roads);

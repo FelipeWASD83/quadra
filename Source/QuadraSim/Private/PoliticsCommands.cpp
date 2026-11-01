@@ -53,6 +53,8 @@ FCommandResult FCmdSetGovernment::Validate(const FCitySimulation& Sim) const
 void FCmdSetGovernment::Apply(FCitySimulation& Sim) const
 {
 	Sim.GetPoliticsMutable().SetGovernment(Government, Sim.GetData());
+	// P4: o que o governo novo não permite cai também nos distritos.
+	Sim.GetWardsMutable().DropDisallowed(Sim.GetPolitics(), Sim.GetData());
 	Sim.RefreshPolitics();
 }
 

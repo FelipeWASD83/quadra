@@ -1,5 +1,13 @@
 # Changelog
 
+## 12.14.0 (01/11/2026)
+
+**Mudou**
+- Política ligada num distrito agora mexe também na aprovação, na proporção da população que mora nele (a fiscalização num distrito grande deixou de dar receita sem custo de aprovação).
+- Política que já está ligada na cidade inteira não soma de novo no distrito nem é cobrada duas vezes, e não dá para ligá-la no distrito.
+- Trocar de governo desliga, também nos distritos, as políticas que o governo novo não permite.
+- Residencial e comercial baixo e alto usam o imposto da zona de origem: a aba Impostos voltou a ter uma linha por zona, e mudar o imposto da residencial vale para as três. Save antigo com impostos diferentes abre com o da origem.
+
 ## 12.13.1 (01/11/2026)
 
 **Corrigido**

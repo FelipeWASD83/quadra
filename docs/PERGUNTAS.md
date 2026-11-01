@@ -73,3 +73,7 @@ de origem. Subir o imposto do Residencial não mexe no do Residencial alto.
 **Opções:** 1) a zona de densidade usa sempre o imposto da origem (some da aba
 Impostos); 2) deixar separado e mostrar a demanda de cada uma. **Recomendação:**
 a 1, mais simples de entender. **Enquanto isso:** separado, como está.
+
+**Respondidas em 01/11/2026:** ele delegou as cinco ("pode fazer o que você
+achar melhor das decisões"). P2 a P5 feitas no ciclo 19 com as recomendações;
+P1 (fatiar a virada do dia) entra a seguir.

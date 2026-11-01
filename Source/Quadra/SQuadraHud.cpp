@@ -1219,6 +1219,11 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetTaxes()
 	];
 	for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
 	{
+		// P5: a zona de densidade segue o imposto da origem e não tem linha própria.
+		if (Data.Zones.Types[Zone].BuildingZone != INDEX_NONE)
+		{
+			continue;
+		}
 		const FText Name = QuadraText::Name(TEXT("zonas"), Data.Zones.Types[Zone].Id, Data.Zones.Types[Zone].Name);
 		Rows->AddSlot().AutoHeight().Padding(0.f, 2.f)
 		[
