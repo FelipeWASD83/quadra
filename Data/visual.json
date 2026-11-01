@@ -372,7 +372,8 @@
 		"ponto_onibus": "#E07A2E",
 		"linha_onibus": "#E07A2E",
 		"pedagio": "#E2B53C",
-		"condominio": "#9C7BD8"
+		"condominio": "#9C7BD8",
+		"distrito": "#E07A5F"
 	},
 	"hud": {
 		"papel": "#0C1424EB",

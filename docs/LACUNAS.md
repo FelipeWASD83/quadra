@@ -94,7 +94,7 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 | L30 | Vias elevadas, túnel, viaduto e trevo | não existe (ponte só sobre água e vale; adiado do M13 e M7) | média | `RoadProfile` | G |
 | L31 | Conexão de faixas e prioridade por cruzamento na mão | parcial (controle por cruzamento existe; faixas, não) | baixa | `Traffic` | M |
 | L32 | Nome de rua, cais, muro de contenção, barreira de ruído, rota de caminhão restrita | não existe | baixa | L08 para a rota | P cada |
-| L33 | Distritos desenhados e nomeados, com política e imposto por distrito | não existe (políticas são da cidade toda) | alta | `Politics`, `Economy` | M |
+| L33 | Distritos desenhados e nomeados, com política e imposto por distrito | existe (12.11.0, ciclo 16: áreas retangulares numeradas, imposto de -5 a +5 e três políticas locais; sem nome escolhido pelo jogador) | alta | `Politics`, `Economy` | M |
 | L34 | Áreas especiais com nível próprio: indústria especializada com cadeia bruto → processado → produto e armazéns; parque com portaria e ingresso; campus; polo financeiro | não existe (campus parcial: faculdade e universidade sem área) | baixa | L33, L07 | G |
 
 ### 3. Informação e qualidade de vida

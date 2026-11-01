@@ -41,12 +41,12 @@
 	"troca_de_governo": { "custo": 20000, "perda_de_aprovacao": 0.15 },
 	"impostos": { "faixa_minima": -10, "faixa_maxima": 20, "comercio_exterior_maximo": 40, "demanda_por_ponto_de_exportacao": 0.008, "perda_de_insumo_por_ponto_de_tarifa": 0.01 },
 	"politicas": [
-		{ "id": "incentivo_verde", "nome": "Incentivo verde", "custo_mes": 1500, "governos": ["republica", "ditadura"], "efeitos": { "poluicao": 0.75, "felicidade": 0.02 } },
-		{ "id": "saude_gratuita", "nome": "Saúde gratuita", "custo_mes": 2500, "governos": ["republica", "ditadura"], "efeitos": { "felicidade": 0.05, "aprovacao": 0.03 } },
+		{ "id": "incentivo_verde", "nome": "Incentivo verde", "custo_mes": 1500, "distrito": true, "governos": ["republica", "ditadura"], "efeitos": { "poluicao": 0.75, "felicidade": 0.02 } },
+		{ "id": "saude_gratuita", "nome": "Saúde gratuita", "custo_mes": 2500, "distrito": true, "governos": ["republica", "ditadura"], "efeitos": { "felicidade": 0.05, "aprovacao": 0.03 } },
 		{ "id": "apoio_ao_comercio", "nome": "Apoio ao pequeno comércio", "custo_mes": 1000, "governos": ["republica"], "efeitos": { "demanda_comercio": 0.1, "renda_dos_impostos": 0.97 } },
 		{ "id": "imprensa_livre", "nome": "Imprensa livre", "custo_mes": 0, "governos": ["republica"], "efeitos": { "felicidade": 0.03, "aprovacao": -0.02 } },
 		{ "id": "austeridade", "nome": "Austeridade", "custo_mes": 0, "governos": ["republica", "ditadura"], "efeitos": { "manutencao_dos_servicos": 0.85, "felicidade": -0.04, "aprovacao": -0.03 } },
-		{ "id": "fiscalizacao", "nome": "Fiscalização de impostos", "custo_mes": 800, "governos": ["republica", "ditadura"], "efeitos": { "renda_dos_impostos": 1.06, "aprovacao": -0.02 } },
+		{ "id": "fiscalizacao", "nome": "Fiscalização de impostos", "custo_mes": 800, "distrito": true, "governos": ["republica", "ditadura"], "efeitos": { "renda_dos_impostos": 1.06, "aprovacao": -0.02 } },
 		{ "id": "toque_de_recolher", "nome": "Toque de recolher", "custo_mes": 1000, "governos": ["ditadura"], "efeitos": { "repressao": 0.3, "felicidade": -0.05, "demanda_comercio": -0.1 } },
 		{ "id": "propaganda", "nome": "Propaganda", "custo_mes": 2500, "governos": ["ditadura"], "efeitos": { "aprovacao": 0.08 } },
 		{ "id": "policia_secreta", "nome": "Polícia secreta", "custo_mes": 4000, "governos": ["ditadura"], "efeitos": { "repressao": 0.5, "felicidade": -0.04 } }

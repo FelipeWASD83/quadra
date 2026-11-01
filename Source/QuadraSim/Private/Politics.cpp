@@ -1,4 +1,5 @@
 #include "Politics.h"
+#include "Wards.h"
 #include "Economy.h"
 #include "Education.h"
 #include "BuildingSet.h"
@@ -166,11 +167,15 @@ bool FPoliticsConfig::Parse(const FString& Text, FPoliticsConfig& Out, TArray<FS
 				R.Error(P, TEXT("esperado objeto"));
 				continue;
 			}
-			R.OnlyFields(Item, P, { TEXT("id"), TEXT("nome"), TEXT("custo_mes"), TEXT("governos"), TEXT("efeitos") });
+			R.OnlyFields(Item, P, { TEXT("id"), TEXT("nome"), TEXT("custo_mes"), TEXT("governos"), TEXT("efeitos"), TEXT("distrito") });
 			FPolicyType Policy;
 			R.String(Item, P, TEXT("id"), Policy.Id);
 			R.String(Item, P, TEXT("nome"), Policy.Name);
 			R.Integer(Item, P, TEXT("custo_mes"), 0, 100000000, Policy.CostPerMonth);
+			if (Item->HasField(TEXT("distrito")))
+			{
+				R.Bool(Item, P, TEXT("distrito"), Policy.bWard);
+			}
 			TArray<FString> Govs;
 			R.StringList(Item, P, TEXT("governos"), 1, Govs);
 			for (const FString& Id : Govs)
@@ -325,8 +330,10 @@ void FPolitics::ComputeHappiness(const FBuildingSet& Buildings, const FLandValue
 		const int32 Tax = (Taxes.IsValidIndex(B.Zone) ? Taxes[B.Zone] : Data.Economy.DefaultTax) + Bracket;
 		const double ClassUnemployment = Stats.WorkforceByClass[Class] > 0 ? Stats.UnemploymentRateOf(Class) : Unemployment;
 		// Sem esgoto (M15), quem mora fica menos feliz.
-		const double H = HouseHappiness(B.bPower, B.bWater, FMath::CountBits(B.Coverage), Land.PollutionAt(B.Center), ClassUnemployment, Tax - Data.Economy.DefaultTax,
-			Effects.Happiness - (B.bSewage ? 0.0 : Data.Services.NoSewageHappiness) - CemeteryPenalty, Data, Land.CrimeAt(B.Center), Land.SickAt(B.Center));
+		// Ciclo 16: o distrito soma o ajuste de imposto e a felicidade das políticas dele.
+		const FWardEffects Ward = Wards ? Wards->EffectsAt(B.Center, Data) : FWardEffects();
+		const double H = HouseHappiness(B.bPower, B.bWater, FMath::CountBits(B.Coverage), Land.PollutionAt(B.Center), ClassUnemployment, Tax - Data.Economy.DefaultTax + Ward.TaxDelta,
+			Effects.Happiness + Ward.Happiness - (B.bSewage ? 0.0 : Data.Services.NoSewageHappiness) - CemeteryPenalty, Data, Land.CrimeAt(B.Center), Land.SickAt(B.Center));
 		Total += H * B.Occupants;
 		People += B.Occupants;
 		ClassTotal[Class] += H * B.Occupants;

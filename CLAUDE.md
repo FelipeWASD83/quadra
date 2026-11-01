@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 12.10.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 12.11.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -328,6 +328,11 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 - **Histórico no save** (12.10, seção `HIST`): um ponto por mês fechado
   (`FCityHistory`). A cena `historico` precisa de um save do robô gravado
   depois da 12.10 (`testar.ps1 -Filtro QuadraRobo.grande-sandbox` regrava).
+- **Distrito no código é `Ward`** (12.11, `FCityWards`, seção `DIST`):
+  `District` já é o Bairro inteiro do M13. Política só vale em distrito com
+  `"distrito": true` no `politica.json`; campo novo no cursor do
+  `visual.json` entra também na lista do `OnlyFields` (senão a partida não
+  abre).
 - **Lote livre** (12.5.1, `CountFreeLots`): frente onde cabe um prédio de
   nível 1 que nasceria ali, com a escolha de recurso do crescimento. O aviso
   de "pinte mais área" do HUD e o robô dependem dessa conta.

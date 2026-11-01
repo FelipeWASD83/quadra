@@ -3794,7 +3794,39 @@ void AQuadraTestRunner::TickHistory()
 		++Phase;
 	}
 	if (At(2, 2.3)) { Photo(TEXT("historico")); ++Phase; }
-	if (At(3, 2.6)) { Quit(); ++Phase; }
+	// Ciclo 16: um distrito em volta da casa, com saúde gratuita e +2 de imposto, e o painel do Governo aberto.
+	if (At(3, 2.6))
+	{
+		CitySubsystem->SetBudgetVisible(false);
+		const FVector2D Home = CitySubsystem->GetSim().GetHomeCenter();
+		Console(*FString::Printf(TEXT("quadra.Distrito %.0f %.0f %.0f %.0f"), Home.X - 300.0, Home.Y - 300.0, Home.X + 300.0, Home.Y + 300.0));
+		++Phase;
+	}
+	if (At(4, 2.8))
+	{
+		Console(TEXT("quadra.DistritoImposto 0 2"));
+		Console(TEXT("quadra.DistritoPolitica 0 saude_gratuita 1"));
+		const TArray<FQuadraMenuCategory>& Categories = CitySubsystem->GetPresentation().Menus.Categories;
+		const int32 Governo = Categories.IndexOfByPredicate([](const FQuadraMenuCategory& C) { return C.Id == TEXT("governo"); });
+		if (Categories.IsValidIndex(Governo))
+		{
+			const int32 Item = Categories[Governo].Items.IndexOfByPredicate([](const FQuadraMenuItem& I) { return I.Id == TEXT("distrito"); });
+			if (Categories[Governo].Items.IsValidIndex(Item))
+			{
+				PC->ChooseMenuItem(Categories[Governo].Items[Item]);
+			}
+			Hud->GetHudWidget()->SetOpenCategory(Governo);
+		}
+		++Phase;
+	}
+	if (At(5, 3.4))
+	{
+		const FCityWards& Wards = CitySubsystem->GetSim().GetWards();
+		Check(Wards.Count() == 1 && Wards.Get(0).TaxDelta == 2, FString::Printf(TEXT("um distrito com +2 de imposto (%d)"), Wards.Count()));
+		Photo(TEXT("distritos"));
+		++Phase;
+	}
+	if (At(6, 3.7)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickRobot()

@@ -304,7 +304,7 @@ int32 QuadraFindTool(const FString& Id)
 const TCHAR* QuadraToolId(EQuadraTool Tool)
 {
 	static const TCHAR* Ids[QuadraToolCount] = { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("terreno"),
-		TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro"), TEXT("ponto_onibus"), TEXT("linha_onibus"), TEXT("pedagio"), TEXT("condominio") };
+		TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro"), TEXT("ponto_onibus"), TEXT("linha_onibus"), TEXT("pedagio"), TEXT("condominio"), TEXT("distrito") };
 	return Ids[static_cast<int32>(Tool)];
 }
 
@@ -949,7 +949,7 @@ namespace
 		if (R.Object(Root, TEXT(""), TEXT("cursor"), Cursor))
 		{
 			R.OnlyFields(Cursor, TEXT("cursor"), { TEXT("selecionar"), TEXT("estrada"), TEXT("zona"), TEXT("demolir"), TEXT("servico"), TEXT("terreno"),
-				TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro"), TEXT("ponto_onibus"), TEXT("linha_onibus"), TEXT("pedagio"), TEXT("condominio"), TEXT("altura_m") });
+				TEXT("sentido"), TEXT("controle"), TEXT("faixa"), TEXT("bairro"), TEXT("ponto_onibus"), TEXT("linha_onibus"), TEXT("pedagio"), TEXT("condominio"), TEXT("distrito"), TEXT("altura_m") });
 			for (int32 i = 0; i < QuadraToolCount; ++i)
 			{
 				R.Color(Cursor, TEXT("cursor"), QuadraToolId(static_cast<EQuadraTool>(i)), C.CursorColors[i]);
@@ -1095,7 +1095,7 @@ namespace
 					const bool bToggle = ItemObject->HasField(TEXT("alterna"));
 					// Sentido e faixa de pedestres (M13), ponto e linha de ônibus (M16) não têm tipo: o item só escolhe a ferramenta.
 					const bool bUntyped = Item.Tool == EQuadraTool::Oneway || Item.Tool == EQuadraTool::Crossing || Item.Tool == EQuadraTool::BusStop || Item.Tool == EQuadraTool::BusLine
-						|| Item.Tool == EQuadraTool::Toll || Item.Tool == EQuadraTool::Condo;
+						|| Item.Tool == EQuadraTool::Toll || Item.Tool == EQuadraTool::Condo || Item.Tool == EQuadraTool::Ward;
 					if (bUntyped)
 					{
 						if (bType || bToggle)

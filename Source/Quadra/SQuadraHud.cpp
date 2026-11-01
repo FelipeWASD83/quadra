@@ -1,4 +1,5 @@
 #include "SQuadraHud.h"
+#include "WardCommands.h"
 #include "SQuadraChart.h"
 #include "Transit.h"
 #include "TransitCommands.h"
@@ -546,6 +547,7 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 	const bool bBusLines = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::BusLine; });
 	const bool bEducation = Cat.Id == TEXT("educacao");
 	const bool bCondos = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::Condo; });
+	const bool bWards = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::Ward; });
 	const bool bSignals = Cat.Items.ContainsByPredicate([](const FQuadraMenuItem& Item) { return Item.Tool == EQuadraTool::Control; });
 	return U.Panel(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
@@ -563,7 +565,7 @@ TSharedRef<SWidget> SQuadraHud::MakeSubmenu(int32 Category)
 		+ SVerticalBox::Slot().AutoHeight()[Row]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
 		[
-			bDistrict ? MakeDistrictOptions() : bBusLines ? MakeBusLines() : bEducation ? MakeEducationPanel() : bCondos ? MakeCondoList() : bSignals ? MakeSignalPanel() : SNullWidget::NullWidget
+			bDistrict ? MakeDistrictOptions() : bBusLines ? MakeBusLines() : bEducation ? MakeEducationPanel() : bCondos ? MakeCondoList() : bSignals ? MakeSignalPanel() : bWards ? MakeWardList() : SNullWidget::NullWidget
 		], FMargin(FQuadraUi::S3, FQuadraUi::S3));
 }
 
@@ -1734,6 +1736,143 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetBank()
 					TAttribute<bool>::CreateLambda([this, Alive, Loan]() { return Alive() && City->GetSim().Preview(FCmdRepayLoan(Loan)).bOk; }),
 					110.f)
 			]
+		];
+	}
+	return Rows;
+}
+
+const TArray<int64>& SQuadraHud::WardResidents() const
+{
+	const double Now = FPlatformTime::Seconds();
+	if (Now - WardCacheAt < 0.5 || !City.IsValid() || !City->IsReady())
+	{
+		return WardResidentCache;
+	}
+	WardCacheAt = Now;
+	const FCityWards& Wards = City->GetSim().GetWards();
+	WardResidentCache.Init(0, Wards.NumSlots());
+	if (Wards.Count() > 0)
+	{
+		City->GetSim().GetBuildings().ForEach([&](int32, const FBuilding& B)
+		{
+			const int32 Ward = B.IsPublic() ? INDEX_NONE : Wards.Find(B.Center);
+			if (Ward != INDEX_NONE)
+			{
+				WardResidentCache[Ward] += B.Occupants;
+			}
+		});
+	}
+	return WardResidentCache;
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeWardList()
+{
+	const FQuadraUi& U = *Ui;
+	constexpr int32 MaxRows = 8;
+	auto WardAt = [this](int32 Row) -> int32
+	{
+		if (!City.IsValid() || !City->IsReady())
+		{
+			return INDEX_NONE;
+		}
+		const FCityWards& Wards = City->GetSim().GetWards();
+		for (int32 W = 0, Seen = 0; W < Wards.NumSlots(); ++W)
+		{
+			if (Wards.IsAlive(W) && Seen++ == Row)
+			{
+				return W;
+			}
+		}
+		return INDEX_NONE;
+	};
+	const FPoliticsConfig& Politics = City->GetSim().GetData().Politics;
+	TArray<int32> LocalPolicies;
+	for (int32 P = 0; P < Politics.Policies.Num(); ++P)
+	{
+		if (Politics.Policies[P].bWard)
+		{
+			LocalPolicies.Add(P);
+		}
+	}
+	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)
+	[
+		U.TextBlock(TAttribute<FText>::CreateLambda([this]()
+		{
+			if (!City.IsValid() || !City->IsReady())
+			{
+				return FText::GetEmpty();
+			}
+			return City->GetSim().GetWards().Count() == 0
+				? LOCTEXT("DistritosVazio", "Nenhum distrito. Com a ferramenta Distrito, arraste uma área: dentro dela dá para mudar o imposto e ligar políticas só ali.")
+				: FText::Format(LOCTEXT("DistritosResumo", "{0} distrito(s). O imposto do distrito soma pontos ao da zona; a política no distrito custa pela parte da população que mora nele."),
+					City->GetSim().GetWards().Count());
+		}), U.SmallSize, false, FSlateColor(U.Dim), 900.f)
+	];
+	for (int32 Row = 0; Row < MaxRows; ++Row)
+	{
+		TSharedRef<SHorizontalBox> Buttons = SNew(SHorizontalBox);
+		auto Tax = [this, WardAt, Row](int32 Delta)
+		{
+			const int32 Ward = WardAt(Row);
+			if (Ward != INDEX_NONE)
+			{
+				City->Enqueue(MakeUnique<FCmdSetWardTax>(Ward, FMath::Clamp(City->GetSim().GetWards().Get(Ward).TaxDelta + Delta, -FCityWards::MaxTaxDelta, FCityWards::MaxTaxDelta)));
+			}
+		};
+		Buttons->AddSlot().AutoWidth()[U.Button(LOCTEXT("ImpostoMenos", "Imposto -1"), [Tax]() { Tax(-1); }, nullptr, EQuadraButton::Normal)];
+		Buttons->AddSlot().AutoWidth().Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)[U.Button(LOCTEXT("ImpostoMais", "Imposto +1"), [Tax]() { Tax(1); }, nullptr, EQuadraButton::Normal)];
+		for (const int32 Policy : LocalPolicies)
+		{
+			const FPolicyType& Type = Politics.Policies[Policy];
+			Buttons->AddSlot().AutoWidth().Padding(FQuadraUi::S1, 0.f, 0.f, 0.f)
+			[
+				U.Button(QuadraText::Name(TEXT("politicas"), Type.Id, Type.Name),
+					[this, WardAt, Row, Policy]()
+					{
+						const int32 Ward = WardAt(Row);
+						if (Ward != INDEX_NONE)
+						{
+							City->Enqueue(MakeUnique<FCmdSetWardPolicy>(Ward, Policy, !City->GetSim().GetWards().HasPolicy(Ward, Policy)));
+						}
+					},
+					[this, WardAt, Row, Policy]() { const int32 Ward = WardAt(Row); return Ward != INDEX_NONE && City->GetSim().GetWards().HasPolicy(Ward, Policy); },
+					EQuadraButton::Normal)
+			];
+		}
+		Buttons->AddSlot().AutoWidth().Padding(FQuadraUi::S2, 0.f, 0.f, 0.f)
+		[
+			U.Button(LOCTEXT("TirarDistrito", "Tirar"), [this, WardAt, Row]()
+			{
+				const int32 Ward = WardAt(Row);
+				if (Ward != INDEX_NONE)
+				{
+					City->Enqueue(MakeUnique<FCmdRemoveWard>(Ward));
+				}
+			}, nullptr, EQuadraButton::Quiet)
+		];
+		Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
+		[
+			// Texto em cima e botões embaixo: no monitor em pé a linha inteira não cabe ao lado dos botões.
+			SNew(SVerticalBox)
+			.Visibility_Lambda([WardAt, Row]() { return WardAt(Row) != INDEX_NONE ? EVisibility::Visible : EVisibility::Collapsed; })
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				U.TextBlock(TAttribute<FText>::CreateLambda([this, WardAt, Row]()
+				{
+					const int32 Ward = WardAt(Row);
+					if (Ward == INDEX_NONE)
+					{
+						return FText::GetEmpty();
+					}
+					const FWard& W = City->GetSim().GetWards().Get(Ward);
+					const TArray<int64>& People = WardResidents();
+					return FText::Format(LOCTEXT("DistritoLinha", "Distrito {0}: {1} morador(es), {2} área(s), imposto {3} ponto(s) sobre o da zona"),
+						W.Number, QuadraFormat::Integer(People.IsValidIndex(Ward) ? People[Ward] : 0), W.Areas.Num(),
+						FText::AsCultureInvariant(FString::Printf(TEXT("%+d"), W.TaxDelta)));
+				}), U.SmallSize, false, FSlateColor(U.Text), 900.f)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, 0.f)[Buttons]
 		];
 	}
 	return Rows;

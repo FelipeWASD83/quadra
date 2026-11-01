@@ -522,6 +522,12 @@
 					"ferramenta": "servico",
 					"tipo": "tribunal",
 					"icone": "tribunal"
+				},
+				{
+					"id": "distrito",
+					"nome": "Distrito",
+					"ferramenta": "distrito",
+					"icone": "distrito"
 				}
 			]
 		}

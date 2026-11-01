@@ -80,6 +80,8 @@ enum class EQuadraTool : uint8
 	/** M18: pôr e tirar cabine de pedágio; desenhar condomínio (e o painel dos condomínios). */
 	Toll,
 	Condo,
+	/** Ciclo 16: desenhar distrito (imposto e políticas locais). */
+	Ward,
 	Count
 };
 

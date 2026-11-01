@@ -49,6 +49,7 @@ void FCitySimulation::StartNewWorld(const FCityData& InData, const FWorldOptions
 	Education.Reset();
 	Condos.Reset();
 	History.Reset();
+	Wards.Reset();
 	Pedestrians.Reset(Data.General.Seed);
 	LandValue.Reset(Data);
 	Progression.Reset();
@@ -152,6 +153,8 @@ void FCitySimulation::LinkParts()
 	Education.SetFunding(&Economy.GetExtras());
 	Education.SetLand(&LandValue);
 	Economy.SetCondos(Data.Economy.bCondos ? &Condos : nullptr);
+	Economy.SetWards(&Wards);
+	Politics.SetWards(&Wards);
 	Economy.SetEducation(FEducationSystem::IsEnabled(Data) ? &Education : nullptr);
 	// Sandbox sem fim de jogo (11.3): ninguém se revolta, ninguém dá golpe, a cidade não fale.
 	Economy.SetBankruptcyAllowed(!Options.Sandbox.NoGameOver());
@@ -423,6 +426,7 @@ void FCitySimulation::OnNewDay()
 	LevelRules.Zones = &Zones;
 	LevelRules.MaxLevel = Data.Progression.MaxLevelAt(Progression.GetReached());
 	LevelRules.Services = &Services;
+	LevelRules.Wards = &Wards;
 	for (int32 Class = 0; Class < CitizenClassCount; ++Class)
 	{
 		LevelRules.ClassDemand[Class] = Economy.GetClassDemand(Class);
@@ -1101,6 +1105,8 @@ void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 	Out.bCondos = false;
 	Out.History.Reset();
 	Out.bHistory = false;
+	Out.Wards.Reset();
+	Out.bWards = false;
 	Out.Pedestrians.Reset(Data.General.Seed);
 	Out.bPedestrians = false;
 	Out.LandValue.Reset(Data);
@@ -1165,6 +1171,14 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	else
 	{
 		History.Reset();
+	}
+	if (City.bWards)
+	{
+		Wards = MoveTemp(City.Wards);
+	}
+	else
+	{
+		Wards.Reset();
 	}
 	if (City.bPedestrians)
 	{

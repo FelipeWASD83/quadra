@@ -45,6 +45,8 @@ struct FPolicyType
 	double ServiceUpkeepScale = 1.0;
 	double Repression = 0.0;
 	double Demand[PoliticsRoleCount] = { 0.0, 0.0, 0.0 };
+	/** Ciclo 16: pode valer só num distrito (felicidade, poluição e renda; a aprovação fica da cidade). */
+	bool bWard = false;
 };
 
 /** Um governo do politica.json: como a aprovação reage, quando a revolta vem, quanto o exército pesa. */
@@ -210,12 +212,15 @@ public:
 	void SetTaxExtras(const struct FEconomyExtras* InExtras) { TaxExtras = InExtras; }
 	/** M17: sem cemitério com lugar, todo mundo fica menos feliz. */
 	void SetCemeteryPenalty(double Penalty) { CemeteryPenalty = Penalty; }
+	/** Ciclo 16: os distritos (imposto e políticas locais na felicidade das casas). */
+	void SetWards(const class FCityWards* InWards) { Wards = InWards; }
 	/** Sandbox sem fim de jogo (11.3): a agitação e o risco de golpe ficam em zero. */
 	void SetCalm(bool bInCalm) { bCalm = bInCalm; }
 
 private:
 	const struct FEconomyExtras* TaxExtras = nullptr;
 	double CemeteryPenalty = 0.0;
+	const class FCityWards* Wards = nullptr;
 	bool bCalm = false;
 	void ComputeHappiness(const FBuildingSet& Buildings, const FLandValueGrid& Land, const FCityStats& Stats, const TArray<int32>& Taxes, const int32 (&Brackets)[3],
 		const FCityData& Data);

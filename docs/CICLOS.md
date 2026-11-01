@@ -590,3 +590,31 @@ de zona sem lote livre do ciclo 10 aparece na mesma foto, para a indústria.
 
 **Para o próximo:** L33 distritos, com plano; resto da L35 (painel do
 trecho).
+
+### Ciclo 16: distritos (12.11.0)
+
+**Escolheu:** distritos (L33), a alta de infraestrutura que tinha ficado para
+um ciclo só dela.
+
+**Plano (decidido por mim, delegado):** distrito como áreas retangulares
+numeradas (o modelo do condomínio), ajuste de imposto de -5 a +5 e só as
+políticas marcadas com `"distrito": true` (incentivo verde, saúde gratuita,
+fiscalização), com efeito local na felicidade, na poluição e na renda; a
+aprovação fica da cidade. Custo pela parte da população, mínimo de 20%. Sem
+distrito, nada muda; o robô não usa.
+
+**Mudou:** `FCityWards` e comandos (`WardCommands`), ligados na economia, na
+política e no valor do terreno; seção `DIST` no save; ferramenta "Distrito"
+no Governo com a lista no submenu; console; ícone; textos nos 9 idiomas.
+De passagem: a cor do cursor de ferramenta nova precisava entrar na lista
+fixa de campos do `visual.json` (sem isso a partida não abria).
+
+**Testes:** `Quadra.Sim.Distritos` (imposto só dentro, rua inteira rende
+mais que meia, política local deixa mais feliz e custa uma parte, recusas,
+save e tirar volta ao normal), `Quadra.Sim.Economy` (10) e
+`Quadra.Sim.Politics` (9). Foto `distritos` na cena `historico`: o painel do
+Governo com "Distrito 1: 4.880 moradores, 1 área, imposto +2" e a saúde
+gratuita ligada. Sem robô (não usa distrito); compilação sem warning.
+
+**Para o próximo:** nome escolhido para o distrito e mapa com os distritos
+pintados; resto da L35 (painel do trecho).

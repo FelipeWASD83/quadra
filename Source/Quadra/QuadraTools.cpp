@@ -4,6 +4,7 @@
 #include "QuadraFormat.h"
 #include "QuadraSimLog.h"
 #include "RoadCommands.h"
+#include "WardCommands.h"
 #include "RoadPlanner.h"
 #include "ServiceCommands.h"
 #include "ZoneCommands.h"
@@ -1698,6 +1699,97 @@ namespace
 		TArray<FQuadraPreviewShape> Shapes;
 	};
 
+	/** Ciclo 16: arrasta a área de um distrito novo; os que já existem aparecem contornados. */
+	class FWardTool final : public FQuadraTool
+	{
+	public:
+		virtual EQuadraTool GetKind() const override { return EQuadraTool::Ward; }
+		virtual FText GetName() const override { return LOCTEXT("Distrito", "Distrito"); }
+		virtual bool UsesCellCursor() const override { return false; }
+
+		virtual FText GetStatus(const FQuadraCursor& Cursor) const override
+		{
+			if (!bDragging)
+			{
+				return LOCTEXT("DistritoComo", "Distrito: arraste a área. Imposto e políticas do distrito ficam no painel do Governo. Botão direito desiste.");
+			}
+			return Check.bOk ? FText::Format(LOCTEXT("DistritoArea", "Distrito de {0} x {1}: solte para criar"), Meters(Box.GetSize().X), Meters(Box.GetSize().Y))
+				: Check.Reason;
+		}
+
+		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			Shapes.Reset();
+			if (!City.IsReady())
+			{
+				return;
+			}
+			const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+			const FLinearColor Color = Visual.CursorColors[static_cast<int32>(EQuadraTool::Ward)];
+			auto Outline = [this](const FBox2D& Area, const FLinearColor& InColor)
+			{
+				const FVector2D A = Area.Min, C = Area.Max, B(C.X, A.Y), D(A.X, C.Y);
+				Shapes.Add({ { A, B, C, D, A }, 1.5, InColor });
+			};
+			const FCityWards& Wards = City.GetSim().GetWards();
+			for (int32 W = 0; W < Wards.NumSlots(); ++W)
+			{
+				for (const FBox2D& Area : Wards.IsAlive(W) ? Wards.Get(W).Areas : TArray<FBox2D>())
+				{
+					Outline(Area, Color.CopyWithNewOpacity(0.6f));
+				}
+			}
+			if (!bDragging || !Cursor.bOnGround)
+			{
+				return;
+			}
+			Box = FBox2D(FVector2D(FMath::Min(Start.X, Cursor.WorldM.X), FMath::Min(Start.Y, Cursor.WorldM.Y)),
+				FVector2D(FMath::Max(Start.X, Cursor.WorldM.X), FMath::Max(Start.Y, Cursor.WorldM.Y)));
+			Check = City.GetSim().Preview(FCmdDrawWard(Box));
+			Outline(Box, Check.bOk ? Color : Visual.PreviewBad);
+		}
+
+		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (Cursor.bOnGround)
+			{
+				Start = Cursor.WorldM;
+				bDragging = true;
+			}
+		}
+
+		virtual void OnRelease(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
+		{
+			if (!bDragging)
+			{
+				return;
+			}
+			bDragging = false;
+			if (!Check.bOk)
+			{
+				City.PlaySound(EQuadraSound::Refused);
+				return;
+			}
+			City.Enqueue(MakeUnique<FCmdDrawWard>(Box));
+		}
+
+		virtual bool OnCancel() override
+		{
+			const bool bWas = bDragging;
+			bDragging = false;
+			return bWas;
+		}
+
+		virtual void GetPreview(FQuadraToolPreview& Out) const override { Out.Shapes.Append(Shapes); }
+
+	private:
+		bool bDragging = false;
+		FVector2D Start = FVector2D::ZeroVector;
+		FBox2D Box = FBox2D(ForceInit);
+		FCommandResult Check;
+		TArray<FQuadraPreviewShape> Shapes;
+	};
+
 	/** Bairro inteiro: escolhe o molde, arrasta a área, vê as ruas e o custo, e solta para construir. */
 	class FDistrictTool final : public FQuadraTool
 	{
@@ -1871,6 +1963,8 @@ TUniquePtr<FQuadraTool> MakeQuadraTool(EQuadraTool Kind)
 		return MakeUnique<FTollTool>();
 	case EQuadraTool::Condo:
 		return MakeUnique<FCondoTool>();
+	case EQuadraTool::Ward:
+		return MakeUnique<FWardTool>();
 	default:
 		return MakeUnique<FSelectTool>();
 	}

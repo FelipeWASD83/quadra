@@ -2230,3 +2230,25 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
   50%, demanda de -1 a 1 nas cores das zonas; os outros pegam a faixa dos
   valores com o zero dentro.
 - **Cena `historico`**: carrega a cidade sandbox do robô e fotografa a aba.
+
+## 44. Distritos (12.11, ciclo 16)
+
+- **`FCityWards`** (no código `Ward`, porque `District` já é o Bairro do M13):
+  cada distrito tem um número, uma ou mais áreas retangulares, um ajuste de
+  imposto de -5 a +5 pontos sobre o da zona e uma marca por política. O
+  prédio é do primeiro distrito cuja área contém o centro dele. Save na seção
+  `DIST` (versão 1); save antigo começa sem distritos.
+- **Políticas locais:** só as com `"distrito": true` no `politica.json`
+  (incentivo verde, saúde gratuita, fiscalização). Dentro do distrito valem a
+  felicidade (somada à das casas), a poluição (multiplica a emitida pelos
+  prédios dele) e a renda dos impostos (multiplica a deles); a aprovação fica
+  da cidade. Custo do mês: o da política vezes a parte da população que mora
+  no distrito, nunca abaixo de 20%.
+- **Onde entra:** `FEconomy::ComputeMonth` (imposto, renda e custo),
+  `FPolitics::ComputeHappiness` (pontos de imposto e felicidade das casas) e
+  `FLandValueGrid::DailyUpdate` (poluição emitida, por `FLevelRules::Wards`).
+  Sem distrito nenhum, nada muda (o robô não usa).
+- **Interface:** ferramenta "Distrito" no menu Governo (arrasta a área; os
+  distritos que existem aparecem contornados) e, no mesmo submenu, a lista
+  com moradores, imposto -1/+1, as três políticas e "Tirar". Console:
+  `quadra.Distrito`, `quadra.DistritoImposto`, `quadra.DistritoPolitica`.

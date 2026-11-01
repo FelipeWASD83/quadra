@@ -101,6 +101,8 @@ struct FEconomyExtras
 	/** M18: imposto sobre a mensalidade do condomínio, em pontos (por cento dela), e os condomínios (a simulação liga). */
 	int32 CondoTax = 10;
 	const FCondominiums* Condos = nullptr;
+	/** Ciclo 16: imposto, renda e custo das políticas por distrito. */
+	const class FCityWards* Wards = nullptr;
 	double EduBracketMean() const
 	{
 		double Sum = 0.0;
@@ -241,6 +243,7 @@ public:
 	void SetTolls(double PerDay) { TollPerDay = PerDay; }
 	double GetTollPerDay() const { return TollPerDay; }
 	void SetCondos(const FCondominiums* InCondos) { Extras.Condos = InCondos; }
+	void SetWards(const class FCityWards* InWards) { Extras.Wards = InWards; }
 	void SetCondoTax(int32 Points) { Extras.CondoTax = Points; }
 	void SetFunding(EServiceKind Kind, int32 Percent) { Extras.Funding[static_cast<int32>(Kind)] = Percent; }
 	const TArray<FLoan>& GetLoans() const { return Loans; }

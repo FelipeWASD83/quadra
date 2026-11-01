@@ -180,6 +180,18 @@ def converter(d):
     cheio(d, [(26, 54), (16, 42), (30, 40)])
 
 
+def distrito(d):
+    # Mapa com duas áreas tracejadas e um marcador: um pedaço da cidade com regras próprias.
+    tracejado(d, (12, 14), (84, 14), 5)
+    tracejado(d, (84, 14), (84, 82), 5)
+    tracejado(d, (84, 82), (12, 82), 5)
+    tracejado(d, (12, 82), (12, 14), 5)
+    linha(d, [(48, 14), (48, 82)])
+    circulo(d, 30, 40, 8)
+    linha(d, [(30, 48), (30, 64)])
+    caixa(d, 58, 50, 74, 66)
+
+
 def escritorio(d):
     # Torre de escritórios com a grade de janelas e a porta de vidro (M14).
     linha(d, [(28, 84), (28, 14), (68, 14), (68, 84)])
@@ -765,7 +777,7 @@ ICONES = {
     "estradas": estradas, "rua": rua, "avenida": avenida, "curva": curva, "converter": converter,
     "zoneamento": zoneamento, "residencial": residencial, "residencial_baixo": residencial_baixo, "residencial_alto": residencial_alto, "comercial": comercial, "comercial_baixo": comercial_baixo, "comercial_alto": comercial_alto, "industrial": industrial, "escritorio": escritorio, "apagar_zona": apagar_zona,
     "utilidades": utilidades, "usina": usina, "estacao_agua": estacao_agua, "usina_carvao": usina_carvao, "usina_solar": usina_solar, "usina_eolica": usina_eolica, "tratamento_esgoto": tratamento_esgoto,
-    "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo, "hospital": hospital, "cadeia": cadeia, "aterro": aterro, "reciclagem": reciclagem, "parque": parque, "praca": praca, "correios": correios, "biblioteca": biblioteca, "ponto_onibus": ponto_onibus, "linha_onibus": linha_onibus, "garagem_onibus": garagem_onibus, "educacao": educacao, "escola_fundamental": escola_fundamental, "escola_media": escola_media, "faculdade": faculdade, "universidade": universidade, "cemiterio": cemiterio, "governo": governo, "prefeitura": prefeitura, "banco": banco, "quartel": quartel, "tribunal": tribunal, "pedagio": pedagio, "condominio": condominio,
+    "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo, "hospital": hospital, "cadeia": cadeia, "aterro": aterro, "reciclagem": reciclagem, "parque": parque, "praca": praca, "correios": correios, "biblioteca": biblioteca, "ponto_onibus": ponto_onibus, "linha_onibus": linha_onibus, "garagem_onibus": garagem_onibus, "educacao": educacao, "escola_fundamental": escola_fundamental, "escola_media": escola_media, "faculdade": faculdade, "universidade": universidade, "cemiterio": cemiterio, "governo": governo, "prefeitura": prefeitura, "banco": banco, "quartel": quartel, "tribunal": tribunal, "pedagio": pedagio, "condominio": condominio, "distrito": distrito,
     "terrenos": terrenos, "comprar_terreno": comprar_terreno,
     "transporte": transporte, "heliporto": heliporto, "estacao_trem": estacao_trem, "porto": porto, "aeroporto": aeroporto,
 }

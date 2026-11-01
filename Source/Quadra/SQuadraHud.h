@@ -100,6 +100,11 @@ private:
 	FText FeatureLock(uint8 Feature) const;
 	/** Domicílios ocupados por condomínio, refeitos de meio em meio segundo (a lista lê toda hora). */
 	const TArray<int32>& CondoHouseholds() const;
+	/** Ciclo 16: lista dos distritos (submenu do Governo) e quantos moram em cada um (recontado a cada meio segundo). */
+	TSharedRef<SWidget> MakeWardList();
+	const TArray<int64>& WardResidents() const;
+	mutable TArray<int64> WardResidentCache;
+	mutable double WardCacheAt = -1.0;
 	mutable TArray<int32> CondoHouseholdCache;
 	mutable double CondoCacheAt = -1.0;
 	TSharedRef<SWidget> MakeMapLegend();

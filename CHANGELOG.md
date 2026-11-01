@@ -1,5 +1,11 @@
 # Changelog
 
+## 12.11.0 (01/11/2026)
+
+**Novo**
+- Distritos: ferramenta "Distrito" no menu Governo. Arraste uma área e, no painel do Governo, mude o imposto só ali (de -5 a +5 pontos sobre o da zona) ou ligue, só ali, o incentivo verde, a saúde gratuita ou a fiscalização de impostos. A política no distrito custa pela parte da população que mora nele. Fica salvo com a cidade.
+- Comandos de console `quadra.Distrito`, `quadra.DistritoImposto` e `quadra.DistritoPolitica`.
+
 ## 12.10.0 (01/11/2026)
 
 **Novo**

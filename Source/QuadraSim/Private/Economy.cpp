@@ -1,4 +1,5 @@
 #include "Economy.h"
+#include "Wards.h"
 #include "Education.h"
 #include "Condo.h"
 #include "BuildingSet.h"
@@ -365,14 +366,16 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 			return;
 		}
 		const FBuildingType& Type = Data.Buildings.Types[Building.Type];
-		const double Tax = (InTaxes.IsValidIndex(Building.Zone) ? InTaxes[Building.Zone] : E.DefaultTax) / 100.0;
+		// Ciclo 16: o distrito soma pontos ao imposto da zona e as políticas dele mexem na renda de quem está dentro.
+		const FWardEffects Ward = X.Wards ? X.Wards->EffectsAt(Building.Center, Data) : FWardEffects();
+		const double Tax = ((InTaxes.IsValidIndex(Building.Zone) ? InTaxes[Building.Zone] : E.DefaultTax) + Ward.TaxDelta) / 100.0;
 		const double OccupiedHouseholds = FMath::Min<double>(Type.Households, Building.Occupants / E.PeoplePerHousehold);
 		// Faixa de renda (M9; desde o M14 a classe de quem mora diz a faixa), e ela soma pontos ao imposto da zona.
 		const int32 Class = FMath::Clamp(Building.Class, 0, CitizenClassCount - 1);
 		// M17: com educação, a faixa é o nível de quem mora e a renda acompanha o salário desse nível.
 		const double HouseTax = FMath::Max(0.0, Tax + (X.Education ? X.Education->BracketPointsOf(Index, X.EduBrackets) : X.Brackets[Class]) / 100.0);
 		const double Salary = X.Education ? X.Education->SalaryFactorOf(Index, Data) : 1.0;
-		Income[Building.Zone] += OccupiedHouseholds * E.TaxableIncomePerHousehold * E.Classes[Class].IncomeFactor * Salary * (Type.Households > 0 ? HouseTax : Tax);
+		Income[Building.Zone] += OccupiedHouseholds * E.TaxableIncomePerHousehold * E.Classes[Class].IncomeFactor * Salary * (Type.Households > 0 ? HouseTax : Tax) * Ward.TaxIncomeScale;
 		if (X.Condos && Type.Households > 0)
 		{
 			const int32 Condo = X.Condos->Find(Building.Center);
@@ -385,7 +388,7 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 		// O escritório (M14) segue o que a política faz com o comércio.
 		const int32 Role = FMath::Clamp(static_cast<int32>(ZoneRole == EZoneRole::Office ? EZoneRole::Commerce : ZoneRole), 0, PoliticsRoleCount - 1);
 		const double Work = X.Policy.WorkScale[Role];
-		Income[Building.Zone] += JobIncome * Reach * Input * Work;
+		Income[Building.Zone] += JobIncome * Reach * Input * Work * Ward.TaxIncomeScale;
 		TrafficLoss += JobIncome * (1.0 - Reach);
 		IndustryLoss += JobIncome * Reach * (1.0 - Input);
 		UnrestLoss += JobIncome * Reach * Input * (1.0 - Work);
@@ -407,7 +410,7 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 	Report.CondoTaxIncome = FMath::RoundToInt64(CondoTax);
 	Report.BuildingUpkeep = FMath::RoundToInt64(BuildingUpkeep);
 	Report.ServiceUpkeep = FMath::RoundToInt64(ServiceUpkeep * X.Policy.ServiceUpkeepScale);
-	Report.PolicyCost = X.Policy.PolicyCost;
+	Report.PolicyCost = X.Policy.PolicyCost + (X.Wards ? X.Wards->PolicyCost(Buildings, Data) : 0);
 	Report.ArmyCost = X.Policy.ArmyCost;
 	Report.UnrestLoss = FMath::RoundToInt64(UnrestLoss);
 	Report.TrafficLoss = FMath::RoundToInt64(TrafficLoss);

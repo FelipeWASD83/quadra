@@ -3,6 +3,7 @@
 #include "QuadraCitySubsystem.h"
 #include "QuadraSimLog.h"
 #include "RoadCommands.h"
+#include "WardCommands.h"
 #include "ZoneCommands.h"
 #include "EconomyCommands.h"
 #include "ServiceCommands.h"
@@ -264,6 +265,46 @@ namespace
 		{
 			City->Enqueue(MakeUnique<FCmdBuildRoad>(Request));
 		}
+	}
+
+	void Ward(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		TArray<double> N;
+		if (!City || !City->IsReady() || !ParseNumbers(Args, 0, 4, N))
+		{
+			Report(false, TEXT("uso: quadra.Distrito x1 y1 x2 y2 [indice] (sem índice cria um distrito; com ele, soma a área)"));
+			return;
+		}
+		const int32 Index = Args.Num() > 4 ? FCString::Atoi(*Args[4]) : INDEX_NONE;
+		const FBox2D Area(FVector2D(FMath::Min(N[0], N[2]), FMath::Min(N[1], N[3])), FVector2D(FMath::Max(N[0], N[2]), FMath::Max(N[1], N[3])));
+		City->Enqueue(MakeUnique<FCmdDrawWard>(Area, Index));
+		Report(true, TEXT("quadra.Distrito: na fila"));
+	}
+
+	void WardTax(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady() || Args.Num() < 2)
+		{
+			Report(false, TEXT("uso: quadra.DistritoImposto indice pontos (de -5 a +5)"));
+			return;
+		}
+		City->Enqueue(MakeUnique<FCmdSetWardTax>(FCString::Atoi(*Args[0]), FCString::Atoi(*Args[1])));
+		Report(true, TEXT("quadra.DistritoImposto: na fila"));
+	}
+
+	void WardPolicy(const TArray<FString>& Args, UWorld* World)
+	{
+		UQuadraCitySubsystem* City = CityOf(World);
+		if (!City || !City->IsReady() || Args.Num() < 3)
+		{
+			Report(false, TEXT("uso: quadra.DistritoPolitica indice id_da_politica 1|0"));
+			return;
+		}
+		const int32 Policy = City->GetSim().GetData().Politics.FindPolicy(Args[1]);
+		City->Enqueue(MakeUnique<FCmdSetWardPolicy>(FCString::Atoi(*Args[0]), Policy, Args[2] != TEXT("0")));
+		Report(true, TEXT("quadra.DistritoPolitica: na fila"));
 	}
 
 	void ConvertRoad(const TArray<FString>& Args, UWorld* World)
@@ -1561,6 +1602,15 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdRoad(TEXT("quadra.Estrada"),
 		TEXT("quadra.Estrada x1 y1 x2 y2 [tipo] [cx cy]: constrói uma estrada (metros; com cx cy vira curva), pelas mesmas regras da ferramenta."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Road));
+	FAutoConsoleCommandWithWorldAndArgs CmdWard(TEXT("quadra.Distrito"),
+		TEXT("quadra.Distrito x1 y1 x2 y2 [indice]: cria um distrito com a área (ou soma a área ao distrito do índice)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Ward));
+	FAutoConsoleCommandWithWorldAndArgs CmdWardTax(TEXT("quadra.DistritoImposto"),
+		TEXT("quadra.DistritoImposto indice pontos: ajuste do imposto no distrito, de -5 a +5 pontos sobre o da zona."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&WardTax));
+	FAutoConsoleCommandWithWorldAndArgs CmdWardPolicy(TEXT("quadra.DistritoPolitica"),
+		TEXT("quadra.DistritoPolitica indice id 1|0: liga ou desliga a política só no distrito (as marcadas com distrito no politica.json)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&WardPolicy));
 	FAutoConsoleCommandWithWorldAndArgs CmdConvertRoad(TEXT("quadra.ConverterVia"),
 		TEXT("quadra.ConverterVia x y tipo: converte o trecho de estrada mais perto para o tipo (rua, avenida...), pelas regras da ferramenta."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&ConvertRoad));

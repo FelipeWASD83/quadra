@@ -24,6 +24,8 @@ struct FLevelRules
 	 */
 	/** Ciclo 7: não é const porque a subida desconta da folga da rede (antes só olhava, e o crescimento do mesmo dia passava da capacidade). */
 	class FCityServices* Services = nullptr;
+	/** Ciclo 16: as políticas de distrito mudam a poluição emitida por quem está dentro. */
+	const class FCityWards* Wards = nullptr;
 	/** Saída: quantos moravam nos prédios reconstruídos, por classe (voltam para a fila de moradia). */
 	int32 Displaced[CitizenClassCount] = { 0, 0, 0 };
 };

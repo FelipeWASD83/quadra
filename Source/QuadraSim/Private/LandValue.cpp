@@ -1,4 +1,5 @@
 #include "LandValue.h"
+#include "Wards.h"
 #include "BuildingSet.h"
 #include "ZoneGrid.h"
 #include "Services.h"
@@ -436,7 +437,7 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 		if (Building.IsPublic())
 		{
 			const FPublicBuildingType& Type = Data.Services.Types[Building.PublicType];
-			AddPollution(CellOf(Building.Center), Type.PollutionPerDay * EmissionScale);
+			AddPollution(CellOf(Building.Center), Type.PollutionPerDay * EmissionScale * (Rules && Rules->Wards ? Rules->Wards->EffectsAt(Building.Center, Data).PollutionScale : 1.0));
 			AddNoise(CellOf(Building.Center), Type.NoisePerDay);
 			return;
 		}
@@ -446,7 +447,7 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 		}
 		const int32 Role = static_cast<int32>(Data.Zones.Types[Building.Zone].Role);
 		const FBuildingType& Type = Data.Buildings.Types[Building.Type];
-		AddPollution(CellOf(Building.Center), Type.Jobs * L.EmissionPerJob[Role] * EmissionScale);
+		AddPollution(CellOf(Building.Center), Type.Jobs * L.EmissionPerJob[Role] * EmissionScale * (Rules && Rules->Wards ? Rules->Wards->EffectsAt(Building.Center, Data).PollutionScale : 1.0));
 		AddNoise(CellOf(Building.Center), Type.Jobs * L.NoisePerJob[Role]);
 		if (!Building.bSewage)
 		{
