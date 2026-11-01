@@ -649,6 +649,21 @@ struct FLandValueConfig
 	double CrimePerJob = 0.0;
 	double CrimePoliceCut = 0.0;
 	double ValuePerCrime = 0.0;
+	/**
+	 * Doença (ciclo 8), parte dos moradores da célula doente: base mais poluição e ruído, até SickMax, cortada por
+	 * SickHealthCut vezes a saúde que atende ali (prédios cobertos vezes a força do alcance). Tira felicidade
+	 * (SickHappiness por fração doente) e soma mortes (SickDeaths: a morte de cada faixa vezes 1 + isso vezes a
+	 * fração). Zero em tudo (dados de teste): ninguém fica doente. Abaixo de SickMinPopulation, também não.
+	 */
+	double SickBase = 0.0;
+	double SickPerPollution = 0.0;
+	double SickPerNoise = 0.0;
+	double SickMax = 0.6;
+	double SickHealthCut = 0.0;
+	double SickHappiness = 0.0;
+	double SickDeaths = 0.0;
+	/** Abaixo desta população (moradores na grade) ninguém adoece. */
+	int64 SickMinPopulation = 0;
 	/** Onde a camada vale a metade (nota de cada classe): a camada normalizada é x / (x + meio). */
 	double PollutionHalf = 5.0;
 	double NoiseHalf = 5.0;

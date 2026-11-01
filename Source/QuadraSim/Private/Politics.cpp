@@ -290,11 +290,12 @@ void FPolitics::SetPolicy(int32 Policy, bool bOn)
 }
 
 double FPolitics::HouseHappiness(bool bPower, bool bWater, int32 Services, double Pollution, double Unemployment, int32 TaxPoints, double PolicyHappiness,
-	const FCityData& Data, double Crime)
+	const FCityData& Data, double Crime, double Sick)
 {
 	const FPoliticsConfig& C = Data.Politics;
 	double H = C.HappinessBase + Services * C.HappinessPerService + PolicyHappiness;
 	H -= Crime * C.HappinessPerCrime;
+	H -= Sick * Data.LandValue.SickHappiness;
 	H -= (bPower && bWater) ? 0.0 : C.HappinessNoUtility;
 	H -= FMath::Min(Unemployment, C.HappinessUnemploymentCap) * C.HappinessUnemployment;
 	H -= FMath::Max(0, TaxPoints) * C.HappinessPerTaxPoint;
@@ -325,7 +326,7 @@ void FPolitics::ComputeHappiness(const FBuildingSet& Buildings, const FLandValue
 		const double ClassUnemployment = Stats.WorkforceByClass[Class] > 0 ? Stats.UnemploymentRateOf(Class) : Unemployment;
 		// Sem esgoto (M15), quem mora fica menos feliz.
 		const double H = HouseHappiness(B.bPower, B.bWater, FMath::CountBits(B.Coverage), Land.PollutionAt(B.Center), ClassUnemployment, Tax - Data.Economy.DefaultTax,
-			Effects.Happiness - (B.bSewage ? 0.0 : Data.Services.NoSewageHappiness) - CemeteryPenalty, Data, Land.CrimeAt(B.Center));
+			Effects.Happiness - (B.bSewage ? 0.0 : Data.Services.NoSewageHappiness) - CemeteryPenalty, Data, Land.CrimeAt(B.Center), Land.SickAt(B.Center));
 		Total += H * B.Occupants;
 		People += B.Occupants;
 		ClassTotal[Class] += H * B.Occupants;

@@ -235,6 +235,14 @@ void AQuadraMapRenderer::Rebuild(const UQuadraCitySubsystem& City, EQuadraMap Ma
 			Color.A = T < 0.01 ? 0.f : static_cast<float>(FMath::Lerp(0.5, 1.0, FMath::Min(1.0, T)));
 			break;
 		}
+		case EQuadraMap::Disease:
+		{
+			// A fração doente sobre a máxima do valor_terreno.json.
+			const double T = Grid.GetSick(Cell) / FMath::Max(0.01, Data.LandValue.SickMax * 0.5);
+			Color = Visual.PollutionRamp.Eval(T);
+			Color.A = T < 0.05 ? 0.f : static_cast<float>(FMath::Lerp(0.5, 1.0, FMath::Min(1.0, T)));
+			break;
+		}
 		case EQuadraMap::Crime:
 		{
 			const double T = Grid.GetCrime(Cell) / Visual.CrimeScale;

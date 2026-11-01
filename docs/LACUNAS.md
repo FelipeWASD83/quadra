@@ -61,11 +61,11 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 | L02 | Verba por serviço ajustável (barra de 50% a 150%: cobertura, capacidade e custo) | existe (12.1.0, ciclo 5) | alta | `Services`, orçamento | P |
 | L03 | Crime como taxa que sobe sem polícia, afeta felicidade, valor e migração; cadeia esvazia a delegacia | existe (12.2.0, ciclo 6: por célula, cortado pela polícia, tira felicidade e valor; a migração sente pela felicidade) | alta | `LandValue`, `Politics` | M |
 | L04 | Incêndio como evento: prédio pega fogo, bombeiro apaga ou ele queima e vira ruína; risco maior sem cobertura | existe (12.3.0, ciclo 7; sem chama nem fumaça ainda) | alta | veículos de serviço (existem), `BuildingSet` | M |
-| L05 | Saúde e doença: poluição e água suja adoecem, hospital trata, morte sobe sem saúde | parcial (cobertura de saúde mexe em felicidade; mortes por coorte fixas) | alta | `Education` (coortes), `LandValue` | M |
+| L05 | Saúde e doença: poluição e água suja adoecem, hospital trata, morte sobe sem saúde | existe (12.4.0, ciclo 8: por célula, da poluição, do ruído e do esgoto sem tratamento, cortada pela saúde; tira felicidade e soma mortes; só a partir de 2 mil habitantes) | alta | `Education` (coortes), `LandValue` | M |
 | L06 | Lixo que acumula no prédio sem coleta (o prédio sem coleta suja, perde valor e abandona) | parcial (a coleta conta no dia, sem acúmulo por prédio) | média | `Services` | P |
 | L07 | Cadeia de mercadorias local: comércio precisa de produto da indústria local ou importado; falta de produto tira o comércio | parcial (estoque e insumo existem, sem casar indústria com loja) | alta | `Trade` | M |
 | L08 | Carga por caminhão: as mercadorias andam pela rua (indústria → comércio, indústria → saída) e entopem o trânsito | não existe (caminhão só como carro) | média | L07, `Traffic` | M |
-| L09 | Ruído e poluição do solo afetando saúde | parcial (afetam valor e felicidade, não saúde) | média | L05 | P |
+| L09 | Ruído e poluição do solo afetando saúde | existe (12.4.0, ciclo 8, pela doença; poluição do solo como camada própria não existe) | média | L05 | P |
 | L10 | Poluição da água: esgoto sem tratamento suja o rio a jusante, captação ali puxa água suja | parcial (esgoto polui o ar da conta, não a água) | média | `Terrain` (rios), `Services` | M |
 | L11 | Turismo: turistas chegam pelas conexões, gastam no comércio, hotéis, atrações e receita própria | não existe | média | conexões externas, L33 | M |
 | L12 | Uso misto (térreo comercial, moradia em cima) | não existe | baixa | L01 | M |
@@ -106,7 +106,7 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 | L37 | Feed de notificações e rede social da cidade com reclamação e evento (nome próprio) | parcial (avisos e toasts soltos) | média | L36 (histórico) | M |
 | L38 | Salvamento automático configurável | não existe | alta | `UQuadraCitySubsystem` | P |
 | L39 | Desfazer geral (última construção, com reembolso) | parcial (só o bairro inteiro) | média | comandos | M |
-| L40 | Overlays que faltam: crime, transporte (linhas), vento, água subterrânea, densidade, saúde como doença | parcial (20 mapas existem) | média | L03, L05, L17 | P cada |
+| L40 | Overlays que faltam: crime, transporte (linhas), vento, água subterrânea, densidade, saúde como doença | parcial (33 mapas, com água subterrânea; crime no ciclo 6 e doença no ciclo 8) | média | L03, L05, L17 | P cada |
 | L41 | Ferramentas de zonear: pincel, preencher (quarteirão), retângulo, apagar | parcial (retângulo e apagar) | média | `ZoneCommands` | P |
 | L42 | Painel de marcos com recompensas, conquistas, tutorial ou conselheiro | parcial (marcos com aviso; sem conquistas nem conselheiro) | média | `Progression` | M |
 | L43 | Seguir cidadão ou veículo com a câmera; cidadão inspecionável | não existe (cidade agregada, sem cidadão individual) | baixa | L35 | M |

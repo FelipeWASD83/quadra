@@ -2082,3 +2082,25 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
 - **Tipo público pelo id no save:** seção `PTYP` com os ids na ordem dos
   índices; na carga, `FBuildingSet::RemapPublicTypes`. Save sem ela usa a
   ordem de hoje sem `PublicIdsSinceTable`.
+
+## 36. Doença (12.4, ciclo 8)
+
+- **Grade de doença** no `FLandValueGrid` (`Sick`, refeita com a grade, não vai
+  no save): em cada célula, a parte dos moradores doente é `base` mais
+  `por_poluicao` vezes a poluição e `por_ruido` vezes o ruído, até `maxima`.
+  A saúde corta `saude_corta` vezes a parte dos prédios da célula coberta
+  pela saúde vezes a força do alcance (a mesma conta da polícia no crime).
+  Como o esgoto sem tratamento já entra na poluição (M15), água suja adoece
+  por esse caminho.
+- **Efeitos:** a felicidade da casa perde `felicidade_por_doente` por fração
+  doente (a dificuldade multiplica, como o crime), e a morte de cada faixa de
+  idade da educação vira `morte x (1 + mortes_extras_por_doente x fração)`
+  (`FEducationSystem::SetLand`).
+- **Abaixo de `populacao_minima`** (2 mil, contando os moradores da grade)
+  ninguém adoece, como no fogo: a vila do Difícil não paga o posto (10 mil e
+  650 por mês), e a doença do esgoto sem tratamento derrubava o robô em revolta
+  perto do dia 1000.
+- **Sem o bloco `doenca`** no `valor_terreno.json` (dados de teste), ninguém
+  fica doente; o teste liga no próprio `FCityData` (`DiseaseSpec`).
+- **Mapa:** `EQuadraMap::Disease`, nas cores da poluição, com a escala na
+  metade da `maxima`.

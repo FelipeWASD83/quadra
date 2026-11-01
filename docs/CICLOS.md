@@ -360,3 +360,39 @@ prédios queimando, então não conta como regressão até medir com o PC livre.
 **Para o próximo:** o fogo aparece só como prédio escurecido (chama e fumaça
 ficam como polimento); o `resumo_robo.py` quebrava ao imprimir a seta no
 console cp1252 (corrigido no ciclo 8).
+
+### Ciclo 8 (01/11/2026): doença (12.4.0)
+
+**Avaliou:** ciclo 7 (avaliação completa rodada neste dia). Nada quebrado; o
+benchmark foi pulado (3060 ocupada com Among Us).
+
+**Escolheu:** doença (L05), a próxima lacuna alta da simulação. A saúde só
+dava cobertura e valor, e a morte das coortes era fixa.
+
+**Mudou:** grade de doença no valor do terreno (base, poluição e ruído, com o
+esgoto sem tratamento entrando pela poluição), cortada pela saúde que atende;
+tira felicidade e soma mortes nas coortes da educação. Mapa de doença com
+legenda nos 9 idiomas, a coluna `doentes` no CSV do robô e o mapa nas fotos
+fixas (`r-doenca-*`). Teste `Quadra.Sim.Doenca` (posto corta a doença, a
+felicidade cai, abaixo da população mínima ninguém adoece, sem o bloco nada
+muda). De passagem: a legenda do crime e a da doença repetiam o nome do mapa
+("Crime" e logo embaixo "Crime: ..."); saiu o prefixo nos 9 idiomas.
+
+**O que a doença expôs e foi corrigido no mesmo ciclo:** sem limite, o robô
+do Difícil entrou em revolta no dia 985 (teste de balanço falhando): a vila
+tinha 7% a 10% de doentes por causa do esgoto e não paga o posto (10 mil e
+650 por mês). A doença passou a começar com 2 mil habitantes, como o fogo
+(`populacao_minima`, quando a cidade libera o hospital).
+
+**Antes e depois** (`docs/metricas/ciclo-008.md`): nenhum fim de jogo. Grande
+Normal 42.611 → 42.581, sandbox 34.882 → 34.576, Difícil 7.713 → 7.596, Fácil
+12.725 → 12.655, pequena igual. A média Normal perdeu mais (15.861 → 14.823):
+na passagem dos 2 mil habitantes a doença liga com o robô cobrindo só 27% a
+57% da cidade com saúde, e a cidade cresce mais devagar até ele chegar a 91%;
+no fim sobra 1,5% de doentes e a felicidade é a mesma (0,72). É o custo
+pretendido da mecânica nova (a saúde passa a valer alguma coisa), não
+regressão. Os ms por dia ficaram dentro do ruído da máquina em uso. 291 testes
+(288 limpos, 3 com aviso, os do robô); compilação sem warning.
+
+**Para o próximo:** o robô só põe posto pela cobertura (85%); ele poderia
+olhar os doentes. O benchmark está pulado há dois ciclos (máquina em uso).

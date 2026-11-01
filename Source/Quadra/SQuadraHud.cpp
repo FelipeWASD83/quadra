@@ -2066,7 +2066,8 @@ TSharedRef<SWidget> SQuadraHud::MakeMapLegend()
 		case EQuadraMap::Happiness:
 		case EQuadraMap::Approval:
 		case EQuadraMap::BuildingLevel: return &Visual.ValueRamp;
-		case EQuadraMap::Pollution: return &Visual.PollutionRamp;
+		case EQuadraMap::Pollution:
+		case EQuadraMap::Disease: return &Visual.PollutionRamp;
 		case EQuadraMap::Noise:
 		case EQuadraMap::Crime: return &Visual.NoiseRamp;
 		case EQuadraMap::Power:
@@ -2573,7 +2574,8 @@ FText SQuadraHud::MapLegendText() const
 	case EQuadraMap::LandValue: Help = LOCTEXT("AjudaValor", "Vermelho barato, verde caro. Sobe com serviço, cai com poluição."); break;
 	case EQuadraMap::Pollution: Help = LOCTEXT("AjudaPoluicao", "A indústria polui; a poluição espalha e some aos poucos."); break;
 	case EQuadraMap::Noise: Help = LOCTEXT("AjudaRuido", "Trânsito, indústria e comércio fazem barulho; a classe alta foge dele."); break;
-	case EQuadraMap::Crime: Help = LOCTEXT("AjudaCrime", "Crime: sai de onde mora e trabalha muita gente sem polícia; tira felicidade e valor do terreno. Delegacia e cadeia cortam."); break;
+	case EQuadraMap::Disease: Help = LOCTEXT("AjudaDoenca", "Poluição e barulho deixam gente doente; doente fica menos feliz e morre mais cedo. Posto de saúde e hospital tratam."); break;
+	case EQuadraMap::Crime: Help = LOCTEXT("AjudaCrime", "Sai de onde mora e trabalha muita gente sem polícia; tira felicidade e valor do terreno. Delegacia e cadeia cortam."); break;
 	case EQuadraMap::CitizenClass: Help = LOCTEXT("AjudaClasse", "Amarelo: classe baixa. Azul: média. Roxo: alta. Cor forte: quase só ela mora ali."); break;
 	case EQuadraMap::BuildingLevel: Help = LOCTEXT("AjudaNivel", "Vermelho: nível 1. Verde: nível 5. Sobe com valor, serviço, demanda da classe e o marco da cidade."); break;
 	case EQuadraMap::Police:

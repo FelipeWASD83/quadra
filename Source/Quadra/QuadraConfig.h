@@ -128,6 +128,8 @@ enum class EQuadraMap : uint8
 	OpenJobs,
 	/** Ciclo 6: crime por célula (gente sem polícia). */
 	Crime,
+	/** Ciclo 8: parte dos moradores doente (poluição e ruído sem saúde). */
+	Disease,
 	Count
 };
 constexpr int32 QuadraMapCount = static_cast<int32>(EQuadraMap::Count);

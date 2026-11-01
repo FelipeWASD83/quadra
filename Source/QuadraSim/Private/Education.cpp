@@ -1,4 +1,5 @@
 #include "Education.h"
+#include "LandValue.h"
 #include "BuildingSet.h"
 #include "Economy.h"
 #include "RoadGraph.h"
@@ -212,12 +213,13 @@ void FEducationSystem::Live(FBuildingSet& Buildings, const FCityData& Data)
 			continue;
 		}
 		FCohort& C = Pair.Value;
-		// Morte, por faixa.
+		// Morte, por faixa; a doença do lugar (ciclo 8) soma.
+		const double SickFactor = Land ? 1.0 + Data.LandValue.SickDeaths * Land->SickAt(Buildings.Get(Pair.Key).Center) : 1.0;
 		for (int32 b = 0; b < AgeBandCount; ++b)
 		{
 			for (int32 l = 0; l < EducationLevelCount; ++l)
 			{
-				const double D = C.N[b][l] * E.DeathsPerYear[b] / Dpy;
+				const double D = C.N[b][l] * E.DeathsPerYear[b] * SickFactor / Dpy;
 				C.N[b][l] -= D;
 				Deaths += D;
 			}

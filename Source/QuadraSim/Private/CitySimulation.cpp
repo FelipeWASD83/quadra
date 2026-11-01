@@ -149,6 +149,7 @@ void FCitySimulation::LinkParts()
 	Services.SetCondos(&Condos);
 	Services.SetFunding(&Economy.GetExtras());
 	Education.SetFunding(&Economy.GetExtras());
+	Education.SetLand(&LandValue);
 	Economy.SetCondos(Data.Economy.bCondos ? &Condos : nullptr);
 	Economy.SetEducation(FEducationSystem::IsEnabled(Data) ? &Education : nullptr);
 	// Sandbox sem fim de jogo (11.3): ninguém se revolta, ninguém dá golpe, a cidade não fale.

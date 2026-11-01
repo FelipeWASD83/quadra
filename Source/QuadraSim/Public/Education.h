@@ -140,6 +140,8 @@ public:
 	static bool IsEnabled(const FCityData& Data) { return Data.Education.bEnabled; }
 	/** Ciclo 5: a verba das escolas públicas (da economia); nulo é 100%. A privada não depende dela. */
 	void SetFunding(const struct FEconomyExtras* InExtras) { FundingFrom = InExtras; }
+	/** Ciclo 8: a grade com a doença de cada célula (a morte sobe com ela); nulo é ninguém doente. */
+	void SetLand(const class FLandValueGrid* InLand) { Land = InLand; }
 
 	/**
 	 * O dia: acerta as coortes com os moradores (quem chegou ou saiu na migração), vida (nascer, envelhecer,
@@ -176,6 +178,7 @@ public:
 
 private:
 	const struct FEconomyExtras* FundingFrom = nullptr;
+	const class FLandValueGrid* Land = nullptr;
 	/** Distribuição de educação de quem chega, por classe, puxada para o nível com vaga aberta. */
 	void ArrivalShares(const FCityData& Data, const FCityStats* Stats, double (&Out)[CitizenClassCount][EducationLevelCount]) const;
 	void Live(FBuildingSet& Buildings, const FCityData& Data);

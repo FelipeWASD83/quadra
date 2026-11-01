@@ -10,6 +10,16 @@
 		"decaimento_dia": 0.15,
 		"espalhamento_dia": 0.25
 	},
+	"doenca": {
+		"base": 0.02,
+		"por_poluicao": 0.03,
+		"por_ruido": 0.02,
+		"maxima": 0.6,
+		"saude_corta": 0.8,
+		"felicidade_por_doente": 0.35,
+		"mortes_extras_por_doente": 4,
+		"populacao_minima": 2000
+	},
 	"crime": {
 		"por_morador": { "baixa": 0.012, "media": 0.007, "alta": 0.003 },
 		"por_vaga": 0.002,

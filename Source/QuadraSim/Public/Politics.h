@@ -201,7 +201,7 @@ public:
 
 	/** Felicidade de uma casa (fórmula pura, para os testes). */
 	static double HouseHappiness(bool bPower, bool bWater, int32 Services, double Pollution, double Unemployment, int32 TaxPoints, double PolicyHappiness,
-		const FCityData& Data, double Crime = 0.0);
+		const FCityData& Data, double Crime = 0.0, double Sick = 0.0);
 
 	uint32 Hash() const;
 	void SerializeSave(FArchive& Ar);

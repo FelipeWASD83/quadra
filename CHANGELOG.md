@@ -1,5 +1,14 @@
 # Changelog
 
+## 12.4.0 (01/11/2026)
+
+**Novo**
+- Doença: a partir de 2 mil habitantes, poluição e barulho deixam parte dos moradores doente (o esgoto sem tratamento conta como poluição). Doente fica menos feliz e morre mais cedo. Posto de saúde e hospital cortam até 80% da doença onde atendem.
+- Mapa de doença (tecla M ou janela de mapas), com a legenda explicando de onde ela vem e quem trata.
+
+**Corrigido**
+- A legenda dos mapas de crime e de doença repetia o nome do mapa logo embaixo do título.
+
 ## 12.3.0 (01/11/2026)
 
 **Novo**

@@ -1488,7 +1488,7 @@ bool FCityData::ParseLandValue(const FString& Text, FLandValueConfig& Out, TArra
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("grade_m"), TEXT("poluicao"), TEXT("valor"), TEXT("niveis"), TEXT("ruido"), TEXT("camadas"), TEXT("crime") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("grade_m"), TEXT("poluicao"), TEXT("valor"), TEXT("niveis"), TEXT("ruido"), TEXT("camadas"), TEXT("crime"), TEXT("doenca") });
 	FLandValueConfig C;
 	R.Number(Root, TEXT(""), TEXT("grade_m"), 8.0, 1024.0, C.GridM);
 
@@ -1531,6 +1531,26 @@ bool FCityData::ParseLandValue(const FString& Text, FLandValueConfig& Out, TArra
 			{
 				R.Number(PerResident, PR, CitizenClassId(Class), 0.0, 10.0, C.CrimePerResident[Class]);
 			}
+		}
+	}
+
+	// Doença (ciclo 8): opcional; sem o objeto, ninguém fica doente.
+	TSharedPtr<FJsonObject> Sick;
+	if (Root->HasField(TEXT("doenca")) && R.Object(Root, TEXT(""), TEXT("doenca"), Sick))
+	{
+		const FString P = TEXT("doenca");
+		R.OnlyFields(Sick, P, { TEXT("base"), TEXT("por_poluicao"), TEXT("por_ruido"), TEXT("maxima"), TEXT("saude_corta"), TEXT("felicidade_por_doente"),
+			TEXT("mortes_extras_por_doente"), TEXT("populacao_minima") });
+		R.Number(Sick, P, TEXT("base"), 0.0, 1.0, C.SickBase);
+		R.Number(Sick, P, TEXT("por_poluicao"), 0.0, 1.0, C.SickPerPollution);
+		R.Number(Sick, P, TEXT("por_ruido"), 0.0, 1.0, C.SickPerNoise);
+		R.Number(Sick, P, TEXT("maxima"), 0.0, 1.0, C.SickMax);
+		R.Number(Sick, P, TEXT("saude_corta"), 0.0, 1.0, C.SickHealthCut);
+		R.Number(Sick, P, TEXT("felicidade_por_doente"), 0.0, 5.0, C.SickHappiness);
+		R.Number(Sick, P, TEXT("mortes_extras_por_doente"), 0.0, 100.0, C.SickDeaths);
+		if (Sick->HasField(TEXT("populacao_minima")))
+		{
+			R.Integer(Sick, P, TEXT("populacao_minima"), 0, 10000000, C.SickMinPopulation);
 		}
 	}
 

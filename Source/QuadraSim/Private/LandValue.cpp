@@ -216,6 +216,23 @@ double FLandValueGrid::BuildingValue(const FBuilding& Building, const FCityData&
 	return FMath::Clamp(V, 0.0, L.MaxValue);
 }
 
+double FLandValueGrid::MeanSick() const
+{
+	double Sum = 0.0;
+	double People = 0.0;
+	for (int32 Cell = 0; Cell < Sick.Num(); ++Cell)
+	{
+		int32 Here = 0;
+		for (int32 Class = 0; Class < CitizenClassCount; ++Class)
+		{
+			Here += Residents.IsValidIndex(Cell * CitizenClassCount + Class) ? Residents[Cell * CitizenClassCount + Class] : 0;
+		}
+		Sum += Sick[Cell] * Here;
+		People += Here;
+	}
+	return People > 0.0 ? Sum / People : 0.0;
+}
+
 double FLandValueGrid::MeanCrime() const
 {
 	double Sum = 0.0;
@@ -290,12 +307,16 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 	TArray<int32> Policed;
 	Policed.Init(0, Size * Size);
 	Crime.Init(0.0, Size * Size);
+	Sick.Init(0.0, Size * Size);
+	TArray<int32> Treated;
+	Treated.Init(0, Size * Size);
 	IndustryJobs.Init(0, Size * Size);
 	CommerceJobs.Init(0, Size * Size);
 	Residents.Init(0, Size * Size * CitizenClassCount);
 	Total.Init(0, Size * Size);
 	Powered.Init(0, Size * Size);
 	Watered.Init(0, Size * Size);
+	int64 TotalResidents = 0;
 	Buildings.ForEach([&](int32, const FBuilding& Building)
 	{
 		if (Building.IsPublic())
@@ -331,6 +352,7 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 		{
 			++Total[Cell];
 			Policed[Cell] += Building.HasCoverage(static_cast<int32>(EServiceKind::Police)) ? 1 : 0;
+			Treated[Cell] += Building.HasCoverage(static_cast<int32>(EServiceKind::Health)) ? 1 : 0;
 			Powered[Cell] += Building.bPower ? 1 : 0;
 			Watered[Cell] += Building.bWater ? 1 : 0;
 			const EZoneRole Role = Data.Zones.Types.IsValidIndex(Building.Zone) ? Data.Zones.Types[Building.Zone].Role : EZoneRole::Housing;
@@ -340,6 +362,7 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 			if (Role == EZoneRole::Housing)
 			{
 				Residents[Cell * CitizenClassCount + FMath::Clamp(Building.Class, 0, CitizenClassCount - 1)] += Building.Occupants;
+				TotalResidents += Building.Occupants;
 			}
 		}
 	});
@@ -360,6 +383,15 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 		const double Policed01 = Total[Cell] > 0 ? static_cast<double>(Policed[Cell]) / Total[Cell] : 0.0;
 		const double PoliceStrength = bStrength ? GridStrength[Cell * ServiceKindCount + static_cast<int32>(EServiceKind::Police)] / 255.0 : 1.0;
 		Crime[Cell] = Raw * (1.0 - L.CrimePoliceCut * Policed01 * PoliceStrength);
+		// Doença (ciclo 8): base, poluição e ruído da célula, menos o que a saúde que atende ali corta. A vila, que
+		// ainda não paga posto, não adoece (como o fogo).
+		if ((L.SickBase > 0.0 || L.SickPerPollution > 0.0 || L.SickPerNoise > 0.0) && TotalResidents >= L.SickMinPopulation)
+		{
+			const double Exposed = FMath::Min(L.SickMax, L.SickBase + L.SickPerPollution * Pollution[Cell] + L.SickPerNoise * GetNoise(Cell));
+			const double Treated01 = Total[Cell] > 0 ? static_cast<double>(Treated[Cell]) / Total[Cell] : 0.0;
+			const double HealthStrength = bStrength ? GridStrength[Cell * ServiceKindCount + static_cast<int32>(EServiceKind::Health)] / 255.0 : 1.0;
+			Sick[Cell] = Exposed * (1.0 - L.SickHealthCut * Treated01 * HealthStrength);
+		}
 		Value[Cell] = FMath::Clamp(V - L.ValuePerPollution * Pollution[Cell] - L.ValuePerCrime * Crime[Cell], 0.0, L.MaxValue);
 		PowerShare[Cell] = Total[Cell] > 0 ? static_cast<float>(Powered[Cell]) / Total[Cell] : -1.f;
 		WaterShare[Cell] = Total[Cell] > 0 ? static_cast<float>(Watered[Cell]) / Total[Cell] : -1.f;

@@ -17,7 +17,7 @@ const TCHAR* QuadraMapId(EQuadraMap Map)
 		TEXT("saude"), TEXT("lixo"), TEXT("energia"), TEXT("agua"), TEXT("felicidade"), TEXT("aprovacao"), TEXT("classe"), TEXT("nivel"), TEXT("terrenos"), TEXT("fertilidade"),
 		TEXT("madeira"), TEXT("minerio"), TEXT("petroleo"), TEXT("agua_subterranea"), TEXT("trafego"),
 		TEXT("esgoto"), TEXT("lazer"), TEXT("correio"), TEXT("biblioteca"), TEXT("onibus"),
-		TEXT("educacao"), TEXT("escola_fundamental"), TEXT("escola_media"), TEXT("escola_superior"), TEXT("escola_pos"), TEXT("vagas_livres"), TEXT("crime") };
+		TEXT("educacao"), TEXT("escola_fundamental"), TEXT("escola_media"), TEXT("escola_superior"), TEXT("escola_pos"), TEXT("vagas_livres"), TEXT("crime"), TEXT("doenca") };
 	return Ids[static_cast<int32>(Map)];
 }
 
@@ -57,6 +57,7 @@ FText QuadraMapName(EQuadraMap Map)
 	case EQuadraMap::SchoolPost: return LOCTEXT("MapaEscolaPos", "Pós-graduação");
 	case EQuadraMap::OpenJobs: return LOCTEXT("MapaVagasLivres", "Vagas abertas");
 	case EQuadraMap::Crime: return LOCTEXT("MapaCrime", "Crime");
+	case EQuadraMap::Disease: return LOCTEXT("MapaDoenca", "Doença");
 	default: return LOCTEXT("MapaNenhum", "Nenhum");
 	}
 }

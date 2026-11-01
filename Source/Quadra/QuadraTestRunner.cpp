@@ -3710,8 +3710,9 @@ void AQuadraTestRunner::TickRobot()
 		{ FVector2D(40.0, -40.0), 215.0, 160.0, 28.0, TEXT("rua") },
 	};
 	constexpr int32 ViewCount = UE_ARRAY_COUNT(Views);
-	// Três luzes (dia limpo, noite e dia de chuva) e o mapa de crime de dia (ciclo 6); em cada uma, as três câmeras.
-	static const TCHAR* Looks[] = { TEXT("dia"), TEXT("noite"), TEXT("chuva"), TEXT("crime"), TEXT("fogo") };
+	// Três luzes (dia limpo, noite e dia de chuva), o mapa de crime de dia (ciclo 6), o fogo (ciclo 7) e o mapa de
+	// doença (ciclo 8); em cada uma, as três câmeras.
+	static const TCHAR* Looks[] = { TEXT("dia"), TEXT("noite"), TEXT("chuva"), TEXT("crime"), TEXT("fogo"), TEXT("doenca") };
 	constexpr int32 LookCount = UE_ARRAY_COUNT(Looks);
 	if (After(0, 1.0))
 	{
@@ -3735,7 +3736,7 @@ void AQuadraTestRunner::TickRobot()
 			const double Sunset = CitySubsystem->GetPresentation().Visual.SunsetHour;
 			Console(*FString::Printf(TEXT("quadra.Hora %.1f"), Look == 1 ? FMath::Fmod(Sunset + 2.0, 24.0) : 11.0));
 			Console(Look == 2 ? TEXT("quadra.Clima chuva") : TEXT("quadra.Clima limpo"));
-			CitySubsystem->SetMapMode(Look == 3 ? EQuadraMap::Crime : EQuadraMap::None);
+			CitySubsystem->SetMapMode(Look == 3 ? EQuadraMap::Crime : Look == 5 ? EQuadraMap::Disease : EQuadraMap::None);
 			if (Look == 4)
 			{
 				// Ciclo 7: fogo nos seis prédios de zona mais perto da câmera da rua, para ver o prédio queimando.

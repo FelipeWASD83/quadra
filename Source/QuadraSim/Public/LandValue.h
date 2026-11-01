@@ -86,6 +86,11 @@ public:
 	double CrimeAt(const FVector2D& PointM) const { return GetCrime(CellOf(PointM)); }
 	/** Crime médio por pessoa onde mora gente (para o robô e o painel). */
 	double MeanCrime() const;
+	/** Doença (ciclo 8): fração dos moradores da célula doente; refeita com a grade, não vai no save. */
+	double GetSick(int32 Cell) const { return Sick.IsValidIndex(Cell) ? Sick[Cell] : 0.0; }
+	double SickAt(const FVector2D& PointM) const { return GetSick(CellOf(PointM)); }
+	/** Fração doente da cidade, pesada pelos moradores. */
+	double MeanSick() const;
 	/** Vagas de indústria e de comércio e escritório na célula (do último cálculo). */
 	int32 GetIndustryJobs(int32 Cell) const { return IndustryJobs.IsValidIndex(Cell) ? IndustryJobs[Cell] : 0; }
 	int32 GetCommerceJobs(int32 Cell) const { return CommerceJobs.IsValidIndex(Cell) ? CommerceJobs[Cell] : 0; }
@@ -135,6 +140,7 @@ private:
 	TArray<double> Pollution;
 	TArray<double> Noise;
 	TArray<double> Crime;
+	TArray<double> Sick;
 	TArray<int32> IndustryJobs;
 	TArray<int32> CommerceJobs;
 	TArray<int32> Residents;
