@@ -48,6 +48,7 @@ void FCitySimulation::StartNewWorld(const FCityData& InData, const FWorldOptions
 	Transit.Reset();
 	Education.Reset();
 	Condos.Reset();
+	History.Reset();
 	Pedestrians.Reset(Data.General.Seed);
 	LandValue.Reset(Data);
 	Progression.Reset();
@@ -499,8 +500,31 @@ void FCitySimulation::OnNewDay()
 	}
 	const int32 BuildingsBefore = Buildings.Num();
 	const FGrowRules Rules = MakeGrowRules();
+	const int32 MonthBefore = Economy.GetLastMonth().Year * 12 + Economy.GetLastMonth().Month;
 	Economy.DailyUpdate(Buildings, Zones, Roads, Data, Random, Clock.GetDate(), Money,
 		[this](const FZoneCell& Front) { return Services.CanGrowAt(Front); }, &Rules);
+	// Ciclo 15: o mês fechou, um ponto no histórico dos gráficos.
+	const FMonthReport& Closed = Economy.GetLastMonth();
+	if (Closed.Month > 0 && Closed.Year * 12 + Closed.Month != MonthBefore)
+	{
+		FHistorySample Sample;
+		Sample.Year = Closed.Year;
+		Sample.Month = Closed.Month;
+		Sample.Population = Economy.GetStats().Residents;
+		Sample.Money = Money;
+		Sample.Income = Closed.Income();
+		Sample.Expenses = Closed.Expenses();
+		Sample.Unemployment = static_cast<float>(Economy.GetStats().UnemploymentRate());
+		Sample.Happiness = static_cast<float>(Politics.GetHappiness());
+		Sample.Approval = static_cast<float>(Politics.GetApproval());
+		const EZoneRole Roles[3] = { EZoneRole::Housing, EZoneRole::Commerce, EZoneRole::Industry };
+		for (int32 k = 0; k < 3; ++k)
+		{
+			const int32 Zone = Data.Zones.Types.IndexOfByPredicate([&](const FZoneType& Z) { return Z.Role == Roles[k]; });
+			Sample.Demand[k] = static_cast<float>(Economy.GetDemand(Zone));
+		}
+		History.Add(Sample);
+	}
 	Lap(Mark, DayProfile.Ms[FDayProfile::Economy]);
 	// Idade e educação (M17): quem chegou ou saiu na migração, vida, escola, formatura, fuga de cérebros e escola privada.
 	if (FEducationSystem::IsEnabled(Data))
@@ -1075,6 +1099,8 @@ void FCitySimulation::PrepareEmpty(FLoadedCity& Out) const
 	Out.bEducation = false;
 	Out.Condos.Reset();
 	Out.bCondos = false;
+	Out.History.Reset();
+	Out.bHistory = false;
 	Out.Pedestrians.Reset(Data.General.Seed);
 	Out.bPedestrians = false;
 	Out.LandValue.Reset(Data);
@@ -1131,6 +1157,14 @@ void FCitySimulation::RestoreLoaded(FLoadedCity& City)
 	else
 	{
 		Condos.Reset();
+	}
+	if (City.bHistory)
+	{
+		History = MoveTemp(City.History);
+	}
+	else
+	{
+		History.Reset();
 	}
 	if (City.bPedestrians)
 	{

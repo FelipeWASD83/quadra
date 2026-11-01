@@ -38,17 +38,17 @@ void FQuadraLevelReportSpec::Define()
 		{
 			return;
 		}
-		const FCitySimulation::FLevelReport Dry = City.DescribeLevel(House);
-		TestTrue(TEXT("o relatório vale"), Dry.bValid);
-		TestEqual(TEXT("nível 1"), Dry.Level, 1);
-		TestFalse(TEXT("sem energia"), Dry.bPower);
-		TestFalse(TEXT("e não está pronto"), Dry.Ready());
+		const FCitySimulation::FLevelReport NoNetwork = City.DescribeLevel(House);
+		TestTrue(TEXT("o relatório vale"), NoNetwork.bValid);
+		TestEqual(TEXT("nível 1"), NoNetwork.Level, 1);
+		TestFalse(TEXT("sem energia"), NoNetwork.bPower);
+		TestFalse(TEXT("e não está pronto"), NoNetwork.Ready());
 
 		QuadraTest::PlaceUtilities(City, FVector2D(-80, -6), FVector2D(-60, -6));
-		const FCitySimulation::FLevelReport Wet = City.DescribeLevel(House);
-		TestTrue(TEXT("com a usina e a estação, tem energia e água"), Wet.bPower && Wet.bWater);
-		TestEqual(TEXT("o valor é o da grade"), Wet.Value, City.GetLandValue().BuildingValue(City.GetBuildings().Get(House), Data), 0.001);
-		TestEqual(TEXT("e o mínimo é o do nível"), Wet.ValueNeeded, Data.LandValue.LevelMinimum.IsValidIndex(1) ? Data.LandValue.LevelMinimum[1] : 0.0, 0.001);
+		const FCitySimulation::FLevelReport WithNetwork = City.DescribeLevel(House);
+		TestTrue(TEXT("com a usina e a estação, tem energia e água"), WithNetwork.bPower && WithNetwork.bWater);
+		TestEqual(TEXT("o valor é o da grade"), WithNetwork.Value, City.GetLandValue().BuildingValue(City.GetBuildings().Get(House), Data), 0.001);
+		TestEqual(TEXT("e o mínimo é o do nível"), WithNetwork.ValueNeeded, Data.LandValue.LevelMinimum.IsValidIndex(1) ? Data.LandValue.LevelMinimum[1] : 0.0, 0.001);
 	});
 
 	It(TEXT("prédio público e índice inválido não têm relatório"), [this]()

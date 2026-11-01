@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.10.0 (01/11/2026)
+
+**Novo**
+- Histórico: aba nova no orçamento com gráficos mês a mês de população, caixa, receita e despesa, felicidade e aprovação, desemprego e demanda de moradia, comércio e indústria. Um ponto por mês fechado, guardado no save (até 50 anos). Save antigo abre com o histórico vazio e começa a contar dali.
+
 ## 12.9.0 (01/11/2026)
 
 **Novo**

@@ -223,6 +223,10 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickRobotFps(DeltaSeconds);
 	}
+	else if (Scene == TEXT("historico"))
+	{
+		TickHistory();
+	}
 	else if (Phase == 0)
 	{
 		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2, onibus, educacao, governo, mundo, criacao, robo, fpsrobo)"), *Scene));
@@ -3758,6 +3762,39 @@ bool AQuadraTestRunner::LoadRobotCity(UQuadraCitySubsystem& CitySubsystem)
 	Check(bLoaded, FString::Printf(TEXT("cidade do robô (%s) carregada: %lld moradores, %d prédios"), *Scenario, CitySubsystem.GetSim().GetPopulation(),
 		CitySubsystem.GetSim().GetBuildings().Num()));
 	return bLoaded;
+}
+
+void AQuadraTestRunner::TickHistory()
+{
+	UQuadraCitySubsystem* CitySubsystem = City();
+	AQuadraPlayerController* PC = Controller();
+	const AQuadraHUD* Hud = PC ? Cast<AQuadraHUD>(PC->GetHUD()) : nullptr;
+	if (!CitySubsystem || !CitySubsystem->IsReady() || !Hud || !Hud->GetHudWidget().IsValid())
+	{
+		return;
+	}
+	if (At(0, 1.0))
+	{
+		if (!LoadRobotCity(*CitySubsystem))
+		{
+			Quit();
+			Phase = 999;
+			return;
+		}
+		CitySubsystem->SetSpeedIndex(CitySubsystem->GetSim().GetClock().FindSpeed(TEXT("pausa")));
+		++Phase;
+		return;
+	}
+	if (At(1, 1.5))
+	{
+		Check(CitySubsystem->GetSim().GetHistory().GetSamples().Num() > 0,
+			FString::Printf(TEXT("a cidade do robô tem histórico (%d meses)"), CitySubsystem->GetSim().GetHistory().GetSamples().Num()));
+		CitySubsystem->SetBudgetVisible(true);
+		Hud->GetHudWidget()->SetBudgetTab(EQuadraBudgetTab::History);
+		++Phase;
+	}
+	if (At(2, 2.3)) { Photo(TEXT("historico")); ++Phase; }
+	if (At(3, 2.6)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickRobot()

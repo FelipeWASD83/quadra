@@ -21,6 +21,8 @@ enum class EQuadraBudgetTab : uint8
 	Policies,
 	/** M18: empréstimos do banco. */
 	Bank,
+	/** Ciclo 15: gráficos mês a mês. */
+	History,
 	Count
 };
 
@@ -86,6 +88,7 @@ private:
 	/** M18: ofertas do banco e empréstimos ativos. */
 	TSharedRef<SWidget> MakeBudgetBank();
 	TSharedRef<SWidget> MakeBudgetFunding();
+	TSharedRef<SWidget> MakeBudgetHistory();
 	/**
 	 * Aba comprida do orçamento numa rolagem que para em cima da barra de construção (ciclo 5): no monitor largo o
 	 * orçamento fica embaixo do painel de cima, e com altura fixa a lista entrava por trás da barra e da régua.

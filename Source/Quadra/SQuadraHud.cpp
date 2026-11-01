@@ -1,4 +1,5 @@
 #include "SQuadraHud.h"
+#include "SQuadraChart.h"
 #include "Transit.h"
 #include "TransitCommands.h"
 #include "Education.h"
@@ -1073,7 +1074,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetWindow()
 {
 	const FQuadraUi& U = *Ui;
 	const FText TabNames[] = { LOCTEXT("AbaResumo", "Resumo"), LOCTEXT("AbaImpostos", "Impostos"), LOCTEXT("AbaVerbas", "Verbas"), LOCTEXT("AbaPoliticas", "Políticas"),
-		LOCTEXT("AbaBanco", "Banco") };
+		LOCTEXT("AbaBanco", "Banco"), LOCTEXT("AbaHistorico", "Histórico") };
 	TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
 	for (int32 i = 0; i < static_cast<int32>(EQuadraBudgetTab::Count); ++i)
 	{
@@ -1105,6 +1106,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetWindow()
 				+ SWidgetSwitcher::Slot()[MakeBudgetFunding()]
 				+ SWidgetSwitcher::Slot()[MakeBudgetPolicies()]
 				+ SWidgetSwitcher::Slot()[MakeBudgetBank()]
+				+ SWidgetSwitcher::Slot()[MakeBudgetHistory()]
 			], FMargin(FQuadraUi::S4, FQuadraUi::S3))
 	];
 }
@@ -1458,6 +1460,108 @@ FText SQuadraHud::FeatureLock(uint8 Feature) const
 		return FText::GetEmpty();
 	}
 	return City->GetSim().UnlockReason(EUnlockKind::Feature, Feature);
+}
+
+TSharedRef<SWidget> SQuadraHud::MakeBudgetHistory()
+{
+	const FQuadraUi& U = *Ui;
+	const FQuadraVisualConfig& Visual = City->GetPresentation().Visual;
+	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	auto Samples = [this]() -> const TArray<FHistorySample>*
+	{
+		return City.IsValid() && City->IsReady() ? &City->GetSim().GetHistory().GetSamples() : nullptr;
+	};
+	Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
+	[
+		U.TextBlock(TAttribute<FText>::CreateLambda([Samples]()
+			{
+				const TArray<FHistorySample>* S = Samples();
+				return !S || S->Num() == 0 ? LOCTEXT("HistoricoVazio", "Os gráficos começam no primeiro mês fechado.")
+					: FText::Format(LOCTEXT("HistoricoMeses", "Um ponto por mês fechado: {0} mês(es)."), S->Num());
+			}), U.LabelSize, false, FSlateColor(U.Label), BudgetWidth - FQuadraUi::S6)
+	];
+	// Um gráfico: título, o valor do último mês à direita e as linhas.
+	auto Chart = [&](const FText& Title, TFunction<FText(const FHistorySample&)> Now, TFunction<void(const TArray<FHistorySample>&, TArray<FQuadraChartSeries>&)> Build,
+		TOptional<FVector2D> Range)
+	{
+		Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, FQuadraUi::S1)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f)[U.TextBlock(Title, U.SmallSize, true, FSlateColor(U.Text))]
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				U.TextBlock(TAttribute<FText>::CreateLambda([Samples, Now]()
+				{
+					const TArray<FHistorySample>* S = Samples();
+					return S && S->Num() > 0 ? Now(S->Last()) : FText::GetEmpty();
+				}), U.SmallSize, false, FSlateColor(U.Dim))
+			]
+		];
+		Rows->AddSlot().AutoHeight()
+		[
+			SNew(SQuadraChart)
+			.Height(56.f)
+			.Range(Range)
+			.GridColor(U.Border)
+			.Series([Samples, Build](TArray<FQuadraChartSeries>& Out)
+			{
+				if (const TArray<FHistorySample>* S = Samples())
+				{
+					Build(*S, Out);
+				}
+			})
+		];
+	};
+	auto One = [](const TArray<FHistorySample>& S, TArray<FQuadraChartSeries>& Out, const FLinearColor& Color, TFunction<float(const FHistorySample&)> Get)
+	{
+		FQuadraChartSeries& Line = Out.AddDefaulted_GetRef();
+		Line.Color = Color;
+		for (const FHistorySample& Sample : S)
+		{
+			Line.Values.Add(Get(Sample));
+		}
+	};
+	const FString Currency = City->GetSim().GetData().General.Currency;
+	const FLinearColor Action = U.Action, Success = U.Success, Error = U.Error;
+	Chart(LOCTEXT("GraficoPopulacao", "População"), [](const FHistorySample& S) { return QuadraFormat::Integer(S.Population); },
+		[One, Action](const TArray<FHistorySample>& S, TArray<FQuadraChartSeries>& Out) { One(S, Out, Action, [](const FHistorySample& X) { return static_cast<float>(X.Population); }); }, {});
+	Chart(LOCTEXT("GraficoCaixa", "Caixa"), [Currency](const FHistorySample& S) { return QuadraFormat::Money(S.Money, Currency); },
+		[One, Action](const TArray<FHistorySample>& S, TArray<FQuadraChartSeries>& Out) { One(S, Out, Action, [](const FHistorySample& X) { return static_cast<float>(X.Money); }); }, {});
+	Chart(LOCTEXT("GraficoReceitaDespesa", "Receita (verde) e despesa (vermelho) do mês"),
+		[Currency](const FHistorySample& S) { return FText::Format(LOCTEXT("ReceitaMenosDespesa", "{0} / {1}"), QuadraFormat::Money(S.Income, Currency), QuadraFormat::Money(S.Expenses, Currency)); },
+		[One, Success, Error](const TArray<FHistorySample>& S, TArray<FQuadraChartSeries>& Out)
+		{
+			One(S, Out, Success, [](const FHistorySample& X) { return static_cast<float>(X.Income); });
+			One(S, Out, Error, [](const FHistorySample& X) { return static_cast<float>(X.Expenses); });
+		}, {});
+	Chart(LOCTEXT("GraficoFelicidade", "Felicidade (verde) e aprovação (azul)"),
+		[](const FHistorySample& S) { return FText::Format(LOCTEXT("DoisPercentuais", "{0} / {1}"), QuadraFormat::Percent(S.Happiness), QuadraFormat::Percent(S.Approval)); },
+		[One, Success, Action](const TArray<FHistorySample>& S, TArray<FQuadraChartSeries>& Out)
+		{
+			One(S, Out, Success, [](const FHistorySample& X) { return X.Happiness; });
+			One(S, Out, Action, [](const FHistorySample& X) { return X.Approval; });
+		}, FVector2D(0.0, 1.0));
+	Chart(LOCTEXT("GraficoDesemprego", "Desemprego"), [](const FHistorySample& S) { return QuadraFormat::Percent(S.Unemployment); },
+		[One, Error](const TArray<FHistorySample>& S, TArray<FQuadraChartSeries>& Out) { One(S, Out, Error, [](const FHistorySample& X) { return X.Unemployment; }); }, FVector2D(0.0, 0.5));
+	// Demanda nas cores das zonas, como as barras do canto.
+	FLinearColor ZoneColor[3] = { Action, Action, Action };
+	const TCHAR* ZoneIds[3] = { TEXT("residencial"), TEXT("comercial"), TEXT("industrial") };
+	for (int32 k = 0; k < 3; ++k)
+	{
+		if (const FLinearColor* Found = Visual.ZoneCellColors.Find(ZoneIds[k]))
+		{
+			ZoneColor[k] = Found->CopyWithNewOpacity(1.f);
+		}
+	}
+	Chart(LOCTEXT("GraficoDemanda", "Demanda de moradia, comércio e indústria"), [](const FHistorySample&) { return FText::GetEmpty(); },
+		[One, ZoneColor](const TArray<FHistorySample>& S, TArray<FQuadraChartSeries>& Out)
+		{
+			for (int32 k = 0; k < 3; ++k)
+			{
+				One(S, Out, ZoneColor[k], [k](const FHistorySample& X) { return X.Demand[k]; });
+			}
+		}, FVector2D(-1.0, 1.0));
+	return BudgetScroll(Rows);
 }
 
 TSharedRef<SWidget> SQuadraHud::MakeBudgetFunding()

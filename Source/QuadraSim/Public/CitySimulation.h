@@ -20,6 +20,7 @@
 #include "Pedestrians.h"
 #include "District.h"
 #include "LandValue.h"
+#include "History.h"
 #include "Progression.h"
 #include "Unlocks.h"
 #include "Math/RandomStream.h"
@@ -54,6 +55,9 @@ struct FLoadedCity
 	/** Falso em save de antes do M18: sem condomínio. */
 	bool bCondos = false;
 	FCondominiums Condos;
+	/** Falso em save de antes do ciclo 15: o histórico começa vazio. */
+	bool bHistory = false;
+	FCityHistory History;
 	/** Falso em save de antes do M13: ninguém andando a pé. */
 	bool bPedestrians = false;
 	FPedestrianSystem Pedestrians;
@@ -167,6 +171,8 @@ public:
 	/** Comandos de educação (M17): mexem na coorte, nos prédios e nas zonas juntos. */
 	FEducationSystem& GetEducationMutable() { return Education; }
 	const FCondominiums& GetCondos() const { return Condos; }
+	/** Ciclo 15: um ponto por mês fechado, para os gráficos. */
+	const FCityHistory& GetHistory() const { return History; }
 	/** Comandos de condomínio (M18): os serviços refazem a cobertura depois. */
 	FCondominiums& GetCondosMutable() { return Condos; }
 	/** O imposto da zona de moradia agora (a decisão de estudar usa). */
@@ -308,6 +314,7 @@ private:
 	FTrafficSystem Traffic;
 	FTransitSystem Transit;
 	FEducationSystem Education;
+	FCityHistory History;
 	FCondominiums Condos;
 	FPedestrianSystem Pedestrians;
 	FDistrictRecord LastDistrict;

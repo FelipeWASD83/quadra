@@ -2216,3 +2216,17 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
   procura da classe (moradia) e correio (escritório do nível dele para cima).
   Com tudo cumprido, diz em quantos dias sobe; o freio da subida (folga da
   rede, um por quadrado) não entra na conta.
+
+## 43. Histórico e gráficos (12.10, ciclo 15)
+
+- **`FCityHistory`** (QuadraSim): no dia em que o mês do orçamento fecha, um
+  ponto com população, caixa, receita e despesa do mês, desemprego,
+  felicidade, aprovação e a demanda de moradia, comércio e indústria (a
+  primeira zona de cada papel). Até 600 meses; os mais velhos saem. Vai no
+  save na seção `HIST` (versão 1); save antigo começa sem pontos.
+- **Aba "Histórico"** no orçamento: seis gráficos de linha (`SQuadraChart`,
+  desenhado direto no Slate, sem biblioteca), com o valor do último mês ao
+  lado do título. Felicidade e aprovação ficam de 0 a 1, desemprego de 0 a
+  50%, demanda de -1 a 1 nas cores das zonas; os outros pegam a faixa dos
+  valores com o zero dentro.
+- **Cena `historico`**: carrega a cidade sandbox do robô e fotografa a aba.

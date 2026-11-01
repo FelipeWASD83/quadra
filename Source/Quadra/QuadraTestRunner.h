@@ -74,6 +74,8 @@ private:
 	void TickCreation();
 	/** Ciclo de melhoria: a cidade grande do jogador-robô (Saved/QuadraRobo/atual) em posições fixas de câmera, de dia, de noite e com chuva. */
 	void TickRobot();
+	/** Ciclo 15: a aba Histórico do orçamento na cidade do robô. */
+	void TickHistory();
 	/** Ciclo de melhoria: o benchmark de fps na cidade grande do robô, à noite, com chuva e a câmera passeando. */
 	void TickRobotFps(float DeltaSeconds);
 	/** Carrega o save do robô (cenário do -QuadraRoboCenario=, padrão grande-sandbox: a maior, e o sandbox nunca acaba em fim de jogo); falso se não existe. */

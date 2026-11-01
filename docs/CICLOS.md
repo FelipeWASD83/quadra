@@ -565,3 +565,28 @@ relatório só lê a simulação). Compilação sem warning.
 
 **Para o próximo:** painel do trecho e do veículo (resto da L35), L36
 gráficos ao longo do tempo, L33 distritos.
+
+### Ciclo 15 (01/11/2026): histórico e gráficos (12.10.0)
+
+**Avaliou:** fila das altas. A L56 (472 abandonados na cidade do benchmark)
+vinha antes por ser possível balanço: é só a cena `fps`, que monta 5 mil
+prédios com usinas e estações e nenhum serviço, esgoto ou coleta; a cidade
+do robô, onde o benchmark do ciclo roda, tem 2 a 8 abandonados. Fechada sem
+código.
+
+**Escolheu:** gráficos ao longo do tempo (L36). A L33 (distritos) vem antes
+na ordem das categorias, mas é a maior das três e mexe no imposto e nas
+políticas de que o robô e o balanço do Difícil dependem: fica para um ciclo
+só dela, com plano.
+
+**Mudou:** `FCityHistory` com um ponto por mês fechado, na seção `HIST` do
+save; aba "Histórico" no orçamento com seis gráficos de linha
+(`SQuadraChart`, Slate puro); textos nos 9 idiomas; cena nova `historico`.
+Testes `Quadra.Sim.Historico` (pontos por mês, sem repetir, teto, save) e os
+de save (`Quadra.Sim.Save`, 12 passando). Rodado só o cenário grande-sandbox
+do robô, para regravar a cidade com histórico (70 meses), e a foto da aba:
+a população subindo, receita acima da despesa e o desemprego em 4%. O aviso
+de zona sem lote livre do ciclo 10 aparece na mesma foto, para a indústria.
+
+**Para o próximo:** L33 distritos, com plano; resto da L35 (painel do
+trecho).

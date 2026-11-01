@@ -102,7 +102,7 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 | Id | Recurso | Estado | Prioridade | Depende de | Tamanho |
 |---|---|---|---|---|---|
 | L35 | Painel ao clicar em prédio (moradores, vagas, classe, nível, serviços, felicidade, o que falta para subir), trecho, veículo | parcial (12.9.0, ciclo 14: prédio de zona, com o que falta para subir; trecho e veículo ainda só no texto do cursor) | alta | — | M |
-| L36 | Gráficos ao longo do tempo (população, caixa, receita e despesa, demanda, desemprego, felicidade) | não existe | alta | histórico no save | M |
+| L36 | Gráficos ao longo do tempo (população, caixa, receita e despesa, demanda, desemprego, felicidade) | existe (12.10.0, ciclo 15: aba Histórico do orçamento) | alta | histórico no save | M |
 | L37 | Feed de notificações e rede social da cidade com reclamação e evento (nome próprio) | parcial (avisos e toasts soltos) | média | L36 (histórico) | M |
 | L38 | Salvamento automático configurável | existe (12.8.0, ciclo 13: aba Jogo, 3 saves que se revezam) | alta | `UQuadraCitySubsystem` | P |
 | L39 | Desfazer geral (última construção, com reembolso) | parcial (só o bairro inteiro) | média | comandos | M |
@@ -137,7 +137,7 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 | Id | Recurso | Estado | Prioridade | Por quê | Tamanho |
 |---|---|---|---|---|---|
 | L55 | Jogador-robô, métricas e benchmark (ferramenta do ciclo) | existe (ciclo 0) | alta | pedido na Parte 3; sem ele o ciclo não enxerga | M |
-| L56 | Cidade do benchmark com 472 prédios abandonados e 1979 que desceram de nível | a investigar | alta | a cena `fps` monta a cidade sem serviço; ver se é só a cena ou se é balanço | P |
+| L56 | Cidade do benchmark com 472 prédios abandonados e 1979 que desceram de nível | resolvida (ciclo 15: é a cena `fps`, montada só com usinas e estações, sem serviço nem esgoto; o benchmark do ciclo é o `fpsrobo`, na cidade do robô, com 2 a 8 abandonados) | alta | a cena `fps` monta a cidade sem serviço; ver se é só a cena ou se é balanço | P |
 | L57 | Quem não mora em lugar nenhum (sem-teto) e quem sai da cidade por motivo, visível | parcial (migração conta, motivo não aparece) | média | ajuda a ler a trava de população | P |
 | L58 | Imposto com efeito por classe visível no orçamento (quanto cada classe rende) | parcial | baixa | balanço | P |
 | L59 | Lixo: aterro enche em meses e lixo para fora custa mais que o imposto (achado do robô) | existe (12.0.1, ciclo 1) | alta | — | P |

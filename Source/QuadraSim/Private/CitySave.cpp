@@ -33,6 +33,8 @@ namespace QuadraSave
 		constexpr uint32 TagTransit = Tag('O', 'N', 'B', 'S');
 		constexpr uint32 TagEducation = Tag('E', 'D', 'U', 'C');
 		constexpr uint32 TagCondos = Tag('C', 'O', 'N', 'D');
+		/** Ciclo 15: um ponto por mês fechado, para os gráficos. */
+		constexpr uint32 TagHistory = Tag('H', 'I', 'S', 'T');
 		/** Opções do mundo (11.3): nome, semente, mapa, relevo, recursos, clima, dificuldade e sandbox. */
 		constexpr uint32 TagWorld = Tag('M', 'U', 'N', 'D');
 		/**
@@ -126,6 +128,7 @@ namespace QuadraSave
 			Section(Ar, TagTransit, 1, [&Sim](FArchive& W) { const_cast<FTransitSystem&>(Sim.GetTransit()).SerializeSave(W); });
 			Section(Ar, TagEducation, 1, [&Sim](FArchive& W) { const_cast<FEducationSystem&>(Sim.GetEducation()).SerializeSave(W); });
 			Section(Ar, TagCondos, 1, [&Sim](FArchive& W) { const_cast<FCondominiums&>(Sim.GetCondos()).SerializeSave(W); });
+			Section(Ar, TagHistory, 1, [&Sim](FArchive& W) { const_cast<FCityHistory&>(Sim.GetHistory()).SerializeSave(W); });
 			Section(Ar, TagWorld, WorldVersion, [&Sim](FArchive& W) { const_cast<FWorldOptions&>(Sim.GetOptions()).Serialize(W, WorldVersion); });
 			Section(Ar, TagPublicTypes, 1, [&Sim](FArchive& W)
 			{
@@ -325,6 +328,12 @@ namespace QuadraSave
 				if (!Expect(1, TEXT("condomínios"))) { return false; }
 				City.Condos.SerializeSave(Ar);
 				City.bCondos = !Ar.IsError();
+			}
+			else if (SectionTag == TagHistory)
+			{
+				if (!Expect(1, TEXT("histórico"))) { return false; }
+				City.History.SerializeSave(Ar);
+				City.bHistory = !Ar.IsError();
 			}
 			else if (SectionTag == TagEducation)
 			{
