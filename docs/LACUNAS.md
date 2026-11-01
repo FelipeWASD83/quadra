@@ -104,7 +104,7 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 | L35 | Painel ao clicar em prédio (moradores, vagas, classe, nível, serviços, felicidade, o que falta para subir), trecho, veículo | não existe (só o texto do cursor) | alta | — | M |
 | L36 | Gráficos ao longo do tempo (população, caixa, receita e despesa, demanda, desemprego, felicidade) | não existe | alta | histórico no save | M |
 | L37 | Feed de notificações e rede social da cidade com reclamação e evento (nome próprio) | parcial (avisos e toasts soltos) | média | L36 (histórico) | M |
-| L38 | Salvamento automático configurável | não existe | alta | `UQuadraCitySubsystem` | P |
+| L38 | Salvamento automático configurável | existe (12.8.0, ciclo 13: aba Jogo, 3 saves que se revezam) | alta | `UQuadraCitySubsystem` | P |
 | L39 | Desfazer geral (última construção, com reembolso) | parcial (só o bairro inteiro) | média | comandos | M |
 | L40 | Overlays que faltam: crime, transporte (linhas), vento, água subterrânea, densidade, saúde como doença | parcial (33 mapas, com água subterrânea; crime no ciclo 6 e doença no ciclo 8) | média | L03, L05, L17 | P cada |
 | L41 | Ferramentas de zonear: pincel, preencher (quarteirão), retângulo, apagar | parcial (retângulo e apagar) | média | `ZoneCommands` | P |

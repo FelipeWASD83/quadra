@@ -2187,3 +2187,17 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
   `FQuadraTool`). Escolhe-se o tipo como sempre, e o clique num trecho
   converte; a prévia pinta o trecho na largura nova, verde ou vermelho.
   Console: `quadra.ConverterVia x y tipo`.
+
+## 41. Salvamento automático (12.8, ciclo 13)
+
+- **Configuração do jogador** (`salvamento` no `configuracoes.json`, e no
+  `QuadraConfiguracoes.json` dele): `minutos` (0 desliga, padrão 10) e
+  `quantos` saves se revezam (padrão 3, só pelo JSON). Aba nova "Jogo" nas
+  configurações, de 5 em 5 minutos até 60. As abas passaram a quebrar linha
+  quando o nome no idioma não cabe.
+- **Quando grava** (`UQuadraCitySubsystem::Autosave`): conta só o tempo real
+  com a cidade andando (passos no quadro), fora de menu e sem fim de jogo.
+  Grava em `automatico-1` a `automatico-N`: o primeiro que falta, senão o
+  mais velho (`FQuadraUserSettings::PickAutosave`). Roteiro e teste nunca
+  gravam (`UsesPlayerSettings`). O HUD mostra "Salvo automaticamente" embaixo
+  da data por 5 segundos.

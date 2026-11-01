@@ -37,6 +37,19 @@ namespace
 				}
 			}
 		}
+		TSharedPtr<FJsonObject> Autosave;
+		if ((bRequired || Root->HasField(TEXT("salvamento"))) && R.Object(Root, TEXT(""), TEXT("salvamento"), Autosave))
+		{
+			R.OnlyFields(Autosave, TEXT("salvamento"), { TEXT("minutos"), TEXT("quantos") });
+			if (bRequired || Autosave->HasField(TEXT("minutos")))
+			{
+				R.Integer32(Autosave, TEXT("salvamento"), TEXT("minutos"), 0, 120, Out.AutosaveMinutes);
+			}
+			if (bRequired || Autosave->HasField(TEXT("quantos")))
+			{
+				R.Integer32(Autosave, TEXT("salvamento"), TEXT("quantos"), 1, 10, Out.AutosaveSlots);
+			}
+		}
 		TSharedPtr<FJsonObject> Camera;
 		if ((bRequired || Root->HasField(TEXT("camera"))) && R.Object(Root, TEXT(""), TEXT("camera"), Camera))
 		{
@@ -55,6 +68,20 @@ namespace
 			}
 		}
 	}
+}
+
+int32 FQuadraUserSettings::PickAutosave(const TArray<FDateTime>& Stamps)
+{
+	int32 Oldest = 0;
+	for (int32 i = 0; i < Stamps.Num(); ++i)
+	{
+		if (Stamps[i] == FDateTime::MinValue())
+		{
+			return i;
+		}
+		Oldest = Stamps[i] < Stamps[Oldest] ? i : Oldest;
+	}
+	return Oldest;
 }
 
 const TCHAR* FQuadraUserSettings::VolumeId(EQuadraVolume Group)
@@ -129,7 +156,7 @@ bool FQuadraUserSettings::LoadDefaults(const FString& DataDirectory, FQuadraUser
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("volume"), TEXT("camera") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("volume"), TEXT("camera"), TEXT("salvamento") });
 	FQuadraUserSettings Loaded;
 	ReadCommon(R, Root, Loaded, true);
 	if (OutErrors.Num() > Before)
@@ -154,7 +181,7 @@ void FQuadraUserSettings::LoadSaved()
 		UE_LOG(LogQuadraSettings, Warning, TEXT("Configurações salvas ilegíveis, usando o padrão: %s"), *FString::Join(Errors, TEXT(" | ")));
 		return;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("volume"), TEXT("camera"), TEXT("teclas"), TEXT("idioma") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("volume"), TEXT("camera"), TEXT("teclas"), TEXT("idioma"), TEXT("salvamento") });
 	FQuadraUserSettings Loaded = *this;
 	ReadCommon(R, Root, Loaded, false);
 	if (Root->HasField(TEXT("idioma")))
@@ -239,6 +266,9 @@ void FQuadraUserSettings::Save() const
 	}
 	Root->SetObjectField(TEXT("teclas"), Keys);
 	Root->SetStringField(TEXT("idioma"), Language);
+	TSharedRef<FJsonObject> Autosave = MakeShared<FJsonObject>();
+	Autosave->SetNumberField(TEXT("minutos"), AutosaveMinutes);
+	Root->SetObjectField(TEXT("salvamento"), Autosave);
 	FString Text;
 	FJsonSerializer::Serialize(Root, TJsonWriterFactory<>::Create(&Text));
 	if (!FFileHelper::SaveStringToFile(Text, *SavePath(), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))

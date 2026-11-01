@@ -1,5 +1,14 @@
 # Changelog
 
+## 12.8.0 (01/11/2026)
+
+**Novo**
+- Salvamento automático: enquanto o tempo anda, a cidade é salva sozinha a cada 10 minutos em três saves que se revezam (automatico-1 a automatico-3), sempre por cima do mais velho. Pausado ou com um menu aberto, não salva. Embaixo da data aparece "Salvo automaticamente" por alguns segundos.
+- Aba "Jogo" nas configurações, para mudar o intervalo (de 5 em 5 minutos até 60) ou desligar.
+
+**Mudou**
+- As abas das configurações quebram linha quando o nome não cabe (alemão e russo).
+
 ## 12.7.0 (01/11/2026)
 
 **Novo**

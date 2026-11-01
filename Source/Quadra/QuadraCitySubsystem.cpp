@@ -382,6 +382,16 @@ void UQuadraCitySubsystem::Tick(float DeltaTime)
 
 	const double Start = FPlatformTime::Seconds();
 	StepsLastFrame = Sim->Advance(DeltaTime);
+	// Salvamento automático: só com o tempo andando, fora de menu e nunca em roteiro ou teste.
+	if (UsesPlayerSettings() && UserSettings.AutosaveMinutes > 0 && StepsLastFrame > 0 && !IsMenuOpen() && !Sim->IsGameOver())
+	{
+		AutosaveSeconds += DeltaTime;
+		if (AutosaveSeconds >= UserSettings.AutosaveMinutes * 60.0)
+		{
+			AutosaveSeconds = 0.0;
+			Autosave();
+		}
+	}
 	// O governo caiu: o tempo para e a tela de fim de jogo abre (carregar e configurações voltam para ela).
 	if (Sim->IsGameOver() && Menu != EQuadraMenu::GameOver && Menu != EQuadraMenu::Load && Menu != EQuadraMenu::Settings && Menu != EQuadraMenu::Main)
 	{
@@ -460,6 +470,27 @@ void UQuadraCitySubsystem::ChangeSpeed(int32 Delta)
 	}
 	const FCityClock& Clock = Sim->GetClock();
 	SetSpeedIndex(FMath::Clamp(Clock.GetSpeedIndex() + Delta, 0, Clock.GetSpeedCount() - 1));
+}
+
+void UQuadraCitySubsystem::Autosave()
+{
+	TArray<FDateTime> Stamps;
+	for (int32 i = 1; i <= UserSettings.AutosaveSlots; ++i)
+	{
+		const FString Path = SlotPath(FQuadraUserSettings::AutosaveSlot(i));
+		Stamps.Add(FPaths::FileExists(Path) ? IFileManager::Get().GetTimeStamp(*Path) : FDateTime::MinValue());
+	}
+	const FString Slot = FQuadraUserSettings::AutosaveSlot(FQuadraUserSettings::PickAutosave(Stamps) + 1);
+	FText Message;
+	if (SaveGame(Slot, Message))
+	{
+		LastAutosaveTime = FPlatformTime::Seconds();
+		UE_LOG(LogCity, Display, TEXT("Salvamento automático em %s"), *Slot);
+	}
+	else
+	{
+		UE_LOG(LogCity, Warning, TEXT("Salvamento automático falhou: %s"), *Message.ToString());
+	}
 }
 
 bool UQuadraCitySubsystem::SaveGame(const FString& Slot, FText& OutMessage)

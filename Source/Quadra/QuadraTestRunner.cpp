@@ -480,7 +480,10 @@ void AQuadraTestRunner::TickMenus()
 		++Phase;
 	}
 	if (At(13, 6.6)) { Photo(TEXT("config-teclas")); ++Phase; }
-	if (At(14, 7.0))
+	// Ciclo 13: a aba Jogo, com o salvamento automático.
+	if (At(14, 6.8)) { Menus->SetTab(EQuadraSettingsTab::Game); ++Phase; }
+	if (At(15, 7.0)) { Photo(TEXT("config-jogo")); ++Phase; }
+	if (At(16, 7.0))
 	{
 		C->ResetUserSettings();
 		const TArray<FKey>& Keys = C->GetInputConfig().Keys[static_cast<int32>(EQuadraAction::NextMap)];
@@ -491,19 +494,19 @@ void AQuadraTestRunner::TickMenus()
 		C->OpenMenu(EQuadraMenu::Load);
 		++Phase;
 	}
-	if (At(15, 7.4))
+	if (At(17, 7.4))
 	{
 		Photo(TEXT("menu-carregar"));
 		Check(Menus->GetSaveRows() >= 2, FString::Printf(TEXT("a lista de saves mostra os do roteiro (%d linhas)"), Menus->GetSaveRows()));
 		++Phase;
 	}
-	if (At(16, 7.8)) { C->BackFromMenu(); C->OpenMenu(EQuadraMenu::Save); ++Phase; }
-	if (At(17, 8.2))
+	if (At(18, 7.8)) { C->BackFromMenu(); C->OpenMenu(EQuadraMenu::Save); ++Phase; }
+	if (At(19, 8.2))
 	{
 		Photo(TEXT("menu-salvar"));
 		++Phase;
 	}
-	if (At(18, 8.6))
+	if (At(20, 8.6))
 	{
 		FText Message;
 		Check(C->SaveFromMenu(SlotA, Message), FString::Printf(TEXT("salvar pelo menu (%s)"), *Message.ToString()));
@@ -511,7 +514,7 @@ void AQuadraTestRunner::TickMenus()
 		Check(C->LoadFromMenu(SlotA, Message), FString::Printf(TEXT("carregar pelo menu (%s)"), *Message.ToString()));
 		++Phase;
 	}
-	if (At(19, 9.0))
+	if (At(21, 9.0))
 	{
 		Check(!C->IsMenuOpen(), TEXT("carregar fecha o menu"));
 		Check(SimClock.GetSpeedIndex() == RunningSpeedBefore, FString::Printf(TEXT("a partida volta na velocidade de antes do menu (%d, esperado %d)"), SimClock.GetSpeedIndex(), RunningSpeedBefore));
@@ -521,7 +524,7 @@ void AQuadraTestRunner::TickMenus()
 			FString::Printf(TEXT("saves do roteiro apagados (%s)"), *Message.ToString()));
 		++Phase;
 	}
-	if (At(20, 9.4)) { Quit(); ++Phase; }
+	if (At(22, 9.4)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::FindOverflow(const TSharedPtr<SWidget>& Root, TArray<FString>& Out) const

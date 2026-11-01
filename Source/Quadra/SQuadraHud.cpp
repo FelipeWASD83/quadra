@@ -309,6 +309,18 @@ TSharedRef<SWidget> SQuadraHud::MakeDatePanel(bool bReady)
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("Data", "Data"))]
 				+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(TAttribute<FText>::CreateSP(this, &SQuadraHud::DateText), U.FontSize + 2, true, FSlateColor(U.Text))]
+				// Ciclo 13: por uns segundos depois do salvamento automático.
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(STextBlock)
+					.Text(LOCTEXT("SalvoAutomatico", "Salvo automaticamente"))
+					.Font(U.Font(false, U.SmallSize))
+					.ColorAndOpacity(FSlateColor(U.Dim))
+					.Visibility_Lambda([this]()
+					{
+						return City.IsValid() && FPlatformTime::Seconds() - City->GetLastAutosaveTime() < 5.0 ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
+					})
+				]
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 			[

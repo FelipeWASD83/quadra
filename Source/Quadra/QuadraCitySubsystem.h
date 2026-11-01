@@ -222,6 +222,14 @@ private:
 	double SimMsSmoothed = 0.0;
 	double LastLagSeconds = -1000.0;
 	int32 StepsLastFrame = 0;
+	/** Salvamento automático (ciclo 13): segundos de tempo andando desde o último e quando ele foi (relógio da máquina). */
+	double AutosaveSeconds = 0.0;
+	double LastAutosaveTime = -1000.0;
+	void Autosave();
+public:
+	/** Quando foi o último salvamento automático (FPlatformTime::Seconds); o HUD mostra o aviso por uns segundos. */
+	double GetLastAutosaveTime() const { return LastAutosaveTime; }
+private:
 	double StepsPerSecond = 0.0;
 	double RateWindowSeconds = 0.0;
 	int64 RateWindowSteps = 0;

@@ -10,5 +10,9 @@
 		"pan": 1.0,
 		"rotacao": 1.0,
 		"zoom": 1.0
+	},
+	"salvamento": {
+		"minutos": 10,
+		"quantos": 3
 	}
 }

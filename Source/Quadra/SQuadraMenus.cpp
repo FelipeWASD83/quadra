@@ -56,6 +56,7 @@ namespace
 		case EQuadraSettingsTab::Audio: return LOCTEXT("AbaAudio", "Áudio");
 		case EQuadraSettingsTab::Language: return LOCTEXT("AbaIdioma", "Idioma");
 		case EQuadraSettingsTab::Camera: return LOCTEXT("AbaCamera", "Câmera");
+		case EQuadraSettingsTab::Game: return LOCTEXT("AbaJogo", "Jogo");
 		default: return LOCTEXT("AbaControles", "Controles");
 		}
 	}
@@ -388,14 +389,15 @@ TSharedRef<SWidget> SQuadraMenus::Footer(TFunction<void()> OnReset)
 TSharedRef<SWidget> SQuadraMenus::MakeSettings()
 {
 	const FQuadraUi& U = *Ui;
-	TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
+	// Ciclo 13: seis abas; quebra linha quando o nome no idioma não cabe (alemão e russo são longos).
+	TSharedRef<SWrapBox> Tabs = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(FQuadraUi::S1, FQuadraUi::S1));
 	for (int32 i = 0; i < static_cast<int32>(EQuadraSettingsTab::Count); ++i)
 	{
 		const EQuadraSettingsTab ThisTab = static_cast<EQuadraSettingsTab>(i);
-		Tabs->AddSlot().AutoWidth().Padding(i > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f, 0.f)
+		Tabs->AddSlot()
 		[
 			U.Button(TabName(ThisTab), [this, ThisTab]() { CancelCapture(); SetTab(ThisTab); },
-				[this, ThisTab]() { return GetTab() == ThisTab; }, EQuadraButton::Normal, true, 104.f)
+				[this, ThisTab]() { return GetTab() == ThisTab; }, EQuadraButton::Normal, true, 84.f)
 		];
 	}
 	auto Reset = [this]()
@@ -419,6 +421,9 @@ TSharedRef<SWidget> SQuadraMenus::MakeSettings()
 			break;
 		case EQuadraSettingsTab::Camera:
 			ChangeSettings([&Defaults](FQuadraUserSettings& S) { S.PanSpeed = Defaults.PanSpeed; S.RotateSpeed = Defaults.RotateSpeed; S.ZoomSpeed = Defaults.ZoomSpeed; });
+			break;
+		case EQuadraSettingsTab::Game:
+			ChangeSettings([&Defaults](FQuadraUserSettings& S) { S.AutosaveMinutes = Defaults.AutosaveMinutes; });
 			break;
 		default:
 			ChangeSettings([](FQuadraUserSettings& S) { S.KeyOverrides.Reset(); });
@@ -446,6 +451,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeSettings()
 						+ SWidgetSwitcher::Slot()[MakeLanguageTab()]
 						+ SWidgetSwitcher::Slot()[MakeCameraTab()]
 						+ SWidgetSwitcher::Slot()[MakeKeysTab()]
+						+ SWidgetSwitcher::Slot()[MakeGameTab()]
 					]
 				]
 				+ SVerticalBox::Slot().AutoHeight()[MessageLine()]
@@ -544,6 +550,37 @@ TSharedRef<SWidget> SQuadraMenus::MakeCameraTab()
 			U.SmallSize, false, FSlateColor(U.Dim), SettingsWidth - FQuadraUi::S6 * 2.f)
 	];
 	return Rows;
+}
+
+TSharedRef<SWidget> SQuadraMenus::MakeGameTab()
+{
+	const FQuadraUi& U = *Ui;
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			U.StepperRow(LOCTEXT("SalvamentoAutomatico", "Salvamento automático"),
+				[this]()
+				{
+					if (!City.IsValid())
+					{
+						return FText::GetEmpty();
+					}
+					const int32 Minutes = City->GetUserSettings().AutosaveMinutes;
+					return Minutes > 0 ? FText::Format(LOCTEXT("ACadaMinutos", "a cada {0} min"), Minutes) : LOCTEXT("Desligado", "desligado");
+				},
+				[this](int32 Delta) { ChangeSettings([Delta](FQuadraUserSettings& S) { S.AutosaveMinutes = FMath::Clamp(S.AutosaveMinutes + Delta * 5, 0, 60); }); },
+				nullptr, SettingsLabelWidth, 160.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S4, 0.f, 0.f)
+		[
+			U.TextBlock(TAttribute<FText>::CreateLambda([this]()
+				{
+					const int32 Slots = City.IsValid() ? City->GetUserSettings().AutosaveSlots : 3;
+					return FText::Format(LOCTEXT("AjudaSalvamento", "Enquanto o tempo anda, a cidade é salva sozinha em {0} saves que se revezam ({1} a {2}), sempre no mais velho. Pausado ou com um menu aberto, não salva."),
+						Slots, FText::AsCultureInvariant(FQuadraUserSettings::AutosaveSlot(1)), FText::AsCultureInvariant(FQuadraUserSettings::AutosaveSlot(Slots)));
+				}),
+				U.SmallSize, false, FSlateColor(U.Dim), SettingsWidth - FQuadraUi::S6 * 2.f)
+		];
 }
 
 TSharedRef<SWidget> SQuadraMenus::MakeKeysTab()

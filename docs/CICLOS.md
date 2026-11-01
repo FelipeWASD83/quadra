@@ -524,3 +524,26 @@ limpos, 3 com aviso, os do robô); compilação sem warning.
 **Para o próximo:** a fila alta que sobra é L33 distritos (M) e a informação
 (L35 painel do prédio, L36 gráficos, L38 salvamento automático); o robô
 poderia converter a rua mais congestionada em avenida quando liberar.
+
+### Ciclo 13 (01/11/2026): salvamento automático (12.8.0)
+
+**Avaliou:** ciclo 12. Nada quebrado.
+
+**Escolheu:** salvamento automático (L38), alta e pequena.
+
+**Mudou:** o subsistema grava sozinho com o tempo andando, fora de menu, a
+cada N minutos (padrão 10) em três saves que se revezam; aba "Jogo" nas
+configurações (que passaram a quebrar linha nas abas); aviso embaixo da data.
+Teste `Quadra.Jogo.SalvamentoAutomatico` (padrão do JSON e revezamento) e
+foto `config-jogo` na cena `menus` (as seis abas numa linha em 3440 x 1440).
+O cronômetro gravando durante uma partida não foi verificado: roteiro e teste
+não usam as configurações do jogador, de propósito.
+
+**Testes mais rápidos** (pedido dele, 01/11/2026): daqui em diante só o
+filtro do que mudou, o robô só quando a simulação muda e foto só quando a
+interface muda. Este ciclo não mexeu na simulação: sem rodada do robô e sem
+a suíte inteira (só `Quadra.Jogo`, 24 testes, todos passando); compilação sem
+warning.
+
+**Para o próximo:** L33 distritos (M) e informação (L35 painel do prédio, L36
+gráficos ao longo do tempo).

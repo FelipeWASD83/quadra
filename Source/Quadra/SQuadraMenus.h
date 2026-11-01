@@ -16,6 +16,8 @@ enum class EQuadraSettingsTab : uint8
 	Language,
 	Camera,
 	Controls,
+	/** Ciclo 13: salvamento automático. */
+	Game,
 	Count
 };
 
@@ -66,6 +68,7 @@ private:
 	TSharedRef<SWidget> MakeAudioTab();
 	TSharedRef<SWidget> MakeLanguageTab();
 	TSharedRef<SWidget> MakeCameraTab();
+	TSharedRef<SWidget> MakeGameTab();
 	TSharedRef<SWidget> MakeKeysTab();
 	/** Coluna de botões grandes do menu principal e da pausa. */
 	TSharedRef<SWidget> MenuButton(const FText& Label, TFunction<void()> OnClick, bool bPrimary, const FString& ConfirmId = FString());

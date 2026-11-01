@@ -32,6 +32,14 @@ struct FQuadraUserSettings
 	TMap<FString, TArray<FKey>> KeyOverrides;
 	/** Cultura escolhida ("pt-BR", "ja"...); vazio = a do Windows, se o jogo tiver, senão inglês. */
 	FString Language;
+	/** Salvamento automático (ciclo 13): de quantos em quantos minutos de tempo andando (0 desliga) e em quantos saves que se revezam. */
+	int32 AutosaveMinutes = 10;
+	int32 AutosaveSlots = 3;
+
+	/** Nome do save automático de número Index (1 em diante). */
+	static FString AutosaveSlot(int32 Index) { return FString::Printf(TEXT("automatico-%d"), Index); }
+	/** Qual save automático gravar agora: o primeiro que falta; se todos existem, o mais velho. Stamps: MinValue = não existe. */
+	static int32 PickAutosave(const TArray<FDateTime>& Stamps);
 
 	/** Os idiomas do jogo, na ordem da lista das configurações. */
 	static const TArray<FString>& Languages();
