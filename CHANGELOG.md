@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.12.0 (01/11/2026)
+
+**Novo**
+- Painel do trecho: com Selecionar, clique numa via para ver o tipo, o comprimento, as faixas por sentido, a velocidade, se é mão única, quanto ela está ocupada agora em cada sentido, a manutenção do mês e o pedágio, se houver.
+
 ## 12.11.0 (01/11/2026)
 
 **Novo**

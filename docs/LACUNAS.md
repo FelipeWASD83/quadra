@@ -101,7 +101,7 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 
 | Id | Recurso | Estado | Prioridade | Depende de | Tamanho |
 |---|---|---|---|---|---|
-| L35 | Painel ao clicar em prédio (moradores, vagas, classe, nível, serviços, felicidade, o que falta para subir), trecho, veículo | parcial (12.9.0, ciclo 14: prédio de zona, com o que falta para subir; trecho e veículo ainda só no texto do cursor) | alta | — | M |
+| L35 | Painel ao clicar em prédio (moradores, vagas, classe, nível, serviços, felicidade, o que falta para subir), trecho, veículo | parcial (12.9.0 e 12.12.0, ciclos 14 e 17: prédio de zona, com o que falta para subir, e trecho; veículo não, a cidade é agregada) | alta | — | M |
 | L36 | Gráficos ao longo do tempo (população, caixa, receita e despesa, demanda, desemprego, felicidade) | existe (12.10.0, ciclo 15: aba Histórico do orçamento) | alta | histórico no save | M |
 | L37 | Feed de notificações e rede social da cidade com reclamação e evento (nome próprio) | parcial (avisos e toasts soltos) | média | L36 (histórico) | M |
 | L38 | Salvamento automático configurável | existe (12.8.0, ciclo 13: aba Jogo, 3 saves que se revezam) | alta | `UQuadraCitySubsystem` | P |

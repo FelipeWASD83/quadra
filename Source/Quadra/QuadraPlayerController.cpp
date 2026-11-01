@@ -498,6 +498,12 @@ int32 AQuadraPlayerController::GetSelectedBuilding() const
 	return ActiveTool == EQuadraTool::Select && Tools.IsValidIndex(Select) ? Tools[Select]->GetSelectedBuilding() : INDEX_NONE;
 }
 
+FRoadEdgeId AQuadraPlayerController::GetSelectedRoad() const
+{
+	const int32 Select = static_cast<int32>(EQuadraTool::Select);
+	return ActiveTool == EQuadraTool::Select && Tools.IsValidIndex(Select) ? Tools[Select]->GetSelectedRoad() : FRoadEdgeId();
+}
+
 void AQuadraPlayerController::ClearSelection()
 {
 	const int32 Select = static_cast<int32>(EQuadraTool::Select);

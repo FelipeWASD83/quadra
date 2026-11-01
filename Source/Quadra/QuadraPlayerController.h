@@ -40,6 +40,8 @@ public:
 	FText GetToolStatus() const;
 	/** Ciclo 14: o prédio aberto no painel (da ferramenta Selecionar, ativa), ou INDEX_NONE. */
 	int32 GetSelectedBuilding() const;
+	/** Ciclo 17: o trecho aberto no painel, ou vazio. */
+	FRoadEdgeId GetSelectedRoad() const;
 	void ClearSelection();
 	/** Item do submenu de construção: escolhe ferramenta e tipo, ou liga e desliga a curva. */
 	void ChooseMenuItem(const FQuadraMenuItem& Item);

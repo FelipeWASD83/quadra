@@ -618,3 +618,20 @@ gratuita ligada. Sem robô (não usa distrito); compilação sem warning.
 
 **Para o próximo:** nome escolhido para o distrito e mapa com os distritos
 pintados; resto da L35 (painel do trecho).
+
+### Ciclo 17 (01/11/2026): painel do trecho (12.12.0)
+
+**Escolheu:** o resto da L35 (painel do trecho), alta e pequena.
+
+**Mudou:** Selecionar guarda também o trecho clicado (a via tem prioridade
+sobre o prédio), e o painel do prédio passou a mostrar o trecho: tipo,
+comprimento, faixas, velocidade, sentido, ocupação agora em cada sentido,
+manutenção e pedágio. Textos nos 9 idiomas. Foto `trecho-painel` na cena
+`zonas` (a avenida convertida no ciclo 12: 160 m, 2 faixas por sentido, 60
+km/h, manutenção de 192 por mês).
+
+**Testes:** a cena `zonas` numa resolução, com a checagem do clique; só
+interface, sem robô. Compilação sem warning.
+
+**Para o próximo:** as lacunas altas acabaram, menos a L62 (engasgo), que
+espera a P1. Daqui em diante, as médias.

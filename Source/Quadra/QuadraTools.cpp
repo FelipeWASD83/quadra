@@ -215,11 +215,17 @@ namespace
 		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
 		{
 			UE_LOG(LogCity, Log, TEXT("Selecionar: %s"), *(Hovered.IsEmpty() ? CellText(Cursor) : Hovered).ToString());
-			// Ciclo 14: o prédio de zona clicado abre o painel dele; clicar fora fecha.
+			// Ciclo 14: o prédio de zona clicado abre o painel dele; ciclo 17: o trecho também. Clicar fora fecha.
 			Selected = INDEX_NONE;
+			SelectedRoad = FRoadEdgeId();
 			if (City.IsReady() && Cursor.bOnGround)
 			{
 				const FCitySimulation& Sim = City.GetSim();
+				SelectedRoad = PickRoad(City, Cursor);
+				if (SelectedRoad.IsSet())
+				{
+					return;
+				}
 				const int32 Cell = Sim.GetZones().FindCellContaining(Cursor.WorldM);
 				const int32 Building = Cell == INDEX_NONE ? INDEX_NONE : Sim.GetZones().GetCell(Cell).Building;
 				Selected = Building != INDEX_NONE && !Sim.GetBuildings().Get(Building).IsPublic() ? Building : INDEX_NONE;
@@ -227,16 +233,19 @@ namespace
 		}
 		virtual bool OnCancel() override
 		{
-			const bool bHad = Selected != INDEX_NONE;
+			const bool bHad = Selected != INDEX_NONE || SelectedRoad.IsSet();
 			Selected = INDEX_NONE;
+			SelectedRoad = FRoadEdgeId();
 			return bHad;
 		}
 		virtual int32 GetSelectedBuilding() const override { return Selected; }
-		virtual void ClearSelection() override { Selected = INDEX_NONE; }
+		virtual FRoadEdgeId GetSelectedRoad() const override { return SelectedRoad; }
+		virtual void ClearSelection() override { Selected = INDEX_NONE; SelectedRoad = FRoadEdgeId(); }
 
 	private:
 		FText Hovered;
 		int32 Selected = INDEX_NONE;
+		FRoadEdgeId SelectedRoad;
 	};
 
 	class FRoadTool final : public FQuadraTool

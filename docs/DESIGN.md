@@ -2202,7 +2202,7 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
   gravam (`UsesPlayerSettings`). O HUD mostra "Salvo automaticamente" embaixo
   da data por 5 segundos.
 
-## 42. Painel do prédio (12.9, ciclo 14)
+## 42. Painel do prédio (12.9, ciclo 14) e do trecho (12.12, ciclo 17)
 
 - **Selecionar** guarda o prédio de zona clicado (clicar fora, Esc ou
   "Fechar" larga); o HUD mostra o painel no meio do lado direito enquanto a
@@ -2216,6 +2216,10 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
   procura da classe (moradia) e correio (escritório do nível dele para cima).
   Com tudo cumprido, diz em quantos dias sobe; o freio da subida (folga da
   rede, um por quadrado) não entra na conta.
+- **Trecho** (ciclo 17): clicar numa via com Selecionar abre o mesmo painel
+  com tipo, comprimento, faixas, velocidade, sentido, ocupação da última
+  leitura do trânsito em cada sentido (`FTrafficSystem::GetOccupancy`),
+  manutenção do mês e pedágio. A via tem prioridade sobre o prédio no clique.
 
 ## 43. Histórico e gráficos (12.10, ciclo 15)
 

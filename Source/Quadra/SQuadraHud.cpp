@@ -273,7 +273,9 @@ void SQuadraHud::Construct(const FArguments& InArgs)
 			.Visibility_Lambda([this, bReady]()
 			{
 				const int32 Selected = Controller.IsValid() ? Controller->GetSelectedBuilding() : INDEX_NONE;
-				return bReady && City.IsValid() && City->IsReady() && City->GetSim().GetBuildings().IsAlive(Selected) ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
+				const FRoadEdgeId Road = Controller.IsValid() ? Controller->GetSelectedRoad() : FRoadEdgeId();
+				const bool bAny = City.IsValid() && City->IsReady() && (City->GetSim().GetBuildings().IsAlive(Selected) || City->GetSim().GetRoads().IsAlive(Road));
+				return bReady && bAny ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
 			})
 			[
 				bReady ? MakeBuildingPanel() : SNullWidget::NullWidget
@@ -2345,7 +2347,13 @@ TSharedRef<SWidget> SQuadraHud::MakeBuildingPanel()
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[U.Caption(LOCTEXT("PainelPredio", "Prédio"))]
+				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+				[
+					SNew(SWidgetSwitcher)
+					.WidgetIndex_Lambda([this]() { return Controller.IsValid() && Controller->GetSelectedRoad().IsSet() ? 1 : 0; })
+					+ SWidgetSwitcher::Slot()[U.Caption(LOCTEXT("PainelPredio", "Prédio"))]
+					+ SWidgetSwitcher::Slot()[U.Caption(LOCTEXT("PainelTrecho", "Trecho"))]
+				]
 				+ SHorizontalBox::Slot().AutoWidth()
 				[
 					U.Button(LOCTEXT("Fechar", "Fechar"), [this]() { if (Controller.IsValid()) { Controller->ClearSelection(); } }, nullptr, EQuadraButton::Quiet)
@@ -2364,6 +2372,15 @@ TSharedRef<SWidget> SQuadraHud::MakeBuildingPanel()
 
 FText SQuadraHud::BuildingPanelTitle() const
 {
+	// Ciclo 17: o trecho escolhido usa o mesmo painel.
+	const FRoadEdgeId Road = Controller.IsValid() ? Controller->GetSelectedRoad() : FRoadEdgeId();
+	if (City.IsValid() && City->IsReady() && City->GetSim().GetRoads().IsAlive(Road))
+	{
+		const FCityData& Data = City->GetSim().GetData();
+		const FRoadEdge& E = City->GetSim().GetRoads().GetEdge(Road);
+		const FRoadType& Type = Data.Roads.Types[E.Type];
+		return QuadraText::Name(TEXT("estradas"), Type.Id, Type.Name);
+	}
 	const int32 Index = Controller.IsValid() ? Controller->GetSelectedBuilding() : INDEX_NONE;
 	if (!City.IsValid() || !City->IsReady() || !City->GetSim().GetBuildings().IsAlive(Index))
 	{
@@ -2376,6 +2393,45 @@ FText SQuadraHud::BuildingPanelTitle() const
 
 FText SQuadraHud::BuildingPanelText() const
 {
+	const FRoadEdgeId Road = Controller.IsValid() ? Controller->GetSelectedRoad() : FRoadEdgeId();
+	if (City.IsValid() && City->IsReady() && City->GetSim().GetRoads().IsAlive(Road))
+	{
+		const FCitySimulation& Sim = City->GetSim();
+		const FCityData& Data = Sim.GetData();
+		const FRoadEdge& E = Sim.GetRoads().GetEdge(Road);
+		const FRoadType& Type = Data.Roads.Types[E.Type];
+		TArray<FText> Lines;
+		Lines.Add(FText::Format(LOCTEXT("TrechoMedidas", "{0} m · {1} faixa(s) por sentido · {2} km/h"),
+			FText::AsNumber(FMath::RoundToInt64(E.Length)), Type.LanesPerDirection, FText::AsNumber(FMath::RoundToInt64(Type.SpeedKmh))));
+		Lines.Add(E.Oneway == ERoadOneway::Both ? LOCTEXT("TrechoMaoDupla", "Mão dupla") : LOCTEXT("TrechoMaoUnica", "Mão única"));
+		// Ocupação da última leitura do trânsito, por sentido (de A para B é o sentido do desenho).
+		const FTrafficSystem& Traffic = Sim.GetTraffic();
+		if (E.Oneway == ERoadOneway::Both)
+		{
+			Lines.Add(FText::Format(LOCTEXT("TrechoOcupacaoDois", "Ocupação agora: {0} num sentido, {1} no outro"),
+				QuadraFormat::Percent(Traffic.GetOccupancy(Road.Index, 0)), QuadraFormat::Percent(Traffic.GetOccupancy(Road.Index, 1))));
+		}
+		else
+		{
+			Lines.Add(FText::Format(LOCTEXT("TrechoOcupacaoUm", "Ocupação agora: {0}"),
+				QuadraFormat::Percent(Traffic.GetOccupancy(Road.Index, E.Oneway == ERoadOneway::AtoB ? 0 : 1))));
+		}
+		Lines.Add(FText::Format(LOCTEXT("TrechoManutencao", "Manutenção: {0} por mês"),
+			QuadraFormat::Money(FMath::RoundToInt64(E.Length * Type.UpkeepPerMMonth), Data.General.Currency)));
+		if (Traffic.GetEdgeToll(Road.Index) > 0.0)
+		{
+			Lines.Add(FText::Format(LOCTEXT("TrechoPedagio", "Pedágio: {0} por passagem"), QuadraFormat::Money(FMath::RoundToInt64(Traffic.GetEdgeToll(Road.Index)), Data.General.Currency)));
+		}
+		if (!Type.bPlayerBuildable)
+		{
+			Lines.Add(LOCTEXT("TrechoDeFora", "Rodovia de fora: a cidade não constrói nem demole."));
+		}
+		else
+		{
+			Lines.Add(LOCTEXT("TrechoConverter", "Para trocar o tipo sem demolir: Estradas, modo Converter."));
+		}
+		return FText::Join(FText::AsCultureInvariant(TEXT("\n")), Lines);
+	}
 	const int32 Index = Controller.IsValid() ? Controller->GetSelectedBuilding() : INDEX_NONE;
 	if (!City.IsValid() || !City->IsReady() || !City->GetSim().GetBuildings().IsAlive(Index))
 	{

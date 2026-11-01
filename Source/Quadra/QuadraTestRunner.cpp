@@ -2955,7 +2955,17 @@ void AQuadraTestRunner::TickZones()
 		++Phase;
 	}
 	if (At(23, 10.3)) { Photo(TEXT("predio-painel")); ++Phase; }
-	if (At(24, 10.5)) { Quit(); ++Phase; }
+	// Ciclo 17: clicar no trecho (a avenida convertida) abre o painel dele.
+	if (At(24, 10.5)) { PC->SetTestCursor(FVector2D(80.0, 0.0)); ++Phase; }
+	if (At(25, 10.7)) { PC->SimulateConfirm(true); ++Phase; }
+	if (At(26, 10.8))
+	{
+		PC->SimulateConfirm(false);
+		Check(PC->GetSelectedRoad().IsSet(), TEXT("clicar no trecho abre o painel dele"));
+		++Phase;
+	}
+	if (At(27, 11.3)) { Photo(TEXT("trecho-painel")); ++Phase; }
+	if (At(28, 11.5)) { Quit(); ++Phase; }
 }
 
 void AQuadraTestRunner::TickEconomy()
