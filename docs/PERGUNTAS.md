@@ -36,3 +36,40 @@ e o maior pedaço (serviços, ~70 ms) ainda pode ser dividido em dois passos
 
 **Enquanto isso:** sigo a 3 (cortes sem mudar o resultado) e passo para os
 outros itens da fila.
+
+### P2. Política de distrito sem efeito na aprovação? (revisão do ciclo 18, 01/11/2026)
+
+Hoje, de propósito, a política ligada num distrito mexe na felicidade, na
+poluição e na renda de quem está dentro, mas não na aprovação (que é da cidade
+inteira). Isso abre uma brecha: Fiscalização num distrito do tamanho da cidade
+dá os mesmos +6% de receita pelo mesmo preço, sem os -2% de aprovação.
+
+**Opções:** 1) aplicar a aprovação da política proporcional à parte da
+população do distrito; 2) deixar como está. **Recomendação:** a 1, porque fecha
+a brecha sem tirar o sentido de ligar política só num bairro. **Enquanto
+isso:** fica como está (o robô não usa distrito).
+
+### P3. A mesma política na cidade e no distrito soma? (revisão do ciclo 18)
+
+Ligada na cidade e também num distrito, a política soma o efeito e cobra duas
+vezes (a fiscalização vira uns +12% de receita no distrito). **Opções:** 1)
+no distrito, não deixar ligar o que já está ligado na cidade; 2) somar, como
+hoje. **Recomendação:** a 1. **Enquanto isso:** soma.
+
+### P4. Trocar de governo desliga as políticas dos distritos? (revisão do ciclo 18)
+
+Trocar de governo desliga as políticas da cidade que o governo novo não
+permite, mas não as dos distritos. Hoje não faz diferença (as três de
+distrito valem nos dois governos), mas vira defeito se uma delas deixar de
+valer em algum governo. **Recomendação:** desligar também nos distritos; é
+pequeno e eu faço quando você disser, ou no primeiro ciclo que mexer em
+política.
+
+### P5. Imposto próprio das zonas de densidade (revisão do ciclo 18)
+
+Residencial e comercial, baixo e alto, têm imposto próprio (a aba Impostos
+tem 9 linhas), mas a barra de demanda delas fica escondida e mostra a da zona
+de origem. Subir o imposto do Residencial não mexe no do Residencial alto.
+**Opções:** 1) a zona de densidade usa sempre o imposto da origem (some da aba
+Impostos); 2) deixar separado e mostrar a demanda de cada uma. **Recomendação:**
+a 1, mais simples de entender. **Enquanto isso:** separado, como está.

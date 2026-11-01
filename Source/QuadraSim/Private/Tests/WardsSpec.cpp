@@ -109,6 +109,13 @@ void FQuadraWardsSpec::Define()
 		const int32 Press = Data.Politics.FindPolicy(TEXT("imprensa_livre"));
 		TestFalse(TEXT("imprensa livre é da cidade inteira"), City.Preview(FCmdSetWardPolicy(0, Press, true)).bOk);
 		TestFalse(TEXT("distrito que não existe"), City.Preview(FCmdSetWardTax(5, 1)).bOk);
+		// Teto: o painel mostra todos; passado dele, só somando área a um que existe.
+		for (int32 i = City.GetWards().Count(); i < FCityWards::MaxWards; ++i)
+		{
+			Run(City, MakeUnique<FCmdDrawWard>(FBox2D(FVector2D(-200 + i * 10, 100), FVector2D(-150 + i * 10, 150))));
+		}
+		TestFalse(TEXT("distrito além do teto"), City.Preview(FCmdDrawWard(FBox2D(FVector2D(0, 200), FVector2D(50, 250)))).bOk);
+		TestTrue(TEXT("mas somar área a um que existe ainda dá"), City.Preview(FCmdDrawWard(FBox2D(FVector2D(0, 200), FVector2D(50, 250)), 0)).bOk);
 	});
 
 	It(TEXT("o save guarda os distritos, e tirar um volta tudo ao normal"), [this]()

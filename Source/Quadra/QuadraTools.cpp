@@ -1720,10 +1720,14 @@ namespace
 		{
 			if (!bDragging)
 			{
-				return LOCTEXT("DistritoComo", "Distrito: arraste a área. Imposto e políticas do distrito ficam no painel do Governo. Botão direito desiste.");
+				return LOCTEXT("DistritoComo2", "Distrito: arraste a área (começando dentro de um distrito, a área entra nele). Imposto e políticas ficam no painel do Governo. Botão direito desiste.");
 			}
-			return Check.bOk ? FText::Format(LOCTEXT("DistritoArea", "Distrito de {0} x {1}: solte para criar"), Meters(Box.GetSize().X), Meters(Box.GetSize().Y))
-				: Check.Reason;
+			if (!Check.bOk)
+			{
+				return Check.Reason;
+			}
+			return Target == INDEX_NONE ? FText::Format(LOCTEXT("DistritoArea", "Distrito de {0} x {1}: solte para criar"), Meters(Box.GetSize().X), Meters(Box.GetSize().Y))
+				: FText::Format(LOCTEXT("DistritoSomaArea", "Mais {0} x {1} no distrito {2}: solte para somar"), Meters(Box.GetSize().X), Meters(Box.GetSize().Y), TargetNumber);
 		}
 
 		virtual void Tick(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
@@ -1754,16 +1758,19 @@ namespace
 			}
 			Box = FBox2D(FVector2D(FMath::Min(Start.X, Cursor.WorldM.X), FMath::Min(Start.Y, Cursor.WorldM.Y)),
 				FVector2D(FMath::Max(Start.X, Cursor.WorldM.X), FMath::Max(Start.Y, Cursor.WorldM.Y)));
-			Check = City.GetSim().Preview(FCmdDrawWard(Box));
+			Check = City.GetSim().Preview(FCmdDrawWard(Box, Target));
 			Outline(Box, Check.bOk ? Color : Visual.PreviewBad);
 		}
 
 		virtual void OnPress(const FQuadraCursor& Cursor, UQuadraCitySubsystem& City) override
 		{
-			if (Cursor.bOnGround)
+			if (Cursor.bOnGround && City.IsReady())
 			{
 				Start = Cursor.WorldM;
 				bDragging = true;
+				// Começou dentro de um distrito: a área nova entra nele.
+				Target = City.GetSim().GetWards().Find(Start);
+				TargetNumber = Target != INDEX_NONE ? City.GetSim().GetWards().Get(Target).Number : 0;
 			}
 		}
 
@@ -1779,7 +1786,7 @@ namespace
 				City.PlaySound(EQuadraSound::Refused);
 				return;
 			}
-			City.Enqueue(MakeUnique<FCmdDrawWard>(Box));
+			City.Enqueue(MakeUnique<FCmdDrawWard>(Box, Target));
 		}
 
 		virtual bool OnCancel() override
@@ -1795,6 +1802,8 @@ namespace
 		bool bDragging = false;
 		FVector2D Start = FVector2D::ZeroVector;
 		FBox2D Box = FBox2D(ForceInit);
+		int32 Target = INDEX_NONE;
+		int32 TargetNumber = 0;
 		FCommandResult Check;
 		TArray<FQuadraPreviewShape> Shapes;
 	};

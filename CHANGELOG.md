@@ -1,5 +1,12 @@
 # Changelog
 
+## 12.13.1 (01/11/2026)
+
+**Corrigido**
+- A partir do 9º, o distrito sumia da lista do Governo e não dava para mudar nada nele pela tela. Agora a cidade tem no máximo 8 distritos, todos na lista.
+- A ferramenta Distrito só criava distrito novo. Começando o desenho dentro de um distrito, a área agora entra nele.
+- O painel do prédio dizia "sem coleta há 30 dias" para sempre num prédio sem coleta há muito mais tempo; agora diz "há mais de 30 dias".
+
 ## 12.13.0 (01/11/2026)
 
 **Novo**

@@ -43,6 +43,8 @@ class QUADRASIM_API FCityWards
 {
 public:
 	static constexpr int32 MaxTaxDelta = 5;
+	/** Quantos distritos a cidade tem no máximo (o painel do Governo mostra todos). */
+	static constexpr int32 MaxWards = 8;
 	/** O custo de uma política no distrito é o da cidade vezes a parte da população dele, nunca abaixo disto. */
 	static constexpr double MinCostShare = 0.2;
 

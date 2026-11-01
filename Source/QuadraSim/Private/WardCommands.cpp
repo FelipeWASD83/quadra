@@ -18,6 +18,10 @@ FCommandResult FCmdDrawWard::Validate(const FCitySimulation& Sim) const
 	{
 		return FCommandResult::Fail(LOCTEXT("DistritoSumiu", "esse distrito não existe mais"));
 	}
+	if (Ward == INDEX_NONE && Sim.GetWards().Count() >= FCityWards::MaxWards)
+	{
+		return FCommandResult::Fail(FText::Format(LOCTEXT("DistritosDemais", "a cidade já tem {0} distritos; para mais área, comece o desenho dentro de um deles"), FCityWards::MaxWards));
+	}
 	return Sim.IsGameOver() ? FCommandResult::Fail(LOCTEXT("FimDeJogo", "o governo caiu")) : FCommandResult::Ok();
 }
 

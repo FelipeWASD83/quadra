@@ -1771,6 +1771,7 @@ TSharedRef<SWidget> SQuadraHud::MakeWardList()
 {
 	const FQuadraUi& U = *Ui;
 	constexpr int32 MaxRows = 8;
+	static_assert(MaxRows >= FCityWards::MaxWards, "a lista precisa mostrar todos os distritos");
 	auto WardAt = [this](int32 Row) -> int32
 	{
 		if (!City.IsValid() || !City->IsReady())
@@ -2459,7 +2460,10 @@ FText SQuadraHud::BuildingPanelText() const
 	Lines.Add(FText::Format(LOCTEXT("PredioRedes", "Energia: {0} · água: {1} · esgoto: {2}"), Yes(B.bPower), Yes(B.bWater), Yes(B.bSewage)));
 	if (Sim.TrashDirtOf(B) > 0.0)
 	{
-		Lines.Add(FText::Format(LOCTEXT("PredioLixo", "Sem coleta de lixo há {0} dia(s): perde valor e felicidade."), B.TrashDays));
+		// O contador para no dobro do prazo de sujar: dali em diante só "mais de".
+		Lines.Add(B.TrashDays >= Data.Services.TrashDaysToDirty * 2
+			? FText::Format(LOCTEXT("PredioLixoMuito", "Sem coleta de lixo há mais de {0} dias: perde valor e felicidade."), B.TrashDays)
+			: FText::Format(LOCTEXT("PredioLixo", "Sem coleta de lixo há {0} dia(s): perde valor e felicidade."), B.TrashDays));
 	}
 	if (B.bAbandoned)
 	{

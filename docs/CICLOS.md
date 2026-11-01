@@ -665,3 +665,17 @@ numa linha do painel.
 
 **Para o próximo:** a meta de cobertura da coleta no robô; ms por dia da
 grande Normal subiu (196 → 237), a medir com a máquina livre.
+
+### Revisão de código dos ciclos 7 a 18 (01/11/2026, 12.13.1)
+
+Pedida por ele antes de parar. A revisão (skill `revisar-codigo`, contexto
+limpo) não achou nada quebrado: 311 testes passando e traduções completas.
+Achou três coisas pela metade, corrigidas: o 9º distrito sumia do painel
+(agora o teto é 8, o tamanho da lista); a ferramenta não somava área a um
+distrito (começar dentro de um soma); o aviso de lixo travava em "30 dias".
+Testes `Quadra.Sim.Distritos` (com o teto) e `Quadra.Sim.Lixo`. As quatro
+decisões de jogo que ela levantou viraram as perguntas P2 a P5. Ficaram
+anotados: carro que já estava no trecho convertido segue na faixa antiga até
+sair dele (não visto na tela), e o histórico e os distritos não entraram no
+teste da cidade grande do `SaveSpec` (cada um tem o próprio teste de ida e
+volta).
