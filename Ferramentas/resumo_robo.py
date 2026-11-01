@@ -5,6 +5,7 @@ Escreve também docs/metricas/ciclo-NNN.md com a tabela de comparação (é o qu
 """
 import argparse
 import json
+import sys
 import re
 from pathlib import Path
 
@@ -108,6 +109,8 @@ def main():
     texto = tabela(atual, anterior)
     cabecalho = f'Ciclo {a.ciclo}' + (f' (comparado com o ciclo {anterior["ciclo"]})' if anterior else '')
     (METRICAS / f'ciclo-{a.ciclo:03d}.md').write_text(cabecalho + '\n\n' + texto + '\n', encoding='utf-8')
+    # O console do PowerShell é cp1252 e não tem a seta da tabela.
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     print(cabecalho)
     print(texto)
 

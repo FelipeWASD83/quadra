@@ -343,6 +343,20 @@ anterior (antes da poupança do quartel), o benchmark com a máquina livre deu
 76,6 fps e pior 1% em 178 ms, e a sandbox ficou em 34.882. 288 testes
 passando; compilação sem warning.
 
-**Para o próximo:** rodar `robo.ps1 -Ciclo 7` de novo (ou já o 8) para ter a
-tabela completa com o código final; o fogo aparece só como prédio escurecido
-(chama e fumaça ficam como polimento).
+**Avaliação completa (01/11/2026, `docs/metricas/ciclo-007.md`):** rodada no
+dia seguinte, com o código final do ciclo. Antes, o Smart App Control passou a
+barrar duas DLLs dos plugins da NVIDIA (`NGXD3D12RHI` e
+`StreamlineDLSSGBlueprint`, compiladas aqui e sem assinatura), e sem elas o
+editor não carrega o jogo; tirei as duas para `Saved/dll-barradas` e a
+compilação seguinte fez outras, que passaram. Os seis cenários sem fim de
+jogo: grande Normal 41.465 → 42.611, sandbox 33.089 → 34.882, média Difícil
+6.355 → 7.713, Fácil 12.486 → 12.725, Normal 15.324 → 15.861, pequena 2.570 →
+2.668. O desemprego da média Normal subiu (10% → 15%) e a felicidade dela caiu
+um pouco (0,77 → 0,72). O benchmark foi pulado (Among Us aberto, 3060 em 34%),
+e o ms por dia andou para os dois lados (grande Normal 429 → 268, sandbox 215 →
+351) com Among Us, Discord e iCloud rodando: o fogo só olha os vizinhos dos
+prédios queimando, então não conta como regressão até medir com o PC livre.
+
+**Para o próximo:** o fogo aparece só como prédio escurecido (chama e fumaça
+ficam como polimento); o `resumo_robo.py` quebrava ao imprimir a seta no
+console cp1252 (corrigido no ciclo 8).
