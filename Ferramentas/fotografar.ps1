@@ -47,7 +47,8 @@ function IndiceIntegrada {
 	return 1
 }
 
-# A 3060 esta livre? Media de cinco leituras do nvidia-smi; acima de 35% alguem esta usando (jogo, render).
+# A 3060 esta livre? Media de cinco leituras do nvidia-smi; acima de 15% alguem esta usando (jogo, render). Era 35%
+# ate o ciclo 6 do ciclo de melhoria, e um jogo leve aberto (37%) passava e estragava a medicao.
 function NvidiaLivre {
 	$soma = 0
 	for ($i = 0; $i -lt 5; $i++) {
@@ -55,7 +56,7 @@ function NvidiaLivre {
 		$soma += [int]("$uso".Trim())
 		Start-Sleep -Milliseconds 400
 	}
-	return ($soma / 5) -le 35
+	return ($soma / 5) -le 15
 }
 
 $integrada = IndiceIntegrada
