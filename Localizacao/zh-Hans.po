@@ -5,8 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-10-31 23:42\n"
-"PO-Revision-Date: 2026-10-31 23:42\n"
+"POT-Creation-Date: 2026-11-01 00:19\n"
+"PO-Revision-Date: 2026-11-01 00:19\n"
 "Language-Team: \n"
 "Language: zh-Hans\n"
 "MIME-Version: 1.0\n"
@@ -3614,20 +3614,6 @@ msgctxt "Quadra.Hud,SemConexaoGente"
 msgid "Ninguém chega: ligue as casas na rodovia de fora ou construa uma conexão externa."
 msgstr "没人来：把住宅连到对外公路，或建一个对外交通。"
 
-#. Key:	MigracaoLivre
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2247)
-#: Source/Quadra/SQuadraHud.cpp(2247)
-msgctxt "Quadra.Hud,MigracaoLivre"
-msgid "Hoje chegaram {0} e saíram {1}."
-msgstr "今天来了 {0} 人，走了 {1} 人。"
-
-#. Key:	Migracao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2249)
-#: Source/Quadra/SQuadraHud.cpp(2249)
-msgctxt "Quadra.Hud,Migracao"
-msgid "Hoje chegaram {0} e saíram {1}; as conexões levam até {2} por dia."
-msgstr "今天来了 {0} 人，走了 {1} 人；交通每天最多运 {2} 人。"
-
 #. Key:	Graficos
 #. SourceLocation:	Source/Quadra/SQuadraHud.cpp(225)
 #: Source/Quadra/SQuadraHud.cpp(225)
@@ -3635,54 +3621,40 @@ msgctxt "Quadra.Hud,Graficos"
 msgid "Gráficos"
 msgstr "图形"
 
+#. Key:	MigracaoInfeliz
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2253)
+#: Source/Quadra/SQuadraHud.cpp(2253)
+msgctxt "Quadra.Hud,MigracaoInfeliz"
+msgid "Ninguém quer vir morar: a felicidade está em {0} e abaixo de {1} ninguém se muda. Praça, escola, posto e menos poluição ajudam."
+msgstr "没人愿意搬来：幸福度为{0}，低于{1}时没人会搬来。广场、学校、诊所和减少污染都有帮助。"
+
+#. Key:	MigracaoDesemprego
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2256)
+#: Source/Quadra/SQuadraHud.cpp(2256)
+msgctxt "Quadra.Hud,MigracaoDesemprego"
+msgid "Ninguém quer vir morar: o desemprego está em {0} e com {1} ou mais ninguém se muda. Faltam vagas: comércio, indústria ou escritório."
+msgstr "没人愿意搬来：失业率为{0}，达到{1}及以上时没人会搬来。缺少工作岗位：商业、工业或办公区。"
+
+#. Key:	MigracaoLivre
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2261)
+#: Source/Quadra/SQuadraHud.cpp(2261)
+msgctxt "Quadra.Hud,MigracaoLivre"
+msgid "Hoje chegaram {0} e saíram {1}."
+msgstr "今天来了 {0} 人，走了 {1} 人。"
+
+#. Key:	Migracao
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2263)
+#: Source/Quadra/SQuadraHud.cpp(2263)
+msgctxt "Quadra.Hud,Migracao"
+msgid "Hoje chegaram {0} e saíram {1}; as conexões levam até {2} por dia."
+msgstr "今天来了 {0} 人，走了 {1} 人；交通每天最多运 {2} 人。"
+
 #. Key:	AvisoGreveAmanha
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2265)
-#: Source/Quadra/SQuadraHud.cpp(2265)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2279)
+#: Source/Quadra/SQuadraHud.cpp(2279)
 msgctxt "Quadra.Hud,AvisoGreveAmanha"
 msgid "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta amanhã."
 msgstr "大罢工：商业和工业收入减少。照现在的速度，明天爆发起义。"
-
-#. Key:	AvisoGreve
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2266)
-#: Source/Quadra/SQuadraHud.cpp(2266)
-msgctxt "Quadra.Hud,AvisoGreve"
-msgid "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta em uns {0} dias."
-msgstr "大罢工：商业和工业收入减少。照现在的速度，大约 {0} 天后爆发起义。"
-
-#. Key:	AvisoGreveParada
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2267)
-#: Source/Quadra/SQuadraHud.cpp(2267)
-msgctxt "Quadra.Hud,AvisoGreveParada"
-msgid "Greve geral: comércio e indústria rendem menos. A agitação parou de subir."
-msgstr "大罢工：商业和工业收入减少。动荡已不再上升。"
-
-#. Key:	AvisoProtestoAmanha
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2271)
-#: Source/Quadra/SQuadraHud.cpp(2271)
-msgctxt "Quadra.Hud,AvisoProtestoAmanha"
-msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve amanhã."
-msgstr "抗议：商业收入减少。照现在的速度，明天罢工。"
-
-#. Key:	AvisoProtesto
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2272)
-#: Source/Quadra/SQuadraHud.cpp(2272)
-msgctxt "Quadra.Hud,AvisoProtesto"
-msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve em uns {0} dias."
-msgstr "抗议：商业收入减少。照现在的速度，大约 {0} 天后罢工。"
-
-#. Key:	AvisoProtestoParado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2273)
-#: Source/Quadra/SQuadraHud.cpp(2273)
-msgctxt "Quadra.Hud,AvisoProtestoParado"
-msgid "Protestos: o comércio rende menos. A agitação parou de subir."
-msgstr "抗议：商业收入减少。动荡已不再上升。"
-
-#. Key:	DoisAvisos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2277)
-#: Source/Quadra/SQuadraHud.cpp(2277)
-msgctxt "Quadra.Hud,DoisAvisos"
-msgid "{0}\n{1}"
-msgstr "{0}\n{1}"
 
 #. Key:	Fechar
 #. SourceLocation:	Source/Quadra/SQuadraHud.cpp(228)
@@ -3691,254 +3663,296 @@ msgctxt "Quadra.Hud,Fechar"
 msgid "Fechar"
 msgstr "关闭"
 
+#. Key:	AvisoGreve
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2280)
+#: Source/Quadra/SQuadraHud.cpp(2280)
+msgctxt "Quadra.Hud,AvisoGreve"
+msgid "Greve geral: comércio e indústria rendem menos. No ritmo de hoje, revolta em uns {0} dias."
+msgstr "大罢工：商业和工业收入减少。照现在的速度，大约 {0} 天后爆发起义。"
+
+#. Key:	AvisoGreveParada
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2281)
+#: Source/Quadra/SQuadraHud.cpp(2281)
+msgctxt "Quadra.Hud,AvisoGreveParada"
+msgid "Greve geral: comércio e indústria rendem menos. A agitação parou de subir."
+msgstr "大罢工：商业和工业收入减少。动荡已不再上升。"
+
+#. Key:	AvisoProtestoAmanha
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2285)
+#: Source/Quadra/SQuadraHud.cpp(2285)
+msgctxt "Quadra.Hud,AvisoProtestoAmanha"
+msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve amanhã."
+msgstr "抗议：商业收入减少。照现在的速度，明天罢工。"
+
+#. Key:	AvisoProtesto
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2286)
+#: Source/Quadra/SQuadraHud.cpp(2286)
+msgctxt "Quadra.Hud,AvisoProtesto"
+msgid "Protestos: o comércio rende menos. No ritmo de hoje, greve em uns {0} dias."
+msgstr "抗议：商业收入减少。照现在的速度，大约 {0} 天后罢工。"
+
+#. Key:	AvisoProtestoParado
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2287)
+#: Source/Quadra/SQuadraHud.cpp(2287)
+msgctxt "Quadra.Hud,AvisoProtestoParado"
+msgid "Protestos: o comércio rende menos. A agitação parou de subir."
+msgstr "抗议：商业收入减少。动荡已不再上升。"
+
+#. Key:	DoisAvisos
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2291)
+#: Source/Quadra/SQuadraHud.cpp(2291)
+msgctxt "Quadra.Hud,DoisAvisos"
+msgid "{0}\n{1}"
+msgstr "{0}\n{1}"
+
 #. Key:	AvisoQuartelEmBreve
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2289)
-#: Source/Quadra/SQuadraHud.cpp(2289)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2303)
+#: Source/Quadra/SQuadraHud.cpp(2303)
 msgctxt "Quadra.Hud,AvisoQuartelEmBreve"
 msgid "Com {0} habitantes o exército passa a cobrar soldo. Construa um quartel (menu Governo) antes disso, ou há risco de golpe."
 msgstr "人口达到{0}时，军队开始要求军饷。请在此之前建造兵营（政府菜单），否则有政变风险。"
 
 #. Key:	AvisoSoldoEmBreve
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2292)
-#: Source/Quadra/SQuadraHud.cpp(2292)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2306)
+#: Source/Quadra/SQuadraHud.cpp(2306)
 msgctxt "Quadra.Hud,AvisoSoldoEmBreve"
 msgid "Com {0} habitantes o exército passa a cobrar soldo. Pague no orçamento (aba Políticas) antes disso, ou há risco de golpe."
 msgstr "人口达到{0}时，军队开始要求军饷。请在此之前在预算（政策页）中发放，否则有政变风险。"
 
 #. Key:	AvisoGolpeQuartel
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2295)
-#: Source/Quadra/SQuadraHud.cpp(2295)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2309)
+#: Source/Quadra/SQuadraHud.cpp(2309)
 msgctxt "Quadra.Hud,AvisoGolpeQuartel"
 msgid "O exército está sem pagamento: risco de golpe. Construa um quartel (menu Governo) para poder pagar o soldo."
 msgstr "军队没有军饷：有政变风险。请建造兵营（政府菜单）以便发放军饷。"
 
 #. Key:	AvisoGolpeSoldo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2298)
-#: Source/Quadra/SQuadraHud.cpp(2298)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2312)
+#: Source/Quadra/SQuadraHud.cpp(2312)
 msgctxt "Quadra.Hud,AvisoGolpeSoldo"
 msgid "O exército está insatisfeito com o pagamento: risco de golpe. Aumente o soldo no orçamento (aba Políticas)."
 msgstr "军队对军饷不满：有政变风险。请在预算（政策页）中提高军饷。"
 
 #. Key:	AvisoFaltaEnergia
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2315)
-#: Source/Quadra/SQuadraHud.cpp(2315)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2329)
+#: Source/Quadra/SQuadraHud.cpp(2329)
 msgctxt "Quadra.Hud,AvisoFaltaEnergia"
 msgid "Falta energia: a cidade pede {0} e as usinas dão {1}. Prédio sem energia por 10 dias é abandonado."
 msgstr "电力不足：城市需要{0}，电厂供应{1}。建筑断电10天就会被废弃。"
 
 #. Key:	AvisoFaltaAgua
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2316)
-#: Source/Quadra/SQuadraHud.cpp(2316)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2330)
+#: Source/Quadra/SQuadraHud.cpp(2330)
 msgctxt "Quadra.Hud,AvisoFaltaAgua"
 msgid "Falta água: a cidade pede {0} e as estações dão {1}. Prédio sem água por 10 dias é abandonado."
 msgstr "供水不足：城市需要{0}，水厂供应{1}。建筑断水10天就会被废弃。"
 
 #. Key:	AvisoEnergiaNoLimite
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2321)
-#: Source/Quadra/SQuadraHud.cpp(2321)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2335)
+#: Source/Quadra/SQuadraHud.cpp(2335)
 msgctxt "Quadra.Hud,AvisoEnergiaNoLimite"
 msgid "Energia no limite ({0} de {1}): sem folga, nada novo cresce e ninguém sobe de nível."
 msgstr "电力已到极限（{0}/{1}）：没有余量，新建筑不会出现，也不会升级。"
 
 #. Key:	AvisoAguaNoLimite
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2322)
-#: Source/Quadra/SQuadraHud.cpp(2322)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2336)
+#: Source/Quadra/SQuadraHud.cpp(2336)
 msgctxt "Quadra.Hud,AvisoAguaNoLimite"
 msgid "Água no limite ({0} de {1}): sem folga, nada novo cresce e ninguém sobe de nível."
 msgstr "供水已到极限（{0}/{1}）：没有余量，新建筑不会出现，也不会升级。"
 
 #. Key:	AvisoSemEsgoto
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2329)
-#: Source/Quadra/SQuadraHud.cpp(2329)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2343)
+#: Source/Quadra/SQuadraHud.cpp(2343)
 msgctxt "Quadra.Hud,AvisoSemEsgoto"
 msgid "Sem tratamento de esgoto: a cidade polui e fica menos feliz."
 msgstr "没有污水处理：城市会被污染，幸福度下降。"
 
 #. Key:	AvisoFaltaEsgoto
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2330)
-#: Source/Quadra/SQuadraHud.cpp(2330)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2344)
+#: Source/Quadra/SQuadraHud.cpp(2344)
 msgctxt "Quadra.Hud,AvisoFaltaEsgoto"
 msgid "Esgoto no limite ({0} de {1}): o que passa polui e deixa a cidade menos feliz."
 msgstr "污水已到极限（{0}/{1}）：超出部分会造成污染，幸福度下降。"
 
 #. Key:	AvisoLixoParaFora
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2337)
-#: Source/Quadra/SQuadraHud.cpp(2337)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2351)
+#: Source/Quadra/SQuadraHud.cpp(2351)
 msgctxt "Quadra.Hud,AvisoLixoParaFora"
 msgid "Lixo sem aterro: {0} por dia vai para fora e custa {1} por mês. Construa um aterro ou uma reciclagem."
 msgstr "没有垃圾填埋场：每天{0}的垃圾被运出城外，每月花费{1}。请建造填埋场或回收中心。"
 
 #. Key:	AvisoAterroEnchendo
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2343)
-#: Source/Quadra/SQuadraHud.cpp(2343)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2357)
+#: Source/Quadra/SQuadraHud.cpp(2357)
 msgctxt "Quadra.Hud,AvisoAterroEnchendo"
 msgid "Aterro quase cheio: enche em {0} dias. Depois o lixo vai para fora, e isso custa caro."
 msgstr "填埋场快满了：{0}天后填满。之后垃圾要运出城外，费用很高。"
 
 #. Key:	AvisoSemLote
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2352)
-#: Source/Quadra/SQuadraHud.cpp(2352)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2366)
+#: Source/Quadra/SQuadraHud.cpp(2366)
 msgctxt "Quadra.Hud,AvisoSemLote"
 msgid "{0} tem demanda e nenhum lote livre: pinte mais área dessa zona."
 msgstr "{0}有需求但没有空地：请划出更多该分区。"
 
 #. Key:	ZonaTravada
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2373)
-#: Source/Quadra/SQuadraHud.cpp(2373)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2387)
+#: Source/Quadra/SQuadraHud.cpp(2387)
 msgctxt "Quadra.Hud,ZonaTravada"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. Key:	NovoMarco
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2396)
-#: Source/Quadra/SQuadraHud.cpp(2396)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2410)
+#: Source/Quadra/SQuadraHud.cpp(2410)
 msgctxt "Quadra.Hud,NovoMarco"
 msgid "{0}! Liberou {1}."
 msgstr "{0}！已解锁{1}。"
 
 #. Key:	MarcoAlcancado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2399)
-#: Source/Quadra/SQuadraHud.cpp(2399)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2413)
+#: Source/Quadra/SQuadraHud.cpp(2413)
 msgctxt "Quadra.Hud,MarcoAlcancado"
 msgid "Marco alcançado"
 msgstr "达成里程碑"
 
 #. Key:	Liberado
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2425)
-#: Source/Quadra/SQuadraHud.cpp(2425)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2439)
+#: Source/Quadra/SQuadraHud.cpp(2439)
 msgctxt "Quadra.Hud,Liberado"
 msgid "Liberado"
 msgstr "已解锁"
 
 #. Key:	LiberadoPorPopulacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2426)
-#: Source/Quadra/SQuadraHud.cpp(2426)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2440)
+#: Source/Quadra/SQuadraHud.cpp(2440)
 msgctxt "Quadra.Hud,LiberadoPorPopulacao"
 msgid "{0} com {1} habitantes."
 msgstr "人口达到{1}，{0}。"
 
 #. Key:	AjudaValor
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2456)
-#: Source/Quadra/SQuadraHud.cpp(2456)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2470)
+#: Source/Quadra/SQuadraHud.cpp(2470)
 msgctxt "Quadra.Hud,AjudaValor"
 msgid "Vermelho barato, verde caro. Sobe com serviço, cai com poluição."
 msgstr "红色便宜，绿色昂贵。服务使其上升，污染使其下降。"
 
 #. Key:	AjudaPoluicao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2457)
-#: Source/Quadra/SQuadraHud.cpp(2457)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2471)
+#: Source/Quadra/SQuadraHud.cpp(2471)
 msgctxt "Quadra.Hud,AjudaPoluicao"
 msgid "A indústria polui; a poluição espalha e some aos poucos."
 msgstr "工业会造成污染；污染会扩散并逐渐消散。"
 
 #. Key:	AjudaRuido
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2458)
-#: Source/Quadra/SQuadraHud.cpp(2458)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2472)
+#: Source/Quadra/SQuadraHud.cpp(2472)
 msgctxt "Quadra.Hud,AjudaRuido"
 msgid "Trânsito, indústria e comércio fazem barulho; a classe alta foge dele."
 msgstr "交通、工业和商业产生噪音；高收入阶层会躲开。"
 
 #. Key:	AjudaClasse
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2459)
-#: Source/Quadra/SQuadraHud.cpp(2459)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2473)
+#: Source/Quadra/SQuadraHud.cpp(2473)
 msgctxt "Quadra.Hud,AjudaClasse"
 msgid "Amarelo: classe baixa. Azul: média. Roxo: alta. Cor forte: quase só ela mora ali."
 msgstr "黄：低收入。蓝：中等。紫：高收入。颜色越深，几乎只有该阶层居住。"
 
 #. Key:	AjudaNivel
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2460)
-#: Source/Quadra/SQuadraHud.cpp(2460)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2474)
+#: Source/Quadra/SQuadraHud.cpp(2474)
 msgctxt "Quadra.Hud,AjudaNivel"
 msgid "Vermelho: nível 1. Verde: nível 5. Sobe com valor, serviço, demanda da classe e o marco da cidade."
 msgstr "红：1级。绿：5级。随地价、服务、阶层需求和城市里程碑提升。"
 
 #. Key:	AjudaCobertura
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2467)
-#: Source/Quadra/SQuadraHud.cpp(2467)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2481)
+#: Source/Quadra/SQuadraHud.cpp(2481)
 msgctxt "Quadra.Hud,AjudaCobertura"
 msgid "Azul: aonde o serviço chega."
 msgstr "蓝色：服务覆盖范围。"
 
 #. Key:	AjudaEducacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2468)
-#: Source/Quadra/SQuadraHud.cpp(2468)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2482)
+#: Source/Quadra/SQuadraHud.cpp(2482)
 msgctxt "Quadra.Hud,AjudaEducacao"
 msgid "Educação média dos adultos de cada pedaço: vermelho sem estudo, verde com pós."
 msgstr "各片区成年人的平均教育：红色未受教育，绿色研究生。"
 
 #. Key:	AjudaEscola
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2472)
-#: Source/Quadra/SQuadraHud.cpp(2472)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2486)
+#: Source/Quadra/SQuadraHud.cpp(2486)
 msgctxt "Quadra.Hud,AjudaEscola"
 msgid "Azul: há escola desta etapa ao alcance pelo caminho das ruas (pública ou privada)."
 msgstr "蓝色：沿街道可到达这一阶段的学校（公立或私立）。"
 
 #. Key:	AjudaVagas
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2473)
-#: Source/Quadra/SQuadraHud.cpp(2473)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2487)
+#: Source/Quadra/SQuadraHud.cpp(2487)
 msgctxt "Quadra.Hud,AjudaVagas"
 msgid "Vagas abertas: forte onde o emprego não acha gente com a educação que pede."
 msgstr "空缺岗位：越深表示越找不到所需教育程度的人。"
 
 #. Key:	AjudaOnibus
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2474)
-#: Source/Quadra/SQuadraHud.cpp(2474)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2488)
+#: Source/Quadra/SQuadraHud.cpp(2488)
 msgctxt "Quadra.Hud,AjudaOnibus"
 msgid "Azul: dá para ir a pé até um ponto com linha. Sem carro e longe disso, a pessoa não chega ao trabalho."
 msgstr "蓝色：可以步行到有线路的公交站。没车又离这里远的人到不了单位。"
 
 #. Key:	AjudaEsgoto
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2475)
-#: Source/Quadra/SQuadraHud.cpp(2475)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2489)
+#: Source/Quadra/SQuadraHud.cpp(2489)
 msgctxt "Quadra.Hud,AjudaEsgoto"
 msgid "Verde: prédios com esgoto. Vermelho: sem, poluindo e menos felizes."
 msgstr "绿色：有污水管网的建筑。红色：没有，会污染且不那么幸福。"
 
 #. Key:	AjudaRede
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2477)
-#: Source/Quadra/SQuadraHud.cpp(2477)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2491)
+#: Source/Quadra/SQuadraHud.cpp(2491)
 msgctxt "Quadra.Hud,AjudaRede"
 msgid "Verde: prédios atendidos. Vermelho: sem."
 msgstr "绿色：已覆盖。红色：未覆盖。"
 
 #. Key:	AjudaFelicidade
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2478)
-#: Source/Quadra/SQuadraHud.cpp(2478)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2492)
+#: Source/Quadra/SQuadraHud.cpp(2492)
 msgctxt "Quadra.Hud,AjudaFelicidade"
 msgid "Felicidade de quem mora: vermelho triste, verde feliz. Serviço, emprego e ar limpo sobem; imposto e poluição descem."
 msgstr "居民幸福度：红色不幸，绿色幸福。服务、就业和清洁空气让它上升，税收和污染让它下降。"
 
 #. Key:	AjudaAprovacao
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2479)
-#: Source/Quadra/SQuadraHud.cpp(2479)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2493)
+#: Source/Quadra/SQuadraHud.cpp(2493)
 msgctxt "Quadra.Hud,AjudaAprovacao"
 msgid "Aprovação do governo por bairro: segue a da cidade, mais alta onde o povo é mais feliz."
 msgstr "各街区的政府支持率：跟随全市，越幸福的地方越高。"
 
 #. Key:	AjudaTerrenos
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2480)
-#: Source/Quadra/SQuadraHud.cpp(2480)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2494)
+#: Source/Quadra/SQuadraHud.cpp(2494)
 msgctxt "Quadra.Hud,AjudaTerrenos"
 msgid "Verde: seus. Amarelo: dá para comprar agora. Cinza: ainda não."
 msgstr "绿色：你的。黄色：现在可买。灰色：还不行。"
 
 #. Key:	AjudaRecurso
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2485)
-#: Source/Quadra/SQuadraHud.cpp(2485)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2499)
+#: Source/Quadra/SQuadraHud.cpp(2499)
 msgctxt "Quadra.Hud,AjudaRecurso"
 msgid "Cor forte: o solo tem muito. Sem cor: quase nada."
 msgstr "颜色深：储量多。无颜色：几乎没有。"
 
 #. Key:	AjudaTransito
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2486)
-#: Source/Quadra/SQuadraHud.cpp(2486)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2500)
+#: Source/Quadra/SQuadraHud.cpp(2500)
 msgctxt "Quadra.Hud,AjudaTransito"
 msgid "Ruas pela ocupação: verde livre, vermelho cheia."
 msgstr "道路占用：绿色畅通，红色拥堵。"
 
 #. Key:	ErroDados
-#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2596)
-#: Source/Quadra/SQuadraHud.cpp(2596)
+#. SourceLocation:	Source/Quadra/SQuadraHud.cpp(2610)
+#: Source/Quadra/SQuadraHud.cpp(2610)
 msgctxt "Quadra.Hud,ErroDados"
 msgid "Os dados do jogo têm erro; corrija em Data/ e rode quadra.RecarregarDados no console.{0}"
 msgstr "游戏数据有误；请在 Data/ 中修正，然后在控制台运行 quadra.RecarregarDados。{0}"

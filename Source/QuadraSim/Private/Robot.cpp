@@ -368,12 +368,14 @@ bool FQuadraRobot::CanAfford(int32 Type) const
 	{
 		return true;
 	}
-	// Paga o prédio e aguenta a manutenção dele: o saldo do mês previsto, já com ela, não pode comer o caixa em dois anos.
+	// Paga o prédio e aguenta a manutenção dele: o saldo do mês previsto, já com ela, fica com uma sobra de 10% da
+	// receita (sem sobra a cidade não abre rua e para de crescer, como no Difícil do ciclo 4), ou o caixa paga dois anos.
 	const FPublicBuildingType& T = Data.Services.Types[Type];
 	const int64 After = Sim.GetMoney() - T.Cost;
-	const double Balance = Sim.GetEconomy().GetProjection().Balance() - T.UpkeepPerMonth;
+	const FMonthReport& Projection = Sim.GetEconomy().GetProjection();
+	const double Balance = Projection.Balance() - T.UpkeepPerMonth;
 	const int64 Reserve = ReserveOf(Sim);
-	return After > Reserve && (Balance >= 0.0 || After + Balance * 24.0 > Reserve);
+	return After > Reserve && (Balance >= Projection.Income() * 0.1 || After - FMath::Max(0.0, -Balance) * 24.0 > Reserve);
 }
 
 bool FQuadraRobot::Place(int32 Type, TFunctionRef<double(const FVector2D&)> Score, bool bEssential)
@@ -492,13 +494,19 @@ void FQuadraRobot::KeepUtilities()
 	};
 	const struct { EServiceKind Kind; const TCHAR* Id; } Utilities[] = {
 		{ EServiceKind::Power, TEXT("usina") }, { EServiceKind::Water, TEXT("estacao_agua") }, { EServiceKind::Sewage, TEXT("tratamento_esgoto") } };
+	bSavingForUtility = false;
 	for (const auto& U : Utilities)
 	{
 		const FServiceTotals& T = S.GetTotals(U.Kind);
 		if (T.Providers == 0 || T.Demand > T.Capacity * 0.75)
 		{
-			// Sem energia e água nada cresce; o esgoto só polui, então espera o caixa aguentar.
-			PlaceById(U.Id, Far, U.Kind != EServiceKind::Sewage);
+			// Sem energia e água nada cresce; o esgoto só polui, então espera o caixa aguentar. Energia ou água que
+			// não coube no caixa vira poupança: nada de serviço nem rua até ela sair (o Difícil do ciclo 4 parou assim).
+			const bool bEssential = U.Kind != EServiceKind::Sewage;
+			if (!PlaceById(U.Id, Far, bEssential) && bEssential && T.Demand > T.Capacity * 0.9)
+			{
+				bSavingForUtility = true;
+			}
 		}
 	}
 }
@@ -730,13 +738,26 @@ void FQuadraRobot::Think()
 		return;
 	}
 	KeepUtilities();
-	if (Day % 5 == 0)
+	if (Day % 5 == 0 && !bSavingForUtility)
 	{
 		KeepServices();
 		KeepSchools();
 		KeepCivic();
 	}
 	KeepTaxes();
+	// Cidade infeliz (abaixo da felicidade em que a imigração enche): praça e cemitério, que são baratos, antes de rua.
+	const bool bUnhappy = Sim.GetPolitics().GetHappiness() < Sim.GetData().Economy.MigrationHappyFull && Sim.GetPopulation() > 100;
+	if (bUnhappy && Day % 5 == 0 && !bSavingForUtility)
+	{
+		if (Sim.GetServices().GetTotals(EServiceKind::Cemetery).Providers == 0)
+		{
+			PlaceById(TEXT("cemiterio"), [this](const FVector2D& P) { return FVector2D::Distance(P, Home); }, true);
+		}
+		if (CoverageOf(Sim, EServiceKind::Leisure) < 0.85)
+		{
+			PlaceById(TEXT("praca"), [this](const FVector2D& P) { return 2000.0 - FVector2D::Distance(P, Home); }, true);
+		}
+	}
 	// Anel novo quando os lotes livres acabam e o caixa aguenta.
 	const FCityData& Data = Sim.GetData();
 	int32 FreeLots = 0;
@@ -751,7 +772,7 @@ void FQuadraRobot::Think()
 		BuildRing(Ring + 1);
 		LastExpandDay = Day;
 	}
-	if (Pending.Num() > 0 && !bSavingForBarracks)
+	if (Pending.Num() > 0 && !bSavingForBarracks && !bSavingForUtility)
 	{
 		BuildPending();
 		ZoneReady();

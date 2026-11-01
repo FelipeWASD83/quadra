@@ -2,7 +2,7 @@
 	"migracao": {
 		"rodovia_dia": 40,
 		"sem_conexao_dia": 0,
-		"felicidade_minima": 0.35,
+		"felicidade_minima": 0.25,
 		"felicidade_cheia": 0.6,
 		"desemprego_que_para": 0.2,
 		"saida_por_dia": 0.01,

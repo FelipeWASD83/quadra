@@ -1,5 +1,16 @@
 # Changelog
 
+## 12.0.4 (01/11/2026)
+
+**Mudou**
+- A imigração começa com 25% de felicidade (era 35%): a vila sem serviço nenhum cresce devagar, em vez de parar. Com 60% ou mais nada muda.
+
+**Novo**
+- Quando ninguém quer vir morar, o painel diz por quê, com os números: felicidade baixa demais (e o que ajuda) ou desemprego alto demais (e que faltam vagas).
+
+**Corrigido**
+- No Difícil, a vila do começo, sem serviços, ficava com 33% de felicidade, ninguém chegava e a cidade não saía dos 400 habitantes.
+
 ## 12.0.3 (01/11/2026)
 
 **Novo**

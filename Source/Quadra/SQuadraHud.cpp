@@ -2242,6 +2242,20 @@ FText SQuadraHud::MigrationText() const
 	{
 		return LOCTEXT("SemConexaoGente", "Ninguém chega: ligue as casas na rodovia de fora ou construa uma conexão externa.");
 	}
+	// Ninguém quer vir (ciclo 4): diz o porquê, com os números. A vila do Difícil ficava parada sem saber a razão.
+	const FCitySimulation& Sim = City->GetSim();
+	const FEconomyConfig& E = Sim.GetData().Economy;
+	if (M.Attraction <= 0.0 && Sim.GetPopulation() > 0)
+	{
+		const double Happy = Sim.GetPolitics().GetHappiness();
+		if (Happy < E.MigrationHappyMin)
+		{
+			return FText::Format(LOCTEXT("MigracaoInfeliz", "Ninguém quer vir morar: a felicidade está em {0} e abaixo de {1} ninguém se muda. Praça, escola, posto e menos poluição ajudam."),
+				FText::AsPercent(Happy), FText::AsPercent(E.MigrationHappyMin));
+		}
+		return FText::Format(LOCTEXT("MigracaoDesemprego", "Ninguém quer vir morar: o desemprego está em {0} e com {1} ou mais ninguém se muda. Faltam vagas: comércio, indústria ou escritório."),
+			FText::AsPercent(Sim.GetEconomy().GetStats().UnemploymentRate()), FText::AsPercent(E.MigrationUnemploymentStop));
+	}
 	if (M.Capacity >= 1e9)
 	{
 		return FText::Format(LOCTEXT("MigracaoLivre", "Hoje chegaram {0} e saíram {1}."), M.Arrived, M.Left);

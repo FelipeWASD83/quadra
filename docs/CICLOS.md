@@ -210,3 +210,45 @@ anteriores). Nenhum cenário termina mais em falência ou golpe.
 desemprego, viagem média de 156 s e congestionamento 1,51 (era 1,29): o
 trânsito começa a pesar; e o dia dela leva 218 ms (P1). O Difícil continua
 parado em uns 400 habitantes (L61).
+
+### Ciclo 4 (01/11/2026): o começo do Difícil (12.0.4)
+
+**Avaliou:** ciclo 3. A média do Difícil parava em uns 420 habitantes nos 6
+anos, com casa sobrando (capacidade 868).
+
+**Escolheu:** o Difícil (L61), trava de progressão: o modo inteiro não passa
+da vila.
+
+**Achou:** dois degraus. A vila sem serviço fica com 33% de felicidade (a
+sensibilidade do Difícil aumenta a falta de esgoto, de cemitério e a
+poluição), e a imigração pedia 35%: ninguém chegava, e o HUD só dizia
+"hoje chegaram 0". Depois de passar disso, a usina enchia (800 de 800) e o
+robô nunca juntava os 26 mil de outra, porque gastava a sobra em serviço.
+
+**Mudou:**
+
+- `economia.json`: a imigração começa com 25% de felicidade (era 35%); a
+  cheia continua em 60%, então cidade com serviços não muda.
+- HUD: com a imigração parada, o painel diz o porquê, com os números
+  (felicidade baixa ou desemprego alto) e o que ajuda, nos 9 idiomas.
+- Robô (ferramenta): energia ou água acima de 90% sem caixa para a usina
+  vira poupança (nada de serviço nem rua até ela sair); cidade infeliz põe
+  praça e cemitério, que são baratos, antes de rua; serviço só entra se o
+  saldo do mês, com a manutenção dele, ainda sobrar 10% da receita.
+- Teste no `BalanceSpec`: o robô no Difícil passa de mil habitantes em três
+  anos sem falir.
+
+**Antes e depois** (`docs/metricas/ciclo-004.md`): Difícil 423 → 6.487
+habitantes (mil no dia 571, 5 mil no dia 1763), felicidade 31% → 56%.
+Normal médio 16.521 → 14.521 e grande 46.820 → 42.431, com felicidade 72% →
+78% e 81% e desemprego 15% → 9% e 0% (o robô ficou mais cuidadoso com
+serviço). Nenhum fim de jogo.
+
+**Medição com o PC em uso:** ele estava usando o PC (3060 em 95%), o
+benchmark foi pulado e os tempos de simulação desta rodada dobraram em todos
+os cenários; não valem como comparação. Fica a comparar no próximo ciclo
+medido com a máquina livre.
+
+**Achados para os próximos:** a grade do robô bate na rodovia de fora a
+partir do anel 7 (avisos de "rodovia só se liga por rampa"): defeito do robô,
+que deveria desviar dela.

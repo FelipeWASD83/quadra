@@ -176,6 +176,26 @@ void FQuadraBalanceSpec::Define()
 		TestFalse(FString::Printf(TEXT("sem fim de jogo (%s)"), *R.Notes), R.bGameOver);
 		TestTrue(FString::Printf(TEXT("população %lld"), R.Population), R.Population > 1000);
 	});
+
+	// Ciclo 4: a vila do Difícil, sem serviço, ficava com 33% de felicidade e a imigração pedia 35%; parava em 400.
+	It(TEXT("o jogador-robô no Difícil passa de mil habitantes em três anos sem falir"), [this]()
+	{
+		FCityData Data;
+		TArray<FString> Errors;
+		if (!FCityData::LoadFromDirectory(FPaths::Combine(FPaths::ProjectDir(), TEXT("Data")), Data, Errors))
+		{
+			AddError(FString::Join(Errors, TEXT(" | ")));
+			return;
+		}
+		FRobotScenario Scenario;
+		Scenario.Id = TEXT("teste-dificil-3-anos");
+		Scenario.Difficulty = TEXT("dificil");
+		Scenario.Years = 3;
+		Scenario.MaxRing = 4;
+		const FRobotResult R = FQuadraRobot::Play(Data, Scenario, FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("QuadraRobo"), TEXT("teste")), TEXT("teste"));
+		TestFalse(FString::Printf(TEXT("sem fim de jogo (%s)"), *R.Notes), R.bGameOver);
+		TestTrue(FString::Printf(TEXT("população %lld (pico %lld)"), R.Population, R.PeakPopulation), R.Population > 1000);
+	});
 }
 
 #endif

@@ -130,6 +130,8 @@ private:
 	TSet<FString> CivicDone;
 	/** Juntando dinheiro para o quartel (a cidade chegou perto da população do golpe): não expande. */
 	bool bSavingForBarracks = false;
+	/** Juntando dinheiro para usina ou estação de água (a rede chegou a 90% e o caixa não paga): não gasta com mais nada. */
+	bool bSavingForUtility = false;
 	TMap<FString, FString> PlaceFailures;
 	/** Pedaços de rua (de um quarteirão, em coordenadas da grade) na fila, os já tentados e os quarteirões com zona. */
 	TArray<FIntVector4> Pending;
