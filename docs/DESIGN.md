@@ -2141,3 +2141,27 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
   largura nem recurso: o poço de petróleo (1 x 2) fazia toda sobra de uma
   coluna entre galpões contar como livre (215 frentes livres na média Normal
   do robô, 2 utilizáveis), e o aviso de zona sem lote nunca saía.
+
+## 39. Densidade (12.6, ciclo 11)
+
+- **Zona de densidade** no `zonas.json`: `predios_de` (outra zona do mesmo
+  papel, que usa os próprios prédios), `nivel_minimo` e `nivel_maximo`. A zona
+  nasce no mínimo dela e sobe e desce só dentro da faixa. São quatro, no fim
+  da lista (o save guarda a zona pelo índice): residencial e comercial,
+  baixo (até o nível 2) e alto (nasce no 3, liberado no marco cidade, que é o
+  que deixa o nível 3). A residencial e a comercial de antes ficam como
+  estavam (sobem até onde a cidade deixa).
+- **Código:** `FBuildingsConfig::LinkZones` copia a origem e a faixa de cada
+  zona (na carga, e por teste que muda as zonas); `TypesZone`, `MinLevelOf` e
+  `MaxLevelIn` são consultados por todo lugar que liga tipo de prédio a zona:
+  os helpers do próprio `FBuildingsConfig` (`BirthLevel` já devolve dentro da
+  faixa), o crescimento (`FBuildingSet::Grow`, que cai no nível mínimo e não
+  no 1), a subida e a descida de nível (`PickType` do valor do terreno e
+  `FCmdLevelUpBuilding`), o `quadra.Predio` e a contagem de lote livre (com os
+  formatos do nível em que a zona nasce). O prédio guarda a zona da célula;
+  o tipo é da origem.
+- **Interface:** cor e paleta de paredes próprias no `visual.json` (mais
+  clara no baixo, mais escura no alto), ícones próprios e as zonas no submenu
+  do zoneamento. A barra de demanda não mostra as zonas de densidade (a
+  demanda é pelo papel, igual à da origem). Cada uma tem o próprio imposto,
+  como qualquer zona.

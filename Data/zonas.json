@@ -21,6 +21,34 @@
 			"id": "escritorio",
 			"nome": "Escritório",
 			"papel": "escritorio"
+		},
+		{
+			"id": "residencial_baixo",
+			"nome": "Residencial baixo",
+			"papel": "moradia",
+			"predios_de": "residencial",
+			"nivel_maximo": 2
+		},
+		{
+			"id": "residencial_alto",
+			"nome": "Residencial alto",
+			"papel": "moradia",
+			"predios_de": "residencial",
+			"nivel_minimo": 3
+		},
+		{
+			"id": "comercial_baixo",
+			"nome": "Comercial baixo",
+			"papel": "comercio",
+			"predios_de": "comercial",
+			"nivel_maximo": 2
+		},
+		{
+			"id": "comercial_alto",
+			"nome": "Comercial alto",
+			"papel": "comercio",
+			"predios_de": "comercial",
+			"nivel_minimo": 3
 		}
 	]
 }

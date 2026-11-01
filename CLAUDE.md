@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 12.5.1. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 12.6.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -314,6 +314,12 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   robô antes de comparar ciclos. Sondas fora da suíte (filtro `QuadraDiag`):
   `Servicos` (tempo do cálculo de serviços) e `Crescimento` (o que barra os
   lotes livres de cada zona), as duas sobre o save do robô.
+- **Densidade é zona no fim do `zonas.json`** (12.6, `predios_de`,
+  `nivel_minimo`, `nivel_maximo`): o prédio guarda a zona da célula e o tipo
+  é da origem. Código novo que liga tipo de prédio a zona passa por
+  `Data.Buildings.TypesZone(Zone)` e respeita `MinLevelOf`/`MaxLevelIn`;
+  comparar `Type.Zone == Building.Zone` direto quebra as zonas de densidade.
+  Teste que acrescenta zona chama `Data.Buildings.LinkZones(Data.Zones)`.
 - **Lote livre** (12.5.1, `CountFreeLots`): frente onde cabe um prédio de
   nível 1 que nasceria ali, com a escolha de recurso do crescimento. O aviso
   de "pinte mais área" do HUD e o robô dependem dessa conta.

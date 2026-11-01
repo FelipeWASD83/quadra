@@ -87,6 +87,22 @@
 			"escritorio": {
 				"celula": "#9B86C9",
 				"predio": "#C9BEE3"
+			},
+			"residencial_baixo": {
+				"celula": "#A8CC92",
+				"predio": "#E8D9B5"
+			},
+			"residencial_alto": {
+				"celula": "#4F8C40",
+				"predio": "#E8D9B5"
+			},
+			"comercial_baixo": {
+				"celula": "#9DC2E8",
+				"predio": "#9EC2E6"
+			},
+			"comercial_alto": {
+				"celula": "#3D76B3",
+				"predio": "#9EC2E6"
 			}
 		},
 		"sem_zona": "#A9B48F",
@@ -468,6 +484,44 @@
 				"#E3E1EA",
 				"#A9B4C8",
 				"#CFC8DE"
+			],
+			"residencial_baixo": [
+				"#E8D9B5",
+				"#EADFC8",
+				"#D9B99B",
+				"#C98F6B",
+				"#E3C9A6",
+				"#F0E6D2",
+				"#B9C4A8",
+				"#D6A88B"
+			],
+			"residencial_alto": [
+				"#E8D9B5",
+				"#EADFC8",
+				"#D9B99B",
+				"#C98F6B",
+				"#E3C9A6",
+				"#F0E6D2",
+				"#B9C4A8",
+				"#D6A88B"
+			],
+			"comercial_baixo": [
+				"#9EC2E6",
+				"#C9D6E3",
+				"#E6E9ED",
+				"#A9B8C8",
+				"#D4DDE6",
+				"#B7CBD9",
+				"#EDEFF2"
+			],
+			"comercial_alto": [
+				"#9EC2E6",
+				"#C9D6E3",
+				"#E6E9ED",
+				"#A9B8C8",
+				"#D4DDE6",
+				"#B7CBD9",
+				"#EDEFF2"
 			]
 		},
 		"telhados": [

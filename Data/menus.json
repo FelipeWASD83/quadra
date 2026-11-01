@@ -197,10 +197,34 @@
 					"icone": "residencial"
 				},
 				{
+					"id": "residencial_baixo",
+					"ferramenta": "zona",
+					"tipo": "residencial_baixo",
+					"icone": "residencial_baixo"
+				},
+				{
+					"id": "residencial_alto",
+					"ferramenta": "zona",
+					"tipo": "residencial_alto",
+					"icone": "residencial_alto"
+				},
+				{
 					"id": "comercial",
 					"ferramenta": "zona",
 					"tipo": "comercial",
 					"icone": "comercial"
+				},
+				{
+					"id": "comercial_baixo",
+					"ferramenta": "zona",
+					"tipo": "comercial_baixo",
+					"icone": "comercial_baixo"
+				},
+				{
+					"id": "comercial_alto",
+					"ferramenta": "zona",
+					"tipo": "comercial_alto",
+					"icone": "comercial_alto"
 				},
 				{
 					"id": "industrial",

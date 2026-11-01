@@ -57,7 +57,7 @@ que o `CICLOS.md` cita. Item feito ganha a versão na coluna de estado.
 
 | Id | Recurso | Estado | Prioridade | Depende de | Tamanho |
 |---|---|---|---|---|---|
-| L01 | Densidade escolhida pelo jogador (baixa, média, alta para residencial e comercial; nível sobe dentro da faixa) | não existe | alta | zonas, `predios.json` (tipos por densidade, índice no fim) | M |
+| L01 | Densidade escolhida pelo jogador (baixa, média, alta para residencial e comercial; nível sobe dentro da faixa) | existe (12.6.0, ciclo 11: baixo até o nível 2, alto nasce no 3; a zona de antes faz o papel da média; o robô ainda não usa) | alta | zonas, `predios.json` (tipos por densidade, índice no fim) | M |
 | L02 | Verba por serviço ajustável (barra de 50% a 150%: cobertura, capacidade e custo) | existe (12.1.0, ciclo 5) | alta | `Services`, orçamento | P |
 | L03 | Crime como taxa que sobe sem polícia, afeta felicidade, valor e migração; cadeia esvazia a delegacia | existe (12.2.0, ciclo 6: por célula, cortado pela polícia, tira felicidade e valor; a migração sente pela felicidade) | alta | `LandValue`, `Politics` | M |
 | L04 | Incêndio como evento: prédio pega fogo, bombeiro apaga ou ele queima e vira ruína; risco maior sem cobertura | existe (12.3.0, ciclo 7; sem chama nem fumaça ainda) | alta | veículos de serviço (existem), `BuildingSet` | M |

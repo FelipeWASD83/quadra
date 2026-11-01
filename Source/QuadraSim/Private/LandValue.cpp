@@ -475,10 +475,16 @@ int32 FLandValueGrid::DailyUpdate(FBuildingSet& Buildings, const FCityData& Data
 		const bool bHousing = IsHousing(Building.Zone);
 		int32 Best = INDEX_NONE;
 		double BestMinimum = -1.0;
+		// A zona de densidade (ciclo 11) fica na faixa dela: nem sobe acima nem desce abaixo.
+		if (Level < Data.Buildings.MinLevelOf(Building.Zone) || Level > Data.Buildings.MaxLevelIn(Building.Zone))
+		{
+			return Best;
+		}
+		const int32 TypesZone = Data.Buildings.TypesZone(Building.Zone);
 		for (int32 i = 0; i < Data.Buildings.Types.Num(); ++i)
 		{
 			const FBuildingType& T = Data.Buildings.Types[i];
-			if (T.Zone != Building.Zone || T.Level != Level || T.Resource != Type.Resource || (bHousing && T.Class != Type.Class) || T.ValueMinimum > BuildingValueNow)
+			if (T.Zone != TypesZone || T.Level != Level || T.Resource != Type.Resource || (bHousing && T.Class != Type.Class) || T.ValueMinimum > BuildingValueNow)
 			{
 				continue;
 			}

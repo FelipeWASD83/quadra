@@ -1,5 +1,11 @@
 # Changelog
 
+## 12.6.0 (01/11/2026)
+
+**Novo**
+- Densidade: quatro zonas novas no zoneamento. Residencial baixo e comercial baixo ficam em casas, sobrados e lojas térreas (nunca passam do nível 2). Residencial alto e comercial alto já nascem em prédio de nível 3 e sobem até o 5; são liberados quando a cidade chega a 2 mil habitantes. A residencial e a comercial de antes continuam iguais, crescendo até onde a cidade deixa.
+- Cada zona nova tem cor, ícone e imposto próprios.
+
 ## 12.5.1 (01/11/2026)
 
 **Corrigido**

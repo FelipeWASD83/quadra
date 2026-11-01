@@ -563,6 +563,7 @@ bool FCityData::ParseZones(const FString& Text, FZonesConfig& Out, TArray<FStrin
 	R.Number(Root, TEXT(""), TEXT("inclinacao_max_graus"), 0.0, 89.0, Config.MaxSlopeDeg);
 
 	TArray<TSharedPtr<FJsonValue>> Items;
+	TMap<int32, FString> BuildingZoneIds;
 	if (R.Array(Root, TEXT(""), TEXT("zonas"), 1, 16, Items))
 	{
 		for (int32 i = 0; i < Items.Num(); ++i)
@@ -574,10 +575,28 @@ bool FCityData::ParseZones(const FString& Text, FZonesConfig& Out, TArray<FStrin
 				R.Error(ItemPath, TEXT("esperado objeto"));
 				continue;
 			}
-			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("papel") });
+			R.OnlyFields(Item, ItemPath, { TEXT("id"), TEXT("nome"), TEXT("papel"), TEXT("predios_de"), TEXT("nivel_minimo"), TEXT("nivel_maximo") });
 			FZoneType Type;
 			R.String(Item, ItemPath, TEXT("id"), Type.Id);
 			R.String(Item, ItemPath, TEXT("nome"), Type.Name);
+			// Densidade (ciclo 11): a zona de origem é resolvida depois, quando todas estão lidas.
+			FString From;
+			if (Item->HasField(TEXT("predios_de")) && R.String(Item, ItemPath, TEXT("predios_de"), From))
+			{
+				BuildingZoneIds.Add(Config.Types.Num(), From);
+			}
+			if (Item->HasField(TEXT("nivel_minimo")))
+			{
+				R.Integer32(Item, ItemPath, TEXT("nivel_minimo"), 1, 9, Type.MinLevel);
+			}
+			if (Item->HasField(TEXT("nivel_maximo")))
+			{
+				R.Integer32(Item, ItemPath, TEXT("nivel_maximo"), 1, 9, Type.MaxLevel);
+			}
+			if (Type.MinLevel > Type.MaxLevel)
+			{
+				R.Error(ItemPath, FString::Printf(TEXT("nivel_minimo %d acima do nivel_maximo %d"), Type.MinLevel, Type.MaxLevel));
+			}
 			FString Role;
 			if (R.String(Item, ItemPath, TEXT("papel"), Role))
 			{
@@ -601,6 +620,33 @@ bool FCityData::ParseZones(const FString& Text, FZonesConfig& Out, TArray<FStrin
 				continue;
 			}
 			Config.Types.Add(Type);
+		}
+	}
+	// Densidade (ciclo 11): a origem existe, tem o mesmo papel e usa os próprios prédios.
+	for (const TPair<int32, FString>& Pair : BuildingZoneIds)
+	{
+		if (!Config.Types.IsValidIndex(Pair.Key))
+		{
+			continue;
+		}
+		FZoneType& Type = Config.Types[Pair.Key];
+		const FString P = FDataReader::Join(FDataReader::Index(TEXT("zonas"), Pair.Key), TEXT("predios_de"));
+		const int32 Source = Config.FindType(Pair.Value);
+		if (Source == INDEX_NONE || Source == Pair.Key)
+		{
+			R.Error(P, FString::Printf(TEXT("\"%s\" não é outra zona"), *Pair.Value));
+		}
+		else if (Config.Types[Source].Role != Type.Role)
+		{
+			R.Error(P, FString::Printf(TEXT("\"%s\" tem outro papel"), *Pair.Value));
+		}
+		else if (BuildingZoneIds.Contains(Source))
+		{
+			R.Error(P, FString::Printf(TEXT("\"%s\" também usa prédios de outra zona"), *Pair.Value));
+		}
+		else
+		{
+			Type.BuildingZone = Source;
 		}
 	}
 	for (int32 k = 0; k < RequiredRoles && Config.Types.Num() > 0; ++k)
@@ -760,8 +806,13 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 			}
 		}
 		// Toda zona precisa de pelo menos um prédio de nível 1 para crescer; na moradia, cada classe que existe nela também.
+		// A zona de densidade (ciclo 11) usa os da origem, conferida no zonas.json.
 		for (int32 Zone = 0; Zone < Zones.Types.Num(); ++Zone)
 		{
+			if (Zones.Types[Zone].BuildingZone != INDEX_NONE)
+			{
+				continue;
+			}
 			if (!Config.Types.ContainsByPredicate([Zone](const FBuildingType& Type) { return Type.Zone == Zone && Type.Level == 1; }))
 			{
 				R.Error(TEXT("tipos"), FString::Printf(TEXT("a zona \"%s\" não tem prédio de nível 1"), *Zones.Types[Zone].Id));
@@ -830,8 +881,24 @@ bool FCityData::ParseBuildings(const FString& Text, const FZonesConfig& Zones, F
 	{
 		return false;
 	}
+	Config.LinkZones(Zones);
 	Out = MoveTemp(Config);
 	return true;
+}
+
+void FBuildingsConfig::LinkZones(const FZonesConfig& Zones)
+{
+	const int32 Count = Zones.Types.Num();
+	ZoneTypes.SetNum(Count);
+	ZoneMinLevel.SetNum(Count);
+	ZoneMaxLevel.SetNum(Count);
+	for (int32 Zone = 0; Zone < Count; ++Zone)
+	{
+		const FZoneType& Type = Zones.Types[Zone];
+		ZoneTypes[Zone] = Type.BuildingZone != INDEX_NONE ? Type.BuildingZone : Zone;
+		ZoneMinLevel[Zone] = Type.MinLevel;
+		ZoneMaxLevel[Zone] = Type.MaxLevel;
+	}
 }
 
 bool FCityData::ParseEconomy(const FString& Text, FEconomyConfig& Out, TArray<FString>& OutErrors)

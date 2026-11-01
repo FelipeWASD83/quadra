@@ -132,6 +132,44 @@ def comercial(d):
     linha(d, [(16, 34), (24, 14), (72, 14), (80, 34)])
 
 
+def residencial_baixo(d):
+    # Duas casinhas térreas lado a lado: baixa densidade.
+    for ox in (0, 40):
+        linha(d, [(10 + ox, 58), (28 + ox, 42), (46 + ox, 58)])
+        linha(d, [(16 + ox, 54), (16 + ox, 82), (40 + ox, 82), (40 + ox, 54)])
+    linha(d, [(8, 82), (88, 82)])
+
+
+def residencial_alto(d):
+    # Prédio alto de apartamentos com telhado de duas águas: alta densidade.
+    linha(d, [(26, 26), (48, 10), (70, 26)])
+    caixa(d, 30, 24, 66, 84)
+    for y in (34, 48, 62):
+        for x in (38, 52):
+            cheio(d, [(x, y), (x + 6, y), (x + 6, y + 6), (x, y + 6)])
+
+
+def comercial_baixo(d):
+    # Lojinha térrea com toldo baixo.
+    linha(d, [(14, 48), (82, 48)])
+    for i in range(4):
+        arco(d, 22 + i * 17, 48, 8, 0, 180)
+    linha(d, [(20, 56), (20, 82), (76, 82), (76, 56)])
+    caixa(d, 30, 64, 46, 82)
+    caixa(d, 56, 64, 68, 74)
+
+
+def comercial_alto(d):
+    # Torre comercial com toldo na base.
+    caixa(d, 30, 10, 66, 60)
+    for y in (20, 34, 48):
+        linha(d, [(38, y), (58, y)])
+    linha(d, [(18, 64), (78, 64)])
+    for i in range(3):
+        arco(d, 28 + i * 20, 64, 9, 0, 180)
+    linha(d, [(24, 72), (24, 86), (72, 86), (72, 72)])
+
+
 def escritorio(d):
     # Torre de escritórios com a grade de janelas e a porta de vidro (M14).
     linha(d, [(28, 84), (28, 14), (68, 14), (68, 84)])
@@ -715,7 +753,7 @@ ICONES = {
     "rotatoria_p": rotatoria_p, "rotatoria": rotatoria, "rotatoria_g": rotatoria_g, "sem_controle": sem_controle, "controle_auto": controle_auto,
     "bairro": bairro, "grade": grade, "quarteiroes_longos": quarteiroes_longos, "radial": radial, "organico": organico, "sem_saida": sem_saida,
     "estradas": estradas, "rua": rua, "avenida": avenida, "curva": curva,
-    "zoneamento": zoneamento, "residencial": residencial, "comercial": comercial, "industrial": industrial, "escritorio": escritorio, "apagar_zona": apagar_zona,
+    "zoneamento": zoneamento, "residencial": residencial, "residencial_baixo": residencial_baixo, "residencial_alto": residencial_alto, "comercial": comercial, "comercial_baixo": comercial_baixo, "comercial_alto": comercial_alto, "industrial": industrial, "escritorio": escritorio, "apagar_zona": apagar_zona,
     "utilidades": utilidades, "usina": usina, "estacao_agua": estacao_agua, "usina_carvao": usina_carvao, "usina_solar": usina_solar, "usina_eolica": usina_eolica, "tratamento_esgoto": tratamento_esgoto,
     "servicos": servicos, "delegacia": delegacia, "bombeiros": bombeiros, "posto_saude": posto_saude, "coleta_lixo": coleta_lixo, "hospital": hospital, "cadeia": cadeia, "aterro": aterro, "reciclagem": reciclagem, "parque": parque, "praca": praca, "correios": correios, "biblioteca": biblioteca, "ponto_onibus": ponto_onibus, "linha_onibus": linha_onibus, "garagem_onibus": garagem_onibus, "educacao": educacao, "escola_fundamental": escola_fundamental, "escola_media": escola_media, "faculdade": faculdade, "universidade": universidade, "cemiterio": cemiterio, "governo": governo, "prefeitura": prefeitura, "banco": banco, "quartel": quartel, "tribunal": tribunal, "pedagio": pedagio, "condominio": condominio,
     "terrenos": terrenos, "comprar_terreno": comprar_terreno,

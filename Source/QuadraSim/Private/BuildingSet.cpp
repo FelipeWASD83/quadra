@@ -50,7 +50,10 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 			Fronts.Add(Index);
 		}
 	});
-	if (Fronts.Num() == 0 || !Data.Buildings.Types.ContainsByPredicate([Zone](const FBuildingType& T) { return T.Zone == Zone; }))
+	// A zona de densidade (ciclo 11) usa os prédios da origem, dentro da faixa de nível dela.
+	const int32 TypesZone = Data.Buildings.TypesZone(Zone);
+	const int32 MinLevel = Data.Buildings.MinLevelOf(Zone);
+	if (Fronts.Num() == 0 || !Data.Buildings.Types.ContainsByPredicate([TypesZone](const FBuildingType& T) { return T.Zone == TypesZone; }))
 	{
 		return 0;
 	}
@@ -65,7 +68,7 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 		for (int32 i = 0; i < Data.Buildings.Types.Num(); ++i)
 		{
 			const FBuildingType& T = Data.Buildings.Types[i];
-			if (T.Zone == Zone && T.Level == Level && T.Resource == Resource && (Class == INDEX_NONE || T.Class == Class) && T.ValueMinimum <= Value)
+			if (T.Zone == TypesZone && T.Level == Level && T.Resource == Resource && (Class == INDEX_NONE || T.Class == Class) && T.ValueMinimum <= Value)
 			{
 				Out.Add(i);
 			}
@@ -112,21 +115,21 @@ int32 FBuildingSet::Grow(FZoneGrid& Zones, const FCityData& Data, FRandomStream&
 			Resource = INDEX_NONE;
 		}
 		const int32 Class = bHousing && Rules && Rules->PickClass ? Rules->PickClass(Zone, Cell) : INDEX_NONE;
-		const int32 Level = Rules && Rules->BirthLevel ? FMath::Max(1, Rules->BirthLevel(Zone, Class)) : 1;
+		const int32 Level = FMath::Max(MinLevel, Rules && Rules->BirthLevel ? Rules->BirthLevel(Zone, Class) : 1);
 		const double Value = Rules && Rules->ValueAt ? Rules->ValueAt(Cell.Center) : 0.0;
 		TArray<int32> Types = Candidates(Level, Class, Resource, Value);
 		if (Types.Num() == 0)
 		{
-			Types = Candidates(1, Class, Resource, Value);
+			Types = Candidates(MinLevel, Class, Resource, Value);
 		}
 		// Lugar sem valor para nenhum tipo da classe: a classe sorteada fica (o condomínio veta a baixa), só o valor mínimo cai.
 		if (Types.Num() == 0 && Class != INDEX_NONE)
 		{
-			Types = Candidates(1, Class, Resource, TNumericLimits<double>::Max());
+			Types = Candidates(MinLevel, Class, Resource, TNumericLimits<double>::Max());
 		}
 		if (Types.Num() == 0)
 		{
-			Types = Candidates(1, INDEX_NONE, Resource, TNumericLimits<double>::Max());
+			Types = Candidates(MinLevel, INDEX_NONE, Resource, TNumericLimits<double>::Max());
 		}
 		Shuffle(Types, Random);
 		auto Fits = [&](int32 Type) { return !Rules || !Rules->HasRoom || Rules->HasRoom(Cell, Type); };

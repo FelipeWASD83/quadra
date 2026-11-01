@@ -117,7 +117,8 @@ int32 FCmdLevelUpBuilding::NextType(const FCitySimulation& Sim, int32 Index)
 	for (int32 i = 0; i < Data.Buildings.Types.Num(); ++i)
 	{
 		const FBuildingType& T = Data.Buildings.Types[i];
-		if (T.Zone != B.Zone || T.Level != Current.Level + 1 || T.Resource != Current.Resource || (bHousing && T.Class != Current.Class))
+		if (T.Zone != Data.Buildings.TypesZone(B.Zone) || T.Level != Current.Level + 1 || T.Level > Data.Buildings.MaxLevelIn(B.Zone) || T.Resource != Current.Resource
+			|| (bHousing && T.Class != Current.Class))
 		{
 			continue;
 		}
@@ -175,7 +176,7 @@ FCommandResult FCmdPlaceZoneBuilding::Validate(const FCitySimulation& Sim) const
 		return FCommandResult::Fail(LOCTEXT("TipoPredio", "tipo de prédio desconhecido"));
 	}
 	const int32 Front = FrontCell(Sim);
-	if (Front == INDEX_NONE || Sim.GetZones().GetCell(Front).Zone != Data.Buildings.Types[Type].Zone)
+	if (Front == INDEX_NONE || Data.Buildings.TypesZone(Sim.GetZones().GetCell(Front).Zone) != Data.Buildings.Types[Type].Zone)
 	{
 		return FCommandResult::Fail(LOCTEXT("ZonaDoTipo", "aponte para uma célula livre da zona do tipo"));
 	}

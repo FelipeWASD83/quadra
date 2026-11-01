@@ -367,6 +367,26 @@ void AQuadraTestRunner::TickHud()
 	}
 	if (At(9, 8.0))
 	{
+		// Ciclo 11: o submenu do zoneamento aberto, com as zonas de densidade (o monitor em pé é o mais estreito).
+		const AQuadraHUD* HudActor = Controller() ? Cast<AQuadraHUD>(Controller()->GetHUD()) : nullptr;
+		if (const TSharedPtr<SQuadraHud> Widget = HudActor ? HudActor->GetHudWidget() : nullptr)
+		{
+			Widget->SetMapPickerOpen(false);
+		}
+		CitySubsystem->SetMapMode(EQuadraMap::None);
+		if (AQuadraPlayerController* PC = Controller())
+		{
+			PC->ChooseBarSlot(5);
+		}
+		++Phase;
+	}
+	if (At(10, 8.6))
+	{
+		Photo(TEXT("hud-zonas"));
+		++Phase;
+	}
+	if (At(11, 8.8))
+	{
 		Quit();
 		++Phase;
 	}

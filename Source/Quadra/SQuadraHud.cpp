@@ -1973,6 +1973,11 @@ TSharedRef<SWidget> SQuadraHud::MakeDemandBars()
 	{
 		const FLinearColor* Found = Visual.ZoneCellColors.Find(Data.Zones.Types[Zone].Id);
 		ZoneColors.Add(Found ? Found->CopyWithNewOpacity(1.f) : FLinearColor::White);
+		// A zona de densidade (ciclo 11) tem o mesmo papel da origem: a barra da origem já diz a demanda.
+		if (Data.Zones.Types[Zone].BuildingZone != INDEX_NONE)
+		{
+			continue;
+		}
 		auto Height = [this, Zone, HalfHeight](bool bPositive)
 		{
 			const double Demand = City.IsValid() && City->IsReady() ? City->GetSim().GetEconomy().GetDemand(Zone) : 0.0;

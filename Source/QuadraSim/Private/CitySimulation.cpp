@@ -179,14 +179,18 @@ void FCitySimulation::CountFreeLots()
 	// Lote livre é a frente onde cabe algum prédio de nível 1 que nasceria ali, com a escolha do crescimento: na
 	// indústria, o recurso do chão decide entre a extrativa e a comum. Ciclo 10: contar só o fundo do tipo mais raso
 	// (o poço de petróleo, 1 x 2) dava como livre a sobra estreita entre galpões, e o aviso de "pinte mais área" não saía.
+	// A zona de densidade (ciclo 11) olha os prédios da origem no nível em que ela nasce.
 	constexpr int32 Kinds = ResourceCount + 1;
 	TArray<TArray<FIntPoint>> Shapes;
 	Shapes.SetNum(ZoneCount * Kinds);
-	for (const FBuildingType& Type : Data.Buildings.Types)
+	for (int32 Zone = 0; Zone < ZoneCount; ++Zone)
 	{
-		if (Type.Level == 1 && Data.Zones.Types.IsValidIndex(Type.Zone))
+		for (const FBuildingType& Type : Data.Buildings.Types)
 		{
-			Shapes[Type.Zone * Kinds + (Type.Resource == INDEX_NONE ? ResourceCount : Type.Resource)].AddUnique(FIntPoint(Type.WidthCells, Type.DepthCells));
+			if (Type.Zone == Data.Buildings.TypesZone(Zone) && Type.Level == Data.Buildings.MinLevelOf(Zone))
+			{
+				Shapes[Zone * Kinds + (Type.Resource == INDEX_NONE ? ResourceCount : Type.Resource)].AddUnique(FIntPoint(Type.WidthCells, Type.DepthCells));
+			}
 		}
 	}
 	auto Fits = [this](const FZoneCell& Cell, const FIntPoint& Shape)

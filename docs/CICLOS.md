@@ -465,3 +465,34 @@ defeito). O ms por dia ficou igual ou um pouco menor. 296 testes (293 limpos,
 **Para o próximo:** o robô poderia repintar zona sem demanda (o escritório,
 com 150 lotes livres e demanda zero) para a que pede; o benchmark está pulado
 há quatro ciclos (3060 ocupada).
+
+### Ciclo 11 (01/11/2026): densidade (12.6.0)
+
+**Avaliou:** ciclo 10. Nada quebrado.
+
+**Escolheu:** densidade escolhida pelo jogador (L01), a última lacuna alta da
+simulação na fila.
+
+**Mudou:** quatro zonas novas no fim do `zonas.json` (residencial e
+comercial, baixo e alto), cada uma usando os prédios da origem numa faixa de
+nível: o baixo para no 2, o alto nasce no 3 e é liberado no marco cidade. Todo
+lugar que ligava tipo de prédio a zona passou pela origem e pela faixa
+(crescimento, subida e descida, `quadra.Predio`, lote livre). Cores, paletas,
+ícones (Pillow), itens no submenu do zoneamento e nomes nos 9 idiomas; a barra
+de demanda não repete o papel. De passagem: sem as regras de crescimento
+(`quadra.CrescerPredios`), o prédio nascia no nível 1 mesmo na zona alta.
+Teste `Quadra.Sim.Densidade` (o alto nasce no mínimo com os prédios da origem,
+o baixo não sobe, os dados do jogo ligam as quatro). Foto nova na cena `hud`
+(`hud-zonas`): o submenu cabe numa linha no ultrawide e quebra em duas no
+monitor em pé, com as zonas altas travadas mostrando o requisito.
+
+**Antes e depois** (`docs/metricas/ciclo-011.md`): populações iguais ao ciclo
+10 (o robô ainda não usa as zonas novas). O benchmark voltou a rodar com a
+placa livre: 69,5 fps de média na cidade grande do robô em 3440 x 1440, pior
+1% em 151 ms (178 no ciclo 7), 10,4 ms de GPU. 299 testes (296 limpos, 3 com
+aviso, os do robô); compilação sem warning.
+
+**Para o próximo:** o robô usar o residencial alto nos anéis de fora quando
+liberar; o resto da fila alta é infraestrutura (L33 distritos, L15 converter
+via) e informação (L35 painel do prédio, L36 gráficos, L38 salvamento
+automático).

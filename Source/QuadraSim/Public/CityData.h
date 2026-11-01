@@ -198,6 +198,13 @@ struct FZoneType
 	FString Id;
 	FString Name;
 	EZoneRole Role = EZoneRole::Housing;
+	/**
+	 * Densidade (ciclo 11): a zona usa os prédios de outra zona do mesmo papel (`predios_de`), só entre MinLevel e
+	 * MaxLevel (nasce no MinLevel). INDEX_NONE: os prédios dela mesma, em qualquer nível.
+	 */
+	int32 BuildingZone = INDEX_NONE;
+	int32 MinLevel = 1;
+	int32 MaxLevel = 99;
 };
 
 /** Data/zonas.json */
@@ -262,28 +269,45 @@ struct FBuildingsConfig
 {
 	TArray<FBuildingType> Types;
 	TArray<FBirthLevel> BirthLevels;
+	/** Por zona (ciclo 11, do zonas.json, `LinkZones`): a zona dos prédios e a faixa de nível. Vazio: cada zona os seus. */
+	TArray<int32> ZoneTypes;
+	TArray<int32> ZoneMinLevel;
+	TArray<int32> ZoneMaxLevel;
 
-	/** Nível em que a zona (e a classe) nasce com o marco alcançado (M14); 1 sem regra. */
+	/** Copia a densidade das zonas (chamado na carga, e por teste que muda as zonas). */
+	void LinkZones(const struct FZonesConfig& Zones);
+	/** A zona cujos prédios a zona usa (ela mesma, fora das zonas de densidade). */
+	int32 TypesZone(int32 Zone) const { return ZoneTypes.IsValidIndex(Zone) ? ZoneTypes[Zone] : Zone; }
+	int32 MinLevelOf(int32 Zone) const { return ZoneMinLevel.IsValidIndex(Zone) ? ZoneMinLevel[Zone] : 1; }
+	int32 MaxLevelIn(int32 Zone) const { return ZoneMaxLevel.IsValidIndex(Zone) ? ZoneMaxLevel[Zone] : 99; }
+
+	/** Nível em que a zona (e a classe) nasce com o marco alcançado (M14); 1 sem regra, dentro da faixa da zona. */
 	int32 BirthLevel(int32 Zone, int32 Class, int32 ReachedMilestone) const
 	{
 		int32 Level = 1;
+		const int32 Own = TypesZone(Zone);
 		for (const FBirthLevel& Rule : BirthLevels)
 		{
-			if (Rule.Zone == Zone && (Rule.Class == INDEX_NONE || Rule.Class == Class) && Rule.Milestone != INDEX_NONE && ReachedMilestone >= Rule.Milestone)
+			if (Rule.Zone == Own && (Rule.Class == INDEX_NONE || Rule.Class == Class) && Rule.Milestone != INDEX_NONE && ReachedMilestone >= Rule.Milestone)
 			{
 				Level = FMath::Max(Level, Rule.Level);
 			}
 		}
-		return Level;
+		return FMath::Clamp(Level, MinLevelOf(Zone), FMath::Max(MinLevelOf(Zone), MaxLevelIn(Zone)));
 	}
 	/** Os tipos de uma zona, classe e nível (M14); Resource como em FindLevelType. */
 	TArray<int32> TypesFor(int32 Zone, int32 Class, int32 Level, int32 Resource = INDEX_NONE) const
 	{
 		TArray<int32> Out;
+		if (Level < MinLevelOf(Zone) || Level > MaxLevelIn(Zone))
+		{
+			return Out;
+		}
+		const int32 Own = TypesZone(Zone);
 		for (int32 i = 0; i < Types.Num(); ++i)
 		{
 			const FBuildingType& T = Types[i];
-			if (T.Zone == Zone && T.Class == Class && T.Level == Level && T.Resource == Resource)
+			if (T.Zone == Own && T.Class == Class && T.Level == Level && T.Resource == Resource)
 			{
 				Out.Add(i);
 			}
@@ -294,19 +318,25 @@ struct FBuildingsConfig
 	int32 MaxLevelOf(int32 Zone, int32 Class) const
 	{
 		int32 Level = 0;
+		const int32 Own = TypesZone(Zone);
 		for (const FBuildingType& T : Types)
 		{
-			Level = T.Zone == Zone && T.Class == Class ? FMath::Max(Level, T.Level) : Level;
+			Level = T.Zone == Own && T.Class == Class ? FMath::Max(Level, T.Level) : Level;
 		}
-		return Level;
+		return FMath::Min(Level, MaxLevelIn(Zone));
 	}
 
 	/** O tipo de um nível na mesma zona e do mesmo tamanho (o prédio troca de tipo sem mudar de lugar). */
 	int32 FindLevelType(int32 Zone, int32 WidthCells, int32 DepthCells, int32 Level, int32 Resource = INDEX_NONE) const
 	{
+		if (Level < MinLevelOf(Zone) || Level > MaxLevelIn(Zone))
+		{
+			return INDEX_NONE;
+		}
+		const int32 Own = TypesZone(Zone);
 		return Types.IndexOfByPredicate([=](const FBuildingType& Type)
 		{
-			return Type.Zone == Zone && Type.WidthCells == WidthCells && Type.DepthCells == DepthCells && Type.Level == Level && Type.Resource == Resource;
+			return Type.Zone == Own && Type.WidthCells == WidthCells && Type.DepthCells == DepthCells && Type.Level == Level && Type.Resource == Resource;
 		});
 	}
 	/** Há extrativa para o recurso? */

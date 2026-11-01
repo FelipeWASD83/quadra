@@ -2,6 +2,24 @@
 	"itens": [
 		{
 			"tipo": "zona",
+			"id": "residencial_alto",
+			"requisitos": [
+				{
+					"marco": "cidade"
+				}
+			]
+		},
+		{
+			"tipo": "zona",
+			"id": "comercial_alto",
+			"requisitos": [
+				{
+					"marco": "cidade"
+				}
+			]
+		},
+		{
+			"tipo": "zona",
 			"id": "escritorio",
 			"requisitos": [
 				{
