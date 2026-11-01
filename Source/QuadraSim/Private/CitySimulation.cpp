@@ -419,6 +419,7 @@ void FCitySimulation::OnNewDay()
 	Services.Update(Buildings, Zones, Roads, Data);
 	Services.DailyUpdate(Buildings, Zones, Data);
 	UpdateFires();
+	UpdateTrash();
 	Lap(Mark, DayProfile.Ms[FDayProfile::Services]);
 	// Poluição, ruído, valor do terreno e níveis, com a cobertura de serviço do dia. Desde o M14 o prédio que
 	// sobe de nível pode reconstruir maior (só com demanda da classe e dentro do nível que o marco deixa).
@@ -555,6 +556,38 @@ void FCitySimulation::OnNewDay()
 	Lap(Mark, DayProfile.Ms[FDayProfile::Rest]);
 	LastDayProfile = DayProfile;
 	DayProfile = FDayProfile();
+}
+
+void FCitySimulation::UpdateTrash()
+{
+	const FServicesConfig& S = Data.Services;
+	if (S.TrashDaysToDirty <= 0)
+	{
+		return;
+	}
+	const int32 GarbageKind = static_cast<int32>(EServiceKind::Garbage);
+	TArray<TPair<int32, int32>> Changes;
+	Buildings.ForEach([&](int32 Index, const FBuilding& B)
+	{
+		if (B.IsPublic() || B.bAbandoned)
+		{
+			return;
+		}
+		const int32 Days = B.HasCoverage(GarbageKind) ? 0 : FMath::Min(B.TrashDays + 1, S.TrashDaysToDirty * 2);
+		if (Days != B.TrashDays)
+		{
+			Changes.Add({ Index, Days });
+		}
+	});
+	for (const TPair<int32, int32>& Change : Changes)
+	{
+		Buildings.SetTrashDays(Change.Key, Change.Value);
+	}
+}
+
+double FCitySimulation::TrashDirtOf(const FBuilding& Building) const
+{
+	return LandValue.TrashDirt(Building, Data);
 }
 
 void FCitySimulation::UpdateFires()

@@ -2256,3 +2256,20 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
   distritos que existem aparecem contornados) e, no mesmo submenu, a lista
   com moradores, imposto -1/+1, as três políticas e "Tirar". Console:
   `quadra.Distrito`, `quadra.DistritoImposto`, `quadra.DistritoPolitica`.
+
+## 45. Lixo acumulado (12.13, ciclo 18)
+
+- **Dias sem coleta** (`FBuilding::TrashDays`, save `BLDG` versão 6): no dia,
+  depois do fogo, o prédio de zona sem a coleta cobrindo soma um dia (até o
+  dobro do prazo); coberto, volta a zero (`FCitySimulation::UpdateTrash`).
+- **Sujeira** (`FLandValueGrid::TrashDirt`): dias sobre `dias_para_sujar`
+  (até 1), vezes a rampa da população, igual à da doença: nada abaixo de
+  `populacao_minima` (2 mil) e cheio no dobro dela. Tira `valor_perdido` do
+  valor do prédio (que pode descer de nível por isso) e
+  `felicidade_perdida` de quem mora. Bloco `lixo.acumulo` do
+  `utilidades.json`; sem ele (dados de teste), ninguém suja.
+- **Fora de propósito:** o prédio sujo não abandona; com o robô do Difícil
+  quase sem coleta, abandonar derrubaria a cidade.
+- **Robô:** com mais de 10% dos prédios sujos, aterro e coleta viram
+  essenciais (antes, a coleta esperava o aterro e o aterro só era essencial
+  com lixo indo para fora). Coluna `lixo_sujo` no CSV.

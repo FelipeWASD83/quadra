@@ -53,7 +53,7 @@ namespace QuadraSave
 		constexpr int32 WorldVersion = 1;
 		/** Relevo: 2 (M8) com as regiões dos terrenos. Prédios: 2 (M8) com os dias sem recurso. */
 		constexpr int32 TerrainVersion = 2;
-		constexpr int32 BuildingsVersion = 5;
+		constexpr int32 BuildingsVersion = 6;
 		constexpr int32 LandVersion = 3;
 		constexpr int32 MaxVersionLength = 64;
 		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia; 3 (M8) com o comércio; 4 (M9) com impostos novos e política. */

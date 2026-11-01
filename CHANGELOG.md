@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.13.0 (01/11/2026)
+
+**Novo**
+- Lixo acumulado: a partir de 2 mil habitantes, prédio sem coleta de lixo junta lixo dia a dia. Em 15 dias fica sujo: perde valor do terreno (e pode descer de nível) e quem mora fica menos feliz. Com a coleta passando, volta ao normal. O painel do prédio diz há quantos dias ele está sem coleta.
+
 ## 12.12.0 (01/11/2026)
 
 **Novo**

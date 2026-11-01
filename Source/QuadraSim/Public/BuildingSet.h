@@ -50,6 +50,8 @@ struct FBuilding
 	double LandValue = 0.0;
 	/** Ciclo 7: dias pegando fogo (0 = sem fogo). */
 	int32 FireDays = 0;
+	/** Ciclo 18: dias sem coleta de lixo (para no dobro do prazo de sujar). */
+	int32 TrashDays = 0;
 	/** Dias seguidos com valor para subir (ou para descer) de nível. */
 	int32 DaysToLevelUp = 0;
 	int32 DaysToLevelDown = 0;
@@ -132,6 +134,7 @@ public:
 	void SetStored(int32 Building, double Amount) { if (IsAlive(Building)) { Buildings[Building].Stored = Amount; } }
 	/** Ciclo 7: começa, anda ou apaga o fogo; a tela refaz o pedaço (o prédio muda de cor). */
 	void SetFireDays(int32 Building, int32 Days);
+	void SetTrashDays(int32 Building, int32 Days) { if (IsAlive(Building)) { Buildings[Building].TrashDays = Days; } }
 	/** Ciclo 7 (carga do save): troca o índice do tipo público pelo de hoje; Map[índice gravado] = índice novo. */
 	void RemapPublicTypes(const TArray<int32>& Map);
 	/** Conta um dia sem energia ou água (ou zera); devolve true se o prédio acabou de ser abandonado. */

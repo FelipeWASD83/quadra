@@ -93,6 +93,8 @@ public:
 	double SickAt(const FVector2D& PointM) const { return GetSick(CellOf(PointM)); }
 	/** Fração doente da cidade, pesada pelos moradores. */
 	double MeanSick() const;
+	/** Ciclo 18: quanto o prédio está sujo de lixo, de 0 a 1, com a rampa da população (moradores da última grade). */
+	double TrashDirt(const FBuilding& Building, const FCityData& Data) const;
 	/** Vagas de indústria e de comércio e escritório na célula (do último cálculo). */
 	int32 GetIndustryJobs(int32 Cell) const { return IndustryJobs.IsValidIndex(Cell) ? IndustryJobs[Cell] : 0; }
 	int32 GetCommerceJobs(int32 Cell) const { return CommerceJobs.IsValidIndex(Cell) ? CommerceJobs[Cell] : 0; }
@@ -143,6 +145,8 @@ private:
 	TArray<double> Noise;
 	TArray<double> Crime;
 	TArray<double> Sick;
+	/** Moradores na última grade (a rampa do lixo acumulado). */
+	int64 GridResidents = 0;
 	TArray<int32> IndustryJobs;
 	TArray<int32> CommerceJobs;
 	TArray<int32> Residents;

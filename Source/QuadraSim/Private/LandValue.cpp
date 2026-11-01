@@ -214,7 +214,19 @@ double FLandValueGrid::BuildingValue(const FBuilding& Building, const FCityData&
 	}
 	V -= L.ValuePerPollution * PollutionAt(Building.Center);
 	V -= L.ValuePerCrime * CrimeAt(Building.Center);
+	V -= Data.Services.TrashValue * TrashDirt(Building, Data);
 	return FMath::Clamp(V, 0.0, L.MaxValue);
+}
+
+double FLandValueGrid::TrashDirt(const FBuilding& Building, const FCityData& Data) const
+{
+	const FServicesConfig& S = Data.Services;
+	if (S.TrashDaysToDirty <= 0 || Building.TrashDays <= 0 || GridResidents < S.TrashMinPopulation)
+	{
+		return 0.0;
+	}
+	const double Ramp = S.TrashMinPopulation > 0 ? FMath::Clamp(static_cast<double>(GridResidents - S.TrashMinPopulation) / S.TrashMinPopulation, 0.0, 1.0) : 1.0;
+	return Ramp * FMath::Min(1.0, static_cast<double>(Building.TrashDays) / S.TrashDaysToDirty);
 }
 
 double FLandValueGrid::MeanSick() const
@@ -367,6 +379,7 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 			}
 		}
 	});
+	GridResidents = TotalResidents;
 	for (int32 Cell = 0; Cell < Size * Size; ++Cell)
 	{
 		double V = L.BaseValue;

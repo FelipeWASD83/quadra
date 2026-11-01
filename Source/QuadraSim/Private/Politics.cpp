@@ -333,7 +333,8 @@ void FPolitics::ComputeHappiness(const FBuildingSet& Buildings, const FLandValue
 		// Ciclo 16: o distrito soma o ajuste de imposto e a felicidade das políticas dele.
 		const FWardEffects Ward = Wards ? Wards->EffectsAt(B.Center, Data) : FWardEffects();
 		const double H = HouseHappiness(B.bPower, B.bWater, FMath::CountBits(B.Coverage), Land.PollutionAt(B.Center), ClassUnemployment, Tax - Data.Economy.DefaultTax + Ward.TaxDelta,
-			Effects.Happiness + Ward.Happiness - (B.bSewage ? 0.0 : Data.Services.NoSewageHappiness) - CemeteryPenalty, Data, Land.CrimeAt(B.Center), Land.SickAt(B.Center));
+			Effects.Happiness + Ward.Happiness - (B.bSewage ? 0.0 : Data.Services.NoSewageHappiness) - CemeteryPenalty - Data.Services.TrashHappiness * Land.TrashDirt(B, Data),
+			Data, Land.CrimeAt(B.Center), Land.SickAt(B.Center));
 		Total += H * B.Occupants;
 		People += B.Occupants;
 		ClassTotal[Class] += H * B.Occupants;

@@ -654,7 +654,7 @@ void FBuildingSet::WriteState(FArchive& Ar) const
 namespace
 {
 	/** Versão da seção que está sendo lida ou gravada (o FBuilding não sabe dela sozinho). */
-	int32 GBuildingVersion = 5;
+	int32 GBuildingVersion = 6;
 }
 
 static FArchive& operator<<(FArchive& Ar, FBuilding& B)
@@ -696,6 +696,14 @@ static FArchive& operator<<(FArchive& Ar, FBuilding& B)
 	{
 		B.FireDays = 0;
 	}
+	if (GBuildingVersion >= 6)
+	{
+		Ar << B.TrashDays;
+	}
+	else if (Ar.IsLoading())
+	{
+		B.TrashDays = 0;
+	}
 	return Ar;
 }
 
@@ -703,7 +711,7 @@ void FBuildingSet::SerializeSave(FArchive& Ar, int32 Version)
 {
 	GBuildingVersion = Version;
 	Ar << Buildings << FreeSlots << AliveCount << ZoneCounts;
-	GBuildingVersion = 5;
+	GBuildingVersion = 6;
 	if (Ar.IsLoading())
 	{
 		Changes.Reset();

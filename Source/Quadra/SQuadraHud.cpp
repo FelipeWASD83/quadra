@@ -2457,6 +2457,10 @@ FText SQuadraHud::BuildingPanelText() const
 	Lines.Add(FText::Format(LOCTEXT("PredioValor", "Valor do terreno: {0}"), FText::AsNumber(FMath::RoundToInt64(B.LandValue))));
 	auto Yes = [](bool b) { return b ? LOCTEXT("Tem", "tem") : LOCTEXT("Falta", "falta"); };
 	Lines.Add(FText::Format(LOCTEXT("PredioRedes", "Energia: {0} · água: {1} · esgoto: {2}"), Yes(B.bPower), Yes(B.bWater), Yes(B.bSewage)));
+	if (Sim.TrashDirtOf(B) > 0.0)
+	{
+		Lines.Add(FText::Format(LOCTEXT("PredioLixo", "Sem coleta de lixo há {0} dia(s): perde valor e felicidade."), B.TrashDays));
+	}
 	if (B.bAbandoned)
 	{
 		Lines.Add(LOCTEXT("PredioAbandonado", "Abandonado: ninguém mora nem trabalha aqui."));

@@ -107,7 +107,13 @@
 	},
 	"lixo": {
 		"por_predio_dia": 0.5,
-		"custo_sem_destino": 0.8
+		"custo_sem_destino": 0.8,
+		"acumulo": {
+			"dias_para_sujar": 15,
+			"valor_perdido": 12,
+			"felicidade_perdida": 0.04,
+			"populacao_minima": 2000
+		}
 	},
 	"incendio": {
 		"chance_dia_sem_bombeiro": 0.00006,

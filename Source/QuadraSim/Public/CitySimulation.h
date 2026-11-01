@@ -339,6 +339,12 @@ private:
 	FDayProfile DayProfile;
 	FFireDay FireDay;
 	void UpdateFires();
+	/** Ciclo 18: conta os dias sem coleta de cada prédio. */
+	void UpdateTrash();
+public:
+	/** De 0 (limpo) a 1 (sujo de vez), já com a rampa da população. */
+	double TrashDirtOf(const FBuilding& Building) const;
+private:
 	FDayProfile LastDayProfile;
 
 	TArray<TUniquePtr<FCityCommand>> Pending;

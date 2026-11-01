@@ -507,6 +507,15 @@ struct FServicesConfig
 	double FireSpreadM = 12.0;
 	/** Abaixo desta população nada pega fogo (a vila ainda não tem como pagar bombeiro; como a revolta, que só vem acima de mil). */
 	int64 FireMinPopulation = 0;
+	/**
+	 * Lixo acumulado (ciclo 18): o prédio sem coleta conta os dias; em TrashDaysToDirty fica sujo de vez, perdendo
+	 * TrashValue de valor do terreno e TrashHappiness de felicidade de quem mora (proporcional antes disso). A partir
+	 * de TrashMinPopulation, subindo até o dobro dela (como a doença). Zero em TrashDaysToDirty: desligado.
+	 */
+	int32 TrashDaysToDirty = 0;
+	double TrashValue = 0.0;
+	double TrashHappiness = 0.0;
+	int64 TrashMinPopulation = 0;
 	TArray<FPublicBuildingType> Types;
 
 	int32 FindType(const FString& Id) const

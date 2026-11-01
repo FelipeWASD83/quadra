@@ -635,3 +635,33 @@ interface, sem robô. Compilação sem warning.
 
 **Para o próximo:** as lacunas altas acabaram, menos a L62 (engasgo), que
 espera a P1. Daqui em diante, as médias.
+
+### Ciclo 18 (01/11/2026): lixo acumulado (12.13.0)
+
+**Escolheu:** lixo que acumula no prédio sem coleta (L06), a primeira média
+da simulação, e pequena.
+
+**Mudou:** cada prédio conta os dias sem coleta (save `BLDG` versão 6); em 15
+dias fica sujo e perde 12 de valor do terreno e 4 pontos de felicidade de
+quem mora, a partir de 2 mil habitantes e subindo até 4 mil (a mesma rampa da
+doença). Não abandona, de propósito. Linha no painel do prédio (9 idiomas),
+coluna `lixo_sujo` no CSV do robô. Teste `Quadra.Sim.Lixo` (suja, perde o
+valor certo, a coleta limpa, o save guarda) e `Quadra.Sim.Save`.
+
+**O que a avaliação expôs e foi corrigido no mesmo ciclo:** na primeira
+rodada o Difícil ficou com 98% dos prédios sujos e caiu 21% (7.685 → 6.073),
+e a média Normal 15%: o robô só punha coleta depois de ter aterro e só tratava
+o aterro como essencial com lixo indo para fora. Agora, com mais de 10% dos
+prédios sujos, aterro e coleta viram essenciais.
+
+**Antes e depois** (`docs/metricas/ciclo-018.md`, comparado com o ciclo 12):
+nenhum fim de jogo. Difícil 7.685 → 7.106, Fácil 13.455 → 12.838, média
+Normal 15.804 → 15.331, grande Normal 41.515 → 41.362, sandbox 34.707 →
+31.676; a felicidade subiu na Normal, na grande e na sandbox. A sandbox
+perdeu mais porque a meta de cobertura do robô é 85% para todo serviço, e de
+10% a 14% dos prédios, nas bordas, ficam sujos: é o custo pretendido da
+mecânica, não regressão. Rodado só o robô (`-SoRobo`); a interface mudou só
+numa linha do painel.
+
+**Para o próximo:** a meta de cobertura da coleta no robô; ms por dia da
+grande Normal subiu (196 → 237), a medir com a máquina livre.

@@ -1134,9 +1134,20 @@ bool FCityData::ParseServices(const FString& UtilitiesText, const FString& Servi
 			TSharedPtr<FJsonObject> Garbage;
 			if (Root->HasField(TEXT("lixo")) && R.Object(Root, TEXT(""), TEXT("lixo"), Garbage))
 			{
-				R.OnlyFields(Garbage, TEXT("lixo"), { TEXT("por_predio_dia"), TEXT("custo_sem_destino") });
+				R.OnlyFields(Garbage, TEXT("lixo"), { TEXT("por_predio_dia"), TEXT("custo_sem_destino"), TEXT("acumulo") });
 				R.Number(Garbage, TEXT("lixo"), TEXT("por_predio_dia"), 0.0, 1000.0, Config.GarbagePerBuildingDay);
 				R.Number(Garbage, TEXT("lixo"), TEXT("custo_sem_destino"), 0.0, 100000.0, Config.GarbageExportCostPerUnit);
+				// Ciclo 18: lixo que acumula no prédio sem coleta, opcional.
+				TSharedPtr<FJsonObject> Trash;
+				if (Garbage->HasField(TEXT("acumulo")) && R.Object(Garbage, TEXT("lixo"), TEXT("acumulo"), Trash))
+				{
+					const FString P = TEXT("lixo.acumulo");
+					R.OnlyFields(Trash, P, { TEXT("dias_para_sujar"), TEXT("valor_perdido"), TEXT("felicidade_perdida"), TEXT("populacao_minima") });
+					R.Integer32(Trash, P, TEXT("dias_para_sujar"), 1, 365, Config.TrashDaysToDirty);
+					R.Number(Trash, P, TEXT("valor_perdido"), 0.0, 1000.0, Config.TrashValue);
+					R.Number(Trash, P, TEXT("felicidade_perdida"), 0.0, 1.0, Config.TrashHappiness);
+					R.Integer(Trash, P, TEXT("populacao_minima"), 0, 10000000, Config.TrashMinPopulation);
+				}
 			}
 			// Ciclo 7: incêndio, opcional (os dados de teste não têm).
 			TSharedPtr<FJsonObject> Fire;

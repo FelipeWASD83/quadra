@@ -525,9 +525,17 @@ void FQuadraRobot::KeepServices()
 	const FGarbageDay& G = Sim.GetServices().GetGarbage();
 	// Aterro novo antes de o de agora encher: faltando menos de 60 dias, ele é essencial (o lixo para fora custa caro).
 	const double DaysLeft = G.Landfilled > 0.0 ? (G.LandfillCapacity - G.LandfillStored) / G.Landfilled : TNumericLimits<double>::Max();
+	// Ciclo 18: com mais de 10% dos prédios sujos de lixo, aterro e coleta viram essenciais.
+	int32 Dirty = 0, Zoned = 0;
+	Sim.GetBuildings().ForEach([&](int32, const FBuilding& B)
+	{
+		Zoned += B.IsPublic() ? 0 : 1;
+		Dirty += !B.IsPublic() && Sim.TrashDirtOf(B) > 0.5 ? 1 : 0;
+	});
+	const bool bDirty = Zoned > 0 && Dirty > Zoned / 10;
 	if (G.LandfillCapacity <= 0.0 ? (G.Collected > 0.0 || Sim.GetPopulation() > 400) : DaysLeft < 90.0)
 	{
-		PlaceById(TEXT("aterro"), [this](const FVector2D& P) { return FVector2D::Distance(P, Home); }, G.Exported > 0.0 || DaysLeft < 60.0);
+		PlaceById(TEXT("aterro"), [this](const FVector2D& P) { return FVector2D::Distance(P, Home); }, G.Exported > 0.0 || DaysLeft < 60.0 || bDirty);
 	}
 	for (const FRobotService& Service : RobotServices)
 	{
@@ -560,7 +568,7 @@ void FQuadraRobot::KeepServices()
 		const double Reach = Data.Services.Types[Type].RadiusM * 0.7;
 		const double ReachSq = Reach * Reach;
 		// Ciclo 9: com 3% ou mais doentes, o posto é essencial (a doença tira felicidade e, no Difícil, chama a revolta).
-		const bool bEssential = Service.Kind == EServiceKind::Health && Sim.GetLandValue().MeanSick() >= 0.03;
+		const bool bEssential = (Service.Kind == EServiceKind::Health && Sim.GetLandValue().MeanSick() >= 0.03) || (Service.Kind == EServiceKind::Garbage && bDirty);
 		Place(Type, [&Uncovered, ReachSq](const FVector2D& P)
 		{
 			double Count = 0.0;
@@ -833,7 +841,7 @@ FString FQuadraRobot::CsvHeader()
 	{
 		Header += FString::Printf(TEXT("cob_%s;"), S.Column);
 	}
-	Header += TEXT("energia_uso;energia_cap;agua_uso;agua_cap;esgoto_uso;esgoto_cap;predios;abandonados;n1;n2;n3;n4;n5;anel;terrenos;marco;chegaram;sairam;ms_dia;avisos;lixo_coletado;lixo_aterro;lixo_fora;aterro_cheio;aterro_cap;viagens;viagens_chegaram;desistiram;sem_caminho;faliu;manut_estradas;manut_predios;manut_servicos;imposto_res;imposto_com;imposto_ind;imposto_esc;crime;fogo_agora;queimados_mes;doentes;merc_recebida;merc_de_fora;agitacao;imposto_medio");
+	Header += TEXT("energia_uso;energia_cap;agua_uso;agua_cap;esgoto_uso;esgoto_cap;predios;abandonados;n1;n2;n3;n4;n5;anel;terrenos;marco;chegaram;sairam;ms_dia;avisos;lixo_coletado;lixo_aterro;lixo_fora;aterro_cheio;aterro_cap;viagens;viagens_chegaram;desistiram;sem_caminho;faliu;manut_estradas;manut_predios;manut_servicos;imposto_res;imposto_com;imposto_ind;imposto_esc;crime;fogo_agora;queimados_mes;doentes;merc_recebida;merc_de_fora;agitacao;imposto_medio;lixo_sujo");
 	return Header;
 }
 
@@ -886,6 +894,13 @@ FString FQuadraRobot::CsvLine(const FCitySimulation& Sim, int32 Day, int32 RingN
 		TaxSum += Sim.GetEconomy().GetTax(Z);
 	}
 	Line += FString::Printf(TEXT(";%.3f;%.1f"), Sim.GetPolitics().GetUnrest(), ZoneCount > 0 ? TaxSum / ZoneCount : 0.0);
+	int32 Dirty = 0, Zoned = 0;
+	Sim.GetBuildings().ForEach([&](int32, const FBuilding& B)
+	{
+		Zoned += B.IsPublic() ? 0 : 1;
+		Dirty += !B.IsPublic() && Sim.TrashDirtOf(B) >= 1.0 ? 1 : 0;
+	});
+	Line += FString::Printf(TEXT(";%.3f"), Zoned > 0 ? static_cast<double>(Dirty) / Zoned : 0.0);
 	return Line;
 }
 
