@@ -1,5 +1,15 @@
 # Changelog
 
+## 12.5.0 (01/11/2026)
+
+**Novo**
+- Mercadorias: a indústria comum produz mercadoria e o comércio vende. O comércio vende primeiro o que a indústria da cidade faz; o que falta vem de fora pela rodovia e rende um pouco menos, e o que sobra é exportado e paga a parte da cidade. Comércio sem mercadoria nenhuma (sem indústria e sem rodovia) rende 60%.
+- O orçamento mostra as mercadorias do mês: quanto a indústria faz, quanto o comércio pede, quanto chega e quanto vem de fora.
+
+**Mudou**
+- A doença sobe aos poucos entre 2 mil e 4 mil habitantes, em vez de ligar inteira nos 2 mil (a felicidade caía num dia só).
+- A linha "Perdido por falta de insumo" do orçamento conta também o comércio sem mercadoria.
+
 ## 12.4.0 (01/11/2026)
 
 **Novo**

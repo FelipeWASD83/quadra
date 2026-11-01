@@ -42,8 +42,40 @@ struct FTradeConfig
 	double PollutionKillsFertility = 6.0;
 	/** Dias sem recurso até a extrativa ser abandonada. */
 	int32 DaysToAbandonDepleted = 30;
+	/**
+	 * Mercadorias (ciclo 9): a indústria comum faz (por vaga, vezes o que o insumo dela rende), o comércio vende (por
+	 * vaga). O que falta vem de fora e rende menos; o que sobra sai, no que os recursos deixaram livre da rodovia.
+	 * Sem o bloco `mercadorias` (produção zero), o comércio rende como antes.
+	 */
+	double GoodsPerIndustryJobDay = 0.0;
+	double GoodsPerCommerceJobDay = 0.0;
+	double GoodsPrice = 0.0;
+	double GoodsImportPenalty = 0.0;
+	double NoGoodsYield = 1.0;
+	bool HasGoods() const { return GoodsPerIndustryJobDay > 0.0 && GoodsPerCommerceJobDay > 0.0; }
 
 	static bool Parse(const FString& Text, FTradeConfig& Out, TArray<FString>& OutErrors);
+};
+
+/** As mercadorias de um dia (ciclo 9), em unidades por dia. */
+struct FGoodsFigures
+{
+	double Produced = 0.0;
+	double Demand = 0.0;
+	double Local = 0.0;
+	double Imported = 0.0;
+	double Exported = 0.0;
+	double Stuck = 0.0;
+	/** Fração do que o comércio pede que chegou (local mais importado). */
+	double Satisfaction = 1.0;
+	/** Fração do que o comércio pede que veio de fora. */
+	double ImportShare = 0.0;
+
+	friend FArchive& operator<<(FArchive& Ar, FGoodsFigures& G)
+	{
+		Ar << G.Produced << G.Demand << G.Local << G.Imported << G.Exported << G.Stuck << G.Satisfaction << G.ImportShare;
+		return Ar;
+	}
 };
 
 /** O comércio de um dia, por recurso (unidades por dia). */
@@ -63,6 +95,8 @@ struct FTradeFigures
 	bool bConnected = false;
 	int32 Extractors = 0;
 	int32 Depleted = 0;
+	/** Fora do operator<< (os saves de antes não têm): cada seção que guarda as figuras guarda isto com versão. */
+	FGoodsFigures Goods;
 
 	static double Sum(const double (&Values)[ResourceCount])
 	{
@@ -109,7 +143,8 @@ public:
 	const FTradeFigures& GetFigures() const { return Figures; }
 
 	uint32 Hash() const;
-	void SerializeSave(FArchive& Ar);
+	/** Versão 2 (ciclo 9) guarda as mercadorias do dia. */
+	void SerializeSave(FArchive& Ar, int32 Version);
 
 private:
 	int32 CellOf(const FVector2D& PointM) const;

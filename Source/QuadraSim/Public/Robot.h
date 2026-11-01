@@ -109,6 +109,8 @@ private:
 	void KeepSchools();
 	void KeepCivic();
 	void KeepTaxes();
+	/** Agitação subindo: liga a política que mais dá aprovação; desliga quando a cidade acalma com folga. */
+	void KeepCalm();
 	/** Põe um prédio público do tipo no melhor lugar; Score diz quanto vale cada ponto candidato (menor que 0 = não serve). */
 	/** bEssential (energia, água, esgoto, aterro com lixo indo para fora): basta ter o dinheiro do prédio. */
 	bool Place(int32 Type, TFunctionRef<double(const FVector2D&)> Score, bool bEssential = false);

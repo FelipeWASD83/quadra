@@ -332,6 +332,10 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 	const double InputYield = bTrade
 		? T.NoInputYield + (1.0 - T.NoInputYield) * FMath::Clamp(Trade->Satisfaction - Trade->ImportShare * ImportLoss, 0.0, 1.0)
 		: 1.0;
+	// Ciclo 9: o comércio rende cheio com mercadoria local; a de fora rende menos; sem nenhuma, o mínimo.
+	const double GoodsYield = bTrade && T.HasGoods()
+		? T.NoGoodsYield + (1.0 - T.NoGoodsYield) * FMath::Clamp(Trade->Goods.Satisfaction - Trade->Goods.ImportShare * T.GoodsImportPenalty, 0.0, 1.0)
+		: 1.0;
 	double IndustryLoss = 0.0;
 	const FEconomyConfig& E = Data.Economy;
 	FMonthReport Report;
@@ -377,7 +381,7 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 		const EZoneRole ZoneRole = RoleOf(Data, Building.Zone);
 		const double JobIncome = Type.Jobs * FilledShare * E.TaxableIncomePerJob * Tax * (ZoneRole == EZoneRole::Industry || ZoneRole == EZoneRole::Office ? Productivity : 1.0);
 		const double Reach = ZoneRole == EZoneRole::Commerce ? CommuteEfficiency * ShoppingEfficiency : CommuteEfficiency;
-		const double Input = ZoneRole == EZoneRole::Industry && Type.Resource == INDEX_NONE ? InputYield : 1.0;
+		const double Input = ZoneRole == EZoneRole::Industry && Type.Resource == INDEX_NONE ? InputYield : ZoneRole == EZoneRole::Commerce ? GoodsYield : 1.0;
 		// O escritório (M14) segue o que a política faz com o comércio.
 		const int32 Role = FMath::Clamp(static_cast<int32>(ZoneRole == EZoneRole::Office ? EZoneRole::Commerce : ZoneRole), 0, PoliticsRoleCount - 1);
 		const double Work = X.Policy.WorkScale[Role];
@@ -417,11 +421,13 @@ FMonthReport FEconomy::ComputeMonth(const FCityStats& S, const FRoadGraph& Roads
 			ExportValue += Trade->Exported[k] * T.Price[k];
 			ImportValue += Trade->Imported[k] * T.Price[k];
 		}
+		ExportValue += Trade->Goods.Exported * T.GoodsPrice;
+		ImportValue += Trade->Goods.Imported * T.GoodsPrice;
 		Report.ExportIncome = FMath::RoundToInt64((Trade->ExportIncomePerDay + ExportValue * X.ExportTax / 100.0) * DaysPerMonth);
 		Report.TariffIncome = FMath::RoundToInt64(ImportValue * X.ImportTariff / 100.0 * DaysPerMonth);
-		Report.ImportedUnits = FMath::RoundToInt64(FTradeFigures::Sum(Trade->Imported) * DaysPerMonth);
-		Report.ExportedUnits = FMath::RoundToInt64(FTradeFigures::Sum(Trade->Exported) * DaysPerMonth);
-		Report.StuckUnits = FMath::RoundToInt64(FTradeFigures::Sum(Trade->Stuck) * DaysPerMonth);
+		Report.ImportedUnits = FMath::RoundToInt64((FTradeFigures::Sum(Trade->Imported) + Trade->Goods.Imported) * DaysPerMonth);
+		Report.ExportedUnits = FMath::RoundToInt64((FTradeFigures::Sum(Trade->Exported) + Trade->Goods.Exported) * DaysPerMonth);
+		Report.StuckUnits = FMath::RoundToInt64((FTradeFigures::Sum(Trade->Stuck) + Trade->Goods.Stuck) * DaysPerMonth);
 	}
 	return Report;
 }
@@ -755,5 +761,14 @@ void FEconomy::SerializeSave(FArchive& Ar, int32 Version)
 		{
 			Percent = 100;
 		}
+	}
+	if (Version >= 10)
+	{
+		Ar << Trade.Goods;
+	}
+	else if (Ar.IsLoading())
+	{
+		// Save de antes do ciclo 9: sem mercadorias até o próximo dia (o comércio rende cheio).
+		Trade.Goods = FGoodsFigures();
 	}
 }

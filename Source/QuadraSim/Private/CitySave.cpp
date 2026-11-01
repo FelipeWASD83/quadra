@@ -53,7 +53,8 @@ namespace QuadraSave
 		constexpr int32 LandVersion = 3;
 		constexpr int32 MaxVersionLength = 64;
 		/** Economia: 1 = só o dinheiro (até o M6); 2 = dinheiro e o estado da economia; 3 (M8) com o comércio; 4 (M9) com impostos novos e política. */
-		constexpr int32 EconomyVersion = 9;
+		constexpr int32 EconomyVersion = 10;
+		constexpr int32 TradeVersion = 2;
 		/** Trânsito: 2 (M13) com a classe do veículo. */
 		constexpr int32 TrafficVersion = 4;
 
@@ -117,7 +118,7 @@ namespace QuadraSave
 			Section(Ar, TagProgress, 1, [&Sim](FArchive& W) { const_cast<FProgression&>(Sim.GetProgression()).SerializeSave(W); });
 			Section(Ar, TagTerrain, TerrainVersion, [&Sim](FArchive& W) { const_cast<FTerrain&>(Sim.GetTerrain()).SerializeSave(W, TerrainVersion); });
 			Section(Ar, TagPlots, 1, [&Sim](FArchive& W) { const_cast<FLandPlots&>(Sim.GetPlots()).SerializeSave(W); });
-			Section(Ar, TagTrade, 1, [&Sim](FArchive& W) { const_cast<FTrade&>(Sim.GetTrade()).SerializeSave(W); });
+			Section(Ar, TagTrade, TradeVersion, [&Sim](FArchive& W) { const_cast<FTrade&>(Sim.GetTrade()).SerializeSave(W, TradeVersion); });
 			Section(Ar, TagPolitics, 1, [&Sim](FArchive& W) { const_cast<FPolitics&>(Sim.GetPolitics()).SerializeSave(W); });
 			Section(Ar, TagWeather, 1, [&Sim](FArchive& W) { const_cast<FWeather&>(Sim.GetWeather()).SerializeSave(W); });
 			Section(Ar, TagPedestrians, 1, [&Sim](FArchive& W) { const_cast<FPedestrianSystem&>(Sim.GetPedestrians()).SerializeSave(W); });
@@ -297,8 +298,8 @@ namespace QuadraSave
 			}
 			else if (SectionTag == TagTrade)
 			{
-				if (!Expect(1, TEXT("comércio"))) { return false; }
-				City.Trade.SerializeSave(Ar);
+				if (!Expect(TradeVersion, TEXT("comércio"))) { return false; }
+				City.Trade.SerializeSave(Ar, Version);
 				City.bTrade = !Ar.IsError();
 			}
 			else if (SectionTag == TagPolitics)

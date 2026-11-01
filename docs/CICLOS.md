@@ -396,3 +396,43 @@ regressão. Os ms por dia ficaram dentro do ruído da máquina em uso. 291 teste
 
 **Para o próximo:** o robô só põe posto pela cobertura (85%); ele poderia
 olhar os doentes. O benchmark está pulado há dois ciclos (máquina em uso).
+
+### Ciclo 9 (01/11/2026): mercadorias (12.5.0)
+
+**Avaliou:** ciclo 8. Nada quebrado; benchmark pulado (3060 ocupada).
+
+**Escolheu:** cadeia de mercadorias (L07), a próxima lacuna alta da
+simulação: o comércio rendia igual com ou sem indústria.
+
+**Mudou:** a indústria comum faz mercadoria (por vaga, vezes o que o insumo
+dela rende), o comércio pede (por vaga); o local primeiro, o que falta vem de
+fora pela rodovia rendendo 15% menos, a sobra sai e paga a parte da cidade, e
+comércio sem mercadoria nenhuma rende 60%. Números no bloco `mercadorias` do
+`comercio.json`; linha das mercadorias no orçamento (9 idiomas); save com as
+mercadorias do dia (seção `TRAD` versão 2, economia versão 10); colunas
+`merc_recebida`, `merc_de_fora`, `agitacao` e `imposto_medio` no CSV do robô.
+Teste `Quadra.Sim.Mercadorias` (sem mercadoria rende o mínimo, a de fora
+chega, a local tira a importação, a sobra exporta, o save guarda).
+
+**O que a avaliação expôs e foi corrigido no mesmo ciclo:** a primeira
+rodada pôs o Difícil em revolta no dia 1134 (2.353 habitantes). As
+trajetórias eram iguais à do ciclo 8 até o dia 1020; a causa era a doença do
+ciclo 8 ligando inteira nos 2 mil habitantes (4 pontos de felicidade num dia)
+numa vila sem posto, com a aprovação já em cima do limite da agitação (0,42).
+No ciclo 8 o Difícil passou por sorte. Correções: a doença sobe aos poucos
+entre 2 e 4 mil habitantes; o robô põe posto como essencial com 3% de
+doentes; e, com a agitação subindo e a aprovação abaixo do limite, ele baixa
+o imposto (se o caixa aguenta um mês) e liga a saúde gratuita (se a
+prefeitura deixa).
+
+**Antes e depois** (`docs/metricas/ciclo-009.md`): nenhum fim de jogo.
+Difícil 7.596 → 7.685 (aprovação 0,76 → 0,80), média Normal 14.823 → 15.804,
+Fácil 12.655 → 13.455, pequena 2.668 → 2.802, sandbox 34.576 → 34.707; a
+grande Normal caiu 2,5% (42.581 → 41.515). O desemprego subiu na Normal
+(15% → 20%) e na Fácil (8% → 15%), com mais gente nas duas. O ms por dia caiu
+em todos os cenários. 295 testes (292 limpos, 3 com aviso, os do robô);
+compilação sem warning.
+
+**Para o próximo:** a falta de mercadoria tira renda do comércio, não a
+demanda dele (resto da L07); o desemprego da média Normal em 20% merece
+olhar; o benchmark está pulado há três ciclos.

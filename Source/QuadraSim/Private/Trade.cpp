@@ -17,7 +17,7 @@ bool FTradeConfig::Parse(const FString& Text, FTradeConfig& Out, TArray<FString>
 		return false;
 	}
 	FTradeConfig C;
-	R.OnlyFields(Root, TEXT(""), { TEXT("ativo"), TEXT("rodovia"), TEXT("recursos"), TEXT("industria") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("ativo"), TEXT("rodovia"), TEXT("recursos"), TEXT("industria"), TEXT("mercadorias") });
 	R.Bool(Root, TEXT(""), TEXT("ativo"), C.bEnabled);
 	TSharedPtr<FJsonObject> Road;
 	if (R.Object(Root, TEXT(""), TEXT("rodovia"), Road))
@@ -67,6 +67,18 @@ bool FTradeConfig::Parse(const FString& Text, FTradeConfig& Out, TArray<FString>
 		R.Number(Industry, P, TEXT("rende_sem_insumo"), 0.0, 1.0, C.NoInputYield);
 		R.Number(Industry, P, TEXT("poluicao_que_zera_fertilidade"), 0.01, 100000.0, C.PollutionKillsFertility);
 		R.Integer32(Industry, P, TEXT("dias_esgotada_ate_abandonar"), 1, 10000, C.DaysToAbandonDepleted);
+	}
+	// Mercadorias (ciclo 9): opcional; sem o objeto, o comércio não depende da indústria.
+	TSharedPtr<FJsonObject> Goods;
+	if (Root->HasField(TEXT("mercadorias")) && R.Object(Root, TEXT(""), TEXT("mercadorias"), Goods))
+	{
+		const FString P = TEXT("mercadorias");
+		R.OnlyFields(Goods, P, { TEXT("produz_por_vaga_dia"), TEXT("consome_por_vaga_dia"), TEXT("preco"), TEXT("perda_do_importado"), TEXT("rende_sem_mercadoria") });
+		R.Number(Goods, P, TEXT("produz_por_vaga_dia"), 0.0, 1000.0, C.GoodsPerIndustryJobDay);
+		R.Number(Goods, P, TEXT("consome_por_vaga_dia"), 0.0, 1000.0, C.GoodsPerCommerceJobDay);
+		R.Number(Goods, P, TEXT("preco"), 0.0, 100000.0, C.GoodsPrice);
+		R.Number(Goods, P, TEXT("perda_do_importado"), 0.0, 1.0, C.GoodsImportPenalty);
+		R.Number(Goods, P, TEXT("rende_sem_mercadoria"), 0.0, 1.0, C.NoGoodsYield);
 	}
 	if (OutErrors.Num() > Before)
 	{
@@ -248,18 +260,32 @@ void FTrade::DailyUpdate(FBuildingSet& Buildings, const FZoneGrid& Zones, const 
 	}
 
 	double Demand = 0.0;
+	// Vagas trabalhando da indústria comum e do comércio, para as mercadorias.
+	double IndustryJobs = 0.0;
+	double CommerceJobs = 0.0;
 	TArray<TPair<int32, bool>> DepletedDays;
 	Buildings.ForEach([&](int32 Index, const FBuilding& Building)
 	{
-		if (Building.IsPublic() || Building.bAbandoned || !Data.Zones.Types.IsValidIndex(Building.Zone) || Data.Zones.Types[Building.Zone].Role != EZoneRole::Industry)
+		if (Building.IsPublic() || Building.bAbandoned || !Data.Zones.Types.IsValidIndex(Building.Zone))
+		{
+			return;
+		}
+		const EZoneRole Role = Data.Zones.Types[Building.Zone].Role;
+		if (Role != EZoneRole::Industry && Role != EZoneRole::Commerce)
 		{
 			return;
 		}
 		const FBuildingType& Type = Data.Buildings.Types[Building.Type];
 		const double Working = (Building.bPower && Building.bWater ? 1.0 : 0.0) * FilledShare;
+		if (Role == EZoneRole::Commerce)
+		{
+			CommerceJobs += Type.Jobs * Working;
+			return;
+		}
 		if (Type.Resource == INDEX_NONE)
 		{
 			Demand += Type.Jobs * C.InputPerJobDay * Working;
+			IndustryJobs += Type.Jobs * Working;
 			return;
 		}
 		++Figures.Extractors;
@@ -322,6 +348,30 @@ void FTrade::DailyUpdate(FBuildingSet& Buildings, const FZoneGrid& Zones, const 
 	}
 	Figures.Satisfaction = Demand > 0.0 ? FMath::Clamp((LocalTotal + ImportedTotal) / Demand, 0.0, 1.0) : 1.0;
 	Figures.ImportShare = Demand > 0.0 ? FMath::Clamp(ImportedTotal / Demand, 0.0, 1.0) : 0.0;
+
+	// Mercadorias (ciclo 9): a indústria faz o que o insumo dela deixa; o comércio vende o local, depois o de fora.
+	if (C.HasGoods())
+	{
+		FGoodsFigures& G = Figures.Goods;
+		const double IndustryYield = C.NoInputYield + (1.0 - C.NoInputYield) * FMath::Clamp(Figures.Satisfaction - Figures.ImportShare * C.ImportPenalty, 0.0, 1.0);
+		G.Produced = IndustryJobs * C.GoodsPerIndustryJobDay * IndustryYield;
+		G.Demand = CommerceJobs * C.GoodsPerCommerceJobDay;
+		G.Local = FMath::Min(G.Produced, G.Demand);
+		const double Missing = G.Demand - G.Local;
+		const double Extra = G.Produced - G.Local;
+		// A rodovia chega na indústria ou no comércio; a mercadoria passa no que os recursos deixaram livre.
+		const bool bRoad = bHighway || (Missing + Extra > 0.0 && IsConnectedToRole(Buildings, Zones, Roads, Data, static_cast<int32>(EZoneRole::Commerce)));
+		const double Used = Wanted * Share;
+		const double Free = FMath::Max(0.0, (bRoad ? C.CapacityPerDay : 0.0) + ExtraCapacity - Used);
+		const double GoodsWanted = Missing + Extra;
+		const double GoodsShare = GoodsWanted > 0.0 ? FMath::Min(1.0, Free / GoodsWanted) : 1.0;
+		G.Imported = Missing * GoodsShare;
+		G.Exported = Extra * GoodsShare;
+		G.Stuck = GoodsWanted * (1.0 - GoodsShare);
+		Figures.ExportIncomePerDay += G.Exported * C.GoodsPrice * C.ExportShare;
+		G.Satisfaction = G.Demand > 0.0 ? FMath::Clamp((G.Local + G.Imported) / G.Demand, 0.0, 1.0) : 1.0;
+		G.ImportShare = G.Demand > 0.0 ? FMath::Clamp(G.Imported / G.Demand, 0.0, 1.0) : 0.0;
+	}
 }
 
 uint32 FTrade::Hash() const
@@ -334,11 +384,19 @@ uint32 FTrade::Hash() const
 	return HashCombine(H, GetTypeHash(Outer));
 }
 
-void FTrade::SerializeSave(FArchive& Ar)
+void FTrade::SerializeSave(FArchive& Ar, int32 Version)
 {
 	Ar << CellsPerSide << GridM << HalfSizeM << PollutionKillsFertility << Outer << Inner << bHasConnection << Figures;
 	for (int32 k = 0; k < ResourceCount; ++k)
 	{
 		Ar << Stock[k] << StockMax[k];
+	}
+	if (Version >= 2)
+	{
+		Ar << Figures.Goods;
+	}
+	else if (Ar.IsLoading())
+	{
+		Figures.Goods = FGoodsFigures();
 	}
 }

@@ -2102,5 +2102,32 @@ O crime é da grade do valor do terreno (64 m), refeito com ela a cada cálculo
   perto do dia 1000.
 - **Sem o bloco `doenca`** no `valor_terreno.json` (dados de teste), ninguém
   fica doente; o teste liga no próprio `FCityData` (`DiseaseSpec`).
+- **Rampa** (ciclo 9): da população mínima ao dobro dela, a doença vai de
+  zero ao valor cheio. Ligar de uma vez derrubava 4 pontos de felicidade num
+  dia, e o robô do Difícil, que vive perto do limite da agitação, caía em
+  revolta logo depois dos 2 mil.
 - **Mapa:** `EQuadraMap::Disease`, nas cores da poluição, com a escala na
   metade da `maxima`.
+
+## 37. Mercadorias (12.5, ciclo 9)
+
+- **Bloco `mercadorias`** do `comercio.json`: a indústria comum (sem recurso)
+  faz `produz_por_vaga_dia` por vaga trabalhando, vezes o que o insumo dela
+  rende (a mesma conta do imposto da indústria); o comércio pede
+  `consome_por_vaga_dia` por vaga (o escritório não). Tudo agregado no dia, no
+  `FTrade::DailyUpdate`, sem caminhão (L08).
+- **Ordem:** o local primeiro; o que falta vem de fora e o que sobra sai, no
+  que os recursos deixaram livre da capacidade da rodovia. A mercadoria passa
+  se a rodovia chega na indústria ou no comércio.
+- **Rendimento do comércio** (`FEconomy::ComputeMonth`): `rende_sem_mercadoria`
+  mais o resto vezes (parte que chegou menos a importada vezes
+  `perda_do_importado`), como o insumo da indústria. A perda entra na linha
+  "Perdido por falta de insumo e mercadoria" (`IndustryLoss`, sem campo novo).
+  A sobra exportada paga `preco` vezes `parte_da_cidade_na_exportacao`, e o
+  imposto de exportação e a tarifa contam a mercadoria também.
+- **Save:** `FGoodsFigures` fica fora do `operator<<` das figuras do
+  comércio (os saves antigos não têm): a seção `TRAD` foi para a versão 2 e a
+  economia para a 10, cada uma guardando as mercadorias do dia; save antigo
+  abre com elas zeradas e o comércio rende cheio até o dia seguinte.
+- **Sem o bloco** (dados de teste), o comércio rende como antes; o teste liga
+  no próprio `FCityData` (`GoodsSpec`).

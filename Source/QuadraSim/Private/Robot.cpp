@@ -559,6 +559,8 @@ void FQuadraRobot::KeepServices()
 		});
 		const double Reach = Data.Services.Types[Type].RadiusM * 0.7;
 		const double ReachSq = Reach * Reach;
+		// Ciclo 9: com 3% ou mais doentes, o posto é essencial (a doença tira felicidade e, no Difícil, chama a revolta).
+		const bool bEssential = Service.Kind == EServiceKind::Health && Sim.GetLandValue().MeanSick() >= 0.03;
 		Place(Type, [&Uncovered, ReachSq](const FVector2D& P)
 		{
 			double Count = 0.0;
@@ -567,7 +569,7 @@ void FQuadraRobot::KeepServices()
 				Count += FVector2D::DistSquared(P, U) < ReachSq ? 1.0 : 0.0;
 			}
 			return Count > 0.0 ? Count : -1.0;
-		});
+		}, bEssential);
 	}
 	if (Sim.GetPopulation() > 5000 && G.Exported > 0.0)
 	{
@@ -714,6 +716,13 @@ void FQuadraRobot::KeepTaxes()
 	{
 		Step = -1;
 	}
+	// Agitação subindo com a aprovação abaixo do limite: imposto mais baixo vale mais que o caixa, se ele aguenta um mês.
+	const FPolitics& P = Sim.GetPolitics();
+	if (Data.Politics.Governments.IsValidIndex(P.GetGovernment()) && P.GetUnrest() >= Data.Politics.ProtestAt * 0.5
+		&& P.GetApproval() < Data.Politics.Governments[P.GetGovernment()].UnrestBelow && Sim.GetMoney() > Expenses)
+	{
+		Step = -1;
+	}
 	if (Step != 0)
 	{
 		for (int32 Zone = 0; Zone < Data.Zones.Types.Num(); ++Zone)
@@ -730,6 +739,32 @@ void FQuadraRobot::KeepTaxes()
 	if (Sim.GetMoney() < 0)
 	{
 		Run(MakeUnique<FCmdTakeLoan>(0));
+	}
+}
+
+void FQuadraRobot::KeepCalm()
+{
+	const FPolitics& P = Sim.GetPolitics();
+	const FPoliticsConfig& PC = Sim.GetData().Politics;
+	const int32 Policy = PC.FindPolicy(TEXT("saude_gratuita"));
+	if (Policy == INDEX_NONE || !PC.Governments.IsValidIndex(P.GetGovernment()))
+	{
+		return;
+	}
+	// O limite da agitação já vem com a dificuldade (no Difícil, 0,42).
+	const double Below = PC.Governments[P.GetGovernment()].UnrestBelow;
+	if (!P.IsPolicyActive(Policy))
+	{
+		const bool bRising = P.GetUnrest() >= PC.ProtestAt * 0.5 && P.GetApproval() < Below;
+		const bool bAffordable = Sim.GetOptions().Sandbox.InfiniteMoney() || Sim.GetMoney() > PC.Policies[Policy].CostPerMonth * 3;
+		if (bRising && bAffordable && FCmdSetPolicy(Policy, true).Validate(Sim).bOk)
+		{
+			Run(MakeUnique<FCmdSetPolicy>(Policy, true));
+		}
+	}
+	else if (P.GetUnrest() <= 0.0 && P.GetApproval() > Below + 0.08)
+	{
+		Run(MakeUnique<FCmdSetPolicy>(Policy, false));
 	}
 }
 
@@ -752,6 +787,10 @@ void FQuadraRobot::Think()
 		KeepCivic();
 	}
 	KeepTaxes();
+	if (Day % 5 == 0)
+	{
+		KeepCalm();
+	}
 	// Cidade infeliz (abaixo da felicidade em que a imigração enche): praça e cemitério, que são baratos, antes de rua.
 	const bool bUnhappy = Sim.GetPolitics().GetHappiness() < Sim.GetData().Economy.MigrationHappyFull && Sim.GetPopulation() > 100;
 	if (bUnhappy && Day % 5 == 0 && !bSavingForUtility)
@@ -794,7 +833,7 @@ FString FQuadraRobot::CsvHeader()
 	{
 		Header += FString::Printf(TEXT("cob_%s;"), S.Column);
 	}
-	Header += TEXT("energia_uso;energia_cap;agua_uso;agua_cap;esgoto_uso;esgoto_cap;predios;abandonados;n1;n2;n3;n4;n5;anel;terrenos;marco;chegaram;sairam;ms_dia;avisos;lixo_coletado;lixo_aterro;lixo_fora;aterro_cheio;aterro_cap;viagens;viagens_chegaram;desistiram;sem_caminho;faliu;manut_estradas;manut_predios;manut_servicos;imposto_res;imposto_com;imposto_ind;imposto_esc;crime;fogo_agora;queimados_mes;doentes");
+	Header += TEXT("energia_uso;energia_cap;agua_uso;agua_cap;esgoto_uso;esgoto_cap;predios;abandonados;n1;n2;n3;n4;n5;anel;terrenos;marco;chegaram;sairam;ms_dia;avisos;lixo_coletado;lixo_aterro;lixo_fora;aterro_cheio;aterro_cap;viagens;viagens_chegaram;desistiram;sem_caminho;faliu;manut_estradas;manut_predios;manut_servicos;imposto_res;imposto_com;imposto_ind;imposto_esc;crime;fogo_agora;queimados_mes;doentes;merc_recebida;merc_de_fora;agitacao;imposto_medio");
 	return Header;
 }
 
@@ -839,6 +878,14 @@ FString FQuadraRobot::CsvLine(const FCitySimulation& Sim, int32 Day, int32 RingN
 		Off == INDEX_NONE ? 0 : E.GetTax(Off));
 	Line += FString::Printf(TEXT(";%.3f;%d;%d"), Sim.GetLandValue().MeanCrime(), Sim.GetFireDay().Burning, BurnedThisMonth);
 	Line += FString::Printf(TEXT(";%.4f"), Sim.GetLandValue().MeanSick());
+	Line += FString::Printf(TEXT(";%.3f;%.3f"), Sim.GetTrade().GetFigures().Goods.Satisfaction, Sim.GetTrade().GetFigures().Goods.ImportShare);
+	double TaxSum = 0.0;
+	const int32 ZoneCount = Sim.GetData().Zones.Types.Num();
+	for (int32 Z = 0; Z < ZoneCount; ++Z)
+	{
+		TaxSum += Sim.GetEconomy().GetTax(Z);
+	}
+	Line += FString::Printf(TEXT(";%.3f;%.1f"), Sim.GetPolitics().GetUnrest(), ZoneCount > 0 ? TaxSum / ZoneCount : 0.0);
 	return Line;
 }
 

@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 12.4.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 12.5.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -316,6 +316,11 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   teste não têm, e ninguém adoece; teste de doença liga no próprio `FCityData`
   (`DiseaseSpec`). Com `Data/`, abaixo de 2 mil moradores também não (a vila
   não paga posto). A grade é refeita com o valor do terreno e não vai no save.
+- **Mercadorias só com o bloco `mercadorias`** (12.5, `comercio.json`): sem
+  ele, o comércio rende como antes (dados de teste). As figuras do dia
+  (`FGoodsFigures`) ficam fora do `operator<<` do `FTradeFigures` e vão com
+  versão nas seções `TRAD` (2) e de economia (10): campo novo nelas segue o
+  mesmo caminho, nunca dentro do `operator<<` (save antigo deixaria de abrir).
 - **Tipo público no save pelo id** (12.3, seção `PTYP` do `CitySave`): o prédio
   ainda guarda o índice, e a carga troca cada índice pelo de hoje pelo id. Tipo
   público novo pode entrar em qualquer lugar da lista daqui para frente. Save

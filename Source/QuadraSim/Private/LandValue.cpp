@@ -384,10 +384,12 @@ void FLandValueGrid::ComputeGrid(const FBuildingSet& Buildings, const FCityData&
 		const double PoliceStrength = bStrength ? GridStrength[Cell * ServiceKindCount + static_cast<int32>(EServiceKind::Police)] / 255.0 : 1.0;
 		Crime[Cell] = Raw * (1.0 - L.CrimePoliceCut * Policed01 * PoliceStrength);
 		// Doença (ciclo 8): base, poluição e ruído da célula, menos o que a saúde que atende ali corta. A vila, que
-		// ainda não paga posto, não adoece (como o fogo).
+		// ainda não paga posto, não adoece (como o fogo), e depois dela a doença sobe aos poucos até o dobro da
+		// população mínima (ciclo 9: ligar de uma vez derrubava a felicidade num dia só).
 		if ((L.SickBase > 0.0 || L.SickPerPollution > 0.0 || L.SickPerNoise > 0.0) && TotalResidents >= L.SickMinPopulation)
 		{
-			const double Exposed = FMath::Min(L.SickMax, L.SickBase + L.SickPerPollution * Pollution[Cell] + L.SickPerNoise * GetNoise(Cell));
+			const double Ramp = L.SickMinPopulation > 0 ? FMath::Clamp(static_cast<double>(TotalResidents - L.SickMinPopulation) / L.SickMinPopulation, 0.0, 1.0) : 1.0;
+			const double Exposed = Ramp * FMath::Min(L.SickMax, L.SickBase + L.SickPerPollution * Pollution[Cell] + L.SickPerNoise * GetNoise(Cell));
 			const double Treated01 = Total[Cell] > 0 ? static_cast<double>(Treated[Cell]) / Total[Cell] : 0.0;
 			const double HealthStrength = bStrength ? GridStrength[Cell * ServiceKindCount + static_cast<int32>(EServiceKind::Health)] / 255.0 : 1.0;
 			Sick[Cell] = Exposed * (1.0 - L.SickHealthCut * Treated01 * HealthStrength);

@@ -16,5 +16,12 @@
 		"rende_sem_insumo": 0.4,
 		"poluicao_que_zera_fertilidade": 6,
 		"dias_esgotada_ate_abandonar": 30
+	},
+	"mercadorias": {
+		"produz_por_vaga_dia": 1.0,
+		"consome_por_vaga_dia": 1.0,
+		"preco": 0.2,
+		"perda_do_importado": 0.15,
+		"rende_sem_mercadoria": 0.6
 	}
 }

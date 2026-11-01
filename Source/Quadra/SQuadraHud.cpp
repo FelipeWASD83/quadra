@@ -1127,7 +1127,7 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetSummary()
 	Line(LOCTEXT("ParcelasEmprestimo", "Parcelas de empréstimo"), Money([](const FMonthReport& R) { return -R.LoanPayment; }), false);
 	Line(LOCTEXT("Exportacao", "Exportação"), Money([](const FMonthReport& R) { return R.ExportIncome; }), false);
 	Line(LOCTEXT("PerdidoTransito", "Perdido no trânsito"), Money([](const FMonthReport& R) { return -R.TrafficLoss; }), false);
-	Line(LOCTEXT("PerdidoInsumo", "Perdido por falta de insumo"), Money([](const FMonthReport& R) { return -R.IndustryLoss; }), false);
+	Line(LOCTEXT("PerdidoInsumo", "Perdido por falta de insumo e mercadoria"), Money([](const FMonthReport& R) { return -R.IndustryLoss; }), false);
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1)[U.Rule()];
 	Line(LOCTEXT("SaldoMes", "Saldo do mês"), Money([](const FMonthReport& R) { return R.Balance(); }), true);
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
@@ -1149,6 +1149,14 @@ TSharedRef<SWidget> SQuadraHud::MakeBudgetSummary()
 					? FText::Format(LOCTEXT("Rodovia", "{0}\nRodovia no mês: entram {1}, saem {2}, ficam parados {3}."), Text,
 						QuadraFormat::Integer(P.ImportedUnits), QuadraFormat::Integer(P.ExportedUnits), QuadraFormat::Integer(P.StuckUnits))
 					: FText::Format(LOCTEXT("SemRodovia", "{0}\nA indústria não está ligada na rodovia de fora: sem insumo de fora e sem venda."), Text);
+				if (Sim.GetData().Trade.HasGoods())
+				{
+					// Ciclo 9: as mercadorias no mês, e quanto do que o comércio pede chegou.
+					const FGoodsFigures& G = Economy.GetTrade().Goods;
+					Text = FText::Format(LOCTEXT("Mercadorias", "{0}\nMercadorias no mês: a indústria faz {1}, o comércio pede {2} e recebe {3} (vêm de fora {4})."), Text,
+						QuadraFormat::Integer(FMath::RoundToInt64(G.Produced * 30.0)), QuadraFormat::Integer(FMath::RoundToInt64(G.Demand * 30.0)),
+						QuadraFormat::Percent(G.Satisfaction), QuadraFormat::Percent(G.ImportShare));
+				}
 			}
 			const FMonthReport& Last = Economy.GetLastMonth();
 			if (Last.Month > 0)
