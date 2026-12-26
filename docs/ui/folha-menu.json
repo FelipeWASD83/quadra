@@ -1,0 +1,229 @@
+{
+ "exit": 0,
+ "photos": [
+  "menu-principal.png"
+ ],
+ "results": [
+  {
+   "photo": "menu-principal.png",
+   "scene": "",
+   "id": "text1",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 26.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1573,
+    574,
+    257,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "menu-principal.png",
+   "scene": "",
+   "id": "text1",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1573,
+    574,
+    257,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "menu-principal.png",
+   "scene": "",
+   "id": "text3",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2370,
+    762,
+    153,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "menu-principal.png",
+   "scene": "",
+   "id": "text3",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2370,
+    762,
+    153,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "menu-principal.png",
+   "scene": "",
+   "id": "text5",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 27.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2088,
+    1264,
+    222,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "menu-principal.png",
+   "scene": "",
+   "id": "text5",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2088,
+    1264,
+    222,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "menu-principal.png",
+   "scene": "",
+   "id": "text7",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 53.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1213,
+    949,
+    390,
+    90
+   ],
+   "optional": false
+  },
+  {
+   "photo": "menu-principal.png",
+   "scene": "",
+   "id": "text7",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1213,
+    949,
+    390,
+    90
+   ],
+   "optional": false
+  },
+  {
+   "photo": "menu-principal.png",
+   "scene": "",
+   "id": "text8",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.9,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1213,
+    1041,
+    390,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "menu-principal.png",
+   "scene": "",
+   "id": "text8",
+   "check": "contraste",
+   "status": "ok",
+   "value": 10.79,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1213,
+    1041,
+    390,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "menu-principal.png",
+   "scene": "",
+   "id": "text10",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3213,
+    58,
+    158,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "menu-principal.png",
+   "scene": "",
+   "id": "text10",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3213,
+    58,
+    158,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "menu-principal.png",
+   "scene": "",
+   "id": "menu",
+   "check": "composição",
+   "status": "warn",
+   "value": "espalhado",
+   "limit": "",
+   "why": "4 opções a mais de 10% da largura da vizinha: o olho procura em vez de ler (vício 26)",
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "optional": false
+  }
+ ]
+}

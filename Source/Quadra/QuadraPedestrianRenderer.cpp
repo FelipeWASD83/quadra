@@ -1,4 +1,5 @@
 #include "QuadraPedestrianRenderer.h"
+#include "QuadraIndirectLight.h"
 #include "QuadraAgentMeshes.h"
 #include "QuadraCameraPawn.h"
 #include "QuadraCitySubsystem.h"
@@ -71,6 +72,7 @@ void AQuadraPedestrianRenderer::BuildMeshes(const UQuadraCitySubsystem& City)
 			Instances->SetMaterial(0, Material);
 		}
 		QuadraAssets::ApplyMaterials(Slot, Instances);
+		QuadraIndirectLight::LeaveOut(Instances);
 		Instances->RegisterComponent();
 		Meshes.Add(Animated.Mesh);
 		Vats.Add(Animated.Vat);

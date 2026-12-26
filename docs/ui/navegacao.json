@@ -1,0 +1,17 @@
+{
+	"mouse":
+	{
+		"telas": 20,
+		"problemas": []
+	},
+	"teclado":
+	{
+		"telas": 20,
+		"problemas": []
+	},
+	"controle":
+	{
+		"telas": 20,
+		"problemas": []
+	}
+}

@@ -116,6 +116,7 @@ void UQuadraCitySubsystem::SetUserSettings(const FQuadraUserSettings& Settings)
 {
 	const bool bLanguageChanged = Settings.Language != UserSettings.Language;
 	UserSettings = Settings;
+	ApplyMapColors();
 	if (UsesPlayerSettings())
 	{
 		UserSettings.Save();
@@ -124,6 +125,31 @@ void UQuadraCitySubsystem::SetUserSettings(const FQuadraUserSettings& Settings)
 	if (bLanguageChanged)
 	{
 		ApplyLanguage();
+	}
+}
+
+void UQuadraCitySubsystem::ApplyMapColors()
+{
+	// Only the ramps that go from bad to good through red and green; the others are one colour getting stronger.
+	FQuadraRamp* const Ramps[] = { &Presentation.Visual.ValueRamp, &Presentation.Visual.UtilityRamp, &Presentation.Visual.TrafficRamp };
+	if (NormalRamps.Num() == 0)
+	{
+		for (const FQuadraRamp* Ramp : Ramps)
+		{
+			NormalRamps.Add(*Ramp);
+		}
+	}
+	const FLinearColor Bad(FColor(0xD5, 0x5E, 0x00)), Good(FColor(0x00, 0x72, 0xB2)), Middle(FColor(0xF0, 0xE8, 0xD0));
+	for (int32 i = 0; i < UE_ARRAY_COUNT(Ramps); ++i)
+	{
+		*Ramps[i] = NormalRamps[i];
+		if (UserSettings.bColorBlind)
+		{
+			const bool bHighIsBad = i == 2;
+			Ramps[i]->Low = (bHighIsBad ? Good : Bad).CopyWithNewOpacity(NormalRamps[i].Low.A);
+			Ramps[i]->Mid = Middle.CopyWithNewOpacity(NormalRamps[i].Mid.A);
+			Ramps[i]->High = (bHighIsBad ? Bad : Good).CopyWithNewOpacity(NormalRamps[i].High.A);
+		}
 	}
 }
 
@@ -569,6 +595,7 @@ bool UQuadraCitySubsystem::ReloadData(FString& OutMessage)
 	}
 
 	Presentation = MoveTemp(NewPresentation);
+	NormalRamps.Reset();
 	DataErrors.Reset();
 	// O que o jogador gravou continua valendo por cima do padrão novo.
 	UserDefaults = NewDefaults;

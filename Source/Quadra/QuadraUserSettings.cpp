@@ -53,7 +53,7 @@ namespace
 		TSharedPtr<FJsonObject> Camera;
 		if ((bRequired || Root->HasField(TEXT("camera"))) && R.Object(Root, TEXT(""), TEXT("camera"), Camera))
 		{
-			R.OnlyFields(Camera, TEXT("camera"), { TEXT("pan"), TEXT("rotacao"), TEXT("zoom") });
+			R.OnlyFields(Camera, TEXT("camera"), { TEXT("pan"), TEXT("rotacao"), TEXT("zoom"), TEXT("inverter_inclinacao") });
 			const TPair<const TCHAR*, float*> Fields[] = { { TEXT("pan"), &Out.PanSpeed }, { TEXT("rotacao"), &Out.RotateSpeed }, { TEXT("zoom"), &Out.ZoomSpeed } };
 			for (const TPair<const TCHAR*, float*>& Field : Fields)
 			{
@@ -64,6 +64,44 @@ namespace
 					{
 						*Field.Value = static_cast<float>(Value);
 					}
+				}
+			}
+			if (bRequired || Camera->HasField(TEXT("inverter_inclinacao")))
+			{
+				R.Bool(Camera, TEXT("camera"), TEXT("inverter_inclinacao"), Out.bInvertTilt);
+			}
+		}
+		TSharedPtr<FJsonObject> Screen;
+		if ((bRequired || Root->HasField(TEXT("tela"))) && R.Object(Root, TEXT(""), TEXT("tela"), Screen))
+		{
+			R.OnlyFields(Screen, TEXT("tela"), { TEXT("tamanho"), TEXT("hud"), TEXT("daltonico") });
+			if (bRequired || Screen->HasField(TEXT("tamanho")))
+			{
+				double Size = Out.InterfaceSize;
+				if (R.Number(Screen, TEXT("tela"), TEXT("tamanho"), FQuadraUserSettings::MinInterfaceSize, FQuadraUserSettings::MaxInterfaceSize, Size))
+				{
+					Out.InterfaceSize = static_cast<float>(Size);
+				}
+			}
+			if (bRequired || Screen->HasField(TEXT("daltonico")))
+			{
+				R.Bool(Screen, TEXT("tela"), TEXT("daltonico"), Out.bColorBlind);
+			}
+			FString Mode;
+			if ((bRequired || Screen->HasField(TEXT("hud"))) && R.String(Screen, TEXT("tela"), TEXT("hud"), Mode))
+			{
+				bool bFound = false;
+				for (int32 i = 0; i < static_cast<int32>(EQuadraHudMode::Count); ++i)
+				{
+					if (Mode == FQuadraUserSettings::HudModeId(static_cast<EQuadraHudMode>(i)))
+					{
+						Out.HudMode = static_cast<EQuadraHudMode>(i);
+						bFound = true;
+					}
+				}
+				if (!bFound)
+				{
+					R.Error(TEXT("tela.hud"), FString::Printf(TEXT("\"%s\" não é completa, minima nem nenhuma"), *Mode));
 				}
 			}
 		}
@@ -82,6 +120,11 @@ int32 FQuadraUserSettings::PickAutosave(const TArray<FDateTime>& Stamps)
 		Oldest = Stamps[i] < Stamps[Oldest] ? i : Oldest;
 	}
 	return Oldest;
+}
+
+const TCHAR* FQuadraUserSettings::HudModeId(EQuadraHudMode Mode)
+{
+	return Mode == EQuadraHudMode::Full ? TEXT("completa") : Mode == EQuadraHudMode::Minimal ? TEXT("minima") : TEXT("nenhuma");
 }
 
 const TCHAR* FQuadraUserSettings::VolumeId(EQuadraVolume Group)
@@ -156,7 +199,7 @@ bool FQuadraUserSettings::LoadDefaults(const FString& DataDirectory, FQuadraUser
 	{
 		return false;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("volume"), TEXT("camera"), TEXT("salvamento") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("volume"), TEXT("camera"), TEXT("tela"), TEXT("salvamento") });
 	FQuadraUserSettings Loaded;
 	ReadCommon(R, Root, Loaded, true);
 	if (OutErrors.Num() > Before)
@@ -181,7 +224,7 @@ void FQuadraUserSettings::LoadSaved()
 		UE_LOG(LogQuadraSettings, Warning, TEXT("Configurações salvas ilegíveis, usando o padrão: %s"), *FString::Join(Errors, TEXT(" | ")));
 		return;
 	}
-	R.OnlyFields(Root, TEXT(""), { TEXT("volume"), TEXT("camera"), TEXT("teclas"), TEXT("idioma"), TEXT("salvamento") });
+	R.OnlyFields(Root, TEXT(""), { TEXT("volume"), TEXT("camera"), TEXT("teclas"), TEXT("idioma"), TEXT("tela"), TEXT("salvamento") });
 	FQuadraUserSettings Loaded = *this;
 	ReadCommon(R, Root, Loaded, false);
 	if (Root->HasField(TEXT("idioma")))
@@ -253,7 +296,13 @@ void FQuadraUserSettings::Save() const
 	Camera->SetNumberField(TEXT("pan"), PanSpeed);
 	Camera->SetNumberField(TEXT("rotacao"), RotateSpeed);
 	Camera->SetNumberField(TEXT("zoom"), ZoomSpeed);
+	Camera->SetBoolField(TEXT("inverter_inclinacao"), bInvertTilt);
 	Root->SetObjectField(TEXT("camera"), Camera);
+	TSharedRef<FJsonObject> Screen = MakeShared<FJsonObject>();
+	Screen->SetNumberField(TEXT("tamanho"), FMath::RoundToDouble(InterfaceSize * 100.0) / 100.0);
+	Screen->SetStringField(TEXT("hud"), HudModeId(HudMode));
+	Screen->SetBoolField(TEXT("daltonico"), bColorBlind);
+	Root->SetObjectField(TEXT("tela"), Screen);
 	TSharedRef<FJsonObject> Keys = MakeShared<FJsonObject>();
 	for (const TPair<FString, TArray<FKey>>& Pair : KeyOverrides)
 	{
@@ -285,6 +334,9 @@ FQuadraCameraConfig FQuadraUserSettings::ApplyCamera(const FQuadraCameraConfig& 
 	Out.RotateDegPerPixel *= RotateSpeed;
 	Out.PitchDegPerSecond *= RotateSpeed;
 	Out.PitchDegPerPixel *= RotateSpeed;
+	// The keys and the mouse go through the same two numbers, so turning them around inverts both.
+	Out.PitchDegPerSecond *= bInvertTilt ? -1.0 : 1.0;
+	Out.PitchDegPerPixel *= bInvertTilt ? -1.0 : 1.0;
 	Out.ZoomStep = FMath::Clamp(Out.ZoomStep * ZoomSpeed, 0.01, 0.9);
 	return Out;
 }

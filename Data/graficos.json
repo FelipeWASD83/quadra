@@ -22,7 +22,8 @@
 		"reflex": "ligado",
 		"vsync": false,
 		"limite_fps": 0,
-		"reflexos_ultra": false
+		"reflexos_ultra": false,
+		"luz_indireta": "completa"
 	},
 	"foto_amostras": 128
 }

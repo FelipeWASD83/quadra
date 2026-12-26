@@ -412,6 +412,27 @@ nada com ele e o `cata-orbes` mostrou que a RTX 3060 já fica no limite dos
 ficou. Medido no M0: GPU em 8,7 ms com VSM e 8,0 ms sem, os dois muito acima
 dos 60 fps; revejo quando houver prédio fazendo sombra.
 
+**Luz indireta, desde a 13.0.0.** O Lumen com ray tracing de hardware virou o
+padrão (`luz_indireta` do `graficos.json`), com a RTX 5070 no lugar da 3060. Das
+três medidas (sem, na tela, Lumen com ray tracing) foi a única que mudou a cidade:
+a parede na sombra deixa de ser preta e a janela acesa clareia a rua. Placa sem ray
+tracing cai para a de tela, e as fotos na GPU integrada (`-QuadraLeve`) ficam sem.
+O que é pequeno ou rente ao chão (árvore, carro, cerca, poste, lote) fica fora da cena do ray
+tracing (`QuadraIndirectLight::LeaveOut`): custa por instância, todo quadro, e a
+luz que devolve não aparece.
+
+**Exposição.** A automática tem um piso de dia (`dia_ev_minimo`), mais baixo com o céu
+fechado. Sem ele, a vista de perto, só gramado e telhado claro, estourava para branco.
+
+**Postes de verdade.** Um conjunto de luzes sem sombra (`poste_luzes`) acompanha a
+câmera e fica nos postes mais próximos do ponto olhado; o poste que continua perto
+guarda a luz dele. Além desse raio vale a mancha pintada (`M_PocaDeLuz`), que some onde há
+luz pelo parâmetro `Postes` da coleção `MPC_Quadra`.
+
+**Quintais.** `FShaper::Dress` roda depois do prédio pronto e sorteia de uma fila
+própria: o prédio de cada semente continua o mesmo de antes. Carro e arbusto são tipos de
+peça sem malha própria: quem desenha usa a malha dos veículos e a das árvores.
+
 **HUD e menus em Slate puro** (C++), não UMG: UMG precisa de Widget Blueprint.
 Ancoragem por canto (caixa e população à esquerda, data e velocidade à
 direita, ferramentas embaixo no centro, régua de escala embaixo à esquerda),
@@ -419,7 +440,7 @@ nada esticado no meio. Em 3440 x 1440 os cantos ficam nos cantos e o centro
 fica livre; abaixo de 1.400 unidades de largura (o monitor em pé) a data desce
 para baixo do caixa e a régua sobe acima das ferramentas.
 
-**Direção visual (5.1.0): painéis azul-marinho arredondados.** Pedido dele:
+**Direção visual da 5.1.0 à 12.15.1: painéis azul-marinho arredondados.** Pedido dele na época:
 tema mais escuro, azulado e com bastante coisa arredondada. Painel
 `#0C1424` a 92% com raio de 18 px e borda azul clara a 16%; botões em
 pílula (`#16223A`, raio 14), o ativo em `#1E3D73` com contorno azul
@@ -429,12 +450,23 @@ grandes da barra com raio 16. Cada ação com tecla mostra a tecla num selo
 rótulos em mono continuam. Raios e cores no `visual.json` (`hud`, com
 `raio_painel`, `raio_botao` e `acao_cheia`).
 
-**Menu principal (5.1.0).** Sem caixa: a marca (quatro quarteirões de cantos
-redondos, um aceso em azul), o nome grande e os botões sobre um degradê do
-azul do painel, por cima de uma foto da cidade no fim da tarde em path
-tracing. A foto sai do próprio jogo (cena de roteiro `arte`,
-`Ferramentas/gerar_arte_menu.ps1`), uma larga e uma alta, e o menu escolhe pela
-proporção da tela, cobrindo sem distorcer. Sem a foto, o fundo é o azul liso.
+**Interface em maquete (13.0.0).** HUD e menus são peças de papel-pluma com
+espessura (`SQuadraPiece`): placa clara, peça que sobe com o mouse e afunda no
+clique, e a escolhida é a escura e mais alta. Cor só entra quando é informação
+(zona, alerta, saldo). O plano, as imagens antes do código, as folhas de
+medição e a conferência estão em `docs/ui/`. No menu principal cada opção é um
+quarteirão da mesma maquete: o que está sob o mouse ou em foco ganha as cores
+(cinco imagens do `Ferramentas/render_menu_models.py`, trocadas pelo
+`SQuadraMenus`, com os rótulos presos à beira de cada quarteirão pela tabela
+`Blocks`). Enquanto a maquete cobre a tela, a cidade atrás não é desenhada.
+
+**Teclado e controle na interface (13.0.0).** O foco é próprio
+(`FQuadraNavigator`, um `IInputProcessor`), porque o do Slate fica no viewport
+para o Enhanced Input: todo botão criado pelo `FQuadraUi` se registra nele, e
+cada tela marca a raiz com `FQuadraLayer` (a de maior prioridade visível é a
+que recebe). Sobre a cidade as setas são da câmera até o Tab ou o direcional.
+A cena `interface` percorre as telas com mouse, teclado e controle e escreve
+`navegacao.json`.
 
 **Teclas da barra (5.1.0).** As antigas 1 a 5 eram por ferramenta e ficaram
 fora da ordem quando a barra ganhou categorias. Agora `barra_1` a `barra_8`
@@ -1177,8 +1209,8 @@ momento no `musica.json`; troca por fade cruzado em dois `AudioComponent`;
 volumes do M6 (ambiente e música).
 
 **Ultra.** Ray tracing e path tracing compilados no projeto, mas o ray
-tracing nasce desligado (`r.RayTracing.Enable=0` com `EnableOnDemand`): sem o
-Ultra não custa nada (medido: mesmo fps). A opção liga reflexos do Lumen por
+tracing nasce desligado no ini (`r.RayTracing.Enable=0` com `EnableOnDemand`) e quem
+liga é o painel: a luz indireta completa (padrão desde a 13.0) ou o Ultra. A opção liga reflexos do Lumen por
 hardware sem a GI do Lumen (a engine permite reflexo sozinho com hit
 lighting). Esses cvars vêm do `DefaultEngine.ini` com prioridade de projeto,
 acima da de configuração do jogo: o painel grava com prioridade de código. A

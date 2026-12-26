@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 12.15.1. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 13.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -64,7 +64,7 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 - `Ferramentas\package.ps1`: empacota em `Build\Windows` (Shipping), com a Unreal 5.8 do SSD
   (`J:\Backup-PC\UE_5.8`, a 5.8 saiu do C: em 13/12/2026), e copia `Data\` e o `QuadraDados.csv` para junto.
   Depois de mudar o jogo, empacotar de novo, senão o atalho abre a versão velha. Medido em 26/12/2026 na RTX 5070, escondido, 3440 x 1440, cena `fps`:
-  160 fps de média (7 mil prédios, 1800 veículos). O jogo
+  94 fps de média e 27 ms no pior 1% (13.0.0, 7 mil prédios, 1800 veículos; era 160 fps na 12.15.1, sem os gráficos novos). O jogo
   empacotado guarda saves e ajustes em `%LOCALAPPDATA%\Quadra\Saved`, não em `quadra\Saved`.
   `-NoHud` deixa a interface fora das fotos dos roteiros.
 - `Ferramentas\compilar.ps1 [-Limpo]`: compila, conta warnings contra
@@ -208,6 +208,13 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   todo clique e só o teclado funciona. Os outros roteiros chamam as funções
   direto e não pegam isso; quem pega é o roteiro `clique`, que manda
   movimento, apertar e soltar pelo Slate na posição do botão.
+- **Interface em maquete** (13.0.0, `docs/ui/plano.md`): placa clara, peça
+  branca com espessura, a escolhida é a escura e mais alta, cor só para zona,
+  alerta e saldo. Botão novo nasce pelo `FQuadraUi` (é o que o registra no
+  `FQuadraNavigator`); tela nova marca a raiz com `FQuadraLayer`, senão teclado
+  e controle não chegam nela. Mexeu em tela: cena `interface`
+  (`fotografar.ps1 -Cenas interface [-Telas pausa,mapas] [-Tamanho 2.0]
+  [-SemNavegar]`), que acusa texto cortado, clique que não chega e foco perdido.
 - **Item de menu sem `tipo` só nas ferramentas Sentido e Faixa** (M13). Nas
   outras, o leitor do `menus.json` recusa, e com dado recusado a partida não
   começa. Roteiro que espera a cidade pronta falha sozinho em 20 s (antes
@@ -375,19 +382,50 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 - **Hora da luz não é o dia da simulação** (o dia tem 3 s): segue
   `passos_por_ciclo_de_luz` do `geral.json`; o tempo (clima) dura em passos
   pelo `clima.json`. Nos dados de teste o clima é sempre limpo.
-- **Ray tracing compilado e desligado** (`DefaultEngine.ini`): o painel e a
-  foto gravam `r.RayTracing.Enable`, `r.ReflectionMethod` e
+- **Ray tracing ligado pelo painel** (`DefaultEngine.ini` nasce desligado; a luz indireta
+  completa é o padrão desde a 13.0): o painel e a foto gravam `r.RayTracing.Enable`, `r.ReflectionMethod` e
   `r.Lumen.HardwareRayTracing` com prioridade de código, porque o ini grava
   com prioridade de projeto, acima da de configuração do jogo.
 - **Foto em path tracing:** qualquer mudança na cena zera a soma (instância
   reenviada, parâmetro de material, câmera suavizando). A foto pausa o mundo
   da engine e `AQuadraPhotoMode::IsCapturing()` congela céu, câmera, cursor e
   chuva; carros e pedestres não reenviam nada com a cidade parada.
+- **Peça pequena fica fora do ray tracing** (13.0, `QuadraIndirectLight::LeaveOut`):
+  componente novo de coisa miúda ou rente ao chão chama isso antes de registrar, senão
+  cada instância custa na thread de render todo quadro.
+- **Quarteirão mudado entra numa fila** (13.0, `Pending` do `AQuadraZoneRenderer`): até 4 ms
+  por quadro, os mais perto da câmera primeiro, e a forma de cada prédio fica guardada
+  (`ShapeOf`). Só a cidade recém-carregada é desenhada inteira de uma vez.
+- **Sem luz em volume transparente** (13.0, `DefaultEngine.ini`): a única transparência é a
+  chuva, que não recebe luz. Material translúcido que receba luz pede as duas chaves de volta.
+- **O que cerca o prédio é o `Dress`** (13.0, `BuildingShape.cpp`), com sorteio
+  próprio: peça nova do quintal entra nele, nunca nos estilos, senão os prédios de
+  todos os saves mudam de cara.
 - **Oclusão de ambiente com um nível** (`Config/DefaultScalability.ini`):
   mesma foto e uns 3 ms a menos em 3440x1440. Não voltar sem medir.
 - **Mínimo de 60 fps medido com a GPU livre:** o Wallpaper Engine sozinho
   chegou a tirar 10 fps da cena `fps` neste marco; conferir `nvidia-smi`
   antes e repetir a medição.
+
+## Desempenho medido (26/12/2026, 13.0.0)
+
+RTX 5070, escondido, 3440 x 1440, DLAA, pelo editor (`-game`, mais lento que o `.exe`), navegador
+aberto com 9 a 20% da placa. Cenas `fps` (7 mil prédios, 1.800 veículos, chuva, noite) e `fpsrobo`.
+
+| Etapa | `fps`: média, pior 1%, placa | `fpsrobo`: média, placa |
+|---|---|---|
+| interface nova, gráficos antigos | 109 fps, 38,9 ms, 5,8 ms | 106 fps, 5,5 ms |
+| gráficos novos, sem otimizar | 71 fps, 76,8 ms, 11,2 ms | 63 fps, 10,8 ms |
+| gráficos novos, otimizados | 78 fps, 51,1 ms, 10,2 ms | 68 fps, 9,8 ms |
+| **o mesmo, no `.exe`** | **94 fps, 27,2 ms, 9,5 ms** | não medido |
+
+- O gargalo é a placa, na luz indireta do Lumen (uns 6 ms em paralelo com o resto).
+- Rendeu: tirar a luz dos volumes transparentes (5 fps), a fila de quarteirões com a forma guardada
+  (pior 1% de 62 para 51 ms; o pior quarteirão de 7,1 para 2,6 ms).
+- Não rendeu fps: peça miúda fora do ray tracing (só aliviou o jogo, de 11,1 para 9,4 ms) e
+  `r.Lumen.ScreenProbeGather.IntegrateDownsampleFactor 2` (0,1 ms, não ficou).
+- Nada foi cortado da qualidade. Quem quiser mais fps troca a Luz indireta para Simples (deu 101 fps antes dos quintais; hoje deve dar um pouco menos).
+- O pior quadro da `fpsrobo` (138 ms) é o passo do dia da simulação, que já era assim (111 ms).
 
 ## Código
 
@@ -411,10 +449,10 @@ dados de verdade, de `Data/`).
 `AQuadraTerrainRenderer` (relevo e água em pedaços), `AQuadraRoadRenderer` + `QuadraRoadMesh` (malha das estradas em pedaços, ponte, aterro, prévia, grafo cru),
 `AQuadraZoneRenderer` (células e prédios em instâncias por pedaço), `AQuadraTrafficRenderer` (carros em instâncias, interpolados), `AQuadraMapRenderer` (mapa no chão), `AQuadraHUD` +
 `SQuadraHud` (HUD) + `SQuadraMenus` (principal, pausa, configurações, carregar,
-salvar), `FQuadraUi` (o sistema visual azul-marinho arredondado que os dois dividem, desde a 5.1.0),
+salvar), `FQuadraUi` (o sistema visual que os dois dividem: maquete de papel-pluma desde a 13.0.0, peças no `SQuadraPiece`), `FQuadraNavigator` (foco de teclado e controle),
 `FQuadraUserSettings` (volume, câmera e teclas do jogador), `AQuadraAudio`
 (sons), `QuadraConsole` (comandos `quadra.*`),
-`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|arte|clique|estradas2|classes|servicos2|onibus|educacao|governo|mundo|criacao`), testes em `Tests/`.
+`AQuadraTestRunner` (roteiros `-QuadraTeste=hud|camera|fps|estradas|zonas|economia|servicos|trafego|progressao|menus|idiomas|terreno|politica|noite|arvores|gente|clima|ultra|clique|estradas2|classes|servicos2|onibus|educacao|governo|mundo|criacao|interface`), testes em `Tests/`.
 Prédios que liberam, pedágio e condomínio (M18): `Unlocks` ganhou o tipo
 recurso, `BankCommands` (empréstimo; a conta da parcela é do `FEconomy`), a
 cabine mora no `FTrafficSystem` (`ToggleToll`, `BoothSeconds`), `Condo`

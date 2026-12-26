@@ -1,4 +1,5 @@
 #include "QuadraTreeRenderer.h"
+#include "QuadraIndirectLight.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraConfig.h"
 #include "QuadraRoadMesh.h"
@@ -115,6 +116,29 @@ int32 AQuadraTreeRenderer::GetTreeCount() const
 		}
 	}
 	return Total;
+}
+
+bool AQuadraTreeRenderer::PickCityTree(const FQuadraVisualConfig& Visual, uint32 Hash, int32& OutMesh, FLinearColor& OutLeaf) const
+{
+	TArray<int32, TInlineAllocator<8>> Round;
+	for (int32 Kind = 0; Kind < Visual.TreeKinds.Num(); ++Kind)
+	{
+		if (Visual.TreeKinds[Kind].Species.Form == ETreeForm::Branching)
+		{
+			Round.Add(Kind);
+		}
+	}
+	if (Round.Num() == 0 || Meshes.Num() == 0)
+	{
+		return false;
+	}
+	const uint32 H = TreeHash(Hash, 0, 0x0C17u);
+	const int32 KindIndex = Round[H % Round.Num()];
+	const int32 Variants = FMath::Max(1, Visual.TreeVariants);
+	OutMesh = KindIndex * Variants + static_cast<int32>((H >> 5) % Variants);
+	const TArray<FLinearColor>& Leaves = Visual.TreeKinds[KindIndex].LeafColors;
+	OutLeaf = (Leaves.Num() ? Leaves[(H >> 9) % Leaves.Num()] : FLinearColor::Green) * (0.9f + 0.3f * static_cast<float>(TreeUnit(H >> 7)));
+	return Meshes.IsValidIndex(OutMesh);
 }
 
 void AQuadraTreeRenderer::Retire()
@@ -370,6 +394,56 @@ void AQuadraTreeRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 		}
 	}
 
+	// Street trees (13.0): on both sidewalks, away from the corners and the lamps, never on a bridge.
+	if (Visual.StreetTreeEveryM > 0.0)
+	{
+		constexpr double CornerM = 7.0;
+		constexpr double LampClearM = 5.0;
+		for (const FRoadEdgeId EdgeId : Edges)
+		{
+			const FRoadEdge& Edge = Roads.GetEdge(EdgeId);
+			if (!Sim.GetData().Roads.Types.IsValidIndex(Edge.Type))
+			{
+				continue;
+			}
+			const FRoadType& Type = Sim.GetData().Roads.Types[Edge.Type];
+			if (!Type.bSidewalk || !Type.Allows(EVehicleClass::Car))
+			{
+				continue;
+			}
+			const FRoadProfile* Profile = City.GetRoadProfile(EdgeId);
+			const double From = QuadraRoadMesh::TrimAt(Roads, Sim.GetData().Roads, Edge.A) + CornerM;
+			const double To = Edge.Length - QuadraRoadMesh::TrimAt(Roads, Sim.GetData().Roads, Edge.B) - CornerM;
+			int32 Step = 0;
+			for (double S = From; S < To; S += Visual.StreetTreeEveryM, ++Step)
+			{
+				const double ToLamp = FMath::Abs(FMath::Fmod(S, Visual.LampEveryM) - Visual.LampEveryM * 0.5);
+				const RoadGeometry::FPolylinePoint At = RoadGeometry::PointAt(Edge.Points, S);
+				for (const double Side : { 1.0, -1.0 })
+				{
+					const FVector2D P = At.Point + FVector2D(-At.Tangent.Y, At.Tangent.X) * Side * (Type.WidthM * 0.5 + 0.35);
+					if (ToLamp < LampClearM || !Bounds.IsInside(P))
+					{
+						continue;
+					}
+					const double Ground = Terrain.HeightAt(P);
+					const double Deck = Profile ? Profile->DeckAt(S) : Ground;
+					const uint32 H = TreeHash(EdgeId.Index, Step * 2 + (Side > 0.0 ? 1 : 0), 0x57EEu);
+					int32 MeshIndex = 0;
+					FLinearColor Leaf;
+					// One in eight is missing: nobody plants a perfect row.
+					if (Deck > Ground + 0.6 || H % 8 == 0 || !PickCityTree(Visual, H, MeshIndex, Leaf))
+					{
+						continue;
+					}
+					const double Scale = FMath::Lerp(0.42, 0.58, TreeUnit(H >> 4));
+					Transforms[MeshIndex].Add(FTransform(FRotator(0.0, TreeUnit(H * 747796405u) * 360.0, 0.0), FVector(P.X, P.Y, FMath::Max(Ground, Deck)) * QuadraUnitsPerMeter, FVector(Scale)));
+					Colors[MeshIndex].Append({ Leaf.R, Leaf.G, Leaf.B });
+				}
+			}
+		}
+	}
+
 	// Buffer duplo: o HISM some até montar a árvore interna dele. Os componentes velhos do pedaço
 	// ficam na tela até os novos estarem prontos (Retire, no Tick), e o pedaço não pisca vazio.
 	TArray<UHierarchicalInstancedStaticMeshComponent*>& Slots = Chunks.FindOrAdd(Chunk);
@@ -415,6 +489,7 @@ void AQuadraTreeRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 				Instances->EmptyOverrideMaterials();
 				QuadraAssets::ApplyMaterials(Slot, Instances);
 			}
+			QuadraIndirectLight::LeaveOut(Instances);
 			Instances->RegisterComponent();
 			AllComponents.Add(Instances);
 		}

@@ -1,4 +1,9 @@
 #include "QuadraRoadRenderer.h"
+#include "QuadraIndirectLight.h"
+#include "GameFramework/PlayerController.h"
+#include "QuadraCameraPawn.h"
+#include "Components/SpotLightComponent.h"
+#include "EngineUtils.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraRoadMesh.h"
 #include "QuadraSimLog.h"
@@ -94,6 +99,7 @@ void AQuadraRoadRenderer::Tick(float DeltaSeconds)
 	}
 	Sync(*City);
 	UpdateSignalLights(*City);
+	UpdateStreetLights(*City);
 	UpdateTrafficColors(*City, DeltaSeconds);
 	if (City->IsGraphDrawn())
 	{
@@ -140,6 +146,8 @@ void AQuadraRoadRenderer::Sync(const UQuadraCitySubsystem& City)
 		}
 		Chunks.Reset();
 		SignalLightRefs.Reset();
+		LampAt.Reset();
+		bLampsChanged = true;
 		for (TMap<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>>* Lamps : { &LampPoles, &LampHeads, &LampPools, &SignalPoles, &SignalLights })
 		{
 			for (const TPair<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>>& Pair : *Lamps)
@@ -183,6 +191,7 @@ UInstancedStaticMeshComponent* AQuadraRoadRenderer::MakeLampComponent(UStaticMes
 	Instances->SetCastShadow(bCastShadow);
 	Instances->SetMobility(EComponentMobility::Movable);
 	Instances->SetNumCustomDataFloats(3);
+	QuadraIndirectLight::LeaveOut(Instances);
 	if (InMaterial)
 	{
 		Instances->SetMaterial(0, InMaterial);
@@ -200,6 +209,7 @@ void AQuadraRoadRenderer::RebuildLamps(const UQuadraCitySubsystem& City, const F
 	TArray<FRoadEdgeId> Edges;
 	Graph.QueryEdges(QuadraRoadMesh::ChunkBounds(Chunk, ChunkM), Edges);
 	TArray<FTransform> Poles, Heads, Pools;
+	TArray<FVector> Lamps;
 	const double U = QuadraUnitsPerMeter / QuadraBasicShapeSizeUU;
 	for (const FRoadEdgeId EdgeId : Edges)
 	{
@@ -234,7 +244,8 @@ void AQuadraRoadRenderer::RebuildLamps(const UQuadraCitySubsystem& City, const F
 			const FVector2D HeadAt = Base - Normal * 1.1;
 			Heads.Add(FTransform(FRotator(0.0, Yaw, 0.0), FVector(HeadAt.X, HeadAt.Y, Ground + V.LampHeightM - 0.1) * QuadraUnitsPerMeter, FVector(2.2, 0.45, 0.22) * U));
 			const FVector2D PoolAt = Base - Normal * 2.5;
-			const double PoolM = V.LampHeightM * 2.0;
+			const double PoolM = V.LampHeightM * 2.6;
+			Lamps.Add(FVector(HeadAt.X, HeadAt.Y, Ground + V.LampHeightM - 0.35));
 			Pools.Add(FTransform(FRotator(0.0, Yaw, 0.0), FVector(PoolAt.X, PoolAt.Y, Ground + 0.06) * QuadraUnitsPerMeter, FVector(PoolM, PoolM, 1.0) * U));
 		}
 	}
@@ -263,6 +274,149 @@ void AQuadraRoadRenderer::RebuildLamps(const UQuadraCitySubsystem& City, const F
 	Fill(LampPoles, Poles, Cube, PoleMaterial, true);
 	Fill(LampHeads, Heads, Cube, HeadMaterial, false);
 	Fill(LampPools, Pools, Plane, PoolMaterial, false);
+	bLampsChanged = true;
+	if (Lamps.Num() > 0)
+	{
+		LampAt.Add(Chunk, MoveTemp(Lamps));
+	}
+	else
+	{
+		LampAt.Remove(Chunk);
+	}
+}
+
+void AQuadraRoadRenderer::UpdateStreetLights(const UQuadraCitySubsystem& City)
+{
+	if (!VisualsActor.IsValid())
+	{
+		for (TActorIterator<AQuadraWorldVisuals> It(GetWorld()); It; ++It)
+		{
+			VisualsActor = *It;
+			break;
+		}
+	}
+	const FQuadraVisualConfig& V = City.GetPresentation().Visual;
+	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	const AQuadraCameraPawn* Pawn = Player ? Cast<AQuadraCameraPawn>(Player->GetPawn()) : nullptr;
+	if (!VisualsActor.IsValid() || !Pawn)
+	{
+		return;
+	}
+	constexpr double DarkEnough = 0.02;
+	const double Night = V.LampLights > 0 ? VisualsActor->GetNight() : 0.0;
+	if (Night < DarkEnough)
+	{
+		if (LitNight != 0.0)
+		{
+			for (USpotLightComponent* Light : StreetLights)
+			{
+				Light->SetVisibility(false);
+			}
+			VisualsActor->SetStreetLightArea(FVector2D::ZeroVector, 0.0);
+			LitNight = 0.0;
+		}
+		return;
+	}
+	// The farther the camera, the wider the area; past what the pool of lights reaches, the painted pools do it.
+	constexpr double MinRadius = 150.0, MaxRadius = 520.0, MoveStep = 10.0;
+	const FVector2D Center = Pawn->GetPivotM();
+	const double Wanted = FMath::Clamp(Pawn->GetDistanceM() * 1.5, MinRadius, MaxRadius);
+	if (!bLampsChanged && FVector2D::Distance(Center, LitCenter) < MoveStep && FMath::Abs(Wanted - LitRadius) < LitRadius * 0.1 && FMath::Abs(Night - LitNight) < 0.01)
+	{
+		return;
+	}
+	bLampsChanged = false;
+	LitCenter = Center;
+	LitRadius = Wanted;
+	LitNight = Night;
+
+	struct FNear { double Distance; FVector At; };
+	TArray<FNear> Near;
+	const double Reach = Wanted + V.RoadChunkM;
+	for (const TPair<FIntPoint, TArray<FVector>>& Pair : LampAt)
+	{
+		if (QuadraRoadMesh::ChunkBounds(Pair.Key, V.RoadChunkM).ComputeSquaredDistanceToPoint(Center) > Reach * Reach)
+		{
+			continue;
+		}
+		for (const FVector& At : Pair.Value)
+		{
+			const double Distance = FVector2D::Distance(FVector2D(At), Center);
+			if (Distance < Wanted)
+			{
+				Near.Add({ Distance, At });
+			}
+		}
+	}
+	double Radius = Wanted;
+	if (Near.Num() > V.LampLights)
+	{
+		Near.Sort([](const FNear& A, const FNear& B) { return A.Distance < B.Distance; });
+		Near.SetNum(V.LampLights);
+		Radius = Near.Last().Distance;
+	}
+	while (StreetLights.Num() < Near.Num())
+	{
+		USpotLightComponent* Light = NewObject<USpotLightComponent>(this, FName(*FString::Printf(TEXT("LuzDePoste_%d"), StreetLights.Num())));
+		Light->SetupAttachment(RootComponent);
+		Light->SetMobility(EComponentMobility::Movable);
+		Light->SetCastShadows(false);
+		Light->SetIntensityUnits(ELightUnits::Candelas);
+		Light->SetAttenuationRadius(static_cast<float>(V.LampReachM * QuadraUnitsPerMeter));
+		Light->SetOuterConeAngle(80.f);
+		Light->SetInnerConeAngle(38.f);
+		Light->SetSourceRadius(30.f);
+		Light->SetLightColor(V.LampLightColor);
+		Light->SetWorldRotation(FRotator(-90.0, 0.0, 0.0));
+		Light->RegisterComponent();
+		StreetLights.Add(Light);
+	}
+	// A lamp that already has a light keeps it: only the ones that came in or went out move when the camera walks.
+	TMap<FVector, int32> LightOf;
+	for (int32 i = 0; i < LightAt.Num(); ++i)
+	{
+		LightOf.Add(LightAt[i], i);
+	}
+	TArray<int32> Taken;
+	TArray<bool> Busy;
+	Taken.Init(INDEX_NONE, Near.Num());
+	Busy.Init(false, StreetLights.Num());
+	for (int32 i = 0; i < Near.Num(); ++i)
+	{
+		if (const int32* Same = LightOf.Find(Near[i].At))
+		{
+			Taken[i] = *Same;
+			Busy[*Same] = true;
+		}
+	}
+	LightAt.SetNum(StreetLights.Num());
+	int32 Free = 0;
+	for (int32 i = 0; i < Near.Num(); ++i)
+	{
+		if (Taken[i] == INDEX_NONE)
+		{
+			while (Busy[Free])
+			{
+				++Free;
+			}
+			Taken[i] = Free;
+			Busy[Free] = true;
+			LightAt[Free] = Near[i].At;
+			StreetLights[Free]->SetWorldLocation(Near[i].At * QuadraUnitsPerMeter);
+		}
+		// The same fade the painted pool has in M_PocaDeLuz, the other way round.
+		const double Fade = 1.0 - FMath::Clamp((Near[i].Distance - Radius * 0.7) / (Radius * 0.3), 0.0, 1.0);
+		StreetLights[Taken[i]]->SetIntensity(static_cast<float>(V.LampCandela * Night * Fade));
+		StreetLights[Taken[i]]->SetVisibility(true);
+	}
+	for (int32 i = 0; i < StreetLights.Num(); ++i)
+	{
+		if (!Busy[i])
+		{
+			StreetLights[i]->SetVisibility(false);
+		}
+	}
+	VisualsActor->SetStreetLightArea(Center, Radius);
 }
 
 void AQuadraRoadRenderer::RebuildSignals(const UQuadraCitySubsystem& City, const FIntPoint& Chunk)

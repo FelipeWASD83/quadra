@@ -33,6 +33,9 @@ public:
 	int32 GetMeshCount() const { return Meshes.Num(); }
 	/** Quantas vagas caíram em cada tipo do visual.json (para o roteiro conferir a mistura). */
 	TArray<int32> CountByKind() const;
+	/** The plain cars, for the parked ones (13.0). Empty until the meshes are made. */
+	struct FCarMesh { UStaticMesh* Mesh = nullptr; UMaterialInterface* Material = nullptr; FLinearColor Second = FLinearColor::Black; };
+	TArray<FCarMesh> GetCarMeshes(const struct FQuadraVisualConfig& Visual) const;
 
 private:
 	void BuildMeshes(const UQuadraCitySubsystem& City);

@@ -4,7 +4,7 @@
 # vazia): preencher e rodar de novo. O conferir_traducoes.py diz o que falta.
 # Uso: powershell -ExecutionPolicy Bypass -File .\Ferramentas\localizar.ps1
 param(
-	[string]$Engine = "C:\Program Files\Epic Games\UE_5.8"
+	[string]$Engine = "J:\Backup-PC\UE_5.8"
 )
 
 $projeto = Split-Path $PSScriptRoot -Parent

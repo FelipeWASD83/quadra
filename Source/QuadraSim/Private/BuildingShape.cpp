@@ -16,14 +16,23 @@ namespace
 		FRandomStream Random;
 		double W, D, H;
 		float RoleShade[static_cast<int32>(EShapeColor::Count)];
+		/** Middle of each painted parking space, for the cars of Dress(). */
+		TArray<FVector2D, TInlineAllocator<16>> ParkingSpaces;
 
 		FShaper(const FShapeInput& InInput, TArray<FShapePiece>& InOut)
 			: In(InInput), Out(InOut), Random(static_cast<int32>(InInput.Seed & 0x7fffffff))
 			, W(FMath::Max(2.0, InInput.WidthM)), D(FMath::Max(2.0, InInput.DepthM)), H(FMath::Max(2.0, InInput.HeightM))
 		{
-			for (float& Shade : RoleShade)
+			// One draw per colour the buildings had until 12.15: another one here would change every building of every save.
+			constexpr int32 FirstNewColor = static_cast<int32>(EShapeColor::Leaf);
+			for (int32 i = 0; i < FirstNewColor; ++i)
 			{
-				Shade = Random.GetFraction();
+				RoleShade[i] = Random.GetFraction();
+			}
+			FRandomStream Extra(static_cast<int32>((InInput.Seed ^ 0x3C91B27Eu) & 0x7fffffff));
+			for (int32 i = FirstNewColor; i < static_cast<int32>(EShapeColor::Count); ++i)
+			{
+				RoleShade[i] = Extra.GetFraction();
 			}
 		}
 
@@ -121,6 +130,237 @@ namespace
 			for (int32 i = 0; i <= Lines && SY > 3.0; ++i)
 			{
 				Solid(EShapeColor::Trim, X - SX * 0.5 + (SX / FMath::Max(1, Lines)) * i, Y + SY * 0.15, 0.0, 0.12, SY * 0.45, 0.08);
+				if (i > 0)
+				{
+					ParkingSpaces.Add(FVector2D(X - SX * 0.5 + (SX / FMath::Max(1, Lines)) * (i - 0.5), Y + SY * 0.15));
+				}
+			}
+		}
+
+		// ---------------------------------------------------------------- what surrounds the building (13.0)
+
+		/** True when the rectangle is inside the lot and nothing stands on it (paving and paint do not count). */
+		/** Floor plan of the pieces something cannot be put on, filled as the pieces come. */
+		TArray<FBox2D> Taken;
+		int32 TakenUpTo = 0;
+
+		bool IsFree(double X, double Y, double SX, double SY, double Margin = 0.15)
+		{
+			const FBox2D Wanted(FVector2D(X - SX * 0.5, Y - SY * 0.5), FVector2D(X + SX * 0.5, Y + SY * 0.5));
+			if (Wanted.Min.X < -W * 0.5 - 0.01 || Wanted.Max.X > W * 0.5 + 0.01 || Wanted.Min.Y < Front() - 0.01 || Wanted.Max.Y > Back() + 0.01)
+			{
+				return false;
+			}
+			constexpr double Paint = 0.12, OverHead = 2.4;
+			for (; TakenUpTo < Out.Num(); ++TakenUpTo)
+			{
+				const FShapePiece& P = Out[TakenUpTo];
+				if (P.Size.Z <= Paint || P.Bottom() > OverHead)
+				{
+					continue;
+				}
+				FVector Corners[8];
+				P.GetCorners(Corners);
+				FBox2D& Box = Taken.Add_GetRef(FBox2D(ForceInit));
+				for (const FVector& C : Corners)
+				{
+					Box += FVector2D(C.X, C.Y);
+				}
+			}
+			for (const FBox2D& Box : Taken)
+			{
+				if (Box.ExpandBy(Margin).Intersect(Wanted))
+				{
+					return false;
+				}
+			}
+			return true;
+		}
+
+		bool ParkCar(double X, double Y, bool bAlongY)
+		{
+			constexpr double CarLength = 4.4, CarWidth = 1.85, CarHeight = 1.5;
+			if (!IsFree(X, Y, bAlongY ? CarWidth : CarLength, bAlongY ? CarLength : CarWidth))
+			{
+				return false;
+			}
+			Add(EShapeKind::Car, EShapeColor::Accent, X, Y, 0.0, CarLength, CarWidth, CarHeight, FRotator(0.0, bAlongY ? (Chance(0.5) ? 90.0 : -90.0) : (Chance(0.5) ? 0.0 : 180.0), 0.0));
+			return true;
+		}
+
+		void Shrubs(int32 Tries, double X0, double X1, double Y0, double Y1)
+		{
+			for (int32 i = 0; i < Tries; ++i)
+			{
+				const double Size = Rand(0.9, 1.6);
+				const double X = Rand(X0 + Size * 0.5, X1 - Size * 0.5), Y = Rand(Y0 + Size * 0.5, Y1 - Size * 0.5);
+				if (IsFree(X, Y, Size, Size, 0.05))
+				{
+					Add(EShapeKind::Shrub, EShapeColor::Leaf, X, Y, 0.0, Size, Size, Size * 0.9);
+				}
+			}
+		}
+
+		/** A strip (hedge, fence) along a side of the lot, in short stretches so that what is in the way only opens a gap. */
+		void Strip(EShapeColor Color, bool bAlongY, double Fixed, double From, double To, double Height, double Thick)
+		{
+			constexpr double Stretch = 2.0;
+			const int32 Count = FMath::Max(1, FMath::FloorToInt32((To - From) / Stretch));
+			const double Step = (To - From) / Count;
+			for (int32 i = 0; i < Count; ++i)
+			{
+				const double At = From + Step * (i + 0.5);
+				const double X = bAlongY ? Fixed : At, Y = bAlongY ? At : Fixed;
+				const double SX = bAlongY ? Thick : Step, SY = bAlongY ? Step : Thick;
+				if (IsFree(X, Y, SX, SY, -0.02))
+				{
+					Solid(Color, X, Y, 0.0, SX, SY, Height);
+				}
+			}
+		}
+
+		/** Solar panels on the sunny side of the first gable roof. */
+		void RoofPanels()
+		{
+			const int32 Roof = Out.IndexOfByPredicate([](const FShapePiece& P) { return P.Kind == EShapeKind::Gable; });
+			if (Roof == INDEX_NONE)
+			{
+				return;
+			}
+			const FShapePiece R = Out[Roof];
+			const double Half = R.Size.Y * 0.5;
+			const double Angle = FMath::RadiansToDegrees(FMath::Atan2(R.Size.Z, Half));
+			const double Slope = FMath::Sqrt(Half * Half + R.Size.Z * R.Size.Z);
+			const double Side = Chance(0.5) ? 1.0 : -1.0;
+			const double PanelX = FMath::Min(R.Size.X * 0.6, Rand(2.4, 5.0)), PanelY = Slope * 0.55;
+			if (R.Size.X < 4.0 || PanelY < 1.2)
+			{
+				return;
+			}
+			const FVector Local(Rand(-0.5, 0.5) * (R.Size.X * 0.8 - PanelX), Side * Half * 0.5, 0.08);
+			const FVector At = R.Center + FRotator(0.0, R.Rotation.Yaw, 0.0).RotateVector(Local);
+			FShapePiece& P = Solid(EShapeColor::Glass, At.X, At.Y, 0.0, PanelX, PanelY, 0.08, FRotator(0.0, R.Rotation.Yaw, Side * Angle));
+			P.Center.Z = At.Z;
+		}
+
+		/**
+		 * Yards, parked cars, hedges and roof panels (13.0). It runs after the building and draws from its own
+		 * stream: the building of each seed stays the one it was.
+		 */
+		void Dress(const FString& Style)
+		{
+			Random.Initialize(static_cast<int32>((In.Seed ^ 0x5A17C3D9u) & 0x7fffffff));
+			for (const FVector2D& Space : ParkingSpaces)
+			{
+				if (Chance(0.55))
+				{
+					ParkCar(Space.X, Space.Y, true);
+				}
+			}
+			const bool bHome = Style == TEXT("casa") || Style == TEXT("mansao") || Style == TEXT("cabana");
+			const bool bBlock = Style == TEXT("predio") || Style == TEXT("conjunto") || Style == TEXT("torre") || Style == TEXT("escritorio") || Style == TEXT("arranha_ceu");
+			const bool bWork = Style == TEXT("galpao") || Style == TEXT("fabrica");
+			const bool bShops = Style == TEXT("loja");
+			const bool bCivic = Style == TEXT("publico") || Style == TEXT("escola") || Style == TEXT("hospital") || Style == TEXT("faculdade") || Style == TEXT("prefeitura") || Style == TEXT("banco");
+			if (bHome)
+			{
+				// Driveway beside the house, with the car on it more often than not.
+				const double Left = Chance(0.5) ? -1.0 : 1.0;
+				bool bDriveway = false;
+				for (int32 Try = 0; Try < 6 && !bDriveway; ++Try)
+				{
+					const double X = (Try < 3 ? Left : -Left) * (W * 0.5 - 1.25);
+					const double Y = Front() + 2.6 + (Try % 3) * 1.8;
+					if (IsFree(X, Y, 2.1, 4.8))
+					{
+						bDriveway = true;
+						const double End = Y + 2.5;
+						Solid(EShapeColor::Pavement, X, (Front() + End) * 0.5, 0.0, 2.3, End - Front(), 0.05);
+						if (Chance(0.7))
+						{
+							ParkCar(X, Y, true);
+						}
+					}
+				}
+				// Path from the gate to the door.
+				double Door = Front();
+				while (Door < Front() + 6.0 && IsFree(0.0, Door + 0.25, 0.9, 0.4, 0.0))
+				{
+					Door += 0.4;
+				}
+				if (Door > Front() + 0.6)
+				{
+					Solid(EShapeColor::Trim, 0.0, (Front() + Door) * 0.5, 0.0, 1.0, Door - Front(), 0.045);
+				}
+				const double Kind = Rand(0.0, 1.0);
+				const EShapeColor Fence = Kind < 0.45 ? EShapeColor::Leaf : Kind < 0.75 ? EShapeColor::Wood : EShapeColor::Trim;
+				if (Kind < 0.9)
+				{
+					const double Height = Fence == EShapeColor::Leaf ? Rand(0.9, 1.5) : Rand(1.0, 1.7), Thick = Fence == EShapeColor::Leaf ? 0.55 : 0.12;
+					Strip(Fence, false, Back() - Thick * 0.5, -W * 0.5, W * 0.5, Height, Thick);
+					for (const double Side : { -1.0, 1.0 })
+					{
+						Strip(Fence, true, Side * (W * 0.5 - Thick * 0.5), Front() + 3.0, Back() - Thick, Height, Thick);
+					}
+				}
+				Shrubs(RandInt(4, 9), -W * 0.5, W * 0.5, Front(), Back());
+				if (Style != TEXT("cabana") && Chance(0.28))
+				{
+					RoofPanels();
+				}
+			}
+			else if (bBlock || bCivic)
+			{
+				Shrubs(RandInt(6, 14), -W * 0.5, W * 0.5, Front(), Front() + FMath::Min(4.0, D * 0.3));
+				Shrubs(RandInt(4, 10), -W * 0.5, W * 0.5, Back() - 4.0, Back());
+				if (Chance(0.6))
+				{
+					Strip(EShapeColor::Leaf, false, Back() - 0.3, -W * 0.5, W * 0.5, 1.1, 0.6);
+				}
+				for (double X = -W * 0.5 + 1.4; X < W * 0.5 - 1.2; X += 2.6)
+				{
+					if (Chance(0.6))
+					{
+						ParkCar(X, Back() - 3.2, true);
+					}
+				}
+			}
+			else if (bWork)
+			{
+				// Containers and pallets in the yard, a wire fence at the back.
+				for (int32 i = 0; i < 6; ++i)
+				{
+					const bool bAlongY = Chance(0.5);
+					const double SX = bAlongY ? 2.44 : 6.06, SY = bAlongY ? 6.06 : 2.44;
+					const double X = Rand(-W * 0.5 + SX * 0.5, W * 0.5 - SX * 0.5), Y = Rand(Front() + SY * 0.5, Back() - SY * 0.5);
+					if (IsFree(X, Y, SX, SY, 0.3))
+					{
+						FShapePiece& Box = Solid(EShapeColor::Accent, X, Y, 0.0, SX, SY, 2.59);
+						Box.Shade = Random.GetFraction();
+						if (Chance(0.3))
+						{
+							FShapePiece& Top = Solid(EShapeColor::Accent, X, Y, 2.59, SX, SY, 2.59);
+							Top.Shade = Random.GetFraction();
+						}
+					}
+				}
+				for (int32 i = 0; i < 5; ++i)
+				{
+					const double X = Rand(-W * 0.5 + 0.7, W * 0.5 - 0.7), Y = Rand(Front() + 0.7, Back() - 0.7);
+					if (IsFree(X, Y, 1.2, 1.0, 0.2))
+					{
+						Solid(EShapeColor::Wood, X, Y, 0.0, 1.2, 1.0, Rand(0.5, 1.6));
+					}
+				}
+				for (int32 i = 0; i < 4; ++i)
+				{
+					ParkCar(Rand(-W * 0.5 + 1.2, W * 0.5 - 1.2), Front() + 2.6, true);
+				}
+			}
+			else if (bShops)
+			{
+				ParkCar(Rand(-W * 0.3, W * 0.3), Back() - 2.6, true);
+				Shrubs(3, -W * 0.5, W * 0.5, Back() - 3.0, Back());
 			}
 		}
 
@@ -1354,6 +1594,10 @@ void FBuildingGrammar::Generate(const FShapeInput& Input, TArray<FShapePiece>& O
 	else if (Style == TEXT("banco")) { S.Bank(); }
 	else if (Style == TEXT("quartel")) { S.Barracks(); }
 	else { S.Box(); }
+	if (S.In.bYard)
+	{
+		S.Dress(Style);
+	}
 }
 
 uint32 FBuildingGrammar::Hash(const TArray<FShapePiece>& Pieces)

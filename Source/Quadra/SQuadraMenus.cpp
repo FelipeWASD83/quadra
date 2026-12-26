@@ -3,12 +3,14 @@
 #include "QuadraText.h"
 #include "QuadraWorldPreview.h"
 #include "HAL/PlatformApplicationMisc.h"
-#include "Widgets/Layout/SWrapBox.h"
+#include "QuadraNavigator.h"
 #include "QuadraUi.h"
+#include "Engine/GameViewportClient.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Widgets/Images/SImage.h"
-#include "Widgets/Layout/SScaleBox.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SConstraintCanvas.h"
 #include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -21,17 +23,50 @@
 
 namespace
 {
-	constexpr float MenuButtonWidth = 300.f;
-	constexpr float SettingsWidth = 720.f;
-	constexpr float ListHeight = 400.f;
-	constexpr float MessageSeconds = 6.0;
-	constexpr float ConfirmSeconds = 4.0;
+	constexpr float MenuButtonWidth = 380.f;
+	/** Largest size of the wide screens; smaller views get what fits. */
+	constexpr float WideWidth = 1400.f;
+	constexpr float WideHeight = 900.f;
+	/** A list with two saves does not need the whole height. */
+	constexpr float ShortHeight = 420.f;
+	constexpr float TabsWidth = 230.f;
+	constexpr double MessageSeconds = 6.0;
+	constexpr double ConfirmSeconds = 4.0;
 	constexpr float VolumeStep = 0.05f;
 	constexpr float CameraStep = 0.25f;
 	constexpr float CameraMin = 0.25f;
 	constexpr float CameraMax = 3.f;
-	constexpr float SettingsLabelWidth = 240.f;
-	constexpr float SettingsValueWidth = 250.f;
+	constexpr float SizeStep = 0.1f;
+	constexpr float SettingsValueWidth = 300.f;
+	/** Name on the left up to the edge, and text that wraps at the width it gets. */
+	constexpr float Fill = 0.f;
+	constexpr float Wrap = -1.f;
+
+	/** The menu picture (Ferramentas/render_menu_models.py). On a narrower screen it is cut mostly on the right. */
+	const FVector2D ArtSize(3440.0, 1440.0);
+	constexpr double ArtCutLeft = 0.35;
+
+	/** One option of the main menu: the block of the scale model it lives in. */
+	struct FBlock
+	{
+		const TCHAR* Art;
+		/** Where the bottom middle of the label goes, 0 to 1 of the picture: the front edge of the block. */
+		FVector2D Label;
+	};
+	const FBlock Blocks[] = {
+		{ TEXT("menu-continue"), FVector2D(0.4094, 0.7829) },
+		{ TEXT("menu-new"), FVector2D(0.6391, 0.9397) },
+		{ TEXT("menu-load"), FVector2D(0.7111, 0.5909) },
+		{ TEXT("menu-settings"), FVector2D(0.4947, 0.4602) },
+	};
+
+	/** Where the picture lands so that it covers the view without distorting: X, Y, width, height. */
+	FMargin ArtRect(const FVector2D& View)
+	{
+		const double Scale = FMath::Max(View.X / ArtSize.X, View.Y / ArtSize.Y);
+		const FVector2D Size = ArtSize * Scale;
+		return FMargin((View.X - Size.X) * ArtCutLeft, (View.Y - Size.Y) * 0.5, Size.X, Size.Y);
+	}
 
 	int32 MenuIndex(EQuadraMenu Menu)
 	{
@@ -101,59 +136,107 @@ void SQuadraMenus::Construct(const FArguments& InArgs)
 	// Com um menu aberto quem segura o clique é o véu de dentro.
 	SetVisibility(EVisibility::SelfHitTestInvisible);
 
+	const TSharedRef<SWidget> Screens[] = { MakeMain(), MakePause(), MakeSettings(), MakeLoad(), MakeSave(), MakeGameOver(), MakeNewWorld() };
+	const TSharedRef<SWidgetSwitcher> Switcher = SNew(SWidgetSwitcher).WidgetIndex_Lambda([this]() { return City.IsValid() ? MenuIndex(City->GetMenu()) : 1; });
+	for (const TSharedRef<SWidget>& Screen : Screens)
+	{
+		// One layer each, so the focus of keyboard and controller comes back to where it was on every screen.
+		const TSharedRef<SBox> Layer = SNew(SBox).Visibility(EVisibility::SelfHitTestInvisible)[Screen];
+		Layer->AddMetadata(MakeShared<FQuadraLayer>(FQuadraNavigator::MenuPriority));
+		Switcher->AddSlot()[Layer];
+	}
+
 	ChildSlot
 	[
 		SNew(SOverlay)
 		.Visibility_Lambda([this]() { return City.IsValid() && City->IsReady() && City->IsMenuOpen() ? EVisibility::Visible : EVisibility::Collapsed; })
-		// Véu sobre a cidade: segura o clique para nada passar para o mapa. No menu principal quem cobre é a arte.
+		// Véu sobre a cidade: segura o clique para nada passar para o mapa. Antes de a partida começar, quem cobre é a maquete.
 		+ SOverlay::Slot()
 		[
-			SNew(SImage).Image(U.Solid()).ColorAndOpacity_Lambda([this]()
-			{
-				const bool bMain = City.IsValid() && City->GetMenu() == EQuadraMenu::Main;
-				const bool bArt = Ui->Art(TEXT("menu-larga")) || Ui->Art(TEXT("menu-alta"));
-				return FSlateColor(bMain && bArt ? FLinearColor::Transparent : bMain ? Ui->Paper.CopyWithNewOpacity(1.f) : Ui->Veil);
-			})
+			SNew(SImage).Image(U.Solid()).ColorAndOpacity_Lambda([this]() { return FSlateColor(IsModelShown() ? Ui->Paper.CopyWithNewOpacity(1.f) : Ui->Veil); })
 		]
-		// Arte do menu principal: foto da cidade em path tracing, cobrindo a tela sem distorcer.
 		+ SOverlay::Slot()
 		[
-			SNew(SScaleBox)
-			.Stretch(EStretch::ScaleToFill)
-			.Visibility_Lambda([this]() { return City.IsValid() && City->GetMenu() == EQuadraMenu::Main ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			SNew(SConstraintCanvas)
+			.Visibility_Lambda([this]() { return IsModelShown() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			+ SConstraintCanvas::Slot().Anchors(FAnchors(0.f, 0.f)).Alignment(FVector2D::ZeroVector).Offset_Lambda([this]() { return ArtRect(ViewSize); })
 			[
-				SNew(SImage).Image_Lambda([this]() -> const FSlateBrush*
-				{
-					const FSlateBrush* Wide = Ui->Art(TEXT("menu-larga"));
-					const FSlateBrush* Tall = Ui->Art(TEXT("menu-alta"));
-					return bTallScreen ? (Tall ? Tall : Wide) : (Wide ? Wide : Tall);
-				})
+				SNew(SImage).Image_Lambda([this]() { return Ui->Art(ShownArt()); })
 			]
 		]
-		+ SOverlay::Slot()
-		[
-			SNew(SImage).Image(U.Scrim())
-			.Visibility_Lambda([this]() { return City.IsValid() && City->GetMenu() == EQuadraMenu::Main ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
-		]
-		+ SOverlay::Slot()
-		[
-			SNew(SWidgetSwitcher)
-			.WidgetIndex_Lambda([this]() { return City.IsValid() ? MenuIndex(City->GetMenu()) : 1; })
-			+ SWidgetSwitcher::Slot()[MakeMain()]
-			+ SWidgetSwitcher::Slot()[MakePause()]
-			+ SWidgetSwitcher::Slot()[MakeSettings()]
-			+ SWidgetSwitcher::Slot()[MakeLoad()]
-			+ SWidgetSwitcher::Slot()[MakeSave()]
-			+ SWidgetSwitcher::Slot()[MakeGameOver()]
-			+ SWidgetSwitcher::Slot()[MakeNewWorld()]
-		]
+		+ SOverlay::Slot()[Switcher]
 	];
 	// Refeito no meio de um menu (troca de idioma): a lista de saves precisa aparecer já cheia.
 	LastMenu = City.IsValid() ? City->GetMenu() : EQuadraMenu::None;
-	if (LastMenu == EQuadraMenu::Load || LastMenu == EQuadraMenu::Save)
+	if (LastMenu != EQuadraMenu::None)
 	{
 		RefreshSaves();
 	}
+}
+
+SQuadraMenus::~SQuadraMenus()
+{
+	HideWorld(false);
+}
+
+bool SQuadraMenus::IsModelShown() const
+{
+	if (!City.IsValid())
+	{
+		return false;
+	}
+	const EQuadraMenu Menu = City->GetMenu();
+	return Menu == EQuadraMenu::Main || Menu == EQuadraMenu::NewWorld
+		|| (!City->HasSessionStarted() && (Menu == EQuadraMenu::Settings || Menu == EQuadraMenu::Load));
+}
+
+FString SQuadraMenus::ShownArt() const
+{
+	const EQuadraMenu Menu = City.IsValid() ? City->GetMenu() : EQuadraMenu::Main;
+	int32 Shown = Menu == EQuadraMenu::NewWorld ? 1 : Menu == EQuadraMenu::Load ? 2 : Menu == EQuadraMenu::Settings ? 3 : INDEX_NONE;
+	if (Menu == EQuadraMenu::Main)
+	{
+		// The block under the mouse or the focus gets its colours; with neither, the main action has them.
+		Shown = HasSomethingToContinue() ? 0 : 1;
+		for (int32 i = 0; i < UE_ARRAY_COUNT(MainButtons); ++i)
+		{
+			const TSharedPtr<SButton>& B = MainButtons[i];
+			if (B.IsValid() && (B->IsHovered() || Ui->GetNavigator()->IsFocused(B.Get())))
+			{
+				Shown = i;
+			}
+		}
+	}
+	return Shown == INDEX_NONE ? FString(TEXT("menu")) : FString(Blocks[Shown].Art);
+}
+
+bool SQuadraMenus::HasSomethingToContinue() const
+{
+	return City.IsValid() && (City->HasSessionStarted() || !LatestSave.Slot.IsEmpty());
+}
+
+void SQuadraMenus::HideWorld(bool bHide)
+{
+	// The scale model covers everything: drawing the city behind it would only heat the graphics card.
+	if (UGameViewportClient* Viewport = City.IsValid() && City->GetWorld() ? City->GetWorld()->GetGameViewport() : nullptr)
+	{
+		if (bHide != bWorldHidden)
+		{
+			Viewport->bDisableWorldRendering = bHide;
+			bWorldHidden = bHide;
+		}
+	}
+}
+
+bool SQuadraMenus::StepTab(int32 Delta)
+{
+	if (!City.IsValid() || City->GetMenu() != EQuadraMenu::Settings)
+	{
+		return false;
+	}
+	const int32 Count = static_cast<int32>(EQuadraSettingsTab::Count);
+	SetTab(static_cast<EQuadraSettingsTab>((static_cast<int32>(GetTab()) + Delta + Count) % Count));
+	return true;
 }
 
 void SQuadraMenus::SetTab(EQuadraSettingsTab InTab)
@@ -173,8 +256,14 @@ EQuadraSettingsTab SQuadraMenus::GetTab() const
 void SQuadraMenus::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
 {
 	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
-	bTallScreen = AllottedGeometry.GetLocalSize().Y > AllottedGeometry.GetLocalSize().X;
+	ViewSize = FVector2D(AllottedGeometry.GetLocalSize());
 	const EQuadraMenu Now = City.IsValid() ? City->GetMenu() : EQuadraMenu::None;
+	HideWorld(IsModelShown());
+	// The pictures are read from the disk one per frame while the first one is already up, so the first hover does not stall.
+	if (Now == EQuadraMenu::Main && ArtLoaded < UE_ARRAY_COUNT(Blocks) && Ui->Art(Blocks[ArtLoaded].Art))
+	{
+		++ArtLoaded;
+	}
 	// As caixas de nome e semente seguem o rascunho (troca de idioma refaz a tela; a do outro formato fica igual).
 	if (Now == EQuadraMenu::NewWorld)
 	{
@@ -187,7 +276,7 @@ void SQuadraMenus::Tick(const FGeometry& AllottedGeometry, const double InCurren
 	CancelCapture();
 	ArmedConfirm.Reset();
 	MessageUntil = 0.0;
-	if (Now == EQuadraMenu::Load || Now == EQuadraMenu::Save)
+	if (Now != EQuadraMenu::None)
 	{
 		RefreshSaves();
 	}
@@ -235,84 +324,194 @@ TSharedRef<SWidget> SQuadraMenus::MessageLine()
 	[
 		SNew(STextBlock)
 		.Text_Lambda([this]() { return Message; })
-		.Font(Ui->Font(false, Ui->SmallSize))
+		.Font(Ui->Font(true, Ui->FontSize))
 		.ColorAndOpacity_Lambda([this]() { return FSlateColor(bMessageOk ? Ui->Success : Ui->Error); })
-		.WrapTextAt(SettingsWidth - FQuadraUi::S6)
+		.AutoWrapText(true)
 	];
+}
+
+TSharedRef<SWidget> SQuadraMenus::BlockLabel(int32 Block, const FText& Label, const TAttribute<FText>& Detail, bool bBig, TFunction<void()> OnClick)
+{
+	const FQuadraUi& U = *Ui;
+	const EQuadraButton Kind = bBig ? EQuadraButton::Primary : EQuadraButton::Normal;
+	const TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(Label, bBig ? U.TitleSize * 1.37f : U.BigSize, true, U.PieceInk(nullptr, nullptr, Kind))];
+	if (bBig)
+	{
+		Lines->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)
+		[
+			SNew(STextBlock).Text(Detail).Font(U.Font(false, U.FontSize)).ColorAndOpacity(U.PieceInk(nullptr, nullptr, Kind, true, true))
+			.Visibility_Lambda([Detail]() { return Detail.Get().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+		];
+	}
+	FQuadraPieceButton Args;
+	Args.Content = Lines;
+	Args.OnClick = MoveTemp(OnClick);
+	Args.Kind = Kind;
+	Args.bShadow = true;
+	Args.bPreferred = bBig;
+	Args.HAlign = HAlign_Left;
+	Args.Padding = bBig ? FMargin(26.f, 14.f, 26.f, 16.f) : FMargin(22.f, 11.f);
+	Args.OutButton = &MainButtons[Block];
+	return U.PieceButton(MoveTemp(Args));
 }
 
 TSharedRef<SWidget> SQuadraMenus::MakeMain()
 {
 	const FQuadraUi& U = *Ui;
-	// Sem caixa: a marca, o nome e os botões ficam direto sobre o degradê, à esquerda da arte.
-	return SNew(SBox).HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(FMargin(FQuadraUi::S6 * 3.f, FQuadraUi::S6))
-	[
-		SNew(SBox).WidthOverride(MenuButtonWidth + FQuadraUi::S6 * 2.f)
+	// A maquete é o menu: cada opção é um quarteirão, e o nome dela fica preso na beira da frente dele.
+	const TSharedRef<SConstraintCanvas> Canvas = SNew(SConstraintCanvas).Visibility(EVisibility::SelfHitTestInvisible);
+	auto Place = [this, &Canvas](int32 Block, TFunction<bool()> Shown, const TSharedRef<SWidget>& Label)
+	{
+		constexpr float AboveEdge = 14.f;
+		Canvas->AddSlot().Anchors(FAnchors(0.f, 0.f)).AutoSize(true).Alignment(FVector2D(0.5, 1.0))
+			.Offset(TAttribute<FMargin>::CreateLambda([this, Block, AboveEdge]()
+			{
+				const FMargin Art = ArtRect(ViewSize);
+				return FMargin(Art.Left + Blocks[Block].Label.X * Art.Right, Art.Top + Blocks[Block].Label.Y * Art.Bottom - AboveEdge, 0.f, 0.f);
+			}))
+			[
+				SNew(SBox).Visibility_Lambda([Shown]() { return !Shown || Shown() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[Label]
+			];
+	};
+	auto Open = [this](EQuadraMenu Menu) { return [this, Menu]() { if (City.IsValid()) { City->OpenMenu(Menu); } }; };
+	// Cidade nova abre a criação do mundo (12.0); com partida em andamento, quem pede o segundo clique é o Começar de lá.
+	auto New = [this]() { if (City.IsValid()) { City->OpenWorldCreation(); } };
+	Place(3, nullptr, BlockLabel(3, LOCTEXT("Configuracoes", "Configurações"), FText::GetEmpty(), false, Open(EQuadraMenu::Settings)));
+	Place(2, nullptr, BlockLabel(2, LOCTEXT("Carregar", "Carregar"), FText::GetEmpty(), false, Open(EQuadraMenu::Load)));
+	Place(1, nullptr, SNew(SWidgetSwitcher)
+		.WidgetIndex_Lambda([this]() { return HasSomethingToContinue() ? 1 : 0; })
+		+ SWidgetSwitcher::Slot()[BlockLabel(1, LOCTEXT("CidadeNova", "Cidade nova"), LOCTEXT("Subtitulo", "Construa a sua cidade, quadra por quadra."), true, New)]
+		+ SWidgetSwitcher::Slot()[BlockLabel(1, LOCTEXT("CidadeNova", "Cidade nova"), FText::GetEmpty(), false, New)]);
+	Place(0, [this]() { return HasSomethingToContinue(); }, BlockLabel(0, LOCTEXT("Continuar", "Continuar"),
+		TAttribute<FText>::CreateLambda([this]() { return ContinueDetail(); }), true, [this]()
+		{
+			if (!City.IsValid())
+			{
+				return;
+			}
+			if (City->HasSessionStarted())
+			{
+				City->CloseMenu();
+				return;
+			}
+			// Antes de a partida começar, continuar é voltar para a última cidade salva.
+			FText Result;
+			const FString Slot = LatestSave.Slot;
+			if (!City->LoadFromMenu(Slot, Result))
+			{
+				ShowMessage(FText::Format(LOCTEXT("NaoCarregou", "Não carregou {0}: {1}"), FText::AsCultureInvariant(Slot), Result), false);
+			}
+		}));
+
+	FQuadraPieceButton QuitArgs;
+	QuitArgs.Content = U.TextBlock(LOCTEXT("SairDoJogo", "Sair do jogo"), U.FontSize, false, U.PieceInk(nullptr));
+	QuitArgs.OnClick = [this]() { Quit(); };
+	QuitArgs.bShadow = true;
+	QuitArgs.Padding = FMargin(20.f, 5.f);
+	return SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
+		+ SOverlay::Slot()[Canvas]
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FQuadraUi::S6)[U.PieceButton(MoveTemp(QuitArgs))]
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FQuadraUi::S6)
 		[
-		SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S5)
+			SNew(SBox).MaxDesiredWidth(760.f)
+			.Visibility_Lambda([this]() { return FPlatformTime::Seconds() < MessageUntil ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, FQuadraUi::S4, 0.f)[U.Logo(60.f)]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-				[
-					SNew(STextBlock).Text(FText::AsCultureInvariant(TEXT("Quadra"))).Font(U.Font(true, U.TitleSize * 3)).ColorAndOpacity(FSlateColor(U.Text))
-				]
+				U.Panel(MessageLine())
 			]
-			+ SVerticalBox::Slot().AutoHeight()
-			[
-				U.TextBlock(LOCTEXT("Subtitulo", "Construa a sua cidade, quadra por quadra."), U.FontSize + 1, false, FSlateColor(U.Dim), MenuButtonWidth + FQuadraUi::S6)
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, FQuadraUi::S5)
-			[
-				U.Caption(FText::Format(LOCTEXT("Versao", "versão {0}"), FText::AsCultureInvariant(UQuadraCitySubsystem::GameVersion())))
-			]
-			+ SVerticalBox::Slot().AutoHeight()
-			[
-				SNew(SBox)
-				.Visibility_Lambda([this]() { return City.IsValid() && City->HasSessionStarted() ? EVisibility::Visible : EVisibility::Collapsed; })
-				[
-					MenuButton(LOCTEXT("Continuar", "Continuar"), [this]() { if (City.IsValid()) { City->CloseMenu(); } }, true)
-				]
-			]
-			+ SVerticalBox::Slot().AutoHeight()
-			[
-				// Cidade nova abre a criação do mundo (12.0); com partida em andamento, quem pede o segundo clique é o Começar de lá.
-				SNew(SWidgetSwitcher)
-				.WidgetIndex_Lambda([this]() { return City.IsValid() && City->HasSessionStarted() ? 1 : 0; })
-				+ SWidgetSwitcher::Slot()[MenuButton(LOCTEXT("CidadeNova", "Cidade nova"), [this]() { if (City.IsValid()) { City->OpenWorldCreation(); } }, true)]
-				+ SWidgetSwitcher::Slot()[MenuButton(LOCTEXT("CidadeNova", "Cidade nova"), [this]() { if (City.IsValid()) { City->OpenWorldCreation(); } }, false)]
-			]
-			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Carregar", "Carregar"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Load); } }, false)]
-			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Configuracoes", "Configurações"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Settings); } }, false)]
-			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Sair", "Sair"), [this]() { Quit(); }, false)]
-			+ SVerticalBox::Slot().AutoHeight()[MessageLine()]
-		]
-	];
+		];
+}
+
+FText SQuadraMenus::ContinueDetail() const
+{
+	if (!City.IsValid() || !City->IsReady())
+	{
+		return FText::GetEmpty();
+	}
+	const FCitySimulation& Sim = City->GetSim();
+	if (!City->HasSessionStarted())
+	{
+		return LatestSave.Slot.IsEmpty() ? FText::GetEmpty() : FText::Format(LOCTEXT("DetalheUltimoSave", "{0}, {1}, {2}"), FText::AsCultureInvariant(LatestSave.Slot),
+			LatestSave.CityDate, QuadraFormat::Money(LatestSave.Money, Sim.GetData().General.Currency));
+	}
+	const FText People = FText::Format(LOCTEXT("Moradores", "{0} moradores"), QuadraFormat::Integer(Sim.GetPopulation()));
+	const FString& Name = Sim.GetOptions().CityName;
+	return FText::Format(LOCTEXT("DetalheUltimoSave", "{0}, {1}, {2}"), Name.IsEmpty() ? LOCTEXT("SuaCidade", "Sua cidade") : FText::AsCultureInvariant(Name), People,
+		QuadraFormat::Date(Sim.GetClock().GetDate()));
 }
 
 TSharedRef<SWidget> SQuadraMenus::MakePause()
 {
 	const FQuadraUi& U = *Ui;
+	auto Open = [this](EQuadraMenu Menu) { return [this, Menu]() { if (City.IsValid()) { City->OpenMenu(Menu); } }; };
 	return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
 	[
-		U.Panel(SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("TempoParado", "O tempo está parado"))]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)[U.Title(LOCTEXT("Pausa", "Pausa"))]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)
+		U.Panel(Scroll(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[U.Title(LOCTEXT("Pausa", "Pausa"))]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S1, 0.f, FQuadraUi::S4)
 			[
-				U.TextBlock(TAttribute<FText>::CreateLambda([this]() { return WorldSummary(); }), U.SmallSize, false, FSlateColor(U.Dim), MenuButtonWidth)
+				U.TextBlock(TAttribute<FText>::CreateLambda([this]() { return WorldSummary(); }), U.FontSize, false, FSlateColor(U.Dim), MenuButtonWidth)
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Rule()]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Continuar", "Continuar"), [this]() { if (City.IsValid()) { City->CloseMenu(); } }, true)]
-			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Salvar", "Salvar"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Save); } }, false)]
-			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Carregar", "Carregar"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Load); } }, false)]
-			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Configuracoes", "Configurações"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Settings); } }, false)]
-			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("MenuPrincipal", "Sair para o menu"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Main); } }, false)]
+			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Salvar", "Salvar"), Open(EQuadraMenu::Save), false)]
+			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Carregar", "Carregar"), Open(EQuadraMenu::Load), false)]
+			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Configuracoes", "Configurações"), Open(EQuadraMenu::Settings), false)]
+			// Sair fica longe do resto: é o clique que não se quer dar sem querer.
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S5, 0.f, 0.f)[MenuButton(LOCTEXT("MenuPrincipal", "Sair para o menu"), Open(EQuadraMenu::Main), false)]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("SairDoJogo", "Sair do jogo"), [this]() { Quit(); }, false, TEXT("sair"))]
-			+ SVerticalBox::Slot().AutoHeight()[MessageLine()],
+			+ SVerticalBox::Slot().AutoHeight()[MessageLine()]),
 			FMargin(FQuadraUi::S6, FQuadraUi::S5))
 	];
+}
+
+TSharedRef<SWidget> SQuadraMenus::Scroll(const TSharedRef<SWidget>& Content)
+{
+	// Interface muito aumentada ou tela baixa: rola em vez de cortar.
+	return SNew(SBox).MaxDesiredHeight_Lambda([this]() { return FOptionalSize(FMath::Max(200.0, ViewSize.Y - 120.0)); })
+	[
+		SNew(SScrollBox).Style(&Ui->ScrollBoxStyle()).ScrollBarStyle(&Ui->ScrollStyle()).ScrollBarThickness(FVector2D(10.f, 10.f))
+		+ SScrollBox::Slot().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)[Content]
+	];
+}
+
+TSharedRef<SWidget> SQuadraMenus::Wide(const FText& Heading, const TSharedRef<SWidget>& Content, TFunction<void()> OnReset, const TSharedPtr<SWidget>& Action, bool bFixedHeight)
+{
+	const FQuadraUi& U = *Ui;
+	const TSharedRef<SHorizontalBox> Head = SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[U.Title(Heading)];
+	if (OnReset)
+	{
+		Head->AddSlot().AutoWidth().Padding(0.f, 0.f, 10.f, 0.f)[U.Button(LOCTEXT("RestaurarAba", "Voltar ao padrão"), MoveTemp(OnReset))];
+	}
+	Head->AddSlot().AutoWidth()
+	[
+		U.Button(LOCTEXT("VoltarSo", "Voltar"), [this]() { if (City.IsValid()) { City->BackFromMenu(); } }, nullptr, EQuadraButton::Normal, true, 0.f,
+			TAttribute<FText>::CreateLambda([this]() { return Ui->GetNavigator()->IsUsingPad() ? QuadraPadName(EKeys::Gamepad_FaceButton_Right) : FText::AsCultureInvariant(TEXT("Esc")); }))
+	];
+	if (Action.IsValid())
+	{
+		Head->AddSlot().AutoWidth().Padding(10.f, 0.f, 0.f, 0.f)[Action.ToSharedRef()];
+	}
+	return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
+	[
+		SNew(SBox)
+		.WidthOverride_Lambda([this]() { return FOptionalSize(FMath::Min<float>(WideWidth, ViewSize.X - 48.0)); })
+		.MinDesiredHeight_Lambda([this, bFixedHeight]() { return FOptionalSize(FMath::Min<float>(bFixedHeight ? WideHeight : ShortHeight, ViewSize.Y - 48.0)); })
+		.MaxDesiredHeight_Lambda([this]() { return FOptionalSize(FMath::Min<float>(WideHeight, ViewSize.Y - 48.0)); })
+		[
+			U.Panel(SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Head]
+				+ SVerticalBox::Slot().AutoHeight()[MessageLine()]
+				+ SVerticalBox::Slot().FillHeight(1.f).Padding(0.f, FQuadraUi::S4, 0.f, 0.f)[Content],
+				FMargin(28.f, 20.f))
+		]
+	];
+}
+
+TSharedRef<SWidget> SQuadraMenus::List(const TSharedRef<SWidget>& Rows)
+{
+	return SNew(SScrollBox).Style(&Ui->ScrollBoxStyle()).ScrollBarStyle(&Ui->ScrollStyle()).ScrollBarThickness(FVector2D(10.f, 10.f))
+		+ SScrollBox::Slot().Padding(0.f, FQuadraUi::S1, FQuadraUi::S4, FQuadraUi::S3)[Rows];
 }
 
 FText SQuadraMenus::WorldSummary() const
@@ -339,7 +538,6 @@ TSharedRef<SWidget> SQuadraMenus::MakeGameOver()
 	return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
 	[
 		U.Panel(SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("FimDeJogo", "Fim de jogo"))]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)
 			[
 				SNew(STextBlock)
@@ -361,43 +559,29 @@ TSharedRef<SWidget> SQuadraMenus::MakeGameOver()
 						: LOCTEXT("RevoltaTexto", "Depois dos protestos e da greve, a população derrubou o governo. A cidade não é mais sua.");
 				}), U.FontSize, false, FSlateColor(U.Text), 520.f)
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Rule()]
+			// O que a cidade chegou a ser: o fim conta a partida, não só a derrota.
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S4)
+			[
+				U.TextBlock(TAttribute<FText>::CreateLambda([this]() { return City.IsValid() && City->HasSessionStarted() ? ContinueDetail() : FText::GetEmpty(); }), U.BigSize, true, FSlateColor(U.Text), 520.f)
+			]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("CidadeNova", "Cidade nova"), [this]() { if (City.IsValid()) { City->OpenWorldCreation(); } }, true)]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("Carregar", "Carregar"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Load); } }, false)]
-			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("MenuPrincipal", "Sair para o menu"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Main); } }, false)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S4, 0.f, 0.f)[MenuButton(LOCTEXT("MenuPrincipal", "Sair para o menu"), [this]() { if (City.IsValid()) { City->OpenMenu(EQuadraMenu::Main); } }, false)]
 			+ SVerticalBox::Slot().AutoHeight()[MenuButton(LOCTEXT("SairDoJogo", "Sair do jogo"), [this]() { Quit(); }, false, TEXT("sair"))],
 			FMargin(FQuadraUi::S6, FQuadraUi::S5))
 	];
 }
 
-TSharedRef<SWidget> SQuadraMenus::Footer(TFunction<void()> OnReset)
-{
-	const FQuadraUi& U = *Ui;
-	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
-	if (OnReset)
-	{
-		Row->AddSlot().FillWidth(1.f).HAlign(HAlign_Left)[U.Button(LOCTEXT("Restaurar", "Restaurar o padrão desta aba"), OnReset, nullptr, EQuadraButton::Quiet)];
-	}
-	else
-	{
-		Row->AddSlot().FillWidth(1.f);
-	}
-	Row->AddSlot().AutoWidth()[U.Button(LOCTEXT("Voltar", "Voltar  Esc"), [this]() { if (City.IsValid()) { City->BackFromMenu(); } }, nullptr, EQuadraButton::Normal, true, 120.f)];
-	return Row;
-}
-
 TSharedRef<SWidget> SQuadraMenus::MakeSettings()
 {
 	const FQuadraUi& U = *Ui;
-	// Ciclo 13: seis abas; quebra linha quando o nome no idioma não cabe (alemão e russo são longos).
-	TSharedRef<SWrapBox> Tabs = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(FQuadraUi::S1, FQuadraUi::S1));
+	TSharedRef<SVerticalBox> Tabs = SNew(SVerticalBox);
 	for (int32 i = 0; i < static_cast<int32>(EQuadraSettingsTab::Count); ++i)
 	{
 		const EQuadraSettingsTab ThisTab = static_cast<EQuadraSettingsTab>(i);
-		Tabs->AddSlot()
+		Tabs->AddSlot().AutoHeight().Padding(0.f, i > 0 ? FQuadraUi::S1 : 0.f, 0.f, 0.f)
 		[
-			U.Button(TabName(ThisTab), [this, ThisTab]() { CancelCapture(); SetTab(ThisTab); },
-				[this, ThisTab]() { return GetTab() == ThisTab; }, EQuadraButton::Normal, true, 84.f)
+			U.Button(TabName(ThisTab), [this, ThisTab]() { CancelCapture(); SetTab(ThisTab); }, [this, ThisTab]() { return GetTab() == ThisTab; })
 		];
 	}
 	auto Reset = [this]()
@@ -420,10 +604,16 @@ TSharedRef<SWidget> SQuadraMenus::MakeSettings()
 			ChangeSettings([](FQuadraUserSettings& S) { S.Language.Reset(); });
 			break;
 		case EQuadraSettingsTab::Camera:
-			ChangeSettings([&Defaults](FQuadraUserSettings& S) { S.PanSpeed = Defaults.PanSpeed; S.RotateSpeed = Defaults.RotateSpeed; S.ZoomSpeed = Defaults.ZoomSpeed; });
+			ChangeSettings([&Defaults](FQuadraUserSettings& S) { S.PanSpeed = Defaults.PanSpeed; S.RotateSpeed = Defaults.RotateSpeed; S.ZoomSpeed = Defaults.ZoomSpeed; S.bInvertTilt = Defaults.bInvertTilt; });
 			break;
 		case EQuadraSettingsTab::Game:
-			ChangeSettings([&Defaults](FQuadraUserSettings& S) { S.AutosaveMinutes = Defaults.AutosaveMinutes; });
+			ChangeSettings([&Defaults](FQuadraUserSettings& S) 
+			{
+				S.AutosaveMinutes = Defaults.AutosaveMinutes;
+				S.InterfaceSize = Defaults.InterfaceSize;
+				S.HudMode = Defaults.HudMode;
+				S.bColorBlind = Defaults.bColorBlind;
+			});
 			break;
 		default:
 			ChangeSettings([](FQuadraUserSettings& S) { S.KeyOverrides.Reset(); });
@@ -431,34 +621,19 @@ TSharedRef<SWidget> SQuadraMenus::MakeSettings()
 		}
 		ShowMessage(FText::Format(LOCTEXT("PadraoRestaurado", "{0}: padrão restaurado"), TabName(Tab)), true);
 	};
-	return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
-	[
-		SNew(SBox).WidthOverride(SettingsWidth)
+	return Wide(LOCTEXT("Configuracoes", "Configurações"), SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 40.f, 0.f)[SNew(SBox).WidthOverride(TabsWidth)[List(Tabs)]]
+		+ SHorizontalBox::Slot().FillWidth(1.f)
 		[
-			U.Panel(SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("GravadoAoMudar", "Gravado ao mudar"))]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Title(LOCTEXT("Configuracoes", "Configurações"))]
-				+ SVerticalBox::Slot().AutoHeight()[Tabs]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S3)[U.Rule()]
-				+ SVerticalBox::Slot().AutoHeight()
-				[
-					SNew(SBox).MinDesiredHeight(ListHeight)
-					[
-						SNew(SWidgetSwitcher)
-						.WidgetIndex_Lambda([this]() { return static_cast<int32>(GetTab()); })
-						+ SWidgetSwitcher::Slot()[City.IsValid() && City->IsReady() ? U.GraphicsRows(SettingsLabelWidth, SettingsValueWidth) : SNullWidget::NullWidget]
-						+ SWidgetSwitcher::Slot()[MakeAudioTab()]
-						+ SWidgetSwitcher::Slot()[MakeLanguageTab()]
-						+ SWidgetSwitcher::Slot()[MakeCameraTab()]
-						+ SWidgetSwitcher::Slot()[MakeKeysTab()]
-						+ SWidgetSwitcher::Slot()[MakeGameTab()]
-					]
-				]
-				+ SVerticalBox::Slot().AutoHeight()[MessageLine()]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S3, 0.f, 0.f)[Footer(Reset)],
-				FMargin(FQuadraUi::S5, FQuadraUi::S4))
-		]
-	];
+			SNew(SWidgetSwitcher)
+			.WidgetIndex_Lambda([this]() { return static_cast<int32>(GetTab()); })
+			+ SWidgetSwitcher::Slot()[List(City.IsValid() && City->IsReady() ? U.GraphicsRows(Fill, SettingsValueWidth) : SNullWidget::NullWidget)]
+			+ SWidgetSwitcher::Slot()[List(MakeAudioTab())]
+			+ SWidgetSwitcher::Slot()[List(MakeLanguageTab())]
+			+ SWidgetSwitcher::Slot()[List(MakeCameraTab())]
+			+ SWidgetSwitcher::Slot()[MakeKeysTab()]
+			+ SWidgetSwitcher::Slot()[List(MakeGameTab())]
+		], Reset, nullptr, true);
 }
 
 TSharedRef<SWidget> SQuadraMenus::MakeAudioTab()
@@ -472,13 +647,13 @@ TSharedRef<SWidget> SQuadraMenus::MakeAudioTab()
 			U.StepperRow(FQuadraUserSettings::VolumeName(static_cast<EQuadraVolume>(i)),
 				[this, i]() { return City.IsValid() ? QuadraFormat::Percent(City->GetUserSettings().Volume[i]) : FText::GetEmpty(); },
 				[this, i](int32 Delta) { ChangeSettings([i, Delta](FQuadraUserSettings& S) { S.Volume[i] = FMath::Clamp(FMath::RoundToFloat((S.Volume[i] + Delta * VolumeStep) / VolumeStep) * VolumeStep, 0.f, 1.f); }); },
-				nullptr, SettingsLabelWidth, 120.f)
+				nullptr, Fill, 140.f)
 		];
 	}
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S4, 0.f, 0.f)
 	[
-		U.TextBlock(LOCTEXT("AjudaVolume", "Cada grupo é multiplicado pelo volume geral. Interface: cliques e recusas. Efeitos: construir, demolir e marcos. A música chega numa próxima versão."),
-			U.SmallSize, false, FSlateColor(U.Dim), SettingsWidth - FQuadraUi::S6 * 2.f)
+		U.TextBlock(LOCTEXT("AjudaVolumeGrupos", "Cada grupo é multiplicado pelo volume geral. Interface: cliques e recusas. Efeitos: construir, demolir e marcos."),
+			U.FontSize, false, FSlateColor(U.Dim), Wrap)
 	];
 	return Rows;
 }
@@ -505,14 +680,14 @@ TSharedRef<SWidget> SQuadraMenus::MakeLanguageTab()
 		Column->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S1 * 0.5f)
 		[
 			U.Button(Label, [this, Culture]() { ChangeSettings([Culture](FQuadraUserSettings& S) { S.Language = Culture; }); },
-				[this, Culture]() { return City.IsValid() && City->GetUserSettings().Language == Culture; }, EQuadraButton::Normal, true, 300.f)
+				[this, Culture]() { return City.IsValid() && City->GetUserSettings().Language == Culture; }, EQuadraButton::Normal, true, 340.f)
 		];
 	}
 	Rows->AddSlot().AutoHeight()[Columns];
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S4, 0.f, 0.f)
 	[
 		U.TextBlock(LOCTEXT("AjudaIdioma", "A tradução para outros idiomas foi feita sem revisão de quem fala a língua; pode ter erro de tom."),
-			U.SmallSize, false, FSlateColor(U.Dim), SettingsWidth - FQuadraUi::S6 * 2.f)
+			U.FontSize, false, FSlateColor(U.Dim), Wrap)
 	];
 	return Rows;
 }
@@ -541,13 +716,19 @@ TSharedRef<SWidget> SQuadraMenus::MakeCameraTab()
 					return City.IsValid() ? FText::Format(LOCTEXT("Multiplicador", "{0}x"), FText::AsNumber(City->GetUserSettings().*Field.Member, &Options)) : FText::GetEmpty();
 				},
 				[this, Field](int32 Delta) { ChangeSettings([Field, Delta](FQuadraUserSettings& S) { S.*Field.Member = FMath::Clamp(S.*Field.Member + Delta * CameraStep, CameraMin, CameraMax); }); },
-				nullptr, SettingsLabelWidth, 120.f)
+				nullptr, Fill, 140.f)
 		];
 	}
+	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
+	[
+		U.StepperRow(LOCTEXT("CameraInverter", "Inverter a inclinação"),
+			[this]() { return City.IsValid() && City->GetUserSettings().bInvertTilt ? LOCTEXT("SimMaiusculo", "Sim") : LOCTEXT("NaoMaiusculo", "Não"); },
+			[this](int32 Delta) { ChangeSettings([Delta](FQuadraUserSettings& S) { S.bInvertTilt = Delta > 0; }); }, nullptr, Fill, 140.f)
+	];
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S4, 0.f, 0.f)
 	[
 		U.TextBlock(LOCTEXT("AjudaCamera", "1x é a velocidade padrão. Para inclinar a câmera, segure o botão do meio e arraste para cima ou para baixo, ou use Page Up e Page Down."),
-			U.SmallSize, false, FSlateColor(U.Dim), SettingsWidth - FQuadraUi::S6 * 2.f)
+			U.FontSize, false, FSlateColor(U.Dim), Wrap)
 	];
 	return Rows;
 }
@@ -555,7 +736,42 @@ TSharedRef<SWidget> SQuadraMenus::MakeCameraTab()
 TSharedRef<SWidget> SQuadraMenus::MakeGameTab()
 {
 	const FQuadraUi& U = *Ui;
+	auto Row = [&U](const FText& Name, TFunction<FText()> Value, TFunction<void(int32)> Change)
+	{
+		return SNew(SBox).Padding(0.f, FQuadraUi::S1)[U.StepperRow(Name, MoveTemp(Value), MoveTemp(Change), nullptr, Fill, SettingsValueWidth)];
+	};
 	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row(LOCTEXT("TamanhoInterface", "Tamanho da interface"), [this]() { return City.IsValid() ? QuadraFormat::Percent(City->GetUserSettings().InterfaceSize) : FText::GetEmpty(); },
+				[this](int32 Delta)
+				{
+					ChangeSettings([Delta](FQuadraUserSettings& S)
+					{
+						S.InterfaceSize = FMath::Clamp(FMath::RoundToFloat(S.InterfaceSize / SizeStep + Delta) * SizeStep, FQuadraUserSettings::MinInterfaceSize, FQuadraUserSettings::MaxInterfaceSize);
+					});
+				})
+		]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row(LOCTEXT("InformacaoNaTela", "Informação na tela"), [this]()
+				{
+					const EQuadraHudMode Mode = City.IsValid() ? City->GetUserSettings().HudMode : EQuadraHudMode::Full;
+					return Mode == EQuadraHudMode::Full ? LOCTEXT("HudCompleta", "Completa") : Mode == EQuadraHudMode::Minimal ? LOCTEXT("HudMinima", "Mínima") : LOCTEXT("HudNenhuma", "Nenhuma");
+				},
+				[this](int32 Delta)
+				{
+					ChangeSettings([Delta](FQuadraUserSettings& S)
+					{
+						S.HudMode = static_cast<EQuadraHudMode>(FMath::Clamp(static_cast<int32>(S.HudMode) - Delta, 0, static_cast<int32>(EQuadraHudMode::Count) - 1));
+					});
+				})
+		]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row(LOCTEXT("CoresDosMapas", "Cores dos mapas"), [this]() { return City.IsValid() && City->GetUserSettings().bColorBlind ? LOCTEXT("CoresDaltonico", "Azul e laranja") : LOCTEXT("CoresPadrao", "Verde e vermelho"); },
+				[this](int32 Delta) { ChangeSettings([Delta](FQuadraUserSettings& S) { S.bColorBlind = Delta > 0; }); })
+		]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
 			U.StepperRow(LOCTEXT("SalvamentoAutomatico", "Salvamento automático"),
@@ -569,7 +785,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeGameTab()
 					return Minutes > 0 ? FText::Format(LOCTEXT("ACadaMinutos", "a cada {0} min"), Minutes) : LOCTEXT("Desligado", "desligado");
 				},
 				[this](int32 Delta) { ChangeSettings([Delta](FQuadraUserSettings& S) { S.AutosaveMinutes = FMath::Clamp(S.AutosaveMinutes + Delta * 5, 0, 60); }); },
-				nullptr, SettingsLabelWidth, 160.f)
+				nullptr, Fill, SettingsValueWidth)
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S4, 0.f, 0.f)
 		[
@@ -579,14 +795,27 @@ TSharedRef<SWidget> SQuadraMenus::MakeGameTab()
 					return FText::Format(LOCTEXT("AjudaSalvamento", "Enquanto o tempo anda, a cidade é salva sozinha em {0} saves que se revezam ({1} a {2}), sempre no mais velho. Pausado ou com um menu aberto, não salva."),
 						Slots, FText::AsCultureInvariant(FQuadraUserSettings::AutosaveSlot(1)), FText::AsCultureInvariant(FQuadraUserSettings::AutosaveSlot(Slots)));
 				}),
-				U.SmallSize, false, FSlateColor(U.Dim), SettingsWidth - FQuadraUi::S6 * 2.f)
+				U.FontSize, false, FSlateColor(U.Dim), Wrap)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S5, 0.f, 0.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+			[
+				U.TextBlock(FText::Format(LOCTEXT("Versao", "versão {0}"), FText::AsCultureInvariant(UQuadraCitySubsystem::GameVersion())), U.FontSize, false, FSlateColor(U.Dim))
+			]
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				U.Button(LOCTEXT("PainelTecnico", "Painel técnico"), [this]() { if (City.IsValid()) { City->SetOverlayVisible(!City->IsOverlayVisible()); } },
+					[this]() { return City.IsValid() && City->IsOverlayVisible(); }, EQuadraButton::Normal, true, 0.f, TAttribute<FText>::CreateLambda([this]() { return Ui->KeyHint(EQuadraAction::ToggleOverlay); }))
+			]
 		];
 }
 
 TSharedRef<SWidget> SQuadraMenus::MakeKeysTab()
 {
 	const FQuadraUi& U = *Ui;
-	TSharedRef<SScrollBox> Scroll = SAssignNew(KeysScroll, SScrollBox).ScrollBarStyle(&U.ScrollStyle());
+	TSharedRef<SScrollBox> Rows = SAssignNew(KeysScroll, SScrollBox).Style(&U.ScrollBoxStyle()).ScrollBarStyle(&U.ScrollStyle()).ScrollBarThickness(FVector2D(10.f, 10.f));
 	for (int32 i = 0; i < QuadraActionCount; ++i)
 	{
 		const EQuadraAction Action = static_cast<EQuadraAction>(i);
@@ -595,20 +824,21 @@ TSharedRef<SWidget> SQuadraMenus::MakeKeysTab()
 		{
 			continue;
 		}
-		Scroll->AddSlot().Padding(0.f, FQuadraUi::S1 * 0.5f, FQuadraUi::S3, FQuadraUi::S1 * 0.5f)
+		Rows->AddSlot().Padding(0.f, 1.f, FQuadraUi::S4, 1.f)
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 			[
-				U.TextBlock(QuadraActionName(Action), U.SmallSize, false, FSlateColor(U.Text), 270.f)
+				U.TextBlock(QuadraActionName(Action), U.FontSize, false, FSlateColor(U.Text), Wrap)
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S2, 0.f)
 			[
-				SNew(SBox).WidthOverride(220.f)
+				SNew(SBox).WidthOverride_Lambda([this]() { return FOptionalSize(ViewSize.X < 1200.0 ? 230.f : 330.f); })
 				[
 					SNew(STextBlock)
 					.Text_Lambda([this, Action]() { return Capturing == Action ? LOCTEXT("ApertarTecla", "aperte uma tecla (Esc cancela)") : KeysText(Action); })
-					.Font(U.Mono(U.LabelSize + 1))
+					.Font(U.Font(true, U.FontSize))
+					.Justification(ETextJustify::Right)
 					.ColorAndOpacity_Lambda([this, Action]() { return FSlateColor(Capturing == Action ? Ui->Action : Ui->Dim); })
 					.AutoWrapText(true)
 				]
@@ -620,78 +850,39 @@ TSharedRef<SWidget> SQuadraMenus::MakeKeysTab()
 			]
 		];
 	}
-	return SNew(SBox).HeightOverride(ListHeight)[Scroll];
+	return Rows;
 }
 
 TSharedRef<SWidget> SQuadraMenus::MakeLoad()
 {
-	const FQuadraUi& U = *Ui;
-	return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
-	[
-		SNew(SBox).WidthOverride(SettingsWidth)
-		[
-			U.Panel(SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[U.Caption(FText::AsCultureInvariant(TEXT("Saved/SaveGames")))]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Title(LOCTEXT("CarregarCidade", "Carregar cidade"))]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)[U.Rule()]
-				+ SVerticalBox::Slot().AutoHeight()
-				[
-					SNew(SBox).HeightOverride(ListHeight)
-					[
-						SNew(SScrollBox).ScrollBarStyle(&U.ScrollStyle())
-						+ SScrollBox::Slot()[SAssignNew(LoadList, SVerticalBox)]
-					]
-				]
-				+ SVerticalBox::Slot().AutoHeight()[MessageLine()]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S3, 0.f, 0.f)[Footer(nullptr)],
-				FMargin(FQuadraUi::S5, FQuadraUi::S4))
-		]
-	];
+	return Wide(LOCTEXT("CarregarCidade", "Carregar cidade"), List(SAssignNew(LoadList, SVerticalBox)));
 }
 
 TSharedRef<SWidget> SQuadraMenus::MakeSave()
 {
 	const FQuadraUi& U = *Ui;
-	return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
-	[
-		SNew(SBox).WidthOverride(SettingsWidth)
+	return Wide(LOCTEXT("SalvarCidade", "Salvar cidade"), SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()
 		[
-			U.Panel(SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("LetrasNumeros", "Letras, números, - e _"))]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Title(LOCTEXT("SalvarCidade", "Salvar cidade"))]
-				+ SVerticalBox::Slot().AutoHeight()
-				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, FQuadraUi::S2, 0.f)
-					[
-						SAssignNew(SaveName, SEditableTextBox)
-						.Style(&U.TextBoxStyle())
-						.OnTextCommitted_Lambda([this](const FText&, ETextCommit::Type Commit) { if (Commit == ETextCommit::OnEnter) { DoSave(); } })
-					]
-					+ SHorizontalBox::Slot().AutoWidth()
-					[
-						U.Button(TAttribute<FText>::CreateLambda([this]()
-						{
-							const FString Slot = SaveName.IsValid() ? SaveName->GetText().ToString() : FString();
-							const bool bExists = City.IsValid() && City->ListSaves().ContainsByPredicate([&Slot](const FQuadraSaveInfo& Info) { return Info.Slot == Slot; });
-							return bExists ? LOCTEXT("Substituir", "Substituir") : LOCTEXT("Salvar", "Salvar");
-						}), [this]() { DoSave(); }, nullptr, EQuadraButton::Primary, true, 140.f)
-					]
-				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S4, 0.f, FQuadraUi::S2)[U.Caption(LOCTEXT("SavesExistentes", "Saves que já existem (clique para usar o nome)"))]
-				+ SVerticalBox::Slot().AutoHeight()
-				[
-					SNew(SBox).HeightOverride(ListHeight * 0.7f)
-					[
-						SNew(SScrollBox).ScrollBarStyle(&U.ScrollStyle())
-						+ SScrollBox::Slot()[SAssignNew(SaveList, SVerticalBox)]
-					]
-				]
-				+ SVerticalBox::Slot().AutoHeight()[MessageLine()]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S3, 0.f, 0.f)[Footer(nullptr)],
-				FMargin(FQuadraUi::S5, FQuadraUi::S4))
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)
+			[
+				SAssignNew(SaveName, SEditableTextBox)
+				.Style(&U.TextBoxStyle())
+				.HintText(LOCTEXT("NomeDoSave", "nome com letras, números, - e _"))
+				.OnTextCommitted_Lambda([this](const FText&, ETextCommit::Type Commit) { if (Commit == ETextCommit::OnEnter) { DoSave(); } })
+			]
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				U.Button(TAttribute<FText>::CreateLambda([this]()
+				{
+					const FString Slot = SaveName.IsValid() ? SaveName->GetText().ToString() : FString();
+					return SlotNames.Contains(Slot) ? LOCTEXT("Substituir", "Substituir") : LOCTEXT("Salvar", "Salvar");
+				}), [this]() { DoSave(); }, nullptr, EQuadraButton::Primary, true, 160.f)
+			]
 		]
-	];
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S5, 0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("SavesExistentes", "Saves que já existem (clique para usar o nome)"))]
+		+ SVerticalBox::Slot().FillHeight(1.f)[List(SAssignNew(SaveList, SVerticalBox))]);
 }
 
 void SQuadraMenus::RefreshSaves()
@@ -705,19 +896,29 @@ void SQuadraMenus::RefreshSaves()
 	SaveList->ClearChildren();
 	const TArray<FQuadraSaveInfo> Saves = City->ListSaves();
 	SaveRows = Saves.Num();
+	LatestSave = FQuadraSaveInfo();
+	SlotNames.Reset();
+	for (const FQuadraSaveInfo& Info : Saves)
+	{
+		SlotNames.Add(Info.Slot);
+		if (Info.bReadable && (LatestSave.Slot.IsEmpty() || Info.Modified > LatestSave.Modified))
+		{
+			LatestSave = Info;
+		}
+	}
 	const FString& Currency = City->GetSim().GetData().General.Currency;
 	if (Saves.Num() == 0)
 	{
-		LoadList->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2)[U.TextBlock(LOCTEXT("NenhumSave", "Nenhum save ainda. Salve pela pausa (Esc, depois Salvar)."), U.SmallSize, false, FSlateColor(U.Dim))];
-		SaveList->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2)[U.TextBlock(LOCTEXT("NenhumAinda", "Nenhum ainda."), U.SmallSize, false, FSlateColor(U.Dim))];
+		LoadList->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2)[U.TextBlock(LOCTEXT("NenhumSave", "Nenhum save ainda. Salve pela pausa (Esc, depois Salvar)."), U.FontSize, false, FSlateColor(U.Dim))];
+		SaveList->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2)[U.TextBlock(LOCTEXT("NenhumAinda", "Nenhum ainda."), U.FontSize, false, FSlateColor(U.Dim))];
 		return;
 	}
 	for (int32 i = 0; i < Saves.Num(); ++i)
 	{
 		const FQuadraSaveInfo& Info = Saves[i];
 		const FText Details = Info.bReadable
-			? FText::Format(LOCTEXT("DetalheSave", "{0} · {1} · v{2} · salvo {3}"), Info.CityDate, QuadraFormat::Money(Info.Money, Currency),
-				FText::AsCultureInvariant(Info.GameVersion), QuadraFormat::FileTime(Info.Modified))
+			? FText::Format(LOCTEXT("DetalheDoSave", "{0}, {1}. Salvo {2}, na versão {3}."), Info.CityDate, QuadraFormat::Money(Info.Money, Currency),
+				QuadraFormat::FileTime(Info.Modified), FText::AsCultureInvariant(Info.GameVersion))
 			: LOCTEXT("SaveQuebrado", "arquivo não abre (cortado ou de outro jogo)");
 		const FString Slot = Info.Slot;
 		if (i > 0)
@@ -730,10 +931,10 @@ void SQuadraMenus::RefreshSaves()
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 			[
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(FText::AsCultureInvariant(Slot), U.FontSize, true, FSlateColor(U.Text))]
+				+ SVerticalBox::Slot().AutoHeight()[U.TextBlock(FText::AsCultureInvariant(Slot), U.BigSize, true, FSlateColor(U.Text))]
 				+ SVerticalBox::Slot().AutoHeight()
 				[
-					SNew(STextBlock).Text(Details).Font(U.Mono(U.LabelSize)).ColorAndOpacity(FSlateColor(Info.bReadable ? U.Label : U.Error)).AutoWrapText(true)
+					SNew(STextBlock).Text(Details).Font(U.Font(false, U.FontSize)).ColorAndOpacity(FSlateColor(Info.bReadable ? U.Dim : U.Error)).AutoWrapText(true)
 				]
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S2, 0.f)
@@ -769,13 +970,13 @@ void SQuadraMenus::RefreshSaves()
 		SaveList->AddSlot().AutoHeight().Padding(0.f, 0.f, FQuadraUi::S3, FQuadraUi::S1)
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth()
+			+ SHorizontalBox::Slot().FillWidth(0.35f).HAlign(HAlign_Left)
 			[
 				U.Button(FText::AsCultureInvariant(Slot), [this, Slot]() { if (SaveName.IsValid()) { SaveName->SetText(FText::AsCultureInvariant(Slot)); } }, nullptr, EQuadraButton::Quiet)
 			]
-			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(FQuadraUi::S2, 0.f, 0.f, 0.f)
+			+ SHorizontalBox::Slot().FillWidth(0.65f).VAlign(VAlign_Center).Padding(FQuadraUi::S4, 0.f, 0.f, 0.f)
 			[
-				SNew(STextBlock).Text(Details).Font(U.Mono(U.LabelSize)).ColorAndOpacity(FSlateColor(U.Label)).AutoWrapText(true)
+				SNew(STextBlock).Text(Details).Font(U.Font(false, U.FontSize)).ColorAndOpacity(FSlateColor(U.Dim)).AutoWrapText(true)
 			]
 		];
 	}
@@ -975,9 +1176,9 @@ FReply SQuadraMenus::OnMouseWheel(const FGeometry& MyGeometry, const FPointerEve
 
 namespace
 {
-	constexpr float WorldLabelWidth = 230.f;
-	constexpr float WorldValueWidth = 260.f;
-	constexpr float PreviewSize = 560.f;
+	constexpr float WorldLabelWidth = 250.f;
+	constexpr float WorldValueWidth = 380.f;
+	constexpr float PreviewSize = 640.f;
 	const int32 MapSides[] = { 3, 5, 7 };
 	const double ResourceSteps[] = { 0.5, 1.0, 2.0 };
 	const double DaySteps[] = { 0.5, 1.0, 2.0 };
@@ -1058,21 +1259,17 @@ void SQuadraMenus::EditDraft(TFunction<void(FWorldOptions&)> Edit)
 
 TSharedRef<SWidget> SQuadraMenus::MakeNewWorld()
 {
-	// Lado a lado na tela larga; empilhada no monitor em pé (a prévia em cima, as opções embaixo).
-	return SNew(SWidgetSwitcher)
-		.WidgetIndex_Lambda([this]() { return bTallScreen ? 1 : 0; })
-		+ SWidgetSwitcher::Slot()[MakeNewWorldLayout(false)]
-		+ SWidgetSwitcher::Slot()[MakeNewWorldLayout(true)];
+	return MakeNewWorldLayout();
 }
 
-TSharedRef<SWidget> SQuadraMenus::MakeNewWorldLayout(bool bTall)
+TSharedRef<SWidget> SQuadraMenus::MakeNewWorldLayout()
 {
 	const FQuadraUi& U = *Ui;
 	auto Draft = [this]() -> const FWorldOptions* { return City.IsValid() && City->IsReady() ? &City->GetWorldDraft() : nullptr; };
 	auto Base = [this]() -> const FCityData* { return City.IsValid() && City->IsReady() ? &City->GetSim().GetBaseData() : nullptr; };
 	auto Row = [&U](const FText& Label, TFunction<FText()> Value, TFunction<void(int32)> Change)
 	{
-		return SNew(SBox).Padding(0.f, 2.f)[U.StepperRow(Label, MoveTemp(Value), MoveTemp(Change), nullptr, WorldLabelWidth, WorldValueWidth)];
+		return SNew(SBox).Padding(0.f, 2.f)[U.StepperRow(Label, MoveTemp(Value), MoveTemp(Change), nullptr, Fill, WorldValueWidth)];
 	};
 	TSharedRef<SVerticalBox> Options = SNew(SVerticalBox);
 
@@ -1080,7 +1277,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeNewWorldLayout(bool bTall)
 	Options->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
 	[
 		SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(WorldLabelWidth)[U.TextBlock(LOCTEXT("NomeCidade", "Nome da cidade"), U.FontSize, false, FSlateColor(U.Text))]]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride_Lambda([this]() { return FOptionalSize(ViewSize.X < 1200.0 ? 172.f : WorldLabelWidth); })[U.TextBlock(LOCTEXT("NomeCidade", "Nome da cidade"), U.FontSize, false, FSlateColor(U.Text))]]
 		+ SHorizontalBox::Slot().FillWidth(1.f)
 		[
 			SAssignNew(CityNameBoxes.AddDefaulted_GetRef(), SEditableTextBox)
@@ -1092,7 +1289,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeNewWorldLayout(bool bTall)
 	Options->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S2)
 	[
 		SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(WorldLabelWidth)[U.TextBlock(LOCTEXT("Semente", "Semente"), U.FontSize, false, FSlateColor(U.Text))]]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride_Lambda([this]() { return FOptionalSize(ViewSize.X < 1200.0 ? 172.f : WorldLabelWidth); })[U.TextBlock(LOCTEXT("Semente", "Semente"), U.FontSize, false, FSlateColor(U.Text))]]
 		+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, FQuadraUi::S2, 0.f)
 		[
 			SAssignNew(SeedBoxes.AddDefaulted_GetRef(), SEditableTextBox)
@@ -1265,12 +1462,12 @@ TSharedRef<SWidget> SQuadraMenus::MakeNewWorldLayout(bool bTall)
 	Switch(LOCTEXT("SandboxSemFim", "Sem revolta nem fim de jogo"), &FSandboxOptions::bNoGameOver);
 	Switch(LOCTEXT("SandboxClima", "Clima e hora na mão"), &FSandboxOptions::bWeatherControl);
 
+	auto PreviewSide = [this]() { return FOptionalSize(FMath::Clamp<float>(FMath::Min(ViewSize.Y - 240.0, ViewSize.X * (ViewSize.X < 1200.0 ? 0.28 : 0.42)), 160.f, PreviewSize)); };
 	// Prévia: o mapa da semente, com o terreno inicial marcado; clique escolhe outro.
 	TSharedRef<SWidget> Preview = SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S1)[U.Caption(LOCTEXT("Previa", "Prévia do mapa"))]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-			SNew(SBox).WidthOverride(PreviewSize).HeightOverride(PreviewSize)
+			SNew(SBox).WidthOverride_Lambda(PreviewSide).HeightOverride_Lambda(PreviewSide)
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SImage).Image(U.Solid()).ColorAndOpacity(FSlateColor(U.Border))]
@@ -1319,65 +1516,24 @@ TSharedRef<SWidget> SQuadraMenus::MakeNewWorldLayout(bool bTall)
 				const int32 Plot = O->StartPlot >= 0 && O->StartPlot < Side * Side ? O->StartPlot : (Side / 2) * Side + Side / 2;
 				return FText::Format(LOCTEXT("TerrenoInicial", "Terreno inicial: coluna {0}, linha {1}. Clique em outro terreno para começar nele."),
 					Plot % Side + 1, Side - Plot / Side);
-			}), U.SmallSize, false, FSlateColor(U.Dim), PreviewSize)
+			}), U.FontSize, false, FSlateColor(U.Dim), Wrap)
 		];
 
-	return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FQuadraUi::S4)
-	[
-		U.Panel(SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[U.Caption(LOCTEXT("CidadeNovaLegenda", "Cidade nova"))]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[U.Title(LOCTEXT("CriarMundo", "Criar o mundo"))]
-			+ SVerticalBox::Slot().AutoHeight()
-			[
-				bTall
-				? StaticCastSharedRef<SWidget>(SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, FQuadraUi::S3)[Preview]
-					+ SVerticalBox::Slot().AutoHeight()
-					[
-						SNew(SBox).WidthOverride(WorldLabelWidth + WorldValueWidth + 130.f).MaxDesiredHeight(760.f)
-						[
-							SNew(SScrollBox).ScrollBarStyle(&U.ScrollStyle())
-							+ SScrollBox::Slot()[Options]
-						]
-					])
-				: StaticCastSharedRef<SWidget>(SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, FQuadraUi::S5, 0.f)
-					[
-						SNew(SBox).WidthOverride(WorldLabelWidth + WorldValueWidth + 130.f).MaxDesiredHeight(PreviewSize + 70.f)
-						[
-							SNew(SScrollBox).ScrollBarStyle(&U.ScrollStyle())
-							+ SScrollBox::Slot()[Options]
-						]
-					]
-					+ SHorizontalBox::Slot().AutoWidth()[Preview])
-			]
-			+ SVerticalBox::Slot().AutoHeight()[MessageLine()]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S3, 0.f, 0.f)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.f)
-				+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, FQuadraUi::S2, 0.f)
-				[
-					U.Button(LOCTEXT("Voltar", "Voltar  Esc"), [this]() { if (City.IsValid()) { City->BackFromMenu(); } }, nullptr, EQuadraButton::Normal, true, 120.f)
-				]
-				+ SHorizontalBox::Slot().AutoWidth()
-				[
-					// Com partida em andamento, começar joga a atual fora: pede o segundo clique.
-					U.Button(TAttribute<FText>::CreateLambda([this]()
-					{
-						const bool bArmed = ArmedConfirm == TEXT("comecar") && FPlatformTime::Seconds() < ArmedUntil;
-						return bArmed ? LOCTEXT("ComecarConfirma", "Começar? clique de novo") : LOCTEXT("Comecar", "Começar");
-					}), [this]()
-					{
-						if (City.IsValid() && (!City->HasSessionStarted() || Confirm(TEXT("comecar"))))
-						{
-							City->StartWorldFromDraft();
-						}
-					}, nullptr, EQuadraButton::Primary, true, 200.f)
-				]
-			],
-			FMargin(FQuadraUi::S5, FQuadraUi::S4))
-	];
+	// Com partida em andamento, começar joga a atual fora: pede o segundo clique.
+	const TSharedRef<SWidget> Start = U.Button(TAttribute<FText>::CreateLambda([this]()
+	{
+		const bool bArmed = ArmedConfirm == TEXT("comecar") && FPlatformTime::Seconds() < ArmedUntil;
+		return bArmed ? LOCTEXT("ComecarConfirma", "Começar? clique de novo") : LOCTEXT("Comecar", "Começar");
+	}), [this]()
+	{
+		if (City.IsValid() && (!City->HasSessionStarted() || Confirm(TEXT("comecar"))))
+		{
+			City->StartWorldFromDraft();
+		}
+	}, nullptr, EQuadraButton::Primary, true, 180.f);
+	return Wide(LOCTEXT("CidadeNova", "Cidade nova"), SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, 40.f, 0.f)[List(Options)]
+		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).MaxDesiredWidth_Lambda(PreviewSide)[Preview]], nullptr, Start);
 }
 
 void SQuadraMenus::RefreshWorldBoxes()

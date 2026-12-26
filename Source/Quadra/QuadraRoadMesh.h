@@ -52,7 +52,7 @@ namespace QuadraRoadMesh
 	void AppendRibbon(FQuadraMeshData& Out, const TArray<FVector2D>& Points, double From, double To, double WidthM, double HeightM, const FLinearColor& Color);
 	/** Faixa que segue uma altura: corta a cada StepM metros (0 = só nos vértices) e soma Lift à altura. */
 	void AppendRibbonOn(FQuadraMeshData& Out, const TArray<FVector2D>& Points, double From, double To, double WidthM, double LiftM, const FLinearColor& Color,
-		FHeightAlong Height, double StepM);
+		FHeightAlong Height, double StepM, double ShiftM = 0.0);
 	/** Quanto os trechos recuam no nó para o cruzamento caber. */
 	double TrimAt(const FRoadGraph& Graph, const FRoadsConfig& Roads, FRoadNodeId Node);
 	FIntPoint ChunkOf(const FVector2D& PointM, double ChunkM);

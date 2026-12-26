@@ -15,6 +15,17 @@ enum class EQuadraVolume : uint8
 };
 constexpr int32 QuadraVolumeCount = static_cast<int32>(EQuadraVolume::Count);
 
+/** How much of the interface stays on screen while playing. */
+enum class EQuadraHudMode : uint8
+{
+	Full,
+	/** Money, people, time, alerts and tools. */
+	Minimal,
+	/** Nothing; the keys still work. */
+	None,
+	Count
+};
+
 /**
  * Configurações do jogador (menu Configurações): volumes, velocidade da câmera
  * e teclas trocadas. O padrão vem do Data/configuracoes.json; o que ele mudou
@@ -28,6 +39,14 @@ struct FQuadraUserSettings
 	float PanSpeed = 1.f;
 	float RotateSpeed = 1.f;
 	float ZoomSpeed = 1.f;
+	bool bInvertTilt = false;
+	/** Size of everything written on screen, over the size that follows the resolution. */
+	float InterfaceSize = 1.f;
+	static constexpr float MinInterfaceSize = 0.8f;
+	static constexpr float MaxInterfaceSize = 2.f;
+	EQuadraHudMode HudMode = EQuadraHudMode::Full;
+	/** Good and bad on the maps become blue and orange. */
+	bool bColorBlind = false;
 	/** Ação (id do controles.json) para as teclas novas; ação fora daqui usa as do JSON. */
 	TMap<FString, TArray<FKey>> KeyOverrides;
 	/** Cultura escolhida ("pt-BR", "ja"...); vazio = a do Windows, se o jogo tiver, senão inglês. */
@@ -60,5 +79,6 @@ struct FQuadraUserSettings
 
 	static const TCHAR* VolumeId(EQuadraVolume Group);
 	static FText VolumeName(EQuadraVolume Group);
+	static const TCHAR* HudModeId(EQuadraHudMode Mode);
 	float Effective(EQuadraVolume Group) const { return Volume[static_cast<int32>(EQuadraVolume::Master)] * Volume[static_cast<int32>(Group)]; }
 };

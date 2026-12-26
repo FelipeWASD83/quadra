@@ -13,20 +13,55 @@ class UQuadraCitySubsystem;
 
 enum class EQuadraButton : uint8
 {
-	/** Pílula escura com contorno fino. */
+	/** Peça branca. */
 	Normal,
-	/** Azul cheio: a ação principal da tela (uma por tela). */
+	/** Peça escura e mais alta: a ação principal da tela (uma por tela), e quem recebe o foco primeiro. */
 	Primary,
-	/** Sem contorno, só o texto: ação secundária dentro de uma linha. */
+	/** Peça branca baixinha: ação secundária dentro de uma linha. */
 	Quiet
 };
 
+/** Marks drawn with bars, so they stay sharp at any interface size. */
+enum class EQuadraGlyph : uint8
+{
+	Minus,
+	Plus,
+	Pause
+};
+
+class FQuadraNavigator;
+
+enum class EQuadraPieceState : uint8 { Hover, Focus, Pressed };
+
+/** Everything a button made of foam board can be told; the shortcuts in FQuadraUi fill it. */
+struct FQuadraPieceButton
+{
+	TSharedPtr<SWidget> Content;
+	TFunction<void()> OnClick;
+	TFunction<bool()> IsActive;
+	/** Locked still takes the click, to refuse with a sound: the reason is written on the piece. */
+	TFunction<bool()> IsLocked;
+	TAttribute<bool> Enabled = true;
+	EQuadraButton Kind = EQuadraButton::Normal;
+	FMargin Padding = FMargin(14.f, 5.f);
+	FVector2D MinSize = FVector2D(0.0, 48.0);
+	EHorizontalAlignment HAlign = HAlign_Center;
+	/** For pieces lying on the city instead of on a plate. */
+	bool bShadow = false;
+	/** Side of another colour (the red edge of an alert). */
+	TOptional<FLinearColor> Side;
+	/** Where the focus of keyboard and controller lands when the screen opens. */
+	bool bPreferred = false;
+	TSharedPtr<class SButton>* OutButton = nullptr;
+};
+
 /**
- * O sistema visual do HUD e dos menus (5.1.0): painéis azul-marinho
- * translúcidos e bem arredondados, botões em pílula, rótulos em mono, azul
- * claro só onde dá para clicar e agir, e a tecla de cada ação num selo no
- * botão. As cores, os raios e os tamanhos vêm do visual.json (seção hud); os
- * pincéis moram aqui e vivem enquanto algum widget segurar este objeto.
+ * O sistema visual do HUD e dos menus (13.0): a interface é a maquete do
+ * arquiteto. Placas e botões são peças de papel-pluma com espessura
+ * (SQuadraPiece); a escolhida é a escura e mais alta; cor só entra quando é
+ * informação (zona, alerta, saldo). As cores, os raios e os tamanhos vêm do
+ * visual.json (seção hud). Todo botão se registra no navegador, então teclado
+ * e controle chegam em tudo o que o mouse alcança.
  */
 class FQuadraUi : public TSharedFromThis<FQuadraUi>
 {
@@ -42,90 +77,83 @@ public:
 	static constexpr float S6 = 32.f;
 
 	FLinearColor Paper, ButtonFill, PaperDark, Border, Text, Dim, Label, Action, ActionFill, ActionSolid, Error, Success, Veil;
-	float PanelRadius = 18.f;
-	float ButtonRadius = 14.f;
-	int32 TitleSize = 22;
-	int32 FontSize = 15;
-	int32 SmallSize = 13;
-	int32 LabelSize = 11;
+	FLinearColor Side, SideLine, PlateSide, PlateLine;
+	float PanelRadius = 4.f;
+	float ButtonRadius = 3.f;
+	/** Three sizes for everything (1.3 between neighbours); below FontSize a letter gets under 18 px at 1080p. */
+	float TitleSize = 28.5f;
+	float BigSize = 21.5f;
+	float FontSize = 16.5f;
 
-	FSlateFontInfo Font(bool bBold, int32 Size) const;
-	FSlateFontInfo Mono(int32 Size) const;
+	/** Atkinson Hyperlegible Next, with digits of the same width; other alphabets use the engine's font. */
+	FSlateFontInfo Font(bool bBold, float Size) const;
+
+	TSharedRef<FQuadraNavigator> GetNavigator() const { return Navigator.ToSharedRef(); }
+
+	/** Any button: the shortcuts below end here. */
+	TSharedRef<SWidget> PieceButton(FQuadraPieceButton Args) const;
+	/** Colour of what is written on a piece, following its state. bDim for the second line. */
+	TAttribute<FSlateColor> PieceInk(TFunction<bool()> IsActive, TFunction<bool()> IsLocked = nullptr, EQuadraButton Kind = EQuadraButton::Normal,
+		const TAttribute<bool>& Enabled = true, bool bDim = false) const;
+	TSharedRef<SWidget> Glyph(EQuadraGlyph Kind, const TAttribute<FSlateColor>& Color, float Size = 22.f) const;
+	TSharedRef<SWidget> IconImage(const FString& Id, const TAttribute<FSlateColor>& Color, float Size = 30.f) const;
+	/** One tool of the tray: icon, name and key in a row. */
+	TSharedRef<SWidget> ToolRow(const FString& IconId, const TAttribute<FText>& InLabel, const TAttribute<FText>& KeyHint, TFunction<void()> OnClick, TFunction<bool()> IsActive) const;
+	/** "- value +", with the value in the middle. */
+	TSharedRef<SWidget> Stepper(TFunction<FText()> Value, TFunction<void(int32)> Change, const TAttribute<bool>& Enabled, float ValueWidth) const;
+	/** Bar of a share from 0 to 1. */
+	TSharedRef<SWidget> Bar(TFunction<double()> Share, const TAttribute<FSlateColor>& Color, float Height = 14.f) const;
 
 	TSharedRef<SWidget> Panel(const TSharedRef<SWidget>& Content, const FMargin& Padding = FMargin(S4, S3)) const;
-	TSharedRef<SWidget> TextBlock(const TAttribute<FText>& InText, int32 Size, bool bBold, const TAttribute<FSlateColor>& Color, float WrapAt = 0.f) const;
+	/** WrapAt: 0 never wraps, negative wraps at the width it gets. */
+	TSharedRef<SWidget> TextBlock(const TAttribute<FText>& InText, float Size, bool bBold, const TAttribute<FSlateColor>& Color, float WrapAt = 0.f) const;
 	TSharedRef<SWidget> Title(const FText& InText) const;
-	/** Rótulo de prancheta: mono, pequeno, cinza, em maiúsculas. */
+	/** Nome de um grupo de linhas. */
 	TSharedRef<SWidget> Caption(const FText& InText) const;
 	/** KeyHint não vazio aparece num selo à direita do rótulo (a tecla da ação). */
 	TSharedRef<SWidget> Button(const TAttribute<FText>& InLabel, TFunction<void()> OnClick, TFunction<bool()> IsActive = nullptr,
 		EQuadraButton Kind = EQuadraButton::Normal, const TAttribute<bool>& Enabled = true, float MinWidth = 0.f,
 		const TAttribute<FText>& KeyHint = TAttribute<FText>()) const;
-	/** Selo pequeno com a tecla ("B", "F10", "3"); some quando o texto é vazio. */
-	TSharedRef<SWidget> KeyBadge(const TAttribute<FText>& Key) const;
+	/** The key of an action, dimmer, beside its name; collapses when empty. */
+	TSharedRef<SWidget> KeyBadge(const TAttribute<FText>& Key, const TAttribute<FSlateColor>& Color) const;
 	/** A primeira tecla da ação, curta para caber no selo; vazio se for do mouse ou não tiver tecla. */
 	FText KeyHint(EQuadraAction InAction) const;
-	/** Linha fina de 1 px, a divisória da prancheta. */
+	/** Linha fina de 1 px, a divisória. */
 	TSharedRef<SWidget> Rule() const;
 	/** "‹ valor ›" para opções que andam de passo em passo; Blocked não vazio trava e diz por quê. */
+	/** LabelWidth 0: the name fills the row and the value stays at the right edge. */
 	TSharedRef<SWidget> StepperRow(const TAttribute<FText>& InLabel, TFunction<FText()> Value, TFunction<void(int32)> Change,
 		TFunction<FText()> Blocked, float LabelWidth, float ValueWidth) const;
-	/**
-	 * Botão de ícone com rótulo embaixo (barra de categorias e submenu). Detail é
-	 * a segunda linha em mono (custo ou requisito); Locked apaga o botão inteiro.
-	 */
-	/**
-	 * MaxWidth > 0 prende a largura (a barra no monitor em pé divide o espaço por igual; o rótulo quebra em
-	 * duas linhas); 0 deixa crescer até 1,6x com o rótulo. bIconOnly esconde o rótulo e põe o nome na dica.
-	 */
+	/** Peça do submenu: ícone, nome e, embaixo, custo ou o que falta para liberar. */
 	TSharedRef<SWidget> IconButton(const FString& Icon, const TAttribute<FText>& Label, const TAttribute<FText>& Detail, TFunction<void()> OnClick,
-		TFunction<bool()> IsActive, TFunction<bool()> IsLocked, float Width, const TAttribute<FText>& KeyHint = TAttribute<FText>(),
-		float MaxWidth = 0.f, bool bIconOnly = false) const;
+		TFunction<bool()> IsActive, TFunction<bool()> IsLocked, float Width, float Height = 132.f) const;
 	/** Ícone desenhado pelo Ferramentas/desenhar_icones_jogo.py; nulo se o arquivo não existe. */
 	const FSlateBrush* Icon(const FString& Id) const;
-	/** Arte do menu (Content/Quadra/Arte/<nome>.png, do Ferramentas/gerar_arte_menu.ps1) no tamanho dela; nulo se não existe. */
+	/** Arte do menu (Content/Quadra/Arte/<nome>.png, do Ferramentas/render_menu_models.py) no tamanho dela; nulo se não existe. */
 	const FSlateBrush* Art(const FString& Name) const;
-	/** Degradê da cor do painel, cheio à esquerda e sumindo à direita: segura o texto do menu em cima da arte. */
-	const FSlateBrush* Scrim() const;
-	/** A marca do jogo: quatro quarteirões de cantos redondos, um aceso. Size é o lado do quadrado inteiro. */
-	TSharedRef<SWidget> Logo(float Size) const;
 	/** As linhas do painel de gráficos (F10 e aba Gráficos das configurações). */
 	TSharedRef<SWidget> GraphicsRows(float LabelWidth, float ValueWidth) const;
 
 	const FSlateBrush* Solid() const { return &SolidBrush; }
 	const FSlateBrush* Rounded() const { return &BarBrush; }
-	/** Pincel de painel com outro fundo (o mesmo raio e a mesma borda). */
-	const FSlateBrush* PanelBrushOf() const { return &PanelBrush; }
 	const FEditableTextBoxStyle& TextBoxStyle() const { return FieldStyle; }
 	const FScrollBarStyle& ScrollStyle() const { return ScrollBar; }
+	/** No dark band where the list goes on: the cut row already says it. */
+	const FScrollBoxStyle& ScrollBoxStyle() const { return ScrollBox; }
 
 	/** Som de clique (respeita o volume da interface). */
 	void Click() const;
 
 	TWeakObjectPtr<UQuadraCitySubsystem> City;
+	/** Buttons made while this is set stay in that state: the sheet of pieces of the test. */
+	TOptional<EQuadraPieceState> SheetState;
 
 private:
 	void Init(UQuadraCitySubsystem* InCity);
 
-	FSlateRoundedBoxBrush PanelBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
-	FSlateRoundedBoxBrush NormalBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
-	FSlateRoundedBoxBrush HoverBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
-	FSlateRoundedBoxBrush PressedBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
-	FSlateRoundedBoxBrush ActiveBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
-	FSlateRoundedBoxBrush PrimaryBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
-	FSlateRoundedBoxBrush PrimaryHoverBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
-	FSlateRoundedBoxBrush DisabledBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
-	FSlateRoundedBoxBrush QuietHoverBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
 	FSlateRoundedBoxBrush FieldBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
 	FSlateRoundedBoxBrush FieldFocusBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
 	FSlateRoundedBoxBrush BarBrush = FSlateRoundedBoxBrush(FLinearColor::White, 2.f);
-	FSlateRoundedBoxBrush BadgeBrush = FSlateRoundedBoxBrush(FLinearColor::White, 6.f);
-	FSlateRoundedBoxBrush TileBrush = FSlateRoundedBoxBrush(FLinearColor::White, 6.f);
-	mutable TSharedPtr<FSlateImageBrush> ScrimBrush;
-	FSlateRoundedBoxBrush IconNormalBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
-	FSlateRoundedBoxBrush IconHoverBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
-	FSlateRoundedBoxBrush IconActiveBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
-	FSlateRoundedBoxBrush IconDisabledBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
 	FSlateColorBrush SolidBrush = FSlateColorBrush(FLinearColor::White);
 	FSlateNoResource NoBrush;
 	mutable TMap<FString, TSharedPtr<FSlateImageBrush>> Icons;
@@ -134,4 +162,7 @@ private:
 	FButtonStyle BareButton;
 	FEditableTextBoxStyle FieldStyle;
 	FScrollBarStyle ScrollBar;
+	FScrollBoxStyle ScrollBox;
+	TSharedPtr<FQuadraNavigator> Navigator;
+	TSharedPtr<const FCompositeFont> Typeface;
 };

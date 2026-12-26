@@ -83,19 +83,148 @@ m += 0.5 * sin((p.x + p.y) * 0.031) * sin((p.x - p.y) * 0.027);
 return Base.rgb * (1.0 - escurece) * (1.0 + m * 0.035);
 """
 
+# Value noise shared by every surface (13.0). A custom node cannot declare functions, but it can declare a
+# struct with methods. Everything is measured in meters and fades out before it gets smaller than a pixel.
+NOISE = """
+struct FNoise
+{
+    float Hash(float2 p) { float3 q = frac(float3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
+    float Value(float2 p)
+    {
+        float2 i = floor(p), f = frac(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), f.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), f.x), f.y);
+    }
+    float Fbm(float2 p) { return Value(p) * 0.55 + Value(p * 2.13 + 17.0) * 0.29 + Value(p * 4.31 + 41.0) * 0.16; }
+};
+FNoise R;
+"""
+
+GROUND_LOOK = """
+float2 m = W.xy / 100.0;
+float px = max(length(ddx(m)), length(ddy(m)));
+float nearK = saturate(1.0 - px / 0.22), midK = saturate(1.0 - px / 1.6);
+float big = R.Fbm(m / 170.0), mid = R.Fbm(m / 27.0 + 9.0), tuft = R.Fbm(m / 2.4), blade = R.Value(m / 0.22);
+float3 c = Base.rgb;
+float grass = saturate((c.g - c.r) * 14.0 + 0.35);
+// Meadow: darker clumps of taller grass and paler worn spots of a few meters, seen from the usual camera height.
+float clump = R.Fbm(m / 5.5 + 23.0), worn = R.Fbm(m / 11.0 + 71.0);
+c = lerp(c, c * float3(0.52, 0.72, 0.50), smoothstep(0.50, 0.68, clump) * 0.62 * grass * midK);
+c = lerp(c, c * float3(1.42, 1.18, 0.92), smoothstep(0.56, 0.76, worn) * 0.55 * grass * midK);
+c = lerp(c, c * float3(1.30, 1.06, 0.72), smoothstep(0.46, 0.72, big) * 0.6);
+c = lerp(c, c * float3(0.62, 0.86, 0.58), smoothstep(0.50, 0.74, mid) * 0.55 * grass);
+c *= 1.0 + (tuft - 0.5) * 0.8 * midK + (blade - 0.5) * 0.6 * nearK;
+"""
+
+# Ground: dry and lush patches, tufts and a small relief for the light, over the vertex colour. The build grid
+# only shows while a build tool is in hand (Obra).
+CODIGO_GRADE_TERRENO = NOISE + CODIGO_GRADE_TERRENO.split("// Manchas")[0].replace("ForcaGrade * dentro", "ForcaGrade * dentro * Obra") + """
+""" + GROUND_LOOK + """
+float e = 0.35;
+float2 slope = float2(R.Fbm((m + float2(e, 0)) / 2.4) - tuft, R.Fbm((m + float2(0, e)) / 2.4) - tuft) / e;
+Relevo = normalize(normalize(N) - float3(slope * 0.42 * midK, 0.0));
+return c * (1.0 - escurece);
+"""
+
+# Lots (13.0): what the zone cell looks like. K: 0 wild grass (empty lot), 1 lawn, 2 paved, 3 yard of packed
+# gravel. With a build tool in hand the zone colour comes over it, with the seam between cells.
+CODIGO_LOTE = NOISE + """
+float4 Base = float4(0.127, 0.178, 0.063, 1.0);
+""" + GROUND_LOOK + """
+float3 wild = c;
+float2 q = UV * 8.0;
+mid = R.Fbm(m / 9.0 + 3.0);
+float grain = (tuft - 0.5) * 0.45 * midK + (blade - 0.5) * 0.4 * nearK;
+float3 lawn = lerp(float3(0.066, 0.112, 0.032), float3(0.104, 0.146, 0.046), mid) * (1.0 + grain);
+float2 slab = abs(frac(q / 2.0) - 0.5) * 2.0;
+float joint = smoothstep(0.955, 0.985, max(slab.x, slab.y)) * saturate(1.0 - px / 0.35);
+float3 paved = float3(0.335, 0.318, 0.290) * (0.86 + 0.28 * mid) * (1.0 + grain * 0.35) * (1.0 - joint * 0.42);
+float3 yard = lerp(float3(0.185, 0.165, 0.140), float3(0.118, 0.112, 0.108), smoothstep(0.35, 0.7, mid)) * (1.0 + grain * 0.8);
+c = K < 0.5 ? wild : (K < 1.5 ? lawn : (K < 2.5 ? paved : yard));
+float2 rim = abs(UV - 0.5) * 2.0;
+float seam = smoothstep(0.88, 0.93, max(rim.x, rim.y));
+float top = saturate(normalize(N).z * 4.0 - 2.0);
+return lerp(c, C * (1.0 - seam * 0.45), Obra * 0.86 * top);
+"""
+
+# Walls of the zone buildings: slab line per floor, light frame around the common window, stains, and a grey
+# roof deck instead of a roof with the colour of the wall.
+CODIGO_PAREDE = NOISE + """
+float3 n = normalize(N);
+float parede = 1.0 - saturate(abs(n.z) * 4.0);
+float3 t = normalize(float3(-n.y, n.x, 0.0) + 1e-5);
+float u = dot(W.xy, t.xy) / 100.0, v = W.z / 100.0;
+float2 p = float2(u, v);
+float px = max(length(ddx(W)), length(ddy(W))) / 100.0;
+float midK = saturate(1.0 - px / 0.6);
+float3 c = C;
+float2 f = frac(float2(u / Largura, v / Andar));
+float janelas = step(0.5, J) * step(J, 1.5) * parede;
+float laje = smoothstep(0.045, 0.03, abs(f.y - 0.06)) * saturate(1.0 - px / 0.5);
+c = lerp(c, c * 0.70, laje * janelas);
+float2 d = max(float2(0.18 - f.x, 0.30 - f.y), float2(f.x - 0.82, f.y - 0.85));
+float moldura = step(max(d.x * Largura, d.y * Andar), 0.14) * saturate(1.0 - px / 0.25);
+c = lerp(c, lerp(c, float3(0.78, 0.76, 0.72), 0.65), moldura * janelas);
+// Walls without windows: brick when the paint is reddish, ribbed metal sheet or concrete panels on the others.
+float cega = step(J, 0.5) * parede;
+float tijolo = cega * step(1.45, C.r / max(C.b, 0.01));
+float2 b = float2(u / 0.42 + floor(v / 0.16) * 0.5, v / 0.16);
+float2 bf = frac(b);
+float junta = max(smoothstep(0.86, 0.94, bf.y), smoothstep(0.93, 0.97, bf.x));
+float perto = saturate(1.0 - px / 0.11);
+c *= 1.0 + tijolo * ((R.Hash(floor(b)) - 0.5) * 0.34 * saturate(1.0 - px / 0.2) - junta * 0.30 * perto);
+float chapa = cega * (1.0 - tijolo) * step(0.5, frac(dot(C, float3(37.1, 17.3, 53.9))));
+float onda = sin(u * 6.2832 / 0.7);
+c *= 1.0 + chapa * (onda * 0.17 * saturate(1.0 - px / 0.28) - 0.28 * smoothstep(0.975, 0.99, frac(u / 5.6)) - 0.22 * smoothstep(0.96, 0.985, frac(v / 3.2)));
+float painel = cega * (1.0 - tijolo) * (1.0 - chapa);
+float2 pf = abs(frac(p / float2(4.0, 2.6)) - 0.5) * 2.0;
+c *= 1.0 - painel * 0.32 * max(smoothstep(0.965, 0.985, pf.x), smoothstep(0.95, 0.975, pf.y)) * saturate(1.0 - px / 0.4);
+c *= 1.0 + painel * (R.Hash(floor(p / float2(4.0, 2.6))) - 0.5) * 0.12;
+c *= 1.0 + (R.Fbm(p / float2(1.4, 5.0)) - 0.5) * 0.20 * parede + (R.Value(p / 0.12) - 0.5) * 0.10 * midK * parede;
+float2 g = W.xy / 100.0;
+float laje2 = R.Fbm(g / 2.2);
+float3 deck = lerp(float3(0.235, 0.228, 0.215), C * 0.55, 0.35) * (0.78 + 0.44 * laje2) * (1.0 + (R.Value(g / 0.15) - 0.5) * 0.25 * midK);
+return lerp(c, deck, saturate(n.z * 4.0 - 3.0));
+"""
+
+# Everything else of one colour (roofs, trims, props): tile rows on slopes, grit on flat tops, stains on sides.
+CODIGO_SOLIDO = NOISE + """
+float3 n = normalize(N);
+float3 m = W / 100.0;
+float px = max(length(ddx(m)), length(ddy(m)));
+float midK = saturate(1.0 - px / 0.6);
+float3 c = C;
+float slope = step(0.25, n.z) * step(n.z, 0.985);
+float run = m.z / max(0.2, sqrt(saturate(1.0 - n.z * n.z)));
+float across = dot(m.xy, normalize(float2(-n.y, n.x) + 1e-5));
+float row = frac(run / 0.38), col = frac(across / 0.30 + floor(run / 0.38) * 0.5);
+float tileK = saturate(1.0 - px / 0.22);
+c *= 1.0 - slope * tileK * (smoothstep(0.72, 1.0, row) * 0.42 + smoothstep(0.82, 1.0, col) * 0.20);
+c *= 1.0 + slope * (R.Hash(float2(floor(run / 0.38), floor(across / 0.30))) - 0.5) * 0.30 * tileK;
+c *= 1.0 + (R.Fbm(m.xy / 1.7 + m.z * 0.3) - 0.5) * 0.26 + (R.Value(m.xy / 0.13 + m.z * 3.1) - 0.5) * 0.14 * midK;
+return c;
+"""
+
+# Roads, sidewalks and bark: patches of older asphalt and grit over the vertex colour.
+CODIGO_VIA = NOISE + """
+float2 m = W.xy / 100.0;
+float px = max(length(ddx(m)), length(ddy(m)));
+float midK = saturate(1.0 - px / 0.5);
+float patches = R.Fbm(m / 7.0), wear = R.Fbm(m / float2(1.6, 1.6) + 5.0), grit = R.Value(m / 0.07);
+return C.rgb * (0.84 + 0.32 * patches) * (1.0 + (wear - 0.5) * 0.22 * midK + (grit - 0.5) * 0.34 * saturate(1.0 - px / 0.09));
+"""
+
 # Água (M7): ondas somadas pela posição e pelo tempo viram a normal (no espaço do mundo), e a
 # espuma aparece onde o alfa do vértice (profundidade) é pequeno, em faixas que andam.
-CODIGO_AGUA_NORMAL = """
-float2 p = W.xy * 0.01;
-float t = T;
-float dx = 0.0, dy = 0.0;
-dx += 0.050 * cos(p.x * 0.35 + p.y * 0.10 + t * 1.30);
-dy += 0.050 * cos(p.y * 0.30 - p.x * 0.12 + t * 1.10);
-dx += 0.030 * cos((p.x + p.y) * 0.90 - t * 1.90);
-dy += 0.030 * cos((p.y - p.x) * 0.80 + t * 1.70);
-dx += 0.015 * cos(p.x * 2.30 + t * 2.70);
-dy += 0.015 * cos(p.y * 2.10 - t * 2.30);
-return normalize(float3(-dx, -dy, 1.0));
+CODIGO_AGUA_NORMAL = NOISE + """
+float2 m = W.xy / 100.0;
+float px = max(length(ddx(m)), length(ddy(m)));
+float e = 0.25;
+float2 a = m / 7.0 + float2(T * 0.09, T * 0.05), b = m / 2.6 - float2(T * 0.13, -T * 0.10);
+float h = R.Fbm(a), k = R.Fbm(b);
+float2 s = float2(R.Fbm(a + float2(e / 7.0, 0)) - h, R.Fbm(a + float2(0, e / 7.0)) - h) * 1.5;
+s += float2(R.Fbm(b + float2(e / 2.6, 0)) - k, R.Fbm(b + float2(0, e / 2.6)) - k) * 0.7 * saturate(1.0 - px / 1.2);
+return normalize(float3(-s / e * 0.55, 1.0));
 """
 
 CODIGO_AGUA_COR = """
@@ -132,6 +261,34 @@ def material_novo(nome):
         mel.delete_all_material_expressions(material)
         return material, caminho
     return ferramentas.create_asset(nome, PASTA_MATERIAIS, unreal.Material, unreal.MaterialFactoryNew()), caminho
+
+
+def custom_node(material, code, description, inputs, x, y, outputs=(), output=None):
+    """Custom node with its inputs already wired: {name: node} or {name: (node, pin)}."""
+    node = mel.create_material_expression(material, unreal.MaterialExpressionCustom, x, y)
+    node.set_editor_property("code", code)
+    node.set_editor_property("output_type", output or unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    node.set_editor_property("description", description)
+    entradas_custom(node, list(inputs))
+    extra = []
+    for name, kind in outputs:
+        item = unreal.CustomOutput()
+        item.set_editor_property("output_name", name)
+        item.set_editor_property("output_type", kind)
+        extra.append(item)
+    if extra:
+        node.set_editor_property("additional_outputs", extra)
+    for name, source in inputs.items():
+        origin, pin = source if isinstance(source, tuple) else (source, "")
+        mel.connect_material_expressions(origin, pin, node, name)
+    return node
+
+
+def expression(material, kind, x, y, **props):
+    node = mel.create_material_expression(material, getattr(unreal, "MaterialExpression" + kind), x, y)
+    for name, value in props.items():
+        node.set_editor_property(name, value)
+    return node
 
 
 def aspereza(material, valor, x, y):
@@ -256,7 +413,15 @@ def criar_material_terreno():
     grade.set_editor_property("code", CODIGO_GRADE_TERRENO)
     grade.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     grade.set_editor_property("description", "Grade no relevo")
-    entradas_custom(grade, ["W", "Base"] + list(PARAMETROS_TERRENO))
+    entradas_custom(grade, ["W", "Base", "N", "Obra"] + list(PARAMETROS_TERRENO))
+    relevo = unreal.CustomOutput()
+    relevo.set_editor_property("output_name", "Relevo")
+    relevo.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    grade.set_editor_property("additional_outputs", [relevo])
+    material.set_editor_property("tangent_space_normal", False)
+    mel.connect_material_expressions(expression(material, "VertexNormalWS", -900, -650), "", grade, "N")
+    mel.connect_material_expressions(noite_no_material(material, -900, -750, "Obra"), "", grade, "Obra")
+    mel.connect_material_property(grade, "Relevo", unreal.MaterialProperty.MP_NORMAL)
     mel.connect_material_expressions(posicao, "", grade, "W")
     mel.connect_material_expressions(cor, "", grade, "Base")
     y = -250
@@ -325,13 +490,19 @@ def criar_colecao():
     else:
         colecao = ferramentas.create_asset("MPC_Quadra", PASTA_MATERIAIS, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
     parametros = []
-    # Noite (dia e noite), Chuva (o quanto está molhado) e Neve (o quanto está coberto), todos de 0 a 1.
-    for nome in ("Noite", "Chuva", "Neve"):
+    # Noite (dia e noite), Chuva (o quanto está molhado), Neve (o quanto está coberto) e Obra (ferramenta de
+    # construção na mão: aparecem a grade e a cor das zonas), todos de 0 a 1.
+    for nome in ("Noite", "Chuva", "Neve", "Obra"):
         parametro = unreal.CollectionScalarParameter()
         parametro.set_editor_property("parameter_name", nome)
         parametro.set_editor_property("default_value", 0.0)
         parametros.append(parametro)
     colecao.set_editor_property("scalar_parameters", parametros)
+    # Where the lamps have real lights (13.0): x, y and radius, in Unreal units; the painted pools fade out there.
+    postes = unreal.CollectionVectorParameter()
+    postes.set_editor_property("parameter_name", "Postes")
+    postes.set_editor_property("default_value", unreal.LinearColor(0.0, 0.0, 0.0, 0.0))
+    colecao.set_editor_property("vector_parameters", [postes])
     biblioteca.save_asset(CAMINHO_MPC)
     unreal.log("QUADRA: colecao MPC_Quadra criada")
     return colecao
@@ -430,9 +601,22 @@ else if (tmin == ty)
     sala = d.y < 0.0 ? tom * 0.3 : tom * 0.95;
 }
 sala *= lerp(1.0, 0.6, saturate(tmin / Fundo));
+// Blinds and curtains (13.0): some windows have them down to a different height, so the facade is not one pattern.
+float quem = frac(sorte * 53.17);
+float px = max(length(ddx(W)), length(ddy(W))) / 100.0;
+float desce = lerp(y1, y0, frac(sorte * 17.9) * 0.9);
+float persiana = step(0.5, quem) * step(desce, f.y) * (1.0 - cortina);
+float ripa = 1.0 - 0.22 * step(0.5, frac(v / 0.09)) * saturate(1.0 - px / 0.05);
+sala = lerp(sala, lerp(float3(0.82, 0.78, 0.70), float3(0.55, 0.60, 0.66), step(0.8, quem)) * ripa, persiana);
+// The glass sits back in the wall: the lintel and one jamb throw a shadow on it.
+float fundo = saturate(1.0 - px / 0.25);
+float sombra = 1.0 - 0.55 * fundo * (1.0 - cortina) * max(smoothstep(y1 - 0.10, y1, f.y), smoothstep(x0 + 0.07, x0, f.x));
+sala *= sombra;
 Interior = sala;
 Vidro = janela;
-return acesa * sala * 1.6;
+float tipo = frac(sorte * 91.7);
+float3 lampada = tipo < 0.68 ? float3(1.0, 0.70, 0.38) : (tipo < 0.90 ? float3(1.0, 0.88, 0.70) : float3(0.62, 0.80, 1.0));
+return acesa * sala * lampada * lerp(0.45, 1.9, frac(sorte * 37.3));
 """
 
 
@@ -498,7 +682,13 @@ def criar_material_predio():
     meio.set_editor_property("r", 0.5)
     mel.connect_material_expressions(meio, "", vidro_final, "Alpha")
     mistura = mel.create_material_expression(material, unreal.MaterialExpressionLinearInterpolate, -350, 0)
-    mel.connect_material_expressions(por_instancia, "", mistura, "A")
+    largura = expression(material, "ScalarParameter", -1100, -500, parameter_name="Largura", default_value=3.0)
+    andar = expression(material, "ScalarParameter", -1100, -600, parameter_name="Andar", default_value=3.2)
+    tipo_janela = expression(material, "PerInstanceCustomData", -1100, -700, data_index=3)
+    mel.connect_material_expressions(expression(material, "Constant", -1300, -700, r=1.0), "", tipo_janela, "DefaultValue")
+    parede = custom_node(material, CODIGO_PAREDE, "Parede", {"C": por_instancia, "W": posicao, "N": normal, "J": tipo_janela,
+                                                             "Largura": largura, "Andar": andar}, -600, -500)
+    mel.connect_material_expressions(parede, "", mistura, "A")
     mel.connect_material_expressions(vidro_final, "", mistura, "B")
     mel.connect_material_expressions(fachada, "Vidro", mistura, "Alpha")
     # Vidro liso, parede fosca: com os reflexos Ultra a janela reflete a rua.
@@ -569,10 +759,12 @@ def criar_material_poca_de_luz():
     material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
     uv = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -900, 0)
     queda = mel.create_material_expression(material, unreal.MaterialExpressionCustom, -650, 0)
-    queda.set_editor_property("code", "float d = saturate(1.0 - length(UV - 0.5) * 2.0);\nreturn d * d;")
+    queda.set_editor_property("code", "float d = saturate(1.0 - length(UV - 0.5) * 2.0);\nfloat far = saturate((length(W.xy - Postes.xy) - Postes.z * 0.7) / max(Postes.z * 0.3, 1.0));\nreturn d * d * (Postes.z > 1.0 ? far : 1.0);")
     queda.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
     queda.set_editor_property("description", "Queda")
-    entradas_custom(queda, ["UV"])
+    entradas_custom(queda, ["UV", "W", "Postes"])
+    mel.connect_material_expressions(expression(material, "WorldPosition", -900, 120), "", queda, "W")
+    mel.connect_material_expressions(noite_no_material(material, -900, 220, "Postes"), "", queda, "Postes")
     mel.connect_material_expressions(uv, "", queda, "UV")
     luz = mel.create_material_expression(material, unreal.MaterialExpressionVectorParameter, -650, 200)
     luz.set_editor_property("parameter_name", "CorLuz")
@@ -629,7 +821,9 @@ def criar_material_solido():
     por_instancia.set_editor_property("data_index", 0)
     mel.connect_material_expressions(cor, "", por_instancia, "DefaultValue")
 
-    cor_com_clima(material, por_instancia, "", 0.8, -150, 250, molha=0.7)
+    solido = custom_node(material, CODIGO_SOLIDO, "Superficie", {"C": por_instancia, "W": expression(material, "WorldPosition", -700, 200),
+                                                                 "N": expression(material, "VertexNormalWS", -700, 300)}, -300, 100)
+    cor_com_clima(material, solido, "", 0.8, -50, 250, molha=0.7)
     mel.recompile_material(material)
     biblioteca.save_asset(caminho)
     unreal.log("QUADRA: material M_Solido criado")
@@ -642,10 +836,29 @@ def criar_material_vertice():
     material.set_editor_property("two_sided", True)
     material.set_editor_property("used_with_instanced_static_meshes", True)
     cor = mel.create_material_expression(material, unreal.MaterialExpressionVertexColor, -350, 0)
-    cor_com_clima(material, cor, "", 0.9, -150, 250, cobre=0.35)
+    via = custom_node(material, CODIGO_VIA, "Via", {"C": cor, "W": expression(material, "WorldPosition", -500, 150)}, -250, 0)
+    cor_com_clima(material, via, "", 0.82, -50, 250, cobre=0.35)
     mel.recompile_material(material)
     biblioteca.save_asset(caminho)
     unreal.log("QUADRA: material M_Vertice criado")
+
+
+def create_lot_material():
+    """Zone cells (13.0): grass, lawn, paving or yard; the zone colour only with a build tool in hand."""
+    material, path = material_novo("M_Lote")
+    material.set_editor_property("used_with_instanced_static_meshes", True)
+    colour = expression(material, "PerInstanceCustomData3Vector", -700, 0, data_index=0)
+    kind = expression(material, "PerInstanceCustomData", -700, 150, data_index=3)
+    lot = custom_node(material, CODIGO_LOTE, "Lote", {
+        "C": colour, "K": kind, "UV": expression(material, "TextureCoordinate", -700, 250), "W": expression(material, "WorldPosition", -700, 350),
+        "N": expression(material, "VertexNormalWS", -700, 450), "Obra": noite_no_material(material, -700, 550, "Obra")}, -350, 100)
+    cor_com_clima(material, lot, "", 0.9, -50, 250)
+    # Always lit as flat ground: on a slope the tile is a box and its sides would draw a dark line around each cell.
+    material.set_editor_property("tangent_space_normal", False)
+    mel.connect_material_property(expression(material, "Constant3Vector", -50, 500, constant=unreal.LinearColor(0, 0, 1, 0)), "", unreal.MaterialProperty.MP_NORMAL)
+    mel.recompile_material(material)
+    biblioteca.save_asset(path)
+    unreal.log("QUADRA: material M_Lote criado")
 
 
 def importar_texturas():
@@ -688,6 +901,8 @@ def criar_material_folha():
     material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
     material.set_editor_property("two_sided", True)
     material.set_editor_property("opacity_mask_clip_value", 0.4)
+    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+    material.set_editor_property("tangent_space_normal", False)
     textura = mel.create_material_expression(material, unreal.MaterialExpressionTextureSampleParameter2D, -900, 0)
     textura.set_editor_property("parameter_name", "Folhas")
     textura.set_editor_property("texture", unreal.load_asset(CAMINHO_FOLHAS))
@@ -704,13 +919,25 @@ def criar_material_folha():
     m2 = mel.create_material_expression(material, unreal.MaterialExpressionMultiply, -250, 200)
     mel.connect_material_expressions(m1, "", m2, "A")
     mel.connect_material_expressions(vertice, "RGB", m2, "B")
-    # A textura é clara (uns 0,8): o dobro devolve a cor escrita no visual.json.
+    # The texture is light (about 0.8): this brings back the colour written in visual.json without the lime edge the sun gave it.
     m3 = mel.create_material_expression(material, unreal.MaterialExpressionMultiply, -100, 200)
     mel.connect_material_expressions(m2, "", m3, "A")
     dois = mel.create_material_expression(material, unreal.MaterialExpressionConstant, -250, 350)
-    dois.set_editor_property("r", 1.6)
+    dois.set_editor_property("r", 1.2)
     mel.connect_material_expressions(dois, "", m3, "B")
     cor_com_clima(material, m3, "", 0.85, 0, 200, molha=0.4, cobre=0.8)
+    # Foot of this tree in the world: the object position of an instance is the one of the whole batch.
+    zero = expression(material, "Constant3Vector", -850, 800, constant=unreal.LinearColor(0, 0, 0, 0))
+    tronco = expression(material, "TransformPosition", -650, 800,
+                        transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_INSTANCE,
+                        transform_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD)
+    mel.connect_material_expressions(zero, "", tronco, "")
+    copa = custom_node(material, "return normalize(normalize(W - O - float3(0, 0, 420)) + float3(0, 0, 0.55) + normalize(N) * 0.25);", "Copa",
+                       {"W": expression(material, "WorldPosition", -650, 700), "O": tronco,
+                        "N": expression(material, "VertexNormalWS", -650, 900)}, -350, 750)
+    mel.connect_material_property(copa, "", unreal.MaterialProperty.MP_NORMAL)
+    passa = custom_node(material, "return C * float3(1.0, 0.9, 0.45) * 0.38;", "Luz que passa", {"C": m3}, -50, 450)
+    mel.connect_material_property(passa, "", unreal.MaterialProperty.MP_SUBSURFACE_COLOR)
     mel.connect_material_property(textura, "A", unreal.MaterialProperty.MP_OPACITY_MASK)
     mel.recompile_material(material)
     biblioteca.save_asset(caminho)
@@ -743,7 +970,7 @@ CODIGO_LUZES = """
 float3 e = 0;
 if (abs(U.y - 1.0) < 0.3) e = float3(1.0, 0.92, 0.78) * (0.2 + Noite * 18.0);
 else if (abs(U.y - 2.0) < 0.3) e = float3(1.0, 0.05, 0.03) * (0.3 + Noite * 5.0);
-return e;
+return e * Farol;
 """
 
 
@@ -797,7 +1024,8 @@ def criar_material_animado():
     luzes.set_editor_property("code", CODIGO_LUZES)
     luzes.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     luzes.set_editor_property("description", "Luzes")
-    entradas_custom(luzes, ["U", "Noite"])
+    entradas_custom(luzes, ["U", "Noite", "Farol"])
+    mel.connect_material_expressions(expression(material, "ScalarParameter", -1300, 1100, parameter_name="Farol", default_value=1.0), "", luzes, "Farol")
     mel.connect_material_expressions(uv1, "", luzes, "U")
     mel.connect_material_expressions(noite, "", luzes, "Noite")
     mel.connect_material_property(luzes, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
@@ -943,12 +1171,14 @@ criar_material_lampada()
 criar_material_sinal()
 criar_material_poca_de_luz()
 criar_material_vertice()
+create_lot_material()
 criar_material_folha()
 criar_material_animado()
 criar_material_precipitacao()
 criar_material_terreno()
 criar_material_agua()
 criar_mapa()
-importar_sons()
-importar_musica()
+if not os.environ.get("QUADRA_ONLY_MATERIALS"):  # quick pass while tuning a look
+    importar_sons()
+    importar_musica()
 unreal.log("QUADRA: conteudo pronto")

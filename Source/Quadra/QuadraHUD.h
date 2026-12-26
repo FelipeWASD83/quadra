@@ -21,13 +21,18 @@ public:
 	/** Para o roteiro de teste (régua e menus). */
 	TSharedPtr<SQuadraHud> GetHudWidget() const;
 	TSharedPtr<SQuadraMenus> GetMenusWidget() const;
+	TSharedPtr<class FQuadraNavigator> GetNavigator() const { return Navigator; }
 
 private:
 	void Rebuild();
 	void RemoveWidget();
 
-	TSharedPtr<SWidget> Container;
-	TSharedPtr<SWidget> Menus;
+	TSharedPtr<SQuadraHud> Hud;
+	TSharedPtr<SQuadraMenus> Menus;
+	/** The same two inside what applies the interface size of the options. */
+	TSharedPtr<SWidget> HudRoot;
+	TSharedPtr<SWidget> MenusRoot;
+	TSharedPtr<class FQuadraNavigator> Navigator;
 	FDelegateHandle ReloadHandle;
 	FDelegateHandle LanguageHandle;
 };

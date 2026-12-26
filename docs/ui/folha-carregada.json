@@ -1,0 +1,3238 @@
+{
+ "exit": 0,
+ "photos": [
+  "orcamento-impostos.png"
+ ],
+ "results": [
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text1",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 37.6,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    61,
+    49,
+    288,
+    66
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text1",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    49,
+    288,
+    66
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text2",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.9,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    61,
+    115,
+    288,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text2",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.68,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    115,
+    288,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text3",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    416,
+    46,
+    136,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text3",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    416,
+    46,
+    136,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text4",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    563,
+    56,
+    142,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text4",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    563,
+    56,
+    142,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text5",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    416,
+    119,
+    373,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text5",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    416,
+    119,
+    373,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text6",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    856,
+    58,
+    87,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text6",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    856,
+    58,
+    87,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text7",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    856,
+    107,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text7",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    856,
+    107,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text8",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    975,
+    58,
+    115,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text8",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    975,
+    58,
+    115,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text9",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    975,
+    107,
+    115,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text9",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    975,
+    107,
+    115,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "icon11",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    1777,
+    46,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "icon11",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.51,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1777,
+    46,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text12",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1830,
+    47,
+    297,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text12",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1830,
+    47,
+    297,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text14",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2439,
+    58,
+    352,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text14",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2439,
+    58,
+    352,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text15",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2668,
+    107,
+    123,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text15",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2668,
+    107,
+    123,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text18",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2904,
+    76,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text18",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2904,
+    76,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text20",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2978,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text20",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2978,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text22",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3053,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text22",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3053,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text24",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3127,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text24",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3127,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text26",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3219,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text26",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3219,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text28",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3311,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text28",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3311,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text30",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 33.3,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    231,
+    265,
+    66
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text30",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    231,
+    265,
+    66
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text32",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.4,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    396,
+    239,
+    124,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text32",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    396,
+    239,
+    124,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text34",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    581,
+    244,
+    91,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text34",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    581,
+    244,
+    91,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text36",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    734,
+    244,
+    111,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text36",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    734,
+    244,
+    111,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text38",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    912,
+    244,
+    80,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text38",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    912,
+    244,
+    80,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text40",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3229,
+    244,
+    89,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text40",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3229,
+    244,
+    89,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text41",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3334,
+    244,
+    18,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text41",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3334,
+    244,
+    18,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text42",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 26.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    334,
+    752,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text42",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    334,
+    752,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text43",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 43.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    821,
+    325,
+    295,
+    66
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text43",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.68,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    821,
+    325,
+    295,
+    66
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text44",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    408,
+    462,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text44",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    408,
+    462,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text45",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    951,
+    408,
+    165,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text45",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    951,
+    408,
+    165,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text46",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    457,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text46",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    457,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text47",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    970,
+    457,
+    146,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text47",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    970,
+    457,
+    146,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text48",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    506,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text48",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    506,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text49",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    970,
+    506,
+    146,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text49",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    970,
+    506,
+    146,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text50",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    556,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text50",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    556,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text51",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    970,
+    556,
+    146,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text51",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    970,
+    556,
+    146,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text52",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.4,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    605,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text52",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    605,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text53",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    970,
+    605,
+    146,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text53",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    970,
+    605,
+    146,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text54",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    654,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text54",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    654,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text55",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1015,
+    654,
+    101,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text55",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1015,
+    654,
+    101,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text56",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    704,
+    465,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text56",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    704,
+    465,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text57",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    957,
+    704,
+    159,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text57",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    957,
+    704,
+    159,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text58",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    753,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text58",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    753,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text59",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    976,
+    753,
+    140,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text59",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    976,
+    753,
+    140,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text60",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    802,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text60",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    802,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text61",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    995,
+    802,
+    121,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text61",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    995,
+    802,
+    121,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text62",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    852,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text62",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    852,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text63",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    995,
+    852,
+    121,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text63",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    995,
+    852,
+    121,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text64",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    901,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text64",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    901,
+    466,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text65",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    976,
+    901,
+    140,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text65",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    976,
+    901,
+    140,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text66",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    978,
+    1047,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text66",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    978,
+    1047,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text67",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 18.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    1027,
+    1047,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text67",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    1027,
+    1047,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text68",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    1075,
+    1047,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text68",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    1075,
+    1047,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text69",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    69,
+    1124,
+    1047,
+    190
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text69",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    69,
+    1124,
+    1047,
+    190
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text70",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1186,
+    325,
+    1047,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text70",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1186,
+    325,
+    1047,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text71",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1242,
+    390,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text71",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1242,
+    390,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text72",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1242,
+    428,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text72",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1242,
+    428,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text74",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2080,
+    409,
+    47,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text74",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2080,
+    409,
+    47,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text76",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1242,
+    477,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text76",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1242,
+    477,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text77",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1242,
+    515,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text77",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1242,
+    515,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text79",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2080,
+    496,
+    47,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text79",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2080,
+    496,
+    47,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text81",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1242,
+    564,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text81",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1242,
+    564,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text82",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1242,
+    602,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text82",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1242,
+    602,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text84",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2080,
+    583,
+    47,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text84",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2080,
+    583,
+    47,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text86",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 22.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1242,
+    650,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text86",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1242,
+    650,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text87",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1242,
+    688,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text87",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1242,
+    688,
+    235,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text89",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2080,
+    669,
+    47,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text89",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2080,
+    669,
+    47,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text91",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1186,
+    753,
+    1047,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text91",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1186,
+    753,
+    1047,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text92",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1186,
+    827,
+    155,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text92",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1186,
+    827,
+    155,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text94",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2086,
+    827,
+    36,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text94",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2086,
+    827,
+    36,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text96",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1186,
+    894,
+    172,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text96",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1186,
+    894,
+    172,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text98",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2086,
+    894,
+    36,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text98",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2086,
+    894,
+    36,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text100",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1186,
+    960,
+    177,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text100",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1186,
+    960,
+    177,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text102",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2086,
+    960,
+    36,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text102",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2086,
+    960,
+    36,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text104",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1186,
+    1027,
+    112,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text104",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1186,
+    1027,
+    112,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text106",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2086,
+    1027,
+    36,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text106",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2086,
+    1027,
+    36,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text108",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1186,
+    1094,
+    198,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text108",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1186,
+    1094,
+    198,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text110",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2086,
+    1094,
+    36,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text110",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2086,
+    1094,
+    36,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text112",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1186,
+    1160,
+    278,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text112",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1186,
+    1160,
+    278,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text114",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2080,
+    1160,
+    47,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text114",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2080,
+    1160,
+    47,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text116",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1186,
+    1227,
+    306,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text116",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1186,
+    1227,
+    306,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text118",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2080,
+    1227,
+    47,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text118",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2080,
+    1227,
+    47,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text120",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1186,
+    1294,
+    369,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text120",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1186,
+    1294,
+    369,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text122",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2071,
+    1294,
+    66,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text122",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2071,
+    1294,
+    66,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text124",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2302,
+    336,
+    946,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text124",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2302,
+    336,
+    946,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text125",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3248,
+    336,
+    101,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text125",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3248,
+    336,
+    101,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text126",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 22.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2302,
+    491,
+    751,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text126",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2302,
+    491,
+    751,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text127",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3053,
+    491,
+    296,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text127",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3053,
+    491,
+    296,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text128",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2302,
+    647,
+    729,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text128",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2302,
+    647,
+    729,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text129",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3031,
+    647,
+    318,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text129",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3031,
+    647,
+    318,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text130",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2302,
+    802,
+    889,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text130",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2302,
+    802,
+    889,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text131",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 23.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3191,
+    802,
+    158,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text131",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3191,
+    802,
+    158,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text132",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2302,
+    957,
+    1001,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text132",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2302,
+    957,
+    1001,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text133",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3303,
+    957,
+    46,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text133",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3303,
+    957,
+    46,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text134",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2302,
+    1113,
+    1047,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "orcamento-impostos.png",
+   "scene": "",
+   "id": "text134",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2302,
+    1113,
+    1047,
+    38
+   ],
+   "optional": false
+  }
+ ]
+}

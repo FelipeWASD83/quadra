@@ -197,6 +197,9 @@ private:
 	bool bGraphicsReady = false;
 	FQuadraUserSettings UserDefaults;
 	FQuadraUserSettings UserSettings;
+	/** Map ramps as the visual.json has them; the option for colour blindness replaces the ones in use. */
+	TArray<FQuadraRamp> NormalRamps;
+	void ApplyMapColors();
 	EQuadraMenu Menu = EQuadraMenu::None;
 	EQuadraMenu MenuReturn = EQuadraMenu::None;
 	int32 SpeedBeforeMenu = INDEX_NONE;

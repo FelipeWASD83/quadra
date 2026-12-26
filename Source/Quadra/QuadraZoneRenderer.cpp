@@ -1,22 +1,37 @@
 #include "QuadraZoneRenderer.h"
+#include "QuadraIndirectLight.h"
+#include "QuadraCameraPawn.h"
+#include "GameFramework/PlayerController.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraRoadMesh.h"
 #include "QuadraSimLog.h"
+#include "QuadraTrafficRenderer.h"
+#include "QuadraTreeRenderer.h"
 #include "QuadraWorldVisuals.h"
+#include "EngineUtils.h"
 #include "Terrain.h"
 #include "QuadraMeshBuilder.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace
 {
-	/** A célula pintada ocupa quase a célula inteira, para a grade aparecer entre elas. */
-	constexpr double TileFill = 0.9;
+	/** The tile covers the whole cell: the seam between cells is drawn by M_Lote, only with a build tool in hand. */
+	constexpr double TileFill = 1.0;
+	/** Lot tile: zone colour plus what the ground is made of (ELotGround). */
+	constexpr int32 LotFloats = 4;
 	constexpr int32 ColorFloats = 3;
 	/** Corpo de prédio: cor, janelas (0, 1, 2) e luz acesa (0 ou 1). */
 	constexpr int32 BodyFloats = 5;
+	/** What M_Animado reads: colour 1, wheel phase, colour 2. */
+	constexpr int32 CarFloats = 7;
+	/** A parked car is a few pixels past this. */
+	constexpr double CarCullM = 1400.0;
+	/** A bush is a small city tree with part of the trunk in the ground. */
+	constexpr double ShrubSunk = 0.34;
 
 	FTransform BoxTransform(const FVector2D& CenterM, const FVector2D& Forward, double LengthM, double WidthM, double HeightM, double BaseM)
 	{
@@ -42,6 +57,22 @@ namespace
 		return Palette.Num() == 0 ? Fallback : Palette[FMath::Clamp(FMath::FloorToInt32(Shade * Palette.Num()), 0, Palette.Num() - 1)];
 	}
 
+	/** What a lot is covered with; the numbers are the ones M_Lote reads. */
+	enum class ELotGround : uint8 { Wild, Lawn, Paved, Yard };
+
+	ELotGround GroundOf(const FZoneCell& Cell, const FString& ZoneId)
+	{
+		if (Cell.Building == INDEX_NONE)
+		{
+			return ELotGround::Wild;
+		}
+		if (ZoneId == TEXT("residencial") || ZoneId == TEXT("residencial_baixo"))
+		{
+			return ELotGround::Lawn;
+		}
+		return ZoneId == TEXT("industrial") ? ELotGround::Yard : ELotGround::Paved;
+	}
+
 	void AddColor(TArray<float>& Out, const FLinearColor& Color)
 	{
 		Out.Add(Color.R);
@@ -65,6 +96,7 @@ void AQuadraZoneRenderer::BeginPlay()
 {
 	Super::BeginPlay();
 	Material = LoadObject<UMaterialInterface>(nullptr, AQuadraWorldVisuals::SolidMaterialPath);
+	LotMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Quadra/Materiais/M_Lote.M_Lote"));
 	BuildingMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Quadra/Materiais/M_Predio.M_Predio"));
 	// Prismas de 1 m (100 uu) com a base no meio, como o cubo da engine: a escala da peça vale igual.
 	{
@@ -106,8 +138,15 @@ AQuadraZoneRenderer::FChunk& AQuadraZoneRenderer::GetOrAddChunk(const FIntPoint&
 		return *Existing;
 	}
 	FChunk& Added = Chunks.Add(Chunk);
-	Added.Zoned = MakeInstances(false);
-	Added.Unzoned = MakeInstances(false);
+	Added.Zoned = MakeInstances(false, nullptr, LotFloats);
+	Added.Unzoned = MakeInstances(false, nullptr, LotFloats);
+	QuadraIndirectLight::LeaveOut(Added.Zoned);
+	QuadraIndirectLight::LeaveOut(Added.Unzoned);
+	if (LotMaterial)
+	{
+		Added.Zoned->SetMaterial(0, LotMaterial);
+		Added.Unzoned->SetMaterial(0, LotMaterial);
+	}
 	Added.Unzoned->SetVisibility(bShowUnzoned);
 	Added.Zoned->SetVisibility(bShowZoned);
 	UStaticMesh* const PartMeshes[PartKinds] = { Cube, Cube, GableMesh, ShedMesh, Cylinder };
@@ -115,6 +154,10 @@ AQuadraZoneRenderer::FChunk& AQuadraZoneRenderer::GetOrAddChunk(const FIntPoint&
 	{
 		const bool bBody = Kind == static_cast<int32>(EShapeKind::Body);
 		Added.Parts[Kind] = MakeInstances(true, PartMeshes[Kind], bBody ? BodyFloats : ColorFloats);
+		if (Kind == static_cast<int32>(EShapeKind::Solid))
+		{
+			QuadraIndirectLight::LeaveOut(Added.Parts[Kind]);
+		}
 		if (bBody && BuildingMaterial)
 		{
 			Added.Parts[Kind]->SetMaterial(0, BuildingMaterial);
@@ -172,18 +215,100 @@ void AQuadraZoneRenderer::Tick(float DeltaSeconds)
 	}
 }
 
+void AQuadraZoneRenderer::AddGardenTree(const UQuadraCitySubsystem& City, const FVector2D& Cell, TMap<int32, TArray<FTransform>>& Out, TMap<int32, TArray<float>>& OutColors) const
+{
+	const AQuadraTreeRenderer* Trees = TreeSource.Get();
+	const FQuadraVisualConfig& Visual = City.GetPresentation().Visual;
+	if (!Trees)
+	{
+		return;
+	}
+	FRandomStream Random(static_cast<int32>(HashCombine(::GetTypeHash(FMath::RoundToInt32(Cell.X * 4.0)), ::GetTypeHash(FMath::RoundToInt32(Cell.Y * 4.0)))));
+	int32 MeshIndex = 0;
+	FLinearColor Leaf;
+	if (Random.GetFraction() >= Visual.GardenTreeChance || !Trees->PickCityTree(Visual, Random.GetUnsignedInt(), MeshIndex, Leaf))
+	{
+		return;
+	}
+	const FVector2D P = Cell + FVector2D(Random.FRandRange(-2.0f, 2.0f), Random.FRandRange(-2.0f, 2.0f));
+	const double Scale = Random.FRandRange(0.5f, 0.85f);
+	Out.FindOrAdd(MeshIndex).Add(FTransform(FRotator(0.0, Random.FRandRange(0.f, 360.f), 0.0), FVector(P.X, P.Y, City.GroundM(P)) * QuadraUnitsPerMeter, FVector(Scale)));
+	AddColor(OutColors.FindOrAdd(MeshIndex), Leaf);
+}
+
+const TArray<FShapePiece>& AQuadraZoneRenderer::ShapeOf(const FShapeInput& Input)
+{
+	// Buildings that are gone stay here until the table is this big; then it starts over.
+	constexpr int32 MaxKnownShapes = 40000;
+	uint32 Key = HashCombine(GetTypeHash(Input.Style), GetTypeHash(Input.Seed));
+	Key = HashCombine(Key, HashCombine(GetTypeHash(Input.Level), GetTypeHash(Input.HeightM)));
+	Key = HashCombine(Key, HashCombine(GetTypeHash(Input.WidthM), GetTypeHash(Input.DepthM)));
+	if (KnownShapes.Num() >= MaxKnownShapes && !KnownShapes.Contains(Key))
+	{
+		KnownShapes.Reset();
+	}
+	FKnownShape& Known = KnownShapes.FindOrAdd(Key);
+	const FShapeInput& Last = Known.Input;
+	if (Known.Pieces.IsEmpty() || Last.Seed != Input.Seed || Last.Level != Input.Level || Last.WidthM != Input.WidthM
+		|| Last.DepthM != Input.DepthM || Last.HeightM != Input.HeightM || Last.Style != Input.Style)
+	{
+		Known.Input = Input;
+		FBuildingGrammar::Generate(Input, Known.Pieces);
+	}
+	return Known.Pieces;
+}
+
 void AQuadraZoneRenderer::Sync(const UQuadraCitySubsystem& City)
 {
+	if (!TreeSource.IsValid())
+	{
+		for (TActorIterator<AQuadraTreeRenderer> It(GetWorld()); It; ++It)
+		{
+			TreeSource = *It;
+			break;
+		}
+	}
 	const FZoneGrid& Zones = City.GetSim().GetZones();
 	const FBuildingSet& Buildings = City.GetSim().GetBuildings();
 	const double ChunkM = City.GetPresentation().Visual.RoadChunkM;
-	const bool bChunkChanged = ChunkM != SeenChunkM;
-	if (!bChunkChanged && Zones.GetChanges().GetVersion() == SeenZoneVersion && Buildings.GetChanges().GetVersion() == SeenBuildingVersion)
+	// The tree meshes are built after the first lots: once they exist, the lots are redone with the trees.
+	if (!CarSource.IsValid())
+	{
+		for (TActorIterator<AQuadraTrafficRenderer> It(GetWorld()); It; ++It)
+		{
+			CarSource = *It;
+			break;
+		}
+	}
+	if (CarMeshes.IsEmpty() && CarSource.IsValid())
+	{
+		for (const AQuadraTrafficRenderer::FCarMesh& Car : CarSource->GetCarMeshes(City.GetPresentation().Visual))
+		{
+			UMaterialInstanceDynamic* Parked = Car.Material ? UMaterialInstanceDynamic::Create(Car.Material, this) : nullptr;
+			if (const UMaterialInstanceDynamic* Moving = Cast<UMaterialInstanceDynamic>(Car.Material))
+			{
+				Parked = UMaterialInstanceDynamic::Create(Moving->Parent, this);
+				Parked->CopyParameterOverrides(const_cast<UMaterialInstanceDynamic*>(Moving));
+			}
+			if (Parked)
+			{
+				Parked->SetScalarParameterValue(TEXT("Farol"), 0.f);
+			}
+			CarMeshes.Add(Car.Mesh);
+			CarMaterials.Add(Parked);
+			CarSecond.Add(Car.Second);
+		}
+	}
+	const bool bTreesReady = TreeSource.IsValid() && TreeSource->GetMesh(0) != nullptr && !CarMeshes.IsEmpty();
+	const bool bChunkChanged = ChunkM != SeenChunkM || bTreesReady != bSeenTrees;
+	bSeenTrees = bTreesReady;
+	if (!bChunkChanged && Pending.IsEmpty() && Zones.GetChanges().GetVersion() == SeenZoneVersion && Buildings.GetChanges().GetVersion() == SeenBuildingVersion)
 	{
 		return;
 	}
 
-	TSet<FIntPoint> Dirty;
+	TSet<FIntPoint> Dirty = MoveTemp(Pending);
+	Pending.Reset();
 	TArray<FBox2D> ZoneAreas, BuildingAreas;
 	const bool bIncremental = !bChunkChanged
 		&& Zones.GetChanges().GetChangesSince(SeenZoneVersion, ZoneAreas)
@@ -224,10 +349,29 @@ void AQuadraZoneRenderer::Sync(const UQuadraCitySubsystem& City)
 		}
 	});
 
+	// What is near the camera goes first: a lot the player has just painted cannot wait for the other side of the city.
+	TArray<FIntPoint> Order = Dirty.Array();
+	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	if (const AQuadraCameraPawn* Pawn = Player ? Cast<AQuadraCameraPawn>(Player->GetPawn()) : nullptr)
+	{
+		const FVector2D Eye = Pawn->GetPivotM() / ChunkM - FVector2D(0.5, 0.5);
+		Order.Sort([&Eye](const FIntPoint& A, const FIntPoint& B)
+		{
+			return FVector2D::DistSquared(FVector2D(A), Eye) < FVector2D::DistSquared(FVector2D(B), Eye);
+		});
+	}
+	constexpr double FrameBudgetMs = 4.0;
+	const double Begin = FPlatformTime::Seconds();
 	static const TArray<int32> None;
-	for (const FIntPoint& Chunk : Dirty)
+	for (const FIntPoint& Chunk : Order)
 	{
 		const double Start = FPlatformTime::Seconds();
+		// A city that has just been loaded is drawn whole at once.
+		if (bIncremental && (Start - Begin) * 1000.0 > FrameBudgetMs)
+		{
+			Pending.Add(Chunk);
+			continue;
+		}
 		const TArray<int32>* List = BuildingsByChunk.Find(Chunk);
 		RebuildChunk(City, Chunk, List ? *List : None);
 		WorstChunkMs = FMath::Max(WorstChunkMs, (FPlatformTime::Seconds() - Start) * 1000.0);
@@ -272,6 +416,10 @@ void AQuadraZoneRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 	Zones.QueryCells(QuadraRoadMesh::ChunkBounds(Chunk, ChunkM), Cells);
 	TArray<FTransform> Zoned, Unzoned;
 	TArray<float> ZonedColors, UnzonedColors;
+	TMap<int32, TArray<FTransform>> TreeTransforms;
+	TMap<int32, TArray<float>> TreeColors;
+	TMap<int32, TArray<FTransform>> CarTransforms;
+	TMap<int32, TArray<float>> CarData;
 	TArray<FTransform> PartTransforms[PartKinds];
 	TArray<float> PartData[PartKinds];
 	for (const int32 Index : Cells)
@@ -281,26 +429,36 @@ void AQuadraZoneRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 		{
 			continue;
 		}
+		// Never on the cell that faces the street: that is where the next house goes, and the sidewalk has its own trees.
+		if (C.Building == INDEX_NONE && C.Depth > 0)
+		{
+			AddGardenTree(City, C.Center, TreeTransforms, TreeColors);
+		}
 		double Low, High;
 		Footing(C.Center, C.Forward, Cell * TileFill, Cell * TileFill, Low, High);
 		const double Base = bRelief ? Low - Visual.ZoneTileHeightM : 0.0;
 		const FTransform Tile = BoxTransform(C.Center, C.Forward, Cell * TileFill, Cell * TileFill, High - Base + Visual.ZoneTileHeightM, Base);
 		if (C.Zone == INDEX_NONE)
 		{
-			Unzoned.Add(Tile);
-			AddColor(UnzonedColors, Visual.UnzonedCell);
+			// Under a public building the lot is paved and always visible.
+			const bool bBuilt = C.Building != INDEX_NONE;
+			(bBuilt ? Zoned : Unzoned).Add(Tile);
+			TArray<float>& Colors = bBuilt ? ZonedColors : UnzonedColors;
+			AddColor(Colors, Visual.UnzonedCell);
+			Colors.Add(static_cast<float>(GroundOf(C, FString())));
 		}
 		else
 		{
-			const FLinearColor* Color = Visual.ZoneCellColors.Find(Sim.GetData().Zones.Types[C.Zone].Id);
+			const FString& ZoneId = Sim.GetData().Zones.Types[C.Zone].Id;
+			const FLinearColor* Color = Visual.ZoneCellColors.Find(ZoneId);
 			Zoned.Add(Tile);
 			AddColor(ZonedColors, Color ? *Color : FLinearColor::White);
+			ZonedColors.Add(static_cast<float>(GroundOf(C, ZoneId)));
 		}
 	}
 
 	// Prédios (M11): a gramática de forma devolve as peças no espaço do prédio; aqui elas vão para o mundo.
 	const double U = QuadraUnitsPerMeter / QuadraBasicShapeSizeUU;
-	TArray<FShapePiece> Pieces;
 	TMap<UStaticMesh*, TArray<FTransform>> CustomTransforms;
 	TMap<UStaticMesh*, TArray<float>> CustomData;
 	TMap<UStaticMesh*, const FQuadraAssetSlot*> CustomSlots;
@@ -342,7 +500,7 @@ void AQuadraZoneRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 			CustomSlots.Add(Custom, Slot);
 			continue;
 		}
-		FBuildingGrammar::Generate(Input, Pieces);
+		const TArray<FShapePiece>& Pieces = ShapeOf(Input);
 
 		// Cor de cada papel neste prédio.
 		// Prédio público não tem zona (Zone = INDEX_NONE).
@@ -374,6 +532,7 @@ void AQuadraZoneRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 			case EShapeColor::Crop: return PickColor(Visual.CropPalette, P.Shade, Visual.WoodColor);
 			case EShapeColor::Wood: return Visual.WoodColor * (0.8f + 0.4f * P.Shade);
 			case EShapeColor::Metal: return Visual.MetalColor;
+			case EShapeColor::Leaf: return Visual.TreeKinds.Num() ? PickColor(Visual.TreeKinds[0].LeafColors, P.Shade * 0.7f, FLinearColor::Green) * 0.8f : FLinearColor::Green;
 			default: return FLinearColor::Gray;
 			}
 		};
@@ -397,6 +556,30 @@ void AQuadraZoneRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 			}
 			const FVector2D At = B.Center + AxisX * Center.X + B.Right * Center.Y;
 			const int32 Kind = static_cast<int32>(P.Kind);
+			if (P.Kind == EShapeKind::Car || P.Kind == EShapeKind::Shrub)
+			{
+				// Nobody parks at a building that was left or is on fire.
+				const uint32 Hash = HashCombine(Input.Seed, ::GetTypeHash(FMath::RoundToInt32(P.Center.X * 100.0) * 7919 + FMath::RoundToInt32(P.Center.Y * 100.0)));
+				if (P.Kind == EShapeKind::Car && !CarMeshes.IsEmpty() && !B.bAbandoned && B.FireDays == 0 && Visual.VehicleColors.Num() > 0)
+				{
+					const int32 Mesh = (HashCombine(::GetTypeHash(Chunk.X), ::GetTypeHash(Chunk.Y)) + Hash % CarsPerChunk) % CarMeshes.Num();
+					CarTransforms.FindOrAdd(Mesh).Add(FTransform(BaseQuat * P.Rotation.Quaternion(), FVector(At.X, At.Y, Floor + 0.05) * QuadraUnitsPerMeter));
+					TArray<float>& Data = CarData.FindOrAdd(Mesh);
+					AddColor(Data, Visual.VehicleColors[(Hash >> 8) % Visual.VehicleColors.Num()]);
+					Data.Add(0.f);
+					AddColor(Data, CarSecond[Mesh]);
+				}
+				int32 TreeMesh = 0;
+				FLinearColor Leaf;
+				if (P.Kind == EShapeKind::Shrub && TreeSource.IsValid() && TreeSource->PickCityTree(Visual, Hash, TreeMesh, Leaf) && TreeSource->GetMesh(TreeMesh))
+				{
+					const FVector TreeSize = TreeSource->GetMesh(TreeMesh)->GetBounds().BoxExtent * 2.0 / QuadraUnitsPerMeter;
+					const double Scale = P.Size.X / FMath::Max(1.0, FMath::Min(TreeSize.X, TreeSize.Y));
+					TreeTransforms.FindOrAdd(TreeMesh).Add(FTransform(FRotator(0.0, Hash % 360u, 0.0), FVector(At.X, At.Y, Floor - TreeSize.Z * Scale * ShrubSunk) * QuadraUnitsPerMeter, FVector(Scale)));
+					AddColor(TreeColors.FindOrAdd(TreeMesh), Leaf * 0.85f);
+				}
+				continue;
+			}
 			PartTransforms[Kind].Add(FTransform(BaseQuat * P.Rotation.Quaternion(), FVector(At.X, At.Y, Floor + Center.Z) * QuadraUnitsPerMeter, Size * U));
 			FLinearColor Color = ColorOf(P);
 			if (B.FireDays > 0)
@@ -437,6 +620,47 @@ void AQuadraZoneRenderer::RebuildChunk(const UQuadraCitySubsystem& City, const F
 	for (int32 Kind = 0; Kind < PartKinds; ++Kind)
 	{
 		Fill(Target.Parts[Kind], PartTransforms[Kind], PartData[Kind]);
+	}
+	for (TPair<int32, UInstancedStaticMeshComponent*>& Pair : Target.Trees)
+	{
+		if (!TreeTransforms.Contains(Pair.Key))
+		{
+			Pair.Value->ClearInstances();
+		}
+	}
+	for (const TPair<int32, TArray<FTransform>>& Pair : TreeTransforms)
+	{
+		UInstancedStaticMeshComponent*& Instances = Target.Trees.FindOrAdd(Pair.Key);
+		if (!Instances)
+		{
+			Instances = MakeInstances(Visual.bTreeShadows, TreeSource->GetMesh(Pair.Key), ColorFloats);
+			QuadraIndirectLight::LeaveOut(Instances);
+			Instances->SetMaterial(0, TreeSource->GetBarkMaterial());
+			Instances->SetMaterial(1, TreeSource->GetLeafMaterial());
+			Instances->SetCullDistances(0, static_cast<int32>(Visual.TreeCullM * QuadraUnitsPerMeter));
+		}
+		Fill(Instances, Pair.Value, TreeColors[Pair.Key]);
+	}
+	for (TPair<int32, UInstancedStaticMeshComponent*>& Pair : Target.Cars)
+	{
+		if (!CarTransforms.Contains(Pair.Key))
+		{
+			Pair.Value->ClearInstances();
+		}
+	}
+	for (const TPair<int32, TArray<FTransform>>& Pair : CarTransforms)
+	{
+		UInstancedStaticMeshComponent*& Instances = Target.Cars.FindOrAdd(Pair.Key);
+		if (!Instances)
+		{
+			Instances = MakeInstances(true, CarMeshes[Pair.Key], CarFloats);
+			QuadraIndirectLight::LeaveOut(Instances);
+			Instances->SetMaterial(0, CarMaterials[Pair.Key]);
+			// Parked: the wheels do not turn, and the shadow of the car can stay in the cache.
+			Instances->SetEvaluateWorldPositionOffset(false);
+			Instances->SetCullDistances(0, static_cast<int32>(CarCullM * QuadraUnitsPerMeter));
+		}
+		Fill(Instances, Pair.Value, CarData[Pair.Key]);
 	}
 	for (TPair<UStaticMesh*, UInstancedStaticMeshComponent*>& Pair : Target.Custom)
 	{

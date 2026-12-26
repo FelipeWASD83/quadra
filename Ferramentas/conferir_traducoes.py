@@ -14,7 +14,7 @@ import struct
 import sys
 
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-FONTES = "C:/Program Files/Epic Games/UE_5.8/Engine/Content/Slate/Fonts/"
+FONTES = "J:/Backup-PC/UE_5.8/Engine/Content/Slate/Fonts/"
 BASE = "pt-BR"
 
 

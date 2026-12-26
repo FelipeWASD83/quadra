@@ -41,6 +41,11 @@ public:
 	double GetSnowCover() const { return SnowCover; }
 	int32 GetLightningCount() const { return LightningCount; }
 	static const TCHAR* CollectionPath;
+	/** Where the lamps have real lights (13.0): the painted pools fade out in there. Radius 0 brings all of them back. */
+	void SetStreetLightArea(const FVector2D& CenterM, double RadiusM);
+
+	/** Build tool in hand: the grid and the zone colours fade in over the natural ground. */
+	void SetBuildView(bool bOn) { bBuildView = bOn; }
 
 	void ApplyConfig(const FQuadraVisualConfig& Visual, double CellSizeM, int32 CellsPerSide);
 	/** Mapa no chão: textura da grade, força da mistura (0 apaga) e meia largura da grade em unidades da Unreal. */
@@ -109,10 +114,13 @@ private:
 	double SunsetHour = 18.0;
 	double MoonLux = 0.5;
 	double NightExposureBias = -3.0;
+	double DayMinEv = 1.5;
 	double BaseFogDensity = 0.002;
 	FLinearColor BaseFogColor = FLinearColor(0.45f, 0.55f, 0.7f);
 	double Wetness = 0.0;
 	double SnowCover = 0.0;
+	double BuildView = 0.0;
+	bool bBuildView = false;
 	double FlashLeft = 0.0;
 	double FlashLength = 0.0;
 	int32 LightningCount = 0;

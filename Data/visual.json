@@ -8,9 +8,9 @@
 		"espessura_linha_px": 1.2
 	},
 	"terreno": {
-		"grama": "#7F9A5E",
-		"grama_umida": "#5E8447",
-		"grama_seca": "#A9A06C",
+		"grama": "#647547",
+		"grama_umida": "#4C6838",
+		"grama_seca": "#857D55",
 		"terra": "#8C7656",
 		"rocha": "#837F77",
 		"areia": "#CDBE90",
@@ -30,14 +30,14 @@
 		"sol_lux": 8,
 		"sol_inclinacao_graus": -52,
 		"sol_direcao_graus": 35,
-		"ceu_intensidade": 1,
+		"ceu_intensidade": 1.7,
 		"nascer_hora": 5,
 		"por_do_sol_hora": 21,
-		"lua_lux": 0.5,
-		"lua_cor": "#9DB4FF",
+		"lua_lux": 1.4,
+		"lua_cor": "#B2C2EE",
 		"nuvens": true,
 		"nevoa_densidade": 0.002,
-		"noite_exposicao": -3
+		"dia_ev_minimo": 0, "noite_exposicao": -1.7
 	},
 	"estradas": {
 		"tipos": {
@@ -54,7 +54,8 @@
 		"linha": "#E6DFC8",
 		"canteiro": "#5F7E46",
 		"faixa_pedestre": "#ECE8DE",
-		"meio_fio": "#B9B6AE",
+		"meio_fio": "#C9C6BE",
+		"calcada": "#A8A49B",
 		"largura_linha_m": 0.25,
 		"previa_ok": "#5FA8E8",
 		"previa_erro": "#E5534B",
@@ -68,7 +69,7 @@
 		"pilar_largura_m": 2,
 		"poste_cada_m": 36,
 		"poste_altura_m": 7,
-		"cor_poste": "#55585E"
+		"poste_luzes": 200, "poste_alcance_m": 24, "poste_candelas": 140, "cor_luz_poste": "#FFC27A", "cor_poste": "#55585E"
 	},
 	"zonas": {
 		"tipos": {
@@ -376,25 +377,28 @@
 		"distrito": "#E07A5F"
 	},
 	"hud": {
-		"papel": "#0C1424EB",
-		"papel_botao": "#16223A",
-		"papel_escuro": "#22345A",
-		"borda": "#9CC0FF29",
-		"texto": "#E9F0FB",
-		"texto_fraco": "#A3B3CE",
-		"rotulo": "#7184A6",
-		"acao": "#7DB4FF",
-		"acao_fundo": "#1E3D73",
-		"acao_cheia": "#2F6FE4",
-		"erro": "#FF7A72",
-		"sucesso": "#5FD99A",
-		"veu": "#050A1499",
-		"raio_painel": 18,
-		"raio_botao": 14,
-		"tamanho_titulo": 22,
-		"tamanho_fonte": 15,
-		"tamanho_pequeno": 13,
-		"tamanho_rotulo": 11
+		"papel": "#EEF1F2",
+		"papel_botao": "#FFFFFF",
+		"papel_escuro": "#DDE2E5",
+		"borda": "#C3CBCF",
+		"texto": "#20282D",
+		"texto_fraco": "#4F5B63",
+		"rotulo": "#4F5B63",
+		"acao": "#20282D",
+		"acao_fundo": "#20282D",
+		"acao_cheia": "#20282D",
+		"erro": "#B3261E",
+		"sucesso": "#2F6B2A",
+		"veu": "#1B242A99",
+		"lado": "#D5DBDE",
+		"lado_fio": "#9AA5AB",
+		"placa_lado": "#CFD6D9",
+		"placa_fio": "#8E999F",
+		"raio_painel": 4,
+		"raio_botao": 3,
+		"tamanho_titulo": 28.5,
+		"tamanho_grande": 21.5,
+		"tamanho_fonte": 16.5
 	},
 	"formas": {
 		"estilos": {
@@ -587,6 +591,8 @@
 		"variacoes": 3,
 		"floresta_limiar": 0.25,
 		"campo": 0.015,
+		"rua_cada_m": 18,
+		"quintal": 0.14,
 		"folga_estrada_m": 3,
 		"inclinacao_max_graus": 35,
 		"lod1_tela": 0.45,
@@ -609,8 +615,8 @@
 				"sobe": 0.35,
 				"folhas": [
 					"#4E7A34",
-					"#5E8C3A",
-					"#6B8F2F",
+					"#56803A",
+					"#5F8436",
 					"#C9A13A"
 				],
 				"peso": 1.0,

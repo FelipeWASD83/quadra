@@ -1,5 +1,28 @@
 # Changelog
 
+## 13.0.0 (26/12/2026)
+
+**Novo**
+- Interface refeita do zero: tudo na tela agora são peças brancas de maquete, com espessura, que sobem com o mouse e afundam no clique. Cor só aparece quando diz alguma coisa (zona, alerta, saldo), e a letra ficou maior.
+- Menu principal novo: uma maquete branca da cidade ocupa a tela inteira, e cada opção é um quarteirão que acende colorido quando o mouse passa. Continuar mostra a última cidade, a data e o caixa.
+- A demanda das zonas virou quatro prédios que crescem no painel do alto.
+- Alertas (falta de água, incêndio, falta de área e outros) aparecem no meio do alto da tela, e clicar neles abre a categoria que resolve.
+- Orçamento em tela cheia, com barras por receita e despesa e os gráficos ao lado.
+- Controle: o direcional anda pelos botões, A confirma, B volta, os analógicos mexem a câmera. No teclado, Tab e setas fazem o mesmo.
+- Opções novas em Configurações, Jogo: tamanho da interface, informação na tela (completa, mínima, nenhuma) e mapas em azul e laranja. Em Câmera, inverter a inclinação.
+- Luz indireta com ray tracing: a parede na sombra recebe a luz do chão e do céu, e à noite as janelas acesas clareiam o que está em volta. É o padrão em placa com ray tracing. Em Configurações, Vídeo, a opção Luz indireta volta para a simples ou desliga, e deixa o jogo mais leve.
+- Os postes mais perto da câmera iluminam de verdade a rua, as fachadas e as árvores. Os de longe continuam com a mancha pintada no asfalto.
+- Os lotes ganharam vida: casa com entrada de garagem, carro parado, cerca viva ou de madeira, arbustos e, em algumas, placa solar no telhado; carros nas vagas pintadas; contêineres e caixotes no pátio das fábricas.
+- Árvores nas calçadas e nos quintais, calçada de verdade na beira das ruas, e chão de lote com grama, jardim, piso ou pátio conforme a zona.
+
+**Mudou**
+- A cor das zonas no chão só aparece com uma ferramenta de construção na mão. Fora disso a cidade parece cidade.
+- Fachadas com persiana em alturas diferentes e vidro recuado, e parede sem janela com tijolo, chapa ou painel de concreto. O gramado tem moita e falha.
+- A virada do dia engasga menos o desenho: os quarteirões que mudaram são refeitos aos poucos, começando pelos mais perto da câmera.
+- De perto a imagem não estoura mais para o branco de dia, e com chuva o dia fica mais escuro.
+- Paredes com janelas e andares, terreno com relevo de cor e luz nova: de dia menos lavada, de noite mais clara e com brilho nos postes.
+- A coordenada do cursor e os botões Info e Gráficos saíram da tela. O F3 e o F10 continuam na tecla.
+
 ## 12.15.1 (26/12/2026)
 
 **Mudou**

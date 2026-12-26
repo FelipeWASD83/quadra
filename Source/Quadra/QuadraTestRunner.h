@@ -52,10 +52,11 @@ private:
 	void TickWeather();
 	/** Ultra (M11): reflexos com ray tracing na chuva e a foto em path tracing gravada. */
 	void TickUltra();
-	/** Arte do menu principal: monta uma cidade no fim da tarde e tira a foto em path tracing (Ferramentas/gerar_arte_menu.ps1). */
-	void TickArt();
 	/** Clique de mouse de verdade (evento do Slate na posição do botão) nos botões do HUD. */
 	void TickClicks();
+	/** Every screen of the interface: photo, layout for the checker, and all buttons reached by mouse, keyboard and controller (QuadraInterfaceTest.cpp). */
+	void TickInterface();
+	TSharedPtr<struct FQuadraInterfaceRun> Interface;
 	/** Estradas 2 (M13): sinal, pare, rotatória, mão única, canteiro, calçadão, rodovia com rampa, faixas, bairro e pedestres. */
 	void TickRoads2();
 	/** Classes, níveis e lotes (M14): mapas de classe, nível e ruído, vitrine dos prédios novos e o desbloqueio do escritório. */
@@ -92,8 +93,8 @@ private:
 	 * e manda descer e subir o botão. Devolve o que estava por cima (vazio se não achou o texto).
 	 */
 	/** Clica no texto visível; na barra só de ícones, BarKey (o selo da tecla) acha o botão quando o rótulo não aparece. */
+	FString ClickWidget(const TSharedPtr<SWidget>& Target);
 	FString ClickText(const FString& Label, const TCHAR* BarKey = nullptr);
-	double ArtPhotoStarted = 0.0;
 	int32 LightningBefore = 0;
 	double LightningAt = 0.0;
 	double StormShift = 0.0;

@@ -348,8 +348,13 @@ void FQuadraGraphics::Apply()
 	SetCVar(TEXT("r.MotionBlurQuality"), Settings.bMotionBlur ? 4 : 0);
 	// Ultra: o ray tracing só liga aqui (ou na foto); desligado, os reflexos voltam a ser de tela.
 	const bool bUltra = Settings.bUltraReflections && bRayTracingSupported;
-	SetProjectCVar(TEXT("r.RayTracing.Enable"), bUltra ? 1 : 0);
-	SetProjectCVar(TEXT("r.Lumen.HardwareRayTracing"), bUltra ? 1 : 0);
+	// Light tests on the integrated GPU keep the plain light: it would take the whole card.
+	const EQuadraIndirectLight Indirect = bLight ? EQuadraIndirectLight::Off
+		: Settings.IndirectLight == EQuadraIndirectLight::Full && !bRayTracingSupported ? EQuadraIndirectLight::Screen : Settings.IndirectLight;
+	const bool bRays = !bLight && UsesRayTracing();
+	SetProjectCVar(TEXT("r.RayTracing.Enable"), bRays ? 1 : 0);
+	SetProjectCVar(TEXT("r.Lumen.HardwareRayTracing"), bRays ? 1 : 0);
+	SetProjectCVar(TEXT("r.DynamicGlobalIlluminationMethod"), Indirect == EQuadraIndirectLight::Full ? 1 : Indirect == EQuadraIndirectLight::Screen ? 2 : 0);
 	SetProjectCVar(TEXT("r.ReflectionMethod"), bUltra ? 1 : 2);
 #if QUADRA_COM_NVIDIA
 	if (bDLSSSupported)
@@ -386,6 +391,7 @@ FText FQuadraGraphics::GetLabel(EQuadraGraphicsOption Option) const
 	case EQuadraGraphicsOption::FrameGen: return LOCTEXT("RotuloGeracao", "Geração de quadros");
 	case EQuadraGraphicsOption::Reflex: return LOCTEXT("RotuloReflex", "NVIDIA Reflex");
 	case EQuadraGraphicsOption::UltraReflections: return LOCTEXT("RotuloReflexosUltra", "Reflexos com ray tracing (Ultra)");
+	case EQuadraGraphicsOption::IndirectLight: return LOCTEXT("RotuloLuzIndireta", "Luz indireta");
 	case EQuadraGraphicsOption::VSync: return LOCTEXT("RotuloVSync", "VSync");
 	case EQuadraGraphicsOption::FrameLimit: return LOCTEXT("RotuloLimite", "Limite de fps");
 	default: return FText::GetEmpty();
@@ -449,6 +455,13 @@ FText FQuadraGraphics::GetValue(EQuadraGraphicsOption Option) const
 		default: return LOCTEXT("ReflexTurbo", "Ligado + turbo");
 		}
 	case EQuadraGraphicsOption::UltraReflections: return OnOff(Settings.bUltraReflections, false);
+	case EQuadraGraphicsOption::IndirectLight:
+		switch (Settings.IndirectLight)
+		{
+		case EQuadraIndirectLight::Off: return OnOff(false, true);
+		case EQuadraIndirectLight::Screen: return LOCTEXT("LuzTela", "Simples");
+		default: return bRayTracingSupported ? LOCTEXT("LuzCompleta", "Completa, com ray tracing") : LOCTEXT("LuzTela", "Simples");
+		}
 	case EQuadraGraphicsOption::VSync: return OnOff(Settings.bVSync, false);
 	case EQuadraGraphicsOption::FrameLimit:
 		return Settings.FrameLimit > 0 ? FText::AsNumber(Settings.FrameLimit) : LOCTEXT("SemLimite", "Sem limite");
@@ -540,6 +553,12 @@ void FQuadraGraphics::Step(EQuadraGraphicsOption Option, int32 Delta)
 		break;
 	case EQuadraGraphicsOption::UltraReflections:
 		Settings.bUltraReflections = !Settings.bUltraReflections;
+		break;
+	case EQuadraGraphicsOption::IndirectLight:
+		do
+		{
+			Settings.IndirectLight = Cycle(Settings.IndirectLight, Delta);
+		} while (Settings.IndirectLight == EQuadraIndirectLight::Full && !bRayTracingSupported);
 		break;
 	case EQuadraGraphicsOption::VSync:
 		Settings.bVSync = !Settings.bVSync;

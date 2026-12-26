@@ -5,7 +5,7 @@
 # O padrao "Quadra." deixa de fora a sonda (QuadraDiag) e o jogador-robo (QuadraRobo, uns 5 minutos).
 param(
 	[string]$Filtro = "Quadra.",
-	[string]$Engine = "C:\Program Files\Epic Games\UE_5.8"
+	[string]$Engine = "J:\Backup-PC\UE_5.8"
 )
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8

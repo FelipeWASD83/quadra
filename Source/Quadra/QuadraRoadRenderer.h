@@ -44,6 +44,8 @@ private:
 	/** Sinais e placas dos cruzamentos do pedaço (M13); as luzes trocam de cor no Tick. */
 	void RebuildSignals(const UQuadraCitySubsystem& City, const FIntPoint& Chunk);
 	void UpdateSignalLights(const UQuadraCitySubsystem& City);
+	/** Real lights on the lamps nearest to the view (13.0): a pool of them that follows the camera at night. */
+	void UpdateStreetLights(const UQuadraCitySubsystem& City);
 	UInstancedStaticMeshComponent* MakeLampComponent(UStaticMesh* InMesh, UMaterialInterface* InMaterial, bool bCastShadow);
 	UProceduralMeshComponent* MakeMeshComponent(const TCHAR* Prefix);
 	void DrawGraph(const UQuadraCitySubsystem& City) const;
@@ -83,6 +85,21 @@ private:
 	/** A mancha de luz no asfalto embaixo de cada poste. */
 	UPROPERTY()
 	TMap<FIntPoint, TObjectPtr<UInstancedStaticMeshComponent>> LampPools;
+
+	/** Where each lamp head is, in meters, by chunk. */
+	TMap<FIntPoint, TArray<FVector>> LampAt;
+
+	UPROPERTY()
+	TArray<TObjectPtr<class USpotLightComponent>> StreetLights;
+
+	/** The lamp each light is on. */
+	TArray<FVector> LightAt;
+
+	TWeakObjectPtr<class AQuadraWorldVisuals> VisualsActor;
+	FVector2D LitCenter = FVector2D::ZeroVector;
+	double LitRadius = 0.0;
+	double LitNight = -1.0;
+	bool bLampsChanged = true;
 
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> Plane;

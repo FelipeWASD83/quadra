@@ -5,23 +5,33 @@
 #   -PerfilGPU na cena fps, grava um ProfileGPU no log no meio da medicao
 #   -Sem pedestres,chuva,noite na cena fps, mede sem eles (para ver quanto cada um custa)
 #   -Velocidade na cena fps, mede em outra velocidade (padrao 4x; ex.: 50x)
+#   -Luzes     na cena robo, so estas (dia,noite,chuva,crime,fogo,doenca), para afinar o visual depressa
+#   -SemHud    foto sem a interface (fundo de arte e de estudo de tela)
+#   -Telas     na cena interface, so estas (hud-clara,menu-principal,...); -Tamanho 2.0 aumenta a interface; -SemNavegar so fotografa
 #   -Placa     auto (padrao), integrada ou nvidia. Pedido dele (30/10/2026): cena so de imagem roda no video
-#              integrado do processador; a RTX 3060 so mede fps (cena fps) e so se estiver livre. A cena
+#              integrado do processador; a placa NVIDIA so mede fps (cena fps) e so se estiver livre. A cena
 #              ultra (path tracing) precisa de ray tracing e tambem vai na 3060.
 #   -FpsIntegrada teto de quadros por segundo na GPU integrada (padrao 8). Pedido dele: no maximo 50% do
 #              video integrado. O script mede o uso da GPU pelo jogo durante a cena e avisa se passar.
 param(
 	[string[]]$Cenas = @("hud", "camera", "fps"),
 	[string[]]$Resolucoes = @("3440x1440"),
-	[string]$Engine = "C:\Program Files\Epic Games\UE_5.8",
+	[string]$Engine = "J:\Backup-PC\UE_5.8",
 	[string]$Comandos = "",
 	[switch]$PerfilGPU,
 	[string]$Velocidade = "",
 	[string]$Sem = "",
+	[string]$Luzes = "",
+	[switch]$SemHud,
+	[string]$Telas = "",
+	[string]$Tamanho = "",
+	[switch]$SemNavegar,
 	[ValidateSet("auto", "integrada", "nvidia")]
 	[string]$Placa = "auto",
 	[int]$FpsIntegrada = 8,
-	[int]$LimiteUso = 50
+	[int]$LimiteUso = 50,
+	# Quanto a placa NVIDIA pode estar ocupada antes da cena. Um video no navegador passa de 15: subir da um piso do fps.
+	[int]$OcupadaAte = 15
 )
 
 # Uso do motor 3D da placa pelo processo, em %: soma dos motores 3D de cada placa e fica com a maior.
@@ -47,7 +57,7 @@ function IndiceIntegrada {
 	return 1
 }
 
-# A 3060 esta livre? Media de cinco leituras do nvidia-smi; acima de 15% alguem esta usando (jogo, render). Era 35%
+# A placa NVIDIA esta livre? Media de cinco leituras do nvidia-smi; acima de 15% alguem esta usando (jogo, render). Era 35%
 # ate o ciclo 6 do ciclo de melhoria, e um jogo leve aberto (37%) passava e estragava a medicao.
 function NvidiaLivre {
 	$soma = 0
@@ -56,7 +66,7 @@ function NvidiaLivre {
 		$soma += [int]("$uso".Trim())
 		Start-Sleep -Milliseconds 400
 	}
-	return ($soma / 5) -le 15
+	return ($soma / 5) -le $OcupadaAte
 }
 
 $integrada = IndiceIntegrada
@@ -77,7 +87,7 @@ foreach ($resolucao in $Resolucoes) {
 		$log = "foto-$cena-$resolucao.log"
 		$naNvidia = $Placa -eq "nvidia" -or ($Placa -eq "auto" -and ($cena -eq "fps" -or $cena -eq "fpsrobo" -or $cena -eq "ultra"))
 		if ($naNvidia -and -not (NvidiaLivre)) {
-			Write-Host "== $cena ($resolucao): pulada, a RTX 3060 esta ocupada (ela so entra livre)"
+			Write-Host "== $cena ($resolucao): pulada, a placa NVIDIA esta ocupada (ela so entra livre)"
 			$falhou = $true
 			continue
 		}
@@ -94,6 +104,11 @@ foreach ($resolucao in $Resolucoes) {
 		if ($PerfilGPU) { $argumentos += "-QuadraPerfilGPU" }
 		if ($Velocidade) { $argumentos += "-QuadraVelocidade=$Velocidade" }
 		if ($Sem) { $argumentos += "-QuadraFpsSem=$Sem" }
+		if ($SemHud) { $argumentos += "-NoHud" }
+		if ($Telas) { $argumentos += "-QuadraTelas=$Telas" }
+		if ($Tamanho) { $argumentos += "-QuadraInterface=$Tamanho" }
+		if ($SemNavegar) { $argumentos += "-QuadraSemNavegar" }
+		if ($Luzes) { $argumentos += "-QuadraLuzes=$Luzes" }
 		if (-not $naNvidia) { $argumentos += "-graphicsadapter=$integrada" }
 		$proc = Start-Process $editor -ArgumentList $argumentos -PassThru
 		# Mede o uso da GPU pelo jogo a cada segundo, sem contar os primeiros 15 s (abrir o mapa e compilar).
@@ -106,7 +121,7 @@ foreach ($resolucao in $Resolucoes) {
 			try { $proc.Refresh(); $picoRam = [math]::Max($picoRam, $proc.WorkingSet64) } catch {}
 		}
 		$proc.WaitForExit()
-		Write-Host "== $cena ($resolucao): saiu com $($proc.ExitCode) ($(if ($naNvidia) { 'RTX 3060' } else { "GPU integrada, adaptador $integrada, teto de $FpsIntegrada fps" }))"
+		Write-Host "== $cena ($resolucao): saiu com $($proc.ExitCode) ($(if ($naNvidia) { 'placa NVIDIA' } else { "GPU integrada, adaptador $integrada, teto de $FpsIntegrada fps" }))"
 		if ($amostras.Count -gt 0) {
 			$media = [math]::Round(($amostras | Measure-Object -Average).Average)
 			$pico = ($amostras | Measure-Object -Maximum).Maximum

@@ -65,6 +65,11 @@ namespace
 		return Roads.Types.IsValidIndex(Type) ? Roads.Types[Type].WidthM * 0.5 : 4.0;
 	}
 
+	bool HasSidewalk(const FRoadsConfig& Roads, int32 Type)
+	{
+		return Roads.Types.IsValidIndex(Type) && Roads.Types[Type].bSidewalk && Roads.Types[Type].Allows(EVehicleClass::Car);
+	}
+
 	/** Polilinha deslocada para o lado (positivo = à direita de quem vai de A para B, como no trânsito). */
 	TArray<FVector2D> OffsetLine(const TArray<FVector2D>& Points, double Offset)
 	{
@@ -130,6 +135,26 @@ namespace
 		}
 	}
 
+	/** Sidewalk and curb on both sides of a stretch, half over the road and half over the edge of the lots. */
+	void AppendSidewalks(FQuadraMeshData& Out, const FRoadEdge& Edge, const FRoadsConfig& Roads, const FQuadraVisualConfig& Visual, double From, double To,
+		QuadraRoadMesh::FHeightAlong Height, double StepM)
+	{
+		if (!HasSidewalk(Roads, Edge.Type))
+		{
+			return;
+		}
+		constexpr double CurbWidthM = 0.22;
+		const double Half = HalfWidthOf(Roads, Edge.Type);
+		const double Width = Visual.SidewalkInnerM + Visual.SidewalkOuterM;
+		const double Lift = Visual.RoadHeightM + Visual.SidewalkLiftM;
+		for (const double Side : { 1.0, -1.0 })
+		{
+			const double Inner = Half - Visual.SidewalkInnerM;
+			QuadraRoadMesh::AppendRibbonOn(Out, Edge.Points, From, To, Width, Lift, Visual.SidewalkColor, Height, StepM, Side * (Inner + Width * 0.5));
+			QuadraRoadMesh::AppendRibbonOn(Out, Edge.Points, From, To, CurbWidthM, Lift + 0.01, Visual.CurbColor, Height, StepM, Side * (Inner + CurbWidthM * 0.5));
+		}
+	}
+
 	void AppendJunction(FQuadraMeshData& Out, const FRoadGraph& Graph, const FRoadsConfig& Roads, const FQuadraVisualConfig& Visual, FRoadNodeId NodeId,
 		const FQuadraRoadRelief* Relief)
 	{
@@ -147,6 +172,8 @@ namespace
 		// Z de cada canto: o tabuleiro do trecho no ponto do recuo (no plano, tudo zero).
 		const bool bRelief = Relief && Relief->IsActive();
 		TArray<FVector> Corners;
+		// The same corners pushed out by the sidewalk: the ring that shows around the asphalt closes the corner.
+		TArray<FVector> Outer;
 		int32 WidestType = 0;
 		double Widest = -1.0;
 		for (const FRoadEdgeId EdgeId : Node.Edges)
@@ -159,8 +186,12 @@ namespace
 			const double Half = HalfWidthOf(Roads, Edge.Type);
 			const FRoadProfile* Profile = bRelief ? Relief->Profile(EdgeId) : nullptr;
 			const double Z = Profile ? Profile->DeckAt(bFromA ? Trim : Edge.Length - Trim) : 0.0;
-			Corners.Add(FVector(Cut.Point + Side * Half, Z));
-			Corners.Add(FVector(Cut.Point - Side * Half, Z));
+			const double Paved = Half - (HasSidewalk(Roads, Edge.Type) ? Visual.SidewalkInnerM : 0.0);
+			Corners.Add(FVector(Cut.Point + Side * Paved, Z));
+			Corners.Add(FVector(Cut.Point - Side * Paved, Z));
+			const double Walk = Half + (HasSidewalk(Roads, Edge.Type) ? Visual.SidewalkOuterM : 0.0);
+			Outer.Add(FVector(Cut.Point + Side * Walk, Z));
+			Outer.Add(FVector(Cut.Point - Side * Walk, Z));
 			if (Half > Widest)
 			{
 				Widest = Half;
@@ -168,10 +199,12 @@ namespace
 			}
 		}
 		const FVector2D Center = Node.Position;
-		Corners.Sort([&Center](const FVector& L, const FVector& R)
+		auto Around = [&Center](const FVector& L, const FVector& R)
 		{
 			return FMath::Atan2(L.Y - Center.Y, L.X - Center.X) < FMath::Atan2(R.Y - Center.Y, R.X - Center.X);
-		});
+		};
+		Corners.Sort(Around);
+		Outer.Sort(Around);
 
 		const FLinearColor& Color = ColorOf(Roads, Visual, WidestType);
 		// Rotatória (M13): o asfalto é um disco (o anel) e a ilha de grama com meio-fio fica no meio.
@@ -186,18 +219,23 @@ namespace
 			AddDiscOn(Out, Center, Island, [&](const FVector2D& P) { return Ground(P) + Lift + 0.06; }, Visual.MedianColor, 28, 2);
 			return;
 		}
-		const int32 First = Out.Vertices.Num();
-		AddVertex(Out, Center, (bRelief ? Relief->Terrain->SurfaceAt(Center) : 0.0) + Visual.RoadHeightM, Color);
-		for (const FVector& Corner : Corners)
+		auto Fan = [&](const TArray<FVector>& Ring, double Lift, const FLinearColor& FanColor)
 		{
-			AddVertex(Out, FVector2D(Corner.X, Corner.Y), Corner.Z + Visual.RoadHeightM, Color);
-		}
-		for (int32 i = 0; i < Corners.Num(); ++i)
-		{
-			Out.Triangles.Add(First);
-			Out.Triangles.Add(First + 1 + (i + 1) % Corners.Num());
-			Out.Triangles.Add(First + 1 + i);
-		}
+			const int32 First = Out.Vertices.Num();
+			AddVertex(Out, Center, (bRelief ? Relief->Terrain->SurfaceAt(Center) : 0.0) + Lift, FanColor);
+			for (const FVector& Corner : Ring)
+			{
+				AddVertex(Out, FVector2D(Corner.X, Corner.Y), Corner.Z + Lift, FanColor);
+			}
+			for (int32 i = 0; i < Ring.Num(); ++i)
+			{
+				Out.Triangles.Add(First);
+				Out.Triangles.Add(First + 1 + (i + 1) % Ring.Num());
+				Out.Triangles.Add(First + 1 + i);
+			}
+		};
+		Fan(Outer, Visual.RoadHeightM - 0.02, Visual.SidewalkColor);
+		Fan(Corners, Visual.RoadHeightM, Color);
 	}
 
 	/**
@@ -314,7 +352,7 @@ namespace QuadraRoadMesh
 	}
 
 	void AppendRibbonOn(FQuadraMeshData& Out, const TArray<FVector2D>& Points, double From, double To, double WidthM, double LiftM, const FLinearColor& Color,
-		FHeightAlong Height, double StepM)
+		FHeightAlong Height, double StepM, double ShiftM)
 	{
 		if (Points.Num() < 2 || To - From <= KINDA_SMALL_NUMBER)
 		{
@@ -373,8 +411,8 @@ namespace QuadraRoadMesh
 				continue;
 			}
 			const double Z = Height(S.Point, S.S) + LiftM;
-			AddVertex(Out, S.Point + S.Side * Half * S.Miter, Z, Color);
-			AddVertex(Out, S.Point - S.Side * Half * S.Miter, Z, Color);
+			AddVertex(Out, S.Point + S.Side * (ShiftM + Half) * S.Miter, Z, Color);
+			AddVertex(Out, S.Point + S.Side * (ShiftM - Half) * S.Miter, Z, Color);
 			LastS = S.S;
 			++Kept;
 		}
@@ -518,12 +556,14 @@ namespace QuadraRoadMesh
 			{
 				AppendRibbon(Out, Edge.Points, From, To, HalfWidthOf(Roads, Edge.Type) * 2.0, Visual.RoadHeightM, Color);
 				AppendMarkings(Out, Edge, Roads, Visual, From, To, [](const FVector2D&, double) { return 0.0; }, 0.0);
+				AppendSidewalks(Out, Edge, Roads, Visual, From, To, [](const FVector2D&, double) { return 0.0; }, 0.0);
 				continue;
 			}
 			const double Step = Roads.Rules.ProfileSampleM;
 			auto Deck = [Profile](const FVector2D&, double S) { return Profile->DeckAt(S); };
 			AppendRibbonOn(Out, Edge.Points, From, To, HalfWidthOf(Roads, Edge.Type) * 2.0, Visual.RoadHeightM, Color, Deck, Step);
 			AppendMarkings(Out, Edge, Roads, Visual, From, To, Deck, Step);
+			AppendSidewalks(Out, Edge, Roads, Visual, From, To, Deck, Step);
 			AppendRelief(Out, Edge, From, To, HalfWidthOf(Roads, Edge.Type), *Profile, *Relief->Terrain, Visual);
 		}
 

@@ -2,7 +2,7 @@
 # Rodar depois de clonar e depois de mexer no C++.
 # Uso: powershell -ExecutionPolicy Bypass -File .\preparar.ps1
 param(
-	[string]$Engine = "C:\Program Files\Epic Games\UE_5.8"
+	[string]$Engine = "J:\Backup-PC\UE_5.8"
 )
 
 $projeto = $PSScriptRoot
@@ -54,11 +54,21 @@ if ($LASTEXITCODE -ne 0) {
 	exit 1
 }
 
-Write-Host "Gerando a arte do menu (o jogo tira a foto escondido, uns 2 minutos)..."
-& (Join-Path $projeto "Ferramentas\gerar_arte_menu.ps1") -Engine $Engine
+Write-Host "Cortando as fontes da interface..."
+python (Join-Path $projeto "Ferramentas\make_fonts.py")
 if ($LASTEXITCODE -ne 0) {
-	# Sem a arte o jogo abre igual, com o fundo do menu liso.
-	Write-Host "A arte do menu nao saiu (precisa de placa com ray tracing); o menu fica com o fundo liso." -ForegroundColor Yellow
+	Write-Host "As fontes nao sairam (precisa do fontTools: python -m pip install fonttools)." -ForegroundColor Red
+	exit 1
+}
+
+# A maquete do menu leva uns 8 minutos no Blender: so quando falta alguma das cinco imagens.
+$arte = Join-Path $projeto "Content\Quadra\Arte"
+$faltam = @("menu", "menu-continue", "menu-new", "menu-load", "menu-settings") | Where-Object { -not (Test-Path (Join-Path $arte "$_.png")) }
+if ($faltam) {
+	Write-Host "Montando a maquete do menu no Blender (uns 8 minutos)..."
+	$blender = Join-Path $env:ProgramFiles "Blender Foundation\Blender 5.2\blender.exe"
+	if (Test-Path $blender) { & $blender --background --factory-startup --python (Join-Path $projeto "Ferramentas\render_menu_models.py") -- --only ($faltam -join ",") | Select-String "QUADRA|Error" }
+	else { Write-Host "Sem o Blender 5.2 o menu abre com o fundo liso." -ForegroundColor Yellow }
 }
 
 Write-Host "Pronto. Para jogar: jogar.bat. Para abrir no editor: Quadra.uproject." -ForegroundColor Green

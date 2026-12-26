@@ -1,12 +1,15 @@
 #include "QuadraUi.h"
 #include "QuadraCitySubsystem.h"
+#include "QuadraNavigator.h"
+#include "SQuadraPiece.h"
+#include "Fonts/CompositeFont.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
-#include "Widgets/Layout/SGridPanel.h"
 #include "Widgets/Input/SButton.h"
-#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 #include "HAL/FileManager.h"
 #include "Engine/Texture2D.h"
@@ -20,9 +23,37 @@ TSharedRef<FQuadraUi> FQuadraUi::Create(UQuadraCitySubsystem* City)
 	return Ui;
 }
 
+namespace
+{
+	/** The game's letters over the engine's default font, which keeps answering for the alphabets ours does not have. */
+	TSharedRef<const FCompositeFont> MakeTypeface()
+	{
+		const TSharedRef<const FCompositeFont> Default = FCoreStyle::GetDefaultFont();
+		const FString Regular = FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("Slate/Quadra-Regular.ttf"));
+		const FString Bold = FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("Slate/Quadra-Bold.ttf"));
+		if (!IFileManager::Get().FileExists(*Regular) || !IFileManager::Get().FileExists(*Bold))
+		{
+			return Default;
+		}
+		const TSharedRef<FStandaloneCompositeFont> Font = MakeShared<FStandaloneCompositeFont>();
+		static_cast<FCompositeFont&>(*Font) = *Default;
+		Font->DefaultTypeface = FTypeface();
+		Font->DefaultTypeface.AppendFont(TEXT("Regular"), Regular, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+		Font->DefaultTypeface.AppendFont(TEXT("Bold"), Bold, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+		// Cyrillic, and the signs around it that our file does not bring.
+		FCompositeSubFont& Cyrillic = Font->SubTypefaces.InsertDefaulted_GetRef(0);
+		Cyrillic.Typeface = Default->DefaultTypeface;
+		Cyrillic.CharacterRanges.Add(FInt32Range(FInt32Range::BoundsType::Inclusive(0x0400), FInt32Range::BoundsType::Inclusive(0x052F)));
+		return Font;
+	}
+}
+
 void FQuadraUi::Init(UQuadraCitySubsystem* InCity)
 {
 	City = InCity;
+	Navigator = MakeShared<FQuadraNavigator>();
+	static const TSharedRef<const FCompositeFont> SharedTypeface = MakeTypeface();
+	Typeface = SharedTypeface;
 	if (InCity && InCity->GetDataErrors().Num() == 0)
 	{
 		const FQuadraVisualConfig& V = InCity->GetPresentation().Visual;
@@ -36,55 +67,36 @@ void FQuadraUi::Init(UQuadraCitySubsystem* InCity)
 		Action = V.HudAction;
 		ActionFill = V.HudActionFill;
 		ActionSolid = V.HudActionSolid;
+		Side = V.HudSide;
+		SideLine = V.HudSideLine;
+		PlateSide = V.HudPlateSide;
+		PlateLine = V.HudPlateLine;
 		PanelRadius = V.HudPanelRadius;
 		ButtonRadius = V.HudButtonRadius;
 		Error = V.HudError;
 		Success = V.HudSuccess;
 		Veil = V.HudVeil;
 		TitleSize = V.HudTitleSize;
+		BigSize = V.HudBigSize;
 		FontSize = V.HudFontSize;
-		SmallSize = V.HudSmallSize;
-		LabelSize = V.HudLabelSize;
 	}
 	else
 	{
 		// Sem visual.json válido o HUD ainda precisa mostrar o erro.
-		Paper = FLinearColor(0.004f, 0.007f, 0.018f, 0.92f);
-		ButtonFill = FLinearColor(0.008f, 0.016f, 0.042f);
-		PaperDark = FLinearColor(0.016f, 0.034f, 0.1f);
-		Border = FLinearColor(0.33f, 0.53f, 1.f, 0.16f);
-		Text = FLinearColor(0.82f, 0.87f, 0.96f);
-		Dim = Label = FLinearColor(0.37f, 0.45f, 0.62f);
-		Action = FLinearColor(0.2f, 0.46f, 1.f);
-		ActionFill = FLinearColor(0.013f, 0.047f, 0.17f);
-		ActionSolid = FLinearColor(0.028f, 0.16f, 0.78f);
-		Error = FLinearColor(1.f, 0.19f, 0.17f);
-		Success = FLinearColor(0.11f, 0.7f, 0.33f);
+		Paper = FLinearColor(0.85f, 0.88f, 0.89f);
+		ButtonFill = FLinearColor::White;
+		PaperDark = Side = PlateSide = Border = FLinearColor(0.68f, 0.72f, 0.75f);
+		SideLine = PlateLine = FLinearColor(0.3f, 0.35f, 0.38f);
+		Text = Action = ActionFill = ActionSolid = FLinearColor(0.014f, 0.021f, 0.026f);
+		Dim = Label = FLinearColor(0.078f, 0.105f, 0.125f);
+		Error = FLinearColor(0.45f, 0.02f, 0.013f);
+		Success = FLinearColor(0.028f, 0.147f, 0.023f);
 		Veil = FLinearColor(0.f, 0.f, 0.f, 0.6f);
 	}
 
-	const float Radius = ButtonRadius;
-	constexpr float Line = 1.f;
-	const FLinearColor SoftAction = Action.CopyWithNewOpacity(0.55f);
-	PanelBrush = FSlateRoundedBoxBrush(Paper, PanelRadius, Border, Line);
-	NormalBrush = FSlateRoundedBoxBrush(ButtonFill, Radius, Border, Line);
-	HoverBrush = FSlateRoundedBoxBrush(PaperDark, Radius, SoftAction, Line);
-	PressedBrush = FSlateRoundedBoxBrush(PaperDark * 0.8f, Radius, Action, Line);
-	ActiveBrush = FSlateRoundedBoxBrush(ActionFill, Radius, Action, Line);
-	PrimaryBrush = FSlateRoundedBoxBrush(ActionSolid, Radius, ActionSolid, Line);
-	PrimaryHoverBrush = FSlateRoundedBoxBrush(ActionSolid * 1.25f, Radius, Action, Line);
-	DisabledBrush = FSlateRoundedBoxBrush(ButtonFill.CopyWithNewOpacity(ButtonFill.A * 0.5f), Radius, Border.CopyWithNewOpacity(Border.A * 0.6f), Line);
-	QuietHoverBrush = FSlateRoundedBoxBrush(PaperDark, Radius);
-	FieldBrush = FSlateRoundedBoxBrush(ButtonFill, Radius * 0.6f, Border, Line);
-	FieldFocusBrush = FSlateRoundedBoxBrush(ButtonFill, Radius * 0.6f, Action, Line);
-	BarBrush = FSlateRoundedBoxBrush(FLinearColor::White, 3.f);
-	BadgeBrush = FSlateRoundedBoxBrush(Paper.CopyWithNewOpacity(1.f), 6.f, Border, Line);
-	// Os botões grandes da barra: cantos um pouco mais abertos que os da pílula, para lerem como peças.
-	const float IconRadius = Radius + 2.f;
-	IconNormalBrush = FSlateRoundedBoxBrush(ButtonFill, IconRadius, Border, Line);
-	IconHoverBrush = FSlateRoundedBoxBrush(PaperDark, IconRadius, SoftAction, Line);
-	IconActiveBrush = FSlateRoundedBoxBrush(ActionFill, IconRadius, Action, Line);
-	IconDisabledBrush = FSlateRoundedBoxBrush(ButtonFill.CopyWithNewOpacity(ButtonFill.A * 0.5f), IconRadius, Border.CopyWithNewOpacity(Border.A * 0.6f), Line);
+	FieldBrush = FSlateRoundedBoxBrush(ButtonFill, ButtonRadius, SideLine, 1.5f);
+	FieldFocusBrush = FSlateRoundedBoxBrush(ButtonFill, ButtonRadius, Text, 4.f);
+	BarBrush = FSlateRoundedBoxBrush(FLinearColor::White, 2.f);
 
 	BareButton = FButtonStyle()
 		.SetNormal(NoBrush).SetHovered(NoBrush).SetPressed(NoBrush).SetDisabled(NoBrush)
@@ -95,28 +107,26 @@ void FQuadraUi::Init(UQuadraCitySubsystem* InCity)
 		.SetBackgroundImageHovered(FieldBrush)
 		.SetBackgroundImageFocused(FieldFocusBrush)
 		.SetBackgroundImageReadOnly(FieldBrush)
-		.SetPadding(FMargin(S2, S1 + 2.f))
+		.SetPadding(FMargin(S3, S2 + 2.f))
 		.SetFont(Font(false, FontSize))
-		.SetForegroundColor(FSlateColor(Text));
+		.SetForegroundColor(FSlateColor(Text))
+		.SetFocusedForegroundColor(FSlateColor(Text));
 
-	FSlateRoundedBoxBrush Thumb(Dim.CopyWithNewOpacity(0.45f), 3.f);
-	FSlateRoundedBoxBrush ThumbHover(Dim.CopyWithNewOpacity(0.7f), 3.f);
+	const FSlateRoundedBoxBrush Track(PaperDark, 3.f);
+	const FSlateRoundedBoxBrush Thumb(SideLine, 3.f);
+	const FSlateRoundedBoxBrush ThumbHover(Dim, 3.f);
+	ScrollBox = FScrollBoxStyle().SetTopShadowBrush(NoBrush).SetBottomShadowBrush(NoBrush).SetLeftShadowBrush(NoBrush).SetRightShadowBrush(NoBrush);
 	ScrollBar = FScrollBarStyle()
-		.SetVerticalBackgroundImage(NoBrush).SetHorizontalBackgroundImage(NoBrush)
+		.SetVerticalBackgroundImage(Track).SetHorizontalBackgroundImage(Track)
 		.SetVerticalTopSlotImage(NoBrush).SetVerticalBottomSlotImage(NoBrush)
 		.SetHorizontalTopSlotImage(NoBrush).SetHorizontalBottomSlotImage(NoBrush)
 		.SetNormalThumbImage(Thumb).SetHoveredThumbImage(ThumbHover).SetDraggedThumbImage(ThumbHover)
-		.SetThickness(6.f);
+		.SetThickness(10.f);
 }
 
-FSlateFontInfo FQuadraUi::Font(bool bBold, int32 Size) const
+FSlateFontInfo FQuadraUi::Font(bool bBold, float Size) const
 {
-	return FCoreStyle::GetDefaultFontStyle(bBold ? "Bold" : "Regular", FMath::Max(8, Size));
-}
-
-FSlateFontInfo FQuadraUi::Mono(int32 Size) const
-{
-	return FCoreStyle::GetDefaultFontStyle("Mono", FMath::Max(8, Size));
+	return FSlateFontInfo(Typeface, FMath::Max(8.f, Size), bBold ? TEXT("Bold") : TEXT("Regular"));
 }
 
 FText FQuadraUi::KeyHint(EQuadraAction InAction) const
@@ -126,6 +136,10 @@ FText FQuadraUi::KeyHint(EQuadraAction InAction) const
 	if (!City.IsValid() || !City->IsReady() || InAction == EQuadraAction::Count)
 	{
 		return FText::GetEmpty();
+	}
+	if (Navigator->IsUsingPad())
+	{
+		return QuadraPadName(QuadraPadKey(InAction));
 	}
 	const FQuadraInputConfig Input = City->GetInputConfig();
 	const TArray<FKey>& Keys = Input.Keys[static_cast<int32>(InAction)];
@@ -145,15 +159,10 @@ FText FQuadraUi::KeyHint(EQuadraAction InAction) const
 	return Keys[0].GetDisplayName(false);
 }
 
-TSharedRef<SWidget> FQuadraUi::KeyBadge(const TAttribute<FText>& Key) const
+TSharedRef<SWidget> FQuadraUi::KeyBadge(const TAttribute<FText>& Key, const TAttribute<FSlateColor>& Color) const
 {
-	return SNew(SBorder)
-		.BorderImage(&BadgeBrush)
-		.Padding(FMargin(5.f, 1.f))
-		.Visibility_Lambda([Key]() { return Key.Get().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
-		[
-			SNew(STextBlock).Text(Key).Font(Mono(LabelSize)).ColorAndOpacity(FSlateColor(Dim))
-		];
+	return SNew(STextBlock).Text(Key).Font(Font(false, FontSize)).ColorAndOpacity(Color)
+		.Visibility_Lambda([Key]() { return Key.Get().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; });
 }
 
 void FQuadraUi::Click() const
@@ -166,12 +175,17 @@ void FQuadraUi::Click() const
 
 TSharedRef<SWidget> FQuadraUi::Panel(const TSharedRef<SWidget>& Content, const FMargin& Padding) const
 {
-	return SNew(SBorder).BorderImage(&PanelBrush).Padding(Padding)[Content];
+	FQuadraPieceLook Plate;
+	Plate.Face = Paper;
+	Plate.Side = PlateSide;
+	Plate.Line = PlateLine;
+	Plate.Height = 7.f;
+	return SNew(SQuadraPiece).Look([Plate]() { return Plate; }).Rest(7.f).Lift(0.f).Radius(PanelRadius).Shadow(true).Padding(Padding)[Content];
 }
 
-TSharedRef<SWidget> FQuadraUi::TextBlock(const TAttribute<FText>& InText, int32 Size, bool bBold, const TAttribute<FSlateColor>& Color, float WrapAt) const
+TSharedRef<SWidget> FQuadraUi::TextBlock(const TAttribute<FText>& InText, float Size, bool bBold, const TAttribute<FSlateColor>& Color, float WrapAt) const
 {
-	return SNew(STextBlock).Text(InText).Font(Font(bBold, Size)).ColorAndOpacity(Color).WrapTextAt(WrapAt);
+	return SNew(STextBlock).Text(InText).Font(Font(bBold, Size)).ColorAndOpacity(Color).WrapTextAt(FMath::Max(0.f, WrapAt)).AutoWrapText(WrapAt < 0.f);
 }
 
 TSharedRef<SWidget> FQuadraUi::Title(const FText& InText) const
@@ -181,7 +195,35 @@ TSharedRef<SWidget> FQuadraUi::Title(const FText& InText) const
 
 TSharedRef<SWidget> FQuadraUi::Caption(const FText& InText) const
 {
-	return SNew(STextBlock).Text(InText.ToUpper()).Font(Mono(LabelSize)).ColorAndOpacity(FSlateColor(Label));
+	return TextBlock(InText, FontSize, true, FSlateColor(Text));
+}
+
+TSharedRef<SWidget> FQuadraUi::Glyph(EQuadraGlyph Kind, const TAttribute<FSlateColor>& Color, float Size) const
+{
+	const float Thick = Size * 0.2f;
+	auto Stroke = [&](float Width, float Height) { return SNew(SBox).WidthOverride(Width).HeightOverride(Height)[SNew(SImage).Image(&SolidBrush).ColorAndOpacity(Color)]; };
+	const TSharedRef<SOverlay> Marks = SNew(SOverlay);
+	if (Kind == EQuadraGlyph::Pause)
+	{
+		Marks->AddSlot().HAlign(HAlign_Left).Padding(Size * 0.15f, 0.f, 0.f, 0.f)[Stroke(Size * 0.24f, Size)];
+		Marks->AddSlot().HAlign(HAlign_Right).Padding(0.f, 0.f, Size * 0.15f, 0.f)[Stroke(Size * 0.24f, Size)];
+	}
+	else
+	{
+		Marks->AddSlot().VAlign(VAlign_Center)[Stroke(Size, Thick)];
+		if (Kind == EQuadraGlyph::Plus)
+		{
+			Marks->AddSlot().HAlign(HAlign_Center)[Stroke(Thick, Size)];
+		}
+	}
+	return SNew(SBox).WidthOverride(Size).HeightOverride(Size).Visibility(EVisibility::HitTestInvisible)[Marks];
+}
+
+TSharedRef<SWidget> FQuadraUi::IconImage(const FString& Id, const TAttribute<FSlateColor>& Color, float Size) const
+{
+	const FSlateBrush* Brush = Icon(Id);
+	return SNew(SBox).WidthOverride(Size).HeightOverride(Size).Visibility(Brush ? EVisibility::HitTestInvisible : EVisibility::Collapsed)
+		[SNew(SImage).Image(Brush).ColorAndOpacity(Color)];
 }
 
 const FSlateBrush* FQuadraUi::Icon(const FString& Id) const
@@ -220,130 +262,138 @@ const FSlateBrush* FQuadraUi::Art(const FString& Name) const
 	return Brush.Get();
 }
 
-const FSlateBrush* FQuadraUi::Scrim() const
+TAttribute<FSlateColor> FQuadraUi::PieceInk(TFunction<bool()> IsActive, TFunction<bool()> IsLocked, EQuadraButton Kind, const TAttribute<bool>& Enabled, bool bDim) const
 {
-	if (ScrimBrush.IsValid())
+	const FLinearColor Ink = bDim ? Dim : Text;
+	const FLinearColor Off = Dim;
+	const FLinearColor OnDark = bDim ? FLinearColor(FColor(0xD5, 0xDC, 0xDF)) : FLinearColor::White;
+	return TAttribute<FSlateColor>::CreateLambda([=]()
 	{
-		return ScrimBrush.Get();
-	}
-	constexpr int32 Width = 256;
-	UTexture2D* Texture = UTexture2D::CreateTransient(Width, 1, PF_B8G8R8A8);
-	if (!Texture)
-	{
-		return &SolidBrush;
-	}
-	const FColor Base = Paper.CopyWithNewOpacity(1.f).ToFColor(true);
-	FColor* Pixels = static_cast<FColor*>(Texture->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE));
-	for (int32 x = 0; x < Width; ++x)
-	{
-		// Cheio no primeiro terço (onde fica o painel) e sumindo suave até a metade da tela.
-		const float T = FMath::Clamp((x / float(Width - 1) - 0.3f) / 0.5f, 0.f, 1.f);
-		FColor Pixel = Base;
-		Pixel.A = static_cast<uint8>(FMath::RoundToInt(255.f * 0.94f * (1.f - FMath::SmoothStep(0.f, 1.f, T))));
-		Pixels[x] = Pixel;
-	}
-	Texture->GetPlatformData()->Mips[0].BulkData.Unlock();
-	Texture->SRGB = true;
-	Texture->UpdateResource();
-	IconTextures.Emplace(Texture);
-	ScrimBrush = MakeShared<FSlateImageBrush>(Texture, FVector2D(Width, 1.0));
-	return ScrimBrush.Get();
+		if (!Enabled.Get(true) || (IsLocked && IsLocked()))
+		{
+			return FSlateColor(Off);
+		}
+		return FSlateColor(Kind == EQuadraButton::Primary || (IsActive && IsActive()) ? OnDark : Ink);
+	});
 }
 
-TSharedRef<SWidget> FQuadraUi::Logo(float Size) const
+TSharedRef<SWidget> FQuadraUi::PieceButton(FQuadraPieceButton Args) const
 {
-	const float Gap = FMath::Max(2.f, Size * 0.1f);
-	const float Tile = (Size - Gap) * 0.5f;
-	auto Block = [this, Tile](const FLinearColor& Color)
+	TSharedRef<const FQuadraUi> Self = AsShared();
+	const TFunction<void()> OnClick = Args.OnClick;
+	const TFunction<bool()> IsActive = Args.IsActive;
+	const TFunction<bool()> IsLocked = Args.IsLocked;
+	const EQuadraButton Kind = Args.Kind;
+	const TOptional<FLinearColor> OwnSide = Args.Side;
+	const TOptional<EQuadraPieceState> Show = SheetState;
+	auto Press = [Self, OnClick, IsLocked]()
 	{
-		return SNew(SBox).WidthOverride(Tile).HeightOverride(Tile)[SNew(SImage).Image(&TileBrush).ColorAndOpacity(FSlateColor(Color))];
+		if (IsLocked && IsLocked())
+		{
+			if (Self->City.IsValid())
+			{
+				Self->City->PlaySound(EQuadraSound::Refused);
+			}
+			return;
+		}
+		Self->Click();
+		if (OnClick)
+		{
+			OnClick();
+		}
 	};
-	// Quatro quarteirões; o de cima à direita é o que está sendo construído.
-	return SNew(SGridPanel)
-		+ SGridPanel::Slot(0, 0).Padding(0.f, 0.f, Gap, Gap)[Block(Text.CopyWithNewOpacity(0.9f))]
-		+ SGridPanel::Slot(1, 0).Padding(0.f, 0.f, 0.f, Gap)[Block(ActionSolid)]
-		+ SGridPanel::Slot(0, 1).Padding(0.f, 0.f, Gap, 0.f)[Block(Text.CopyWithNewOpacity(0.55f))]
-		+ SGridPanel::Slot(1, 1)[Block(Text.CopyWithNewOpacity(0.9f))];
+	const TSharedRef<SButton> Button = SNew(SButton)
+		.ButtonStyle(&BareButton)
+		.ContentPadding(0.f)
+		.HAlign(HAlign_Fill)
+		.VAlign(VAlign_Fill)
+		.IsFocusable(false)
+		.IsEnabled(Args.Enabled)
+		.OnClicked_Lambda([Press]() { Press(); return FReply::Handled(); });
+	const SButton* Raw = &Button.Get();
+	// Raw is the parent of the piece: while the piece is painted, the button exists.
+	auto Look = [Self, Raw, IsActive, IsLocked, Kind, OwnSide, Show]()
+	{
+		FQuadraPieceLook L;
+		L.Face = Self->ButtonFill;
+		L.Side = OwnSide.Get(Self->Side);
+		L.Line = OwnSide.Get(Self->SideLine);
+		L.bFocused = Self->Navigator->IsFocused(Raw) || Show == EQuadraPieceState::Focus;
+		const bool bHover = Raw->IsHovered() || L.bFocused || Show == EQuadraPieceState::Hover;
+		if (!Raw->IsEnabled() || (IsLocked && IsLocked()))
+		{
+			L.Face = Self->PaperDark;
+			L.Height = 2.f;
+			return L;
+		}
+		const bool bActive = IsActive && IsActive();
+		if (bActive || Kind == EQuadraButton::Primary)
+		{
+			L.Face = Self->ActionSolid;
+			L.Side = L.Line = FLinearColor(FColor(0x0A, 0x0E, 0x10));
+		}
+		const float Rest = bActive ? 9.f : Kind == EQuadraButton::Quiet ? 3.f : 5.f;
+		L.Height = Raw->IsPressed() || Show == EQuadraPieceState::Pressed ? 2.f : bHover && !bActive ? Rest + 2.f : Rest;
+		return L;
+	};
+	Button->SetContent(
+		SNew(SQuadraPiece).Look(Look).Rest(5.f).Lift(4.f).Radius(ButtonRadius).Shadow(Args.bShadow).FocusColor(Text)
+		[
+			SNew(SBox).MinDesiredWidth(static_cast<float>(Args.MinSize.X)).MinDesiredHeight(static_cast<float>(Args.MinSize.Y) - 5.f)
+			.HAlign(Args.HAlign).VAlign(VAlign_Center).Padding(Args.Padding)
+			[
+				Args.Content.IsValid() ? Args.Content.ToSharedRef() : SNullWidget::NullWidget
+			]
+		]);
+	Navigator->Register(Button, Press, Args.bPreferred || Kind == EQuadraButton::Primary);
+	if (Args.OutButton)
+	{
+		*Args.OutButton = Button;
+	}
+	return Button;
 }
 
 TSharedRef<SWidget> FQuadraUi::IconButton(const FString& InIcon, const TAttribute<FText>& InLabel, const TAttribute<FText>& Detail, TFunction<void()> OnClick,
-	TFunction<bool()> IsActive, TFunction<bool()> IsLocked, float Width, const TAttribute<FText>& KeyHint, float MaxWidth, bool bIconOnly) const
+	TFunction<bool()> IsActive, TFunction<bool()> IsLocked, float Width, float Height) const
 {
-	TSharedRef<const FQuadraUi> Self = AsShared();
-	auto Locked = [IsLocked]() { return IsLocked && IsLocked(); };
-	auto Active = [IsActive]() { return IsActive && IsActive(); };
-	TSharedPtr<SButton> Button;
-	TSharedRef<SWidget> Result = SAssignNew(Button, SButton)
-		.ButtonStyle(&BareButton)
-		.IsFocusable(false)
-		.ToolTipText(bIconOnly ? InLabel : TAttribute<FText>())
-		.OnClicked_Lambda([Self, OnClick, Locked]()
-		{
-			if (Locked())
-			{
-				Self->City.IsValid() ? Self->City->PlaySound(EQuadraSound::Refused) : void();
-				return FReply::Handled();
-			}
-			Self->Click();
-			OnClick();
-			return FReply::Handled();
-		});
-	TWeakPtr<SButton> Weak = Button;
-	const FSlateBrush* IconBrush = Icon(InIcon);
-	auto InkColor = [Self, Active, Locked]() { return FSlateColor(Locked() ? Self->Label : Active() ? Self->Action : Self->Text); };
-	Button->SetContent(
-		SNew(SOverlay)
-		+ SOverlay::Slot()
+	const TAttribute<FSlateColor> Ink = PieceInk(IsActive, IsLocked);
+	FQuadraPieceButton Args;
+	Args.OnClick = MoveTemp(OnClick);
+	Args.IsActive = IsActive;
+	Args.IsLocked = IsLocked;
+	Args.Padding = FMargin(6.f, 4.f);
+	Args.MinSize = FVector2D(Width, Height);
+	Args.Content = SNew(SBox).WidthOverride(Width - 12.f)
+	[
+		SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[IconImage(InIcon, Ink, 40.f)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, S1, 0.f, 0.f)
 		[
-		SNew(SBorder)
-		.Padding(FMargin(S2, S2 + 2.f, S2, S1 + 2.f))
-		.BorderImage_Lambda([Self, Weak, Active, Locked]() -> const FSlateBrush*
-		{
-			const TSharedPtr<SButton> B = Weak.Pin();
-			if (Active())
-			{
-				return &Self->IconActiveBrush;
-			}
-			if (Locked())
-			{
-				return &Self->IconDisabledBrush;
-			}
-			return B.IsValid() && (B->IsHovered() || B->IsPressed()) ? &Self->IconHoverBrush : &Self->IconNormalBrush;
-		})
-		[
-			// Cresce com o rótulo (alemão e russo têm palavras longas) até 1,6x, ou até o MaxWidth; dali em diante quebra linha.
-			SNew(SBox).MinDesiredWidth(Width - S2 * 2.f).MaxDesiredWidth(MaxWidth > 0.f ? MaxWidth - S2 * 2.f : (Width - S2 * 2.f) * 1.6f)
-			[
-				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-				[
-					SNew(SBox).WidthOverride(32.f).HeightOverride(32.f)
-					.Visibility(IconBrush ? EVisibility::Visible : EVisibility::Collapsed)
-					[
-						SNew(SImage).Image(IconBrush).ColorAndOpacity_Lambda(InkColor)
-					]
-				]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, S1, 0.f, 0.f)
-				[
-					SNew(STextBlock).Text(InLabel).Font(Font(false, SmallSize)).Justification(ETextJustify::Center)
-					.AutoWrapText(true).ColorAndOpacity_Lambda(InkColor)
-					.Visibility(bIconOnly ? EVisibility::Collapsed : EVisibility::Visible)
-				]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-				[
-					SNew(STextBlock).Text(Detail).Font(Mono(LabelSize)).Justification(ETextJustify::Center)
-					.AutoWrapText(true).ColorAndOpacity(FSlateColor(Label))
-					.Visibility_Lambda([Detail]() { return Detail.Get().IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible; })
-				]
-			]
+			SNew(STextBlock).Text(InLabel).Font(Font(false, FontSize)).Justification(ETextJustify::Center).AutoWrapText(true).ColorAndOpacity(Ink).LineHeightPercentage(0.92f)
 		]
-		]
-		// A tecla do botão no canto de cima, por cima do fundo.
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(5.f)
+		+ SVerticalBox::Slot().AutoHeight()
 		[
-			KeyBadge(KeyHint)
-		]);
-	return Result;
+			SNew(STextBlock).Text(Detail).Font(Font(false, FontSize)).Justification(ETextJustify::Center).AutoWrapText(true).LineHeightPercentage(0.92f)
+			.ColorAndOpacity(PieceInk(IsActive, IsLocked, EQuadraButton::Normal, true, true))
+			.Visibility_Lambda([Detail]() { return Detail.Get().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+		]
+	];
+	return PieceButton(MoveTemp(Args));
+}
+
+TSharedRef<SWidget> FQuadraUi::ToolRow(const FString& IconId, const TAttribute<FText>& InLabel, const TAttribute<FText>& KeyHint, TFunction<void()> OnClick, TFunction<bool()> IsActive) const
+{
+	const TAttribute<FSlateColor> Ink = PieceInk(IsActive);
+	FQuadraPieceButton Args;
+	Args.OnClick = MoveTemp(OnClick);
+	Args.IsActive = IsActive;
+	Args.Padding = FMargin(10.f, 0.f, 8.f, 0.f);
+	Args.HAlign = HAlign_Fill;
+	Args.Content = SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[IconImage(IconId, Ink)]
+		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(10.f, 0.f, S2, 0.f)[TextBlock(InLabel, FontSize, false, Ink)]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[KeyBadge(KeyHint, PieceInk(IsActive, nullptr, EQuadraButton::Normal, true, true))];
+	return PieceButton(MoveTemp(Args));
 }
 
 TSharedRef<SWidget> FQuadraUi::Rule() const
@@ -354,124 +404,123 @@ TSharedRef<SWidget> FQuadraUi::Rule() const
 TSharedRef<SWidget> FQuadraUi::Button(const TAttribute<FText>& InLabel, TFunction<void()> OnClick, TFunction<bool()> IsActive,
 	EQuadraButton Kind, const TAttribute<bool>& Enabled, float MinWidth, const TAttribute<FText>& KeyHint) const
 {
-	TSharedRef<const FQuadraUi> Self = AsShared();
-	TSharedPtr<SButton> Button;
-	TSharedRef<SWidget> Result = SAssignNew(Button, SButton)
-		.ButtonStyle(&BareButton)
-		.IsFocusable(false)
-		.IsEnabled(Enabled)
-		.OnClicked_Lambda([Self, OnClick]() { Self->Click(); OnClick(); return FReply::Handled(); });
-	TWeakPtr<SButton> Weak = Button;
-	auto Active = [IsActive]() { return IsActive && IsActive(); };
-	Button->SetContent(
-		SNew(SBorder)
-		.Padding(FMargin(S4, S1 + 3.f))
-		.BorderImage_Lambda([Self, Weak, Active, Kind]() -> const FSlateBrush*
-		{
-			const TSharedPtr<SButton> B = Weak.Pin();
-			const bool bEnabled = !B.IsValid() || B->IsEnabled();
-			const bool bHover = B.IsValid() && B->IsHovered();
-			const bool bPressed = B.IsValid() && B->IsPressed();
-			if (!bEnabled)
-			{
-				if (Kind == EQuadraButton::Quiet)
-				{
-					return &Self->NoBrush;
-				}
-				return &Self->DisabledBrush;
-			}
-			if (Active())
-			{
-				return &Self->ActiveBrush;
-			}
-			switch (Kind)
-			{
-			case EQuadraButton::Primary: return bHover || bPressed ? &Self->PrimaryHoverBrush : &Self->PrimaryBrush;
-			case EQuadraButton::Quiet:
-				if (bHover || bPressed)
-				{
-					return &Self->QuietHoverBrush;
-				}
-				return &Self->NoBrush;
-			default: return bPressed ? &Self->PressedBrush : bHover ? &Self->HoverBrush : &Self->NormalBrush;
-			}
-		})
-		.HAlign(HAlign_Center)
+	FQuadraPieceButton Args;
+	Args.OnClick = MoveTemp(OnClick);
+	Args.IsActive = IsActive;
+	Args.Enabled = Enabled;
+	Args.Kind = Kind;
+	Args.MinSize.X = MinWidth;
+	if (Kind == EQuadraButton::Quiet)
+	{
+		Args.MinSize.Y = 42.f;
+	}
+	Args.Content = SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SBox).MinDesiredWidth(MinWidth > 0.f ? MinWidth - S3 * 2.f : 0.f).HAlign(HAlign_Center)
+			TextBlock(InLabel, FontSize, Kind == EQuadraButton::Primary, PieceInk(IsActive, nullptr, Kind, Enabled))
+		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+		[
+			SNew(SBox).Padding(S3, 0.f, 0.f, 0.f)
+			.Visibility_Lambda([KeyHint]() { return KeyHint.Get().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
 			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-				[
-				SNew(STextBlock)
-				.Text(InLabel)
-				.Font(Font(Kind == EQuadraButton::Primary, FontSize - 1))
-				.ColorAndOpacity_Lambda([Self, Weak, Active, Kind]()
-				{
-					const TSharedPtr<SButton> B = Weak.Pin();
-					if (B.IsValid() && !B->IsEnabled())
-					{
-						return FSlateColor(Self->Label);
-					}
-					if (Active())
-					{
-						return FSlateColor(Self->Action);
-					}
-					return FSlateColor(Kind == EQuadraButton::Primary ? FLinearColor::White : Kind == EQuadraButton::Quiet ? Self->Action : Self->Text);
-				})
-				]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(S2, 0.f, 0.f, 0.f)
-				[
-					SNew(SBox)
-					.Visibility_Lambda([KeyHint]() { return KeyHint.Get().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
-					[
-						KeyBadge(KeyHint)
-					]
-				]
+				KeyBadge(KeyHint, PieceInk(IsActive, nullptr, Kind, Enabled, true))
 			]
-		]);
-	return Result;
+		];
+	return PieceButton(MoveTemp(Args));
+}
+
+TSharedRef<SWidget> FQuadraUi::Stepper(TFunction<FText()> Value, TFunction<void(int32)> Change, const TAttribute<bool>& Enabled, float ValueWidth) const
+{
+	auto End = [this, &Change, &Enabled](EQuadraGlyph Kind, int32 Delta)
+	{
+		FQuadraPieceButton Args;
+		Args.OnClick = [Change, Delta]() { Change(Delta); };
+		Args.Enabled = Enabled;
+		Args.Padding = FMargin(0.f);
+		Args.MinSize = FVector2D(42.0, 42.0);
+		Args.Content = Glyph(Kind, PieceInk(nullptr, nullptr, EQuadraButton::Normal, Enabled));
+		return PieceButton(MoveTemp(Args));
+	};
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth()[End(EQuadraGlyph::Minus, -1)]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+		[
+			SNew(SBox).MinDesiredWidth(ValueWidth).HAlign(HAlign_Center).Padding(S2, 0.f)
+			[
+				TextBlock(TAttribute<FText>::CreateLambda([Value]() { return Value(); }), FontSize, true, PieceInk(nullptr, nullptr, EQuadraButton::Normal, Enabled))
+			]
+		]
+		+ SHorizontalBox::Slot().AutoWidth()[End(EQuadraGlyph::Plus, 1)];
+}
+
+TSharedRef<SWidget> FQuadraUi::Bar(TFunction<double()> Share, const TAttribute<FSlateColor>& Color, float Height) const
+{
+	// Two stretching slots: the bar follows the width of the column at any interface size.
+	TAttribute<float> Filled = TAttribute<float>::CreateLambda([Share]() { return static_cast<float>(FMath::Clamp(Share(), 0.0001, 1.0)); });
+	TAttribute<float> Empty = TAttribute<float>::CreateLambda([Share]() { return static_cast<float>(FMath::Clamp(1.0 - Share(), 0.0001, 1.0)); });
+	return SNew(SBox).HeightOverride(Height).Visibility(EVisibility::HitTestInvisible)
+	[
+		SNew(SOverlay)
+		+ SOverlay::Slot()[SNew(SImage).Image(&BarBrush).ColorAndOpacity(FSlateColor(PaperDark))]
+		+ SOverlay::Slot()
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(Filled)[SNew(SImage).Image(&BarBrush).ColorAndOpacity(Color)]
+			+ SHorizontalBox::Slot().FillWidth(Empty)[SNullWidget::NullWidget]
+		]
+	];
 }
 
 TSharedRef<SWidget> FQuadraUi::StepperRow(const TAttribute<FText>& InLabel, TFunction<FText()> Value, TFunction<void(int32)> Change,
 	TFunction<FText()> Blocked, float LabelWidth, float ValueWidth) const
 {
-	TSharedRef<const FQuadraUi> Self = AsShared();
 	auto IsFree = [Blocked]() { return !Blocked || Blocked().IsEmpty(); };
-	return SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight()
-		[
-			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+	const TAttribute<bool> Enabled = TAttribute<bool>::CreateLambda(IsFree);
+	// No label width: the name takes what is left and the value goes to the right edge.
+	const bool bFill = LabelWidth <= 0.f;
+	const float Wrap = bFill ? -1.f : LabelWidth - S2;
+	if (bFill)
+	{
+		// The value goes to the right edge, or to a line of its own when the column is narrow (large interface).
+		return SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()
 			[
-				SNew(SBox).WidthOverride(LabelWidth)
-				[
-					TextBlock(InLabel, SmallSize, false, FSlateColor(Dim), LabelWidth - S2)
-				]
+				SNew(SWrapBox).UseAllottedSize(true)
+				+ SWrapBox::Slot().VAlign(VAlign_Center).Padding(0.f, 0.f, S4, 0.f)[TextBlock(InLabel, FontSize, false, FSlateColor(Text))]
+				+ SWrapBox::Slot().FillEmptySpace(true).HAlign(HAlign_Right).VAlign(VAlign_Center)[Stepper(MoveTemp(Value), MoveTemp(Change), Enabled, ValueWidth)]
 			]
-			+ SHorizontalBox::Slot().AutoWidth()[Button(FText::AsCultureInvariant(TEXT("‹")), [Change]() { Change(-1); }, nullptr, EQuadraButton::Normal, TAttribute<bool>::CreateLambda(IsFree), 32.f)]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			+ SVerticalBox::Slot().AutoHeight()
 			[
-				SNew(SBox).WidthOverride(ValueWidth).HAlign(HAlign_Center)
+				SNew(STextBlock)
+				.Visibility_Lambda([IsFree]() { return IsFree() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+				.Text_Lambda([Blocked]() { return Blocked ? Blocked() : FText::GetEmpty(); })
+				.Font(Font(false, FontSize))
+				.ColorAndOpacity(FSlateColor(Dim))
+				.AutoWrapText(true)
+			];
+	}
+	const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+	Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
+		[
+			SNew(SBox).WidthOverride(LabelWidth)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[TextBlock(InLabel, FontSize, false, FSlateColor(Text), Wrap)]
+				// Por que a opção está travada nesta máquina (sem RTX 40, sem plugin, sem TSR...).
+				+ SVerticalBox::Slot().AutoHeight()
 				[
 					SNew(STextBlock)
-					.Text_Lambda([Value]() { return Value(); })
-					.Font(Font(true, SmallSize))
-					.ColorAndOpacity_Lambda([Self, IsFree]() { return FSlateColor(IsFree() ? Self->Text : Self->Label); })
+					.Visibility_Lambda([IsFree]() { return IsFree() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+					.Text_Lambda([Blocked]() { return Blocked ? Blocked() : FText::GetEmpty(); })
+					.Font(Font(false, FontSize))
+					.ColorAndOpacity(FSlateColor(Dim))
+					.AutoWrapText(true)
 				]
 			]
-			+ SHorizontalBox::Slot().AutoWidth()[Button(FText::AsCultureInvariant(TEXT("›")), [Change]() { Change(1); }, nullptr, EQuadraButton::Normal, TAttribute<bool>::CreateLambda(IsFree), 32.f)]
-		]
-		// Por que a opção está travada nesta máquina (sem RTX 40, sem plugin, sem TSR...).
-		+ SVerticalBox::Slot().AutoHeight().Padding(LabelWidth, S1 * 0.5f, 0.f, 0.f)
-		[
-			SNew(STextBlock)
-			.Visibility_Lambda([IsFree]() { return IsFree() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
-			.Text_Lambda([Blocked]() { return Blocked ? Blocked() : FText::GetEmpty(); })
-			.Font(Mono(LabelSize))
-			.ColorAndOpacity(FSlateColor(Label))
-			.WrapTextAt(ValueWidth + 64.f)
 		];
+	Row->AddSlot().AutoWidth().VAlign(VAlign_Center)[Stepper(MoveTemp(Value), MoveTemp(Change), Enabled, ValueWidth)];
+	return Row;
 }
 
 TSharedRef<SWidget> FQuadraUi::GraphicsRows(float LabelWidth, float ValueWidth) const

@@ -15,6 +15,10 @@ enum class EShapeKind : uint8
 	Shed,
 	/** Cilindro em pé (X e Y = diâmetro, Z = altura): silo, tanque, chaminé redonda, tora deitada. */
 	Cylinder,
+	/** Parked car (13.0): the size is the room it takes; whoever draws picks the mesh. */
+	Car,
+	/** Garden bush (13.0): X and Y are the width of the crown. */
+	Shrub,
 	Count
 };
 
@@ -31,6 +35,8 @@ enum class EShapeColor : uint8
 	Crop,
 	Wood,
 	Metal,
+	/** Clipped hedge (13.0). */
+	Leaf,
 	Count
 };
 
@@ -66,6 +72,8 @@ struct FShapeInput
 	double DepthM = 16.0;
 	double HeightM = 6.0;
 	uint32 Seed = 0;
+	/** Yard, parked cars and fences around the building (13.0). */
+	bool bYard = true;
 };
 
 /**

@@ -9,6 +9,8 @@ class UMaterialInterface;
 class UQuadraCitySubsystem;
 class UStaticMesh;
 
+struct FQuadraVisualConfig;
+
 /**
  * Árvores (M11): gera as malhas das espécies do visual.json no começo (algumas
  * variações de cada, por semente) e planta florestas onde o terreno tem
@@ -28,6 +30,11 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 	int32 GetTreeCount() const;
+	/** Meshes and leaf colours for the garden trees of the lots (AQuadraZoneRenderer): round crowns only. False until they are built. */
+	bool PickCityTree(const FQuadraVisualConfig& Visual, uint32 Hash, int32& OutMesh, FLinearColor& OutLeaf) const;
+	UStaticMesh* GetMesh(int32 Index) const { return Meshes.IsValidIndex(Index) ? Meshes[Index].Get() : nullptr; }
+	UMaterialInterface* GetBarkMaterial() const { return BarkMaterial; }
+	UMaterialInterface* GetLeafMaterial() const { return LeafMaterial; }
 	int32 GetMeshCount() const { return Meshes.Num(); }
 	int32 GetPendingChunks() const { return Pending.Num(); }
 

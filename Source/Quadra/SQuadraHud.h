@@ -27,14 +27,14 @@ enum class EQuadraBudgetTab : uint8
 };
 
 /**
- * HUD em Slate puro (UMG precisaria de Widget Blueprint). Painéis presos nos
- * cantos: caixa e população em cima à esquerda (com o orçamento e a lista de
- * mapas abrindo embaixo), data, velocidade e os botões do jogo em cima à
- * direita, a barra de construção embaixo no centro (Selecionar, Demolir e as
- * categorias do menus.json, cada uma com o submenu dos tipos e a tecla 1 a 8
- * na ordem da tela), régua de escala embaixo à esquerda e legenda do mapa
- * embaixo à direita. Tudo que tem tecla tem botão. Todo texto é FText; trocar
- * de idioma refaz o HUD.
+ * HUD em Slate puro (UMG precisaria de Widget Blueprint), em peças de maquete
+ * (FQuadraUi). Em cima à esquerda, a placa da cidade (caixa, moradores e o
+ * próximo marco, felicidade, aprovação e a demanda como quatro prédios); no
+ * meio, os alertas, que levam aonde se resolve; em cima à direita, o tempo e
+ * os botões do jogo, com a lista de mapas e o prédio clicado abrindo embaixo.
+ * À esquerda, a bandeja de ferramentas com as peças da categoria ao lado;
+ * embaixo, a ferramenta na mão, a legenda do mapa e a régua. O orçamento é um
+ * quadro de tela cheia. Tudo que tem tecla tem botão. Trocar de idioma refaz o HUD.
  */
 class SQuadraHud : public SCompoundWidget
 {
@@ -55,19 +55,54 @@ public:
 	/** Categoria aberta na barra de construção; INDEX_NONE se nenhuma (roteiro de teste). */
 	int32 GetOpenCategory() const { return OpenCategory; }
 	void SetOpenCategory(int32 Category) { OpenCategory = Category; }
-	void SetBudgetTab(EQuadraBudgetTab Tab) { BudgetTab = Tab; }
+	/** Resumo e histórico estão sempre à vista: pedir um deles só abre o quadro na primeira aba. */
+	void SetBudgetTab(EQuadraBudgetTab Tab) { BudgetTab = Tab == EQuadraBudgetTab::Summary || Tab == EQuadraBudgetTab::History ? EQuadraBudgetTab::Taxes : Tab; }
+	/** Fecha a janela de cima (gráficos, orçamento, mapas, clima); falso se não há nenhuma. */
+	bool CloseTop();
+	/** Aba anterior ou seguinte do orçamento; falso com ele fechado. */
+	bool StepBudgetTab(int32 Delta);
+	int32 GetAlertCount() const { return Alerts.Num(); }
+	/** O botão de pausa não tem texto: o roteiro de clique acha por aqui. */
+	TSharedPtr<SWidget> GetPauseButton() const { return PauseButton; }
 	/** Lista de mapas aberta (botão Mapas); o roteiro de teste abre para a foto. */
 	bool IsMapPickerOpen() const { return bMapPicker; }
 	void SetMapPickerOpen(bool bOpen) { bMapPicker = bOpen; }
 	/** O botão de velocidade ativo está mostrando a de verdade ("50x (real 23x)"); roteiro de teste. */
 	bool IsShowingRealSpeed() const { return bShowRealSpeed; }
-	/** Botões da barra numa fileira só: largura de cada um e se está só com ícones (roteiro de teste). */
-	float GetBarButtonWidth() const { return BarButtonWidth; }
-	bool IsBarIconsOnly() const { return bBarIconsOnly; }
+	/** Interface compacta (tela pequena ou interface muito aumentada): bandeja só com ícones. */
+	/** Tiny view with a submenu open: the submenu takes the room of the buttons, alerts and map key. */
+	bool IsCrowded() const { return bTiny && OpenCategory != INDEX_NONE; }
+	/** The alerts go under the buttons on the right when the submenu needs the room beside it. */
+	bool AreAlertsUnderButtons() const { return bCompact || OpenCategory != INDEX_NONE; }
+	bool IsBarIconsOnly() const { return bCompact; }
 	/** A barra de construção (para o roteiro de clique achar o botão pelo selo da tecla quando só há ícones). */
 	TSharedPtr<SWidget> GetBuildBar() const;
 
 private:
+	struct FAlert
+	{
+		FString Icon;
+		FText Name;
+		FText Help;
+		/** Categoria do menus.json que resolve. */
+		FString Category;
+		bool bPolicies = false;
+	};
+	TArray<FAlert> Alerts;
+	double NextAlerts = 0.0;
+	void RefreshAlerts(double Now);
+	void AnswerAlert(int32 Index);
+	TSharedRef<SWidget> MakeAlerts(bool bColumn);
+	TSharedRef<SWidget> MakeStatusPlate();
+	TSharedRef<SWidget> MakeTimePlate();
+	TSharedRef<SWidget> MakeRightColumn();
+	TSharedRef<SWidget> MakeToolChip();
+	FString ActiveIcon() const;
+	/** As cores do mapa ligado; nulo quando ele não vai de um extremo a outro. */
+	const struct FQuadraRamp* MapRamp() const;
+	TSharedRef<SWidget> MakeBudgetColumns();
+	TSharedPtr<SBox> BudgetBody;
+	TSharedPtr<SWidget> PauseButton;
 	TSharedRef<SWidget> MakeSpeedButtons();
 	TSharedRef<SWidget> MakeBuildBar();
 	TSharedRef<SWidget> MakeSubmenu(int32 Category);
@@ -89,10 +124,7 @@ private:
 	TSharedRef<SWidget> MakeBudgetBank();
 	TSharedRef<SWidget> MakeBudgetFunding();
 	TSharedRef<SWidget> MakeBudgetHistory();
-	/**
-	 * Aba comprida do orçamento numa rolagem que para em cima da barra de construção (ciclo 5): no monitor largo o
-	 * orçamento fica embaixo do painel de cima, e com altura fixa a lista entrava por trás da barra e da régua.
-	 */
+	/** Coluna do orçamento que rola quando não cabe. */
 	TSharedRef<SWidget> BudgetScroll(const TSharedRef<SWidget>& Rows);
 	/** M18: lista dos condomínios (mensalidade, quem mora, tirar), embaixo do menu de zoneamento. */
 	TSharedRef<SWidget> MakeCondoList();
@@ -117,7 +149,6 @@ private:
 	TSharedRef<SWidget> MakeSandboxPanel();
 	void StepMap(int32 Delta);
 	TSharedRef<SWidget> MakeRuler();
-	TSharedRef<SWidget> MakeDatePanel(bool bReady);
 	void ChangeTax(int32 Zone, int32 Delta);
 	void UpdateRuler();
 	/** Abre o submenu da ferramenta que acabou de ser escolhida pelo teclado. */
@@ -134,14 +165,9 @@ private:
 	FText BankruptText() const;
 	FText PopulationText() const;
 	FText MilestoneText() const;
-	FText PoliticsText() const;
 	/** Moradores por classe, desemprego de cada uma e quantos têm carro (M14). */
 	FText ClassesText() const;
 	FText MigrationText() const;
-	float NarrowLift() const;
-	FText WarningText() const;
-	/** Zonas travadas e o que falta para cada uma (11.2), embaixo das barras de demanda. */
-	FText LockedZonesText() const;
 	int32 SeenWarnings = 0;
 	FText MilestoneToastText() const;
 	FText ToastTitleText() const { return ToastTitle; }
@@ -151,7 +177,6 @@ private:
 	FText ToolStatusText() const;
 	FText OverlayText() const;
 	FText ErrorText() const;
-	FText RulerText(int32 Part) const;
 
 	TWeakObjectPtr<UQuadraCitySubsystem> City;
 	TWeakObjectPtr<AQuadraPlayerController> Controller;
@@ -169,10 +194,10 @@ private:
 	mutable FText ToastTitle;
 
 	int32 OpenCategory = INDEX_NONE;
-	/** Largura de cada botão da barra e se ela está só com ícones (monitor em pé, idioma de palavra longa). */
-	float BarButtonWidth = 112.f;
-	bool bBarIconsOnly = false;
-	bool FittedOnce = false;
+	bool bCompact = false;
+	/** Under 1200 units (1080p with the interface at 200%): only what cannot be missing. */
+	bool bTiny = false;
+	float FittedHeight = 0.f;
 	/** Refaz a barra quando a largura da tela pede outra divisão. */
 	void FitBuildBar();
 	/** Desde quando a simulação anda abaixo do pedido (0 = não está); a velocidade de verdade aparece depois de um tempo. */
@@ -183,13 +208,15 @@ private:
 	int32 SeenBarRequest = 0;
 	bool bMapPicker = false;
 	uint8 LastActiveTool = 0;
-	EQuadraBudgetTab BudgetTab = EQuadraBudgetTab::Summary;
+	EQuadraBudgetTab BudgetTab = EQuadraBudgetTab::Taxes;
 
 	float DpiScale = 1.f;
-	/** Monitor em pé: os dois painéis de cima não cabem lado a lado. */
+	/** Os alertas não cabem na fila de cima. */
 	bool bNarrow = false;
-	float ViewWidth = 3440.f;
+	float ViewWidth = 2580.f;
+	float ViewHeight = 1080.f;
 	TSharedPtr<class SBox> BuildBarBox;
+	TSharedPtr<class SBox> RightColumn;
 	double RulerMeters = 0.0;
 	float RulerWidth = 0.f;
 };

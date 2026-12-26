@@ -20,6 +20,8 @@ enum class EQuadraGraphicsOption : uint8
 	Reflex,
 	/** Ultra (M11): reflexos com ray tracing de hardware. */
 	UltraReflections,
+	/** Bounced light (13.0): Lumen with hardware ray tracing, screen space or off. */
+	IndirectLight,
 	VSync,
 	FrameLimit,
 	Count
@@ -49,6 +51,7 @@ public:
 	/** Por que a opção não muda nesta máquina; vazio se muda. */
 	FText GetBlockedReason(EQuadraGraphicsOption Option) const;
 	void Step(EQuadraGraphicsOption Option, int32 Delta);
+	bool UsesRayTracing() const { return bRayTracingSupported && (Settings.bUltraReflections || Settings.IndirectLight == EQuadraIndirectLight::Full); }
 	/** Volta ao padrão do graficos.json (menu Configurações). */
 	void ResetToDefaults();
 

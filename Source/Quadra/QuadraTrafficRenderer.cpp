@@ -1,4 +1,5 @@
 #include "QuadraTrafficRenderer.h"
+#include "QuadraIndirectLight.h"
 #include "Transit.h"
 #include "QuadraAgentMeshes.h"
 #include "QuadraCitySubsystem.h"
@@ -92,6 +93,7 @@ void AQuadraTrafficRenderer::BuildMeshes(const UQuadraCitySubsystem& City)
 				Instances->SetMaterial(0, Material);
 			}
 			QuadraAssets::ApplyMaterials(Slot, Instances);
+			QuadraIndirectLight::LeaveOut(Instances);
 			Instances->RegisterComponent();
 			Meshes.Add(Animated.Mesh);
 			Vats.Add(Animated.Vat);
@@ -204,6 +206,20 @@ TArray<int32> AQuadraTrafficRenderer::CountByKind() const
 		}
 	}
 	return Counts;
+}
+
+TArray<AQuadraTrafficRenderer::FCarMesh> AQuadraTrafficRenderer::GetCarMeshes(const FQuadraVisualConfig& Visual) const
+{
+	TArray<FCarMesh> Cars;
+	for (int32 Mesh = 0; Mesh < MeshKind.Num(); ++Mesh)
+	{
+		const FQuadraVehicleKind* Kind = Visual.VehicleKinds.IsValidIndex(MeshKind[Mesh]) ? &Visual.VehicleKinds[MeshKind[Mesh]] : nullptr;
+		if (Kind && !Kind->bService && Kind->Spec.Shape == QuadraAgentMeshes::EVehicleShape::Car && Meshes[Mesh])
+		{
+			Cars.Add({ Meshes[Mesh], Materials[Mesh] ? static_cast<UMaterialInterface*>(Materials[Mesh]) : Meshes[Mesh]->GetMaterial(0), Kind->Colors2.Num() ? Kind->Colors2[0] : FLinearColor(0.03f, 0.03f, 0.04f) });
+		}
+	}
+	return Cars;
 }
 
 void AQuadraTrafficRenderer::Tick(float DeltaSeconds)

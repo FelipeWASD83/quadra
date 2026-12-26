@@ -175,13 +175,13 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	{
 		TickUltra();
 	}
-	else if (Scene == TEXT("arte"))
-	{
-		TickArt();
-	}
 	else if (Scene == TEXT("clique"))
 	{
 		TickClicks();
+	}
+	else if (Scene == TEXT("interface"))
+	{
+		TickInterface();
 	}
 	else if (Scene == TEXT("estradas2"))
 	{
@@ -229,7 +229,7 @@ void AQuadraTestRunner::Tick(float DeltaSeconds)
 	}
 	else if (Phase == 0)
 	{
-		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, arte, clique, estradas2, classes, servicos2, onibus, educacao, governo, mundo, criacao, robo, fpsrobo)"), *Scene));
+		Check(false, FString::Printf(TEXT("cena de teste \"%s\" não existe (hud, camera, fps, estradas, zonas, economia, servicos, trafego, progressao, menus, idiomas, terreno, politica, noite, arvores, gente, clima, ultra, clique, estradas2, classes, servicos2, onibus, educacao, governo, mundo, criacao, robo, fpsrobo, interface)"), *Scene));
 		Quit();
 		Phase = 1;
 	}
@@ -541,9 +541,14 @@ void AQuadraTestRunner::FindOverflow(const TSharedPtr<SWidget>& Root, TArray<FSt
 	{
 		const STextBlock& Text = static_cast<const STextBlock&>(*Root);
 		const FVector2D Allotted = Root->GetTickSpaceGeometry().GetLocalSize();
+		// Text that wraps by itself only knows its width after the first paint: measure again with it.
+		Root->SlatePrepass(Root->GetTickSpaceGeometry().Scale);
 		const FVector2D Desired = Root->GetDesiredSize();
 		// Folga de 1,5 unidade para arredondamento; texto vazio ou fora de layout (tamanho zero) não conta.
-		if (Allotted.X > 1.0 && Desired.X > Allotted.X + 1.5)
+		// A wrapped line is measured with the space it broke at, which nobody sees (13.0): one space more for those.
+		constexpr double TwoLines = 40.0, OneSpace = 9.0;
+		const double Slack = Desired.Y > TwoLines ? OneSpace : 1.5;
+		if (Allotted.X > 1.0 && Desired.X > Allotted.X + Slack)
 		{
 			Out.Add(FString::Printf(TEXT("\"%s\" (%.0f > %.0f)"), *Text.GetText().ToString().Left(40), Desired.X, Allotted.X));
 		}
@@ -602,6 +607,11 @@ FString AQuadraTestRunner::ClickText(const FString& Label, const TCHAR* BarKey)
 	{
 		Target = FindVisibleText(HudActor->GetHudWidget()->GetBuildBar(), BarKey);
 	}
+	return ClickWidget(Target);
+}
+
+FString AQuadraTestRunner::ClickWidget(const TSharedPtr<SWidget>& Target)
+{
 	if (!Target.IsValid())
 	{
 		return FString();
@@ -648,7 +658,6 @@ void AQuadraTestRunner::TickClicks()
 	{
 		Check(Widget->GetOpenCategory() == 3, FString::Printf(TEXT("clicar em Zoneamento abre o submenu (aberto: %d)"), Widget->GetOpenCategory()));
 		Check(PC->GetActiveTool() == EQuadraTool::Zone, FString::Printf(TEXT("clicar em Zoneamento já pega a zona, como a tecla 6 (ferramenta %d)"), static_cast<int32>(PC->GetActiveTool())));
-		Check(Widget->GetBarButtonWidth() > 0.f, FString::Printf(TEXT("barra numa fileira: botão de %.0f, %s"), Widget->GetBarButtonWidth(), Widget->IsBarIconsOnly() ? TEXT("só ícone") : TEXT("com rótulo")));
 		Click(TEXT("Industrial"));
 		++Phase;
 	}
@@ -698,13 +707,14 @@ void AQuadraTestRunner::TickClicks()
 	if (At(9, 3.4))
 	{
 		Check(C->GetMapMode() == EQuadraMap::Pollution, TEXT("clicar em Poluição pinta o mapa"));
-		Click(TEXT("Info"));
+		C->SetMapMode(EQuadraMap::None);
+		C->SetOverlayVisible(false);
 		++Phase;
 	}
 	if (At(10, 3.8))
 	{
-		Check(C->IsOverlayVisible(), TEXT("clicar em Info abre o painel"));
-		Click(TEXT("pausa"));
+		const TSharedPtr<SWidget> Pause = Widget->GetPauseButton();
+		Check(Pause.IsValid() && !ClickWidget(Pause).IsEmpty(), TEXT("o botão de pausa está na tela"));
 		++Phase;
 	}
 	if (At(11, 4.2))
@@ -717,11 +727,13 @@ void AQuadraTestRunner::TickClicks()
 	{
 		Check(C->IsBudgetVisible(), TEXT("clicar em Orçamento abre a janela"));
 		Photo(TEXT("clique"));
-		Click(TEXT("Selecionar"));
+		// O orçamento cobre a bandeja: primeiro ele fecha.
+		Check(Widget->CloseTop() && !C->IsBudgetVisible(), TEXT("o orçamento fecha"));
 		++Phase;
 	}
 	if (At(13, 5.0))
 	{
+		Click(TEXT("Selecionar"));
 		Check(PC->GetActiveTool() == EQuadraTool::Select, TEXT("clicar em Selecionar volta para selecionar"));
 		Click(TEXT("Menu"));
 		++Phase;
@@ -1917,14 +1929,13 @@ void AQuadraTestRunner::TickLanguages()
 	case 2:
 		Check(FInternationalization::Get().GetCurrentCulture()->GetName() == Culture, FString::Printf(TEXT("idioma ativo é %s"), *Culture));
 		{
-			// Prova de que o .locres do idioma carregou: um texto do HUD sai traduzido.
-			static const TMap<FString, FString> Funds = {
-				{ TEXT("pt-BR"), TEXT("Caixa") }, { TEXT("en"), TEXT("Funds") }, { TEXT("es"), TEXT("Caja") }, { TEXT("fr"), TEXT("Trésorerie") },
-				{ TEXT("de"), TEXT("Kasse") }, { TEXT("it"), TEXT("Cassa") }, { TEXT("ja"), TEXT("資金") }, { TEXT("ko"), TEXT("자금") },
-				{ TEXT("zh-Hans"), TEXT("资金") }, { TEXT("ru"), TEXT("Казна") } };
-			const FString Shown = NSLOCTEXT("Quadra.Hud", "Caixa", "Caixa").ToString();
-			const FString* Expected = Funds.Find(Culture);
-			Check(Expected && Shown == *Expected, FString::Printf(TEXT("%s: \"Caixa\" sai traduzido (%s)"), *Culture, *Shown));
+			// Prova de que o .locres do idioma carregou: um texto dos menus sai traduzido.
+			static const TMap<FString, FString> Load = {
+				{ TEXT("pt-BR"), TEXT("Carregar") }, { TEXT("en"), TEXT("Load") }, { TEXT("es"), TEXT("Cargar") }, { TEXT("fr"), TEXT("Charger") }, { TEXT("de"), TEXT("Laden") },
+				{ TEXT("it"), TEXT("Carica") }, { TEXT("ja"), TEXT("ロード") }, { TEXT("ko"), TEXT("불러오기") }, { TEXT("zh-Hans"), TEXT("读取") }, { TEXT("ru"), TEXT("Загрузить") } };
+			const FString Shown = NSLOCTEXT("Quadra.Menus", "Carregar", "Carregar").ToString();
+			const FString* Expected = Load.Find(Culture);
+			Check(Expected && Shown == *Expected, FString::Printf(TEXT("%s: \"Carregar\" sai traduzido (%s)"), *Culture, *Shown));
 		}
 		Photo(FString::Printf(TEXT("idioma-%s-hud"), *Culture));
 		break;
@@ -3463,101 +3474,6 @@ namespace
 	}
 }
 
-void AQuadraTestRunner::TickArt()
-{
-	UQuadraCitySubsystem* CitySubsystem = City();
-	AQuadraCameraPawn* Pawn = Camera();
-	AQuadraWorldVisuals* World = Visuals();
-	AQuadraPhotoMode* PhotoMode = nullptr;
-	for (TActorIterator<AQuadraPhotoMode> It(GetWorld()); It; ++It)
-	{
-		PhotoMode = *It;
-	}
-	if (!CitySubsystem || !CitySubsystem->IsReady() || !Pawn || !World || !PhotoMode)
-	{
-		return;
-	}
-	FCitySimulation& Sim = CitySubsystem->GetSim();
-	if (At(0, 1.0))
-	{
-		// Um bairro de 9 x 9 quarteirões com avenidas a cada 240 m: casas e prédios, e a indústria num canto. Sem comércio: sem demanda
-		// ele não cresce, e o lote vazio aparece pintado na foto.
-		Sim.AddMoney(100000000);
-		Sim.ReachPopulation(TNumericLimits<int32>::Max());
-		CitySubsystem->Enqueue(MakeUnique<FCmdGrantPlots>(INDEX_NONE));
-		const int32 Avenue = FMath::Max(0, Sim.GetData().Roads.FindType(TEXT("avenida")));
-		for (int32 Axis = 0; Axis < 2; ++Axis)
-		{
-			for (int32 i = -5; i <= 5; ++i)
-			{
-				FRoadRequest Request;
-				Request.From = Axis == 0 ? FVector2D(-400.0, i * 80.0) : FVector2D(i * 80.0, -400.0);
-				Request.To = Axis == 0 ? FVector2D(400.0, i * 80.0) : FVector2D(i * 80.0, 400.0);
-				Request.Type = i % 3 == 0 ? Avenue : 0;
-				CitySubsystem->Enqueue(MakeUnique<FCmdBuildRoad>(Request));
-			}
-		}
-		Console(TEXT("quadra.Clima limpo"));
-		World->SetHourOverride(17.5);
-		++Phase;
-	}
-	if (At(1, 1.4))
-	{
-		PlaceUtilityGrid(*CitySubsystem, -4, 4, -5, 4);
-		Console(TEXT("quadra.Zona residencial -400 -400 400 400"));
-		Console(TEXT("quadra.Zona industrial 250 250 400 400"));
-		Console(TEXT("quadra.CrescerPredios 4000"));
-		++Phase;
-	}
-	if (At(2, 2.0))
-	{
-		Console(TEXT("quadra.Cidadaos 100000"));
-		Console(TEXT("quadra.Veiculos 700"));
-		Console(TEXT("quadra.CrescerPredios 4000"));
-		CitySubsystem->SetSpeedIndex(Sim.GetClock().FindSpeed(TEXT("1x")));
-		++Phase;
-	}
-	if (At(3, 2.2))
-	{
-		// De um canto do bairro, olhando para o centro com o sol de lado: as torres fazem sombra comprida nas casas.
-		Pawn->SetView(FVector2D(-40.0, 30.0), 215.0, 270.0);
-		Pawn->SetPitch(26.0);
-		Console(TEXT("quadra.CrescerPredios 4000"));
-		++Phase;
-	}
-	if (At(4, 12.0))
-	{
-		Check(Sim.GetBuildings().Num() > 300, FString::Printf(TEXT("bairro da arte: %d prédios"), Sim.GetBuildings().Num()));
-		Photo(TEXT("arte-previa"));
-		++Phase;
-	}
-	if (At(5, 12.3))
-	{
-		Check(PhotoMode->Start(), TEXT("a foto da arte começou"));
-		ArtPhotoStarted = Clock;
-		++Phase;
-	}
-	if (Phase == 6 && !PhotoMode->IsBusy() && PhotoMode->GetPhotoCount() > 0)
-	{
-		const FIntPoint Size = GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport ? GEngine->GameViewport->Viewport->GetSizeXY() : FIntPoint(16, 9);
-		const FString Name = Size.Y > Size.X ? TEXT("menu-alta.png") : TEXT("menu-larga.png");
-		const FString Target = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Quadra/Arte"), Name);
-		IFileManager::Get().MakeDirectory(*FPaths::GetPath(Target), true);
-		const bool bCopied = IFileManager::Get().Copy(*Target, *PhotoMode->GetLastPhoto()) == COPY_OK;
-		IFileManager::Get().Copy(*FPaths::Combine(OutputDirectory(), TEXT("arte.png")), *PhotoMode->GetLastPhoto());
-		IFileManager::Get().Delete(*PhotoMode->GetLastPhoto());
-		Check(bCopied, FString::Printf(TEXT("arte do menu gravada em %s"), *Target));
-		++Phase;
-	}
-	if (Phase == 7) { Quit(); ++Phase; }
-	if (Phase == 6 && Clock > ArtPhotoStarted + 180.0)
-	{
-		Check(false, TEXT("a foto da arte não terminou em três minutos"));
-		Quit();
-		Phase = 99;
-	}
-}
-
 void AQuadraTestRunner::TickFps(float DeltaSeconds)
 {
 	if (Phase == 0 && GEngine)
@@ -3885,6 +3801,14 @@ void AQuadraTestRunner::TickRobot()
 		const int32 Base = 1 + Look * PerLook;
 		if (After(Base, Look == 0 ? 8.0 : 1.0))
 		{
+			// -QuadraLuzes=dia,noite: only these, while tuning a look (the cycle keeps taking all of them).
+			FString Only;
+			TArray<FString> Wanted;
+			if (FParse::Value(FCommandLine::Get(), TEXT("-QuadraLuzes="), Only, false) && Only.ParseIntoArray(Wanted, TEXT(",")) > 0 && !Wanted.Contains(Looks[Look]))
+			{
+				Phase += PerLook;
+				return;
+			}
 			const double Sunset = CitySubsystem->GetPresentation().Visual.SunsetHour;
 			Console(*FString::Printf(TEXT("quadra.Hora %.1f"), Look == 1 ? FMath::Fmod(Sunset + 2.0, 24.0) : 11.0));
 			Console(Look == 2 ? TEXT("quadra.Clima chuva") : TEXT("quadra.Clima limpo"));

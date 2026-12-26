@@ -80,6 +80,12 @@ const TCHAR* QuadraFrameGenId(EQuadraFrameGen Mode)
 	return Ids[static_cast<int32>(Mode)];
 }
 
+const TCHAR* QuadraIndirectLightId(EQuadraIndirectLight Mode)
+{
+	static const TCHAR* Ids[] = { TEXT("desligada"), TEXT("tela"), TEXT("completa") };
+	return Ids[static_cast<int32>(Mode)];
+}
+
 const TCHAR* QuadraReflexId(EQuadraReflex Mode)
 {
 	static const TCHAR* Ids[] = { TEXT("desligado"), TEXT("ligado"), TEXT("turbo") };
@@ -118,7 +124,7 @@ namespace
 void FQuadraGraphicsConfig::ReadSettings(FDataReader& R, const TSharedPtr<FJsonObject>& Object, const FString& Path, FQuadraGraphicsSettings& Out, bool bRequireAll) const
 {
 	R.OnlyFields(Object, Path, { TEXT("janela"), TEXT("resolucao_tela"), TEXT("qualidade"), TEXT("sombras"), TEXT("pos_processamento"), TEXT("texturas"), TEXT("efeitos"), TEXT("desfoque_movimento"),
-		TEXT("suavizacao"), TEXT("escala"), TEXT("geracao_de_quadros"), TEXT("reflex"), TEXT("vsync"), TEXT("limite_fps"), TEXT("reflexos_ultra") });
+		TEXT("suavizacao"), TEXT("escala"), TEXT("geracao_de_quadros"), TEXT("reflex"), TEXT("vsync"), TEXT("limite_fps"), TEXT("reflexos_ultra"), TEXT("luz_indireta") });
 	ReadEnum(R, Object, Path, TEXT("janela"), &QuadraWindowModeId, Out.Window, bRequireAll);
 	if (bRequireAll || Object->HasField(TEXT("resolucao_tela")))
 	{
@@ -173,6 +179,7 @@ void FQuadraGraphicsConfig::ReadSettings(FDataReader& R, const TSharedPtr<FJsonO
 	}
 	ReadEnum(R, Object, Path, TEXT("geracao_de_quadros"), &QuadraFrameGenId, Out.FrameGen, bRequireAll);
 	ReadEnum(R, Object, Path, TEXT("reflex"), &QuadraReflexId, Out.Reflex, bRequireAll);
+	ReadEnum(R, Object, Path, TEXT("luz_indireta"), &QuadraIndirectLightId, Out.IndirectLight, bRequireAll);
 	if (bRequireAll || Object->HasField(TEXT("vsync")))
 	{
 		R.Bool(Object, Path, TEXT("vsync"), Out.bVSync);
@@ -217,6 +224,7 @@ TSharedRef<FJsonObject> FQuadraGraphicsConfig::WriteSettings(const FQuadraGraphi
 	Object->SetBoolField(TEXT("vsync"), S.bVSync);
 	Object->SetNumberField(TEXT("limite_fps"), S.FrameLimit);
 	Object->SetBoolField(TEXT("reflexos_ultra"), S.bUltraReflections);
+	Object->SetStringField(TEXT("luz_indireta"), QuadraIndirectLightId(S.IndirectLight));
 	return Object;
 }
 
@@ -232,6 +240,33 @@ const TCHAR* QuadraActionId(EQuadraAction Action)
 		TEXT("inclinar_cima"), TEXT("inclinar_baixo"), TEXT("menu"), TEXT("foto_ultra")
 	};
 	return Ids[static_cast<int32>(Action)];
+}
+
+FKey QuadraPadKey(EQuadraAction Action)
+{
+	switch (Action)
+	{
+	case EQuadraAction::Confirm: return EKeys::Gamepad_FaceButton_Bottom;
+	case EQuadraAction::Cancel: return EKeys::Gamepad_FaceButton_Right;
+	case EQuadraAction::ToggleBudget: return EKeys::Gamepad_FaceButton_Left;
+	case EQuadraAction::TogglePause: return EKeys::Gamepad_FaceButton_Top;
+	case EQuadraAction::SpeedDown: return EKeys::Gamepad_LeftShoulder;
+	case EQuadraAction::SpeedUp: return EKeys::Gamepad_RightShoulder;
+	case EQuadraAction::NextType: return EKeys::Gamepad_RightThumbstick;
+	case EQuadraAction::NextMap: return EKeys::Gamepad_Special_Left;
+	case EQuadraAction::Menu: return EKeys::Gamepad_Special_Right;
+	default: return EKeys::Invalid;
+	}
+}
+
+FText QuadraPadName(const FKey& Key)
+{
+	const TCHAR* Name = Key == EKeys::Gamepad_FaceButton_Bottom ? TEXT("A") : Key == EKeys::Gamepad_FaceButton_Right ? TEXT("B")
+		: Key == EKeys::Gamepad_FaceButton_Left ? TEXT("X") : Key == EKeys::Gamepad_FaceButton_Top ? TEXT("Y")
+		: Key == EKeys::Gamepad_LeftShoulder ? TEXT("LB") : Key == EKeys::Gamepad_RightShoulder ? TEXT("RB")
+		: Key == EKeys::Gamepad_RightThumbstick ? TEXT("RS") : Key == EKeys::Gamepad_Special_Left ? TEXT("View")
+		: Key == EKeys::Gamepad_Special_Right ? TEXT("Menu") : TEXT("");
+	return FText::AsCultureInvariant(Name);
 }
 
 FText QuadraActionName(EQuadraAction Action)
@@ -449,7 +484,7 @@ namespace
 		if (R.Object(Root, TEXT(""), TEXT("luz"), Light))
 		{
 			R.OnlyFields(Light, TEXT("luz"), { TEXT("sol_lux"), TEXT("sol_inclinacao_graus"), TEXT("sol_direcao_graus"), TEXT("ceu_intensidade"), TEXT("nascer_hora"),
-				TEXT("por_do_sol_hora"), TEXT("lua_lux"), TEXT("lua_cor"), TEXT("nuvens"), TEXT("nevoa_densidade"), TEXT("noite_exposicao") });
+				TEXT("por_do_sol_hora"), TEXT("lua_lux"), TEXT("lua_cor"), TEXT("nuvens"), TEXT("nevoa_densidade"), TEXT("noite_exposicao"), TEXT("dia_ev_minimo") });
 			R.Number(Light, TEXT("luz"), TEXT("sol_lux"), 0.0, 150000.0, C.SunLux);
 			R.Number(Light, TEXT("luz"), TEXT("sol_inclinacao_graus"), -90.0, 0.0, C.SunPitchDeg);
 			R.Number(Light, TEXT("luz"), TEXT("sol_direcao_graus"), -360.0, 360.0, C.SunYawDeg);
@@ -461,6 +496,7 @@ namespace
 			R.Bool(Light, TEXT("luz"), TEXT("nuvens"), C.bClouds);
 			R.Number(Light, TEXT("luz"), TEXT("nevoa_densidade"), 0.0, 1.0, C.FogDensity);
 			R.Number(Light, TEXT("luz"), TEXT("noite_exposicao"), -15.0, 5.0, C.NightExposureBias);
+			R.Number(Light, TEXT("luz"), TEXT("dia_ev_minimo"), -10.0, 20.0, C.DayMinEv);
 		}
 
 		TSharedPtr<FJsonObject> Roads;
@@ -469,9 +505,9 @@ namespace
 			const FString P = TEXT("estradas");
 			R.OnlyFields(Roads, P, { TEXT("tipos"), TEXT("linha"), TEXT("largura_linha_m"), TEXT("previa_ok"), TEXT("previa_erro"),
 				TEXT("demolir"), TEXT("altura_m"), TEXT("pedaco_m"), TEXT("ponte"), TEXT("aterro"), TEXT("ponte_espessura_m"), TEXT("pilar_cada_m"), TEXT("pilar_largura_m"),
-				TEXT("poste_cada_m"), TEXT("poste_altura_m"), TEXT("cor_poste"), TEXT("canteiro"), TEXT("faixa_pedestre"), TEXT("meio_fio") });
+				TEXT("poste_cada_m"), TEXT("poste_altura_m"), TEXT("cor_poste"), TEXT("poste_luzes"), TEXT("poste_alcance_m"), TEXT("poste_candelas"), TEXT("cor_luz_poste"), TEXT("canteiro"), TEXT("faixa_pedestre"), TEXT("meio_fio"), TEXT("calcada") });
 			// M13, opcionais: sem o campo fica a cor do código.
-			const TPair<const TCHAR*, FLinearColor*> Extras[] = { { TEXT("canteiro"), &C.MedianColor }, { TEXT("faixa_pedestre"), &C.CrossingColor }, { TEXT("meio_fio"), &C.CurbColor } };
+			const TPair<const TCHAR*, FLinearColor*> Extras[] = { { TEXT("canteiro"), &C.MedianColor }, { TEXT("faixa_pedestre"), &C.CrossingColor }, { TEXT("meio_fio"), &C.CurbColor }, { TEXT("calcada"), &C.SidewalkColor } };
 			for (const TPair<const TCHAR*, FLinearColor*>& Extra : Extras)
 			{
 				if (Roads->HasField(Extra.Key))
@@ -507,6 +543,10 @@ namespace
 			R.Number(Roads, P, TEXT("poste_cada_m"), 8.0, 1000.0, C.LampEveryM);
 			R.Number(Roads, P, TEXT("poste_altura_m"), 2.0, 30.0, C.LampHeightM);
 			R.Color(Roads, P, TEXT("cor_poste"), C.LampColor);
+			R.Integer32(Roads, P, TEXT("poste_luzes"), 0, 1000, C.LampLights);
+			R.Number(Roads, P, TEXT("poste_alcance_m"), 5.0, 100.0, C.LampReachM);
+			R.Number(Roads, P, TEXT("poste_candelas"), 0.0, 10000.0, C.LampCandela);
+			R.Color(Roads, P, TEXT("cor_luz_poste"), C.LampLightColor);
 		}
 
 		TSharedPtr<FJsonObject> Terrain;
@@ -672,13 +712,15 @@ namespace
 		if (R.Object(Root, TEXT(""), TEXT("arvores"), Trees))
 		{
 			const FString P = TEXT("arvores");
-			R.OnlyFields(Trees, P, { TEXT("pedaco_m"), TEXT("espaco_m"), TEXT("variacoes"), TEXT("floresta_limiar"), TEXT("campo"), TEXT("folga_estrada_m"),
+			R.OnlyFields(Trees, P, { TEXT("pedaco_m"), TEXT("espaco_m"), TEXT("variacoes"), TEXT("floresta_limiar"), TEXT("campo"), TEXT("rua_cada_m"), TEXT("quintal"), TEXT("folga_estrada_m"),
 				TEXT("inclinacao_max_graus"), TEXT("lod1_tela"), TEXT("lod2_tela"), TEXT("sombra"), TEXT("cor_casca"), TEXT("especies"), TEXT("distancia_max_m") });
 			R.Number(Trees, P, TEXT("pedaco_m"), 128.0, 4096.0, C.TreeChunkM);
 			R.Number(Trees, P, TEXT("espaco_m"), 3.0, 64.0, C.TreeSpacingM);
 			R.Integer32(Trees, P, TEXT("variacoes"), 1, 8, C.TreeVariants);
 			R.Number(Trees, P, TEXT("floresta_limiar"), 0.0, 1.0, C.ForestThreshold);
 			R.Number(Trees, P, TEXT("campo"), 0.0, 1.0, C.MeadowChance);
+			R.Number(Trees, P, TEXT("rua_cada_m"), 0.0, 200.0, C.StreetTreeEveryM);
+			R.Number(Trees, P, TEXT("quintal"), 0.0, 1.0, C.GardenTreeChance);
 			R.Number(Trees, P, TEXT("folga_estrada_m"), 0.0, 50.0, C.TreeRoadClearanceM);
 			R.Number(Trees, P, TEXT("inclinacao_max_graus"), 0.0, 90.0, C.TreeMaxSlopeDeg);
 			double Lod1 = C.TreeLod1Screen, Lod2 = C.TreeLod2Screen;
@@ -962,20 +1004,25 @@ namespace
 		{
 			R.OnlyFields(Hud, TEXT("hud"), { TEXT("papel"), TEXT("papel_botao"), TEXT("papel_escuro"), TEXT("borda"), TEXT("texto"), TEXT("texto_fraco"),
 				TEXT("rotulo"), TEXT("acao"), TEXT("acao_fundo"), TEXT("acao_cheia"), TEXT("erro"), TEXT("sucesso"), TEXT("veu"),
-				TEXT("raio_painel"), TEXT("raio_botao"), TEXT("tamanho_titulo"), TEXT("tamanho_fonte"), TEXT("tamanho_pequeno"), TEXT("tamanho_rotulo") });
+				TEXT("raio_painel"), TEXT("raio_botao"), TEXT("tamanho_titulo"), TEXT("tamanho_grande"), TEXT("tamanho_fonte"),
+				TEXT("lado"), TEXT("lado_fio"), TEXT("placa_lado"), TEXT("placa_fio") });
 			const TPair<const TCHAR*, FLinearColor*> Colors[] = {
 				{ TEXT("papel"), &C.HudPaper }, { TEXT("papel_botao"), &C.HudButton }, { TEXT("papel_escuro"), &C.HudPaperDark },
 				{ TEXT("borda"), &C.HudBorder }, { TEXT("texto"), &C.HudText }, { TEXT("texto_fraco"), &C.HudDim }, { TEXT("rotulo"), &C.HudLabel },
 				{ TEXT("acao"), &C.HudAction }, { TEXT("acao_fundo"), &C.HudActionFill }, { TEXT("erro"), &C.HudError },
-				{ TEXT("sucesso"), &C.HudSuccess }, { TEXT("veu"), &C.HudVeil }, { TEXT("acao_cheia"), &C.HudActionSolid } };
+				{ TEXT("sucesso"), &C.HudSuccess }, { TEXT("veu"), &C.HudVeil }, { TEXT("acao_cheia"), &C.HudActionSolid },
+				{ TEXT("lado"), &C.HudSide }, { TEXT("lado_fio"), &C.HudSideLine }, { TEXT("placa_lado"), &C.HudPlateSide }, { TEXT("placa_fio"), &C.HudPlateLine } };
 			for (const TPair<const TCHAR*, FLinearColor*>& Color : Colors)
 			{
 				R.Color(Hud, TEXT("hud"), Color.Key, *Color.Value);
 			}
-			R.Integer32(Hud, TEXT("hud"), TEXT("tamanho_titulo"), 8, 64, C.HudTitleSize);
-			R.Integer32(Hud, TEXT("hud"), TEXT("tamanho_fonte"), 8, 48, C.HudFontSize);
-			R.Integer32(Hud, TEXT("hud"), TEXT("tamanho_pequeno"), 8, 48, C.HudSmallSize);
-			R.Integer32(Hud, TEXT("hud"), TEXT("tamanho_rotulo"), 8, 48, C.HudLabelSize);
+			const TPair<const TCHAR*, float*> Sizes[] = { { TEXT("tamanho_titulo"), &C.HudTitleSize }, { TEXT("tamanho_grande"), &C.HudBigSize }, { TEXT("tamanho_fonte"), &C.HudFontSize } };
+			for (const TPair<const TCHAR*, float*>& Size : Sizes)
+			{
+				double Value = *Size.Value;
+				R.Number(Hud, TEXT("hud"), Size.Key, 8.0, 64.0, Value);
+				*Size.Value = static_cast<float>(Value);
+			}
 			double PanelRadius = C.HudPanelRadius, ButtonRadius = C.HudButtonRadius;
 			R.Number(Hud, TEXT("hud"), TEXT("raio_painel"), 0.0, 48.0, PanelRadius);
 			R.Number(Hud, TEXT("hud"), TEXT("raio_botao"), 0.0, 48.0, ButtonRadius);

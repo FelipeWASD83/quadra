@@ -173,6 +173,10 @@ constexpr int32 QuadraToolCount = static_cast<int32>(EQuadraTool::Count);
 const TCHAR* QuadraActionId(EQuadraAction Action);
 /** Nome da ação para o jogador (aba Teclas). */
 FText QuadraActionName(EQuadraAction Action);
+/** Controller button of the action; invalid when it has none. They stay when the player changes the keyboard. */
+FKey QuadraPadKey(EQuadraAction Action);
+/** What is written on that button ("A", "RB"...). */
+FText QuadraPadName(const FKey& Key);
 /** Nome da ferramenta nos JSON ("estrada", "zona"...). */
 const TCHAR* QuadraToolId(EQuadraTool Tool);
 /** Ferramenta pelo id ("estrada"); INDEX_NONE se não existe. */
@@ -257,10 +261,17 @@ struct FQuadraVisualConfig
 	bool bClouds = true;
 	/** Quanto a exposição desce à noite, em stops (negativo escurece). */
 	double NightExposureBias = -3.0;
+	/** Darkest scene (EV100) the automatic exposure still compensates for by day: a street of lawns does not turn white. */
+	double DayMinEv = 1.5;
 	double FogDensity = 0.002;
 	/** Postes de luz ao longo das estradas. */
 	double LampEveryM = 36.0;
 	double LampHeightM = 7.0;
+	/** Real lights on the lamps nearest to the view (13.0); the others keep the painted pool on the asphalt. */
+	int32 LampLights = 200;
+	double LampReachM = 24.0;
+	double LampCandela = 140.0;
+	FLinearColor LampLightColor = FLinearColor(1.f, 0.78f, 0.5f);
 	FLinearColor LampColor = FLinearColor(0.1f, 0.1f, 0.11f);
 
 	/** Cor de cada tipo de estrada, pelo id do estradas.json. */
@@ -271,6 +282,11 @@ struct FQuadraVisualConfig
 	FLinearColor MedianColor = FLinearColor(0.16f, 0.25f, 0.09f);
 	FLinearColor CrossingColor = FLinearColor(0.85f, 0.83f, 0.78f);
 	FLinearColor CurbColor = FLinearColor(0.6f, 0.6f, 0.58f);
+	/** Sidewalk (13.0): how much of it lies over the road and over the lot, and how high it stands. */
+	FLinearColor SidewalkColor = FLinearColor(0.42f, 0.40f, 0.37f);
+	double SidewalkInnerM = 0.8;
+	double SidewalkOuterM = 1.2;
+	double SidewalkLiftM = 0.14;
 	FLinearColor PreviewOk;
 	FLinearColor PreviewBad;
 	FLinearColor DemolishHighlight;
@@ -348,6 +364,9 @@ struct FQuadraVisualConfig
 	double ForestThreshold = 0.25;
 	/** Chance de árvore solta no campo, fora da floresta. */
 	double MeadowChance = 0.015;
+	/** City trees (13.0): one every this many meters on each sidewalk (0 = none), and the chance on each empty lot cell. */
+	double StreetTreeEveryM = 18.0;
+	double GardenTreeChance = 0.14;
 	double TreeRoadClearanceM = 3.0;
 	double TreeMaxSlopeDeg = 35.0;
 	float TreeLod1Screen = 0.3f;
@@ -440,7 +459,7 @@ struct FQuadraVisualConfig
 	FLinearColor CursorColors[QuadraToolCount];
 	double CursorHeightM = 0.4;
 
-	/** HUD e menus ("prancheta"): papel claro, tinta escura, azul só para ação. */
+	/** HUD e menus ("maquete"): peças brancas com espessura, tinta escura, cor só onde é informação. */
 	FLinearColor HudPaper;
 	FLinearColor HudButton;
 	FLinearColor HudPaperDark;
@@ -455,12 +474,17 @@ struct FQuadraVisualConfig
 	FLinearColor HudVeil;
 	/** Fundo do botão principal (o texto dele é branco). */
 	FLinearColor HudActionSolid;
-	float HudPanelRadius = 16.f;
-	float HudButtonRadius = 12.f;
-	int32 HudTitleSize = 22;
-	int32 HudFontSize = 15;
-	int32 HudSmallSize = 13;
-	int32 HudLabelSize = 11;
+	/** Side of a piece and the hairline around it; side of the big plates. */
+	FLinearColor HudSide;
+	FLinearColor HudSideLine;
+	FLinearColor HudPlateSide;
+	FLinearColor HudPlateLine;
+	float HudPanelRadius = 4.f;
+	float HudButtonRadius = 3.f;
+	/** Points of Slate: 1 pt = 1.333 px at 1080p. */
+	float HudTitleSize = 28.5f;
+	float HudBigSize = 21.5f;
+	float HudFontSize = 16.5f;
 };
 
 enum class EQuadraWindowMode : uint8
@@ -493,6 +517,15 @@ enum class EQuadraFrameGen : uint8
 	Count
 };
 
+/** How the light that bounces around is worked out (13.0): Lumen with the ray tracing of the card, in screen space, or not at all. */
+enum class EQuadraIndirectLight : uint8
+{
+	Off,
+	Screen,
+	Full,
+	Count
+};
+
 enum class EQuadraReflex : uint8
 {
 	Off,
@@ -506,6 +539,7 @@ const TCHAR* QuadraWindowModeId(EQuadraWindowMode Mode);
 const TCHAR* QuadraAntiAliasingId(EQuadraAntiAliasing Mode);
 const TCHAR* QuadraFrameGenId(EQuadraFrameGen Mode);
 const TCHAR* QuadraReflexId(EQuadraReflex Mode);
+const TCHAR* QuadraIndirectLightId(EQuadraIndirectLight Mode);
 
 /** Uma escala de resolução (percentual da tela renderizado antes do TSR ou do DLSS reconstruir). */
 struct FQuadraScaleOption
@@ -538,6 +572,7 @@ struct FQuadraGraphicsSettings
 	int32 FrameLimit = 0;
 	/** Ultra (M11): reflexos do Lumen por ray tracing de hardware. Não entra na meta de 60 fps. */
 	bool bUltraReflections = false;
+	EQuadraIndirectLight IndirectLight = EQuadraIndirectLight::Full;
 };
 
 /** Data/graficos.json: as escolhas possíveis e o padrão de quem abre o jogo pela primeira vez. */

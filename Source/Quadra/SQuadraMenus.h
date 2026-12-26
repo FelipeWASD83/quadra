@@ -35,6 +35,7 @@ public:
 		SLATE_ARGUMENT(TSharedPtr<FQuadraUi>, Ui)
 	SLATE_END_ARGS()
 
+	virtual ~SQuadraMenus() override;
 	void Construct(const FArguments& InArgs);
 	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
 	virtual bool SupportsKeyboardFocus() const override { return true; }
@@ -47,10 +48,28 @@ public:
 	void SetTab(EQuadraSettingsTab InTab);
 	EQuadraSettingsTab GetTab() const;
 	int32 GetSaveRows() const { return SaveRows; }
+	/** Aba anterior ou seguinte das configurações (LB e RB); falso em outra tela. */
+	bool StepTab(int32 Delta);
+	/** Esperando a tecla nova: teclado e controle não navegam. */
+	bool IsCapturing() const { return Capturing != EQuadraAction::Count; }
 	/** Para o roteiro de teste: começa a trocar a tecla de uma ação e recebe a tecla como se fosse apertada. */
 	void SimulateRebind(EQuadraAction Action, const FKey& Key);
 
 private:
+	/** A maquete do menu cobre a tela (antes de a partida começar, atrás de todas as telas). */
+	bool IsModelShown() const;
+	FString ShownArt() const;
+	void HideWorld(bool bHide);
+	bool bWorldHidden = false;
+	/** Partida andando, ou um save para carregar. */
+	bool HasSomethingToContinue() const;
+	FText ContinueDetail() const;
+	TSharedRef<SWidget> BlockLabel(int32 Block, const FText& Label, const TAttribute<FText>& Detail, bool bBig, TFunction<void()> OnClick);
+	/** Placa larga com título, Voltar e a ação da tela em cima. */
+	TSharedRef<SWidget> Wide(const FText& Heading, const TSharedRef<SWidget>& Content, TFunction<void()> OnReset = nullptr, const TSharedPtr<SWidget>& Action = nullptr,
+		bool bFixedHeight = false);
+	TSharedRef<SWidget> List(const TSharedRef<SWidget>& Rows);
+	TSharedRef<SWidget> Scroll(const TSharedRef<SWidget>& Content);
 	TSharedRef<SWidget> MakeMain();
 	TSharedRef<SWidget> MakePause();
 	TSharedRef<SWidget> MakeGameOver();
@@ -58,7 +77,7 @@ private:
 	FText WorldSummary() const;
 	/** Criação do mundo (12.0): as opções do rascunho do subsistema, a prévia e o Começar. */
 	TSharedRef<SWidget> MakeNewWorld();
-	TSharedRef<SWidget> MakeNewWorldLayout(bool bTall);
+	TSharedRef<SWidget> MakeNewWorldLayout();
 	void RefreshWorldBoxes();
 	bool IsCustomDifficulty() const;
 	void EditDraft(TFunction<void(FWorldOptions&)> Edit);
@@ -73,7 +92,6 @@ private:
 	/** Coluna de botões grandes do menu principal e da pausa. */
 	TSharedRef<SWidget> MenuButton(const FText& Label, TFunction<void()> OnClick, bool bPrimary, const FString& ConfirmId = FString());
 	TSharedRef<SWidget> MessageLine();
-	TSharedRef<SWidget> Footer(TFunction<void()> OnReset);
 
 	void RefreshSaves();
 	void ShowMessage(const FText& Text, bool bOk);
@@ -92,15 +110,18 @@ private:
 	TSharedPtr<SVerticalBox> LoadList;
 	TSharedPtr<SVerticalBox> SaveList;
 	TSharedPtr<SEditableTextBox> SaveName;
-	/** Uma caixa de cada na tela larga e na alta. */
 	TArray<TSharedPtr<SEditableTextBox>> CityNameBoxes;
 	TArray<TSharedPtr<SEditableTextBox>> SeedBoxes;
 	/** Enquanto espera a tecla, a lista não come a rodinha (ela pode ser a tecla nova). */
 	TSharedPtr<class SScrollBox> KeysScroll;
 
 	EQuadraMenu LastMenu = EQuadraMenu::None;
-	/** Tela em pé (monitor girado): a arte do menu usa a versão alta. */
-	bool bTallScreen = false;
+	FVector2D ViewSize = FVector2D(2580.0, 1080.0);
+	/** Continuar, Cidade nova, Carregar, Configurações: quem está sob o mouse ou em foco acende o quarteirão. */
+	TSharedPtr<class SButton> MainButtons[4];
+	int32 ArtLoaded = 0;
+	FQuadraSaveInfo LatestSave;
+	TSet<FString> SlotNames;
 	EQuadraAction Capturing = EQuadraAction::Count;
 	int32 SaveRows = 0;
 

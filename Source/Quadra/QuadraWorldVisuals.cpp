@@ -110,6 +110,34 @@ AQuadraWorldVisuals::AQuadraWorldVisuals()
 	PostProcess->bUnbound = true;
 	PostProcess->Settings.bOverride_AutoExposureBias = true;
 	PostProcess->Settings.AutoExposureBias = 0.f;
+	PostProcess->Settings.bOverride_AutoExposureMinBrightness = true;
+	// Grade (13.0): warmer lights, cool but not blue shadows, a little more contrast and colour, soft glow on the lamps.
+	FPostProcessSettings& Look = PostProcess->Settings;
+	Look.bOverride_ColorSaturation = true;
+	Look.ColorSaturation = FVector4(1.0, 1.0, 1.0, 1.06);
+	Look.bOverride_ColorContrast = true;
+	Look.ColorContrast = FVector4(1.0, 1.0, 1.0, 1.05);
+	Look.bOverride_ColorGainHighlights = true;
+	Look.ColorGainHighlights = FVector4(1.04, 1.01, 0.95, 1.0);
+	Look.bOverride_ColorSaturationShadows = true;
+	Look.ColorSaturationShadows = FVector4(1.0, 1.0, 1.0, 0.72);
+	Look.bOverride_BloomIntensity = true;
+	Look.BloomIntensity = 0.55f;
+	Look.bOverride_VignetteIntensity = true;
+	Look.VignetteIntensity = 0.18f;
+	Look.bOverride_AmbientOcclusionIntensity = true;
+	Look.AmbientOcclusionIntensity = 0.8f;
+	Look.bOverride_AmbientOcclusionRadius = true;
+	Look.AmbientOcclusionRadius = 220.f;
+}
+
+void AQuadraWorldVisuals::SetStreetLightArea(const FVector2D& CenterM, double RadiusM)
+{
+	if (Collection)
+	{
+		UKismetMaterialLibrary::SetVectorParameterValue(this, Collection, TEXT("Postes"),
+			FLinearColor(static_cast<float>(CenterM.X * QuadraUnitsPerMeter), static_cast<float>(CenterM.Y * QuadraUnitsPerMeter), static_cast<float>(RadiusM * QuadraUnitsPerMeter), 0.f));
+	}
 }
 
 void AQuadraWorldVisuals::Tick(float DeltaSeconds)
@@ -180,6 +208,9 @@ void AQuadraWorldVisuals::Tick(float DeltaSeconds)
 	Moon->SetVisibility(Night > 0.001);
 	// A exposição automática compensa a noite inteira; o viés tira essa compensação aos poucos.
 	PostProcess->Settings.AutoExposureBias = static_cast<float>(NightExposureBias * Night);
+	// By day the exposure has a floor, lower under clouds: a street of lawns does not turn white, and rain looks like rain.
+	constexpr double NightFloor = -10.0;
+	PostProcess->Settings.AutoExposureMinBrightness = static_cast<float>(FMath::Lerp(DayMinEv + FMath::Log2(FMath::Max(0.05, Overcast)) * 0.7, NightFloor, FMath::Square(Night)));
 
 	if (!Collection)
 	{
@@ -190,6 +221,8 @@ void AQuadraWorldVisuals::Tick(float DeltaSeconds)
 		UKismetMaterialLibrary::SetScalarParameterValue(this, Collection, TEXT("Noite"), static_cast<float>(Night));
 		UKismetMaterialLibrary::SetScalarParameterValue(this, Collection, TEXT("Chuva"), static_cast<float>(Wetness));
 		UKismetMaterialLibrary::SetScalarParameterValue(this, Collection, TEXT("Neve"), static_cast<float>(SnowCover));
+		BuildView = FMath::FInterpConstantTo(BuildView, bBuildView ? 1.0 : 0.0, DeltaSeconds, 6.0);
+		UKismetMaterialLibrary::SetScalarParameterValue(this, Collection, TEXT("Obra"), static_cast<float>(BuildView));
 	}
 }
 
@@ -238,6 +271,7 @@ void AQuadraWorldVisuals::ApplyConfig(const FQuadraVisualConfig& Visual, double 
 	SunsetHour = Visual.SunsetHour;
 	MoonLux = Visual.MoonLux;
 	NightExposureBias = Visual.NightExposureBias;
+	DayMinEv = Visual.DayMinEv;
 	Moon->SetLightColor(Visual.MoonColor);
 	Clouds->SetVisibility(Visual.bClouds);
 	Fog->SetFogDensity(static_cast<float>(Visual.FogDensity));

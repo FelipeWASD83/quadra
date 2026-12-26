@@ -1,0 +1,8306 @@
+{
+ "exit": 0,
+ "photos": [
+  "hud-clara.png",
+  "hud-escura.png",
+  "hud-cheia.png"
+ ],
+ "results": [
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text1",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 37.6,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    61,
+    49,
+    288,
+    66
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text1",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    49,
+    288,
+    66
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text2",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.9,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    61,
+    115,
+    288,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text2",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.68,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    115,
+    288,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text3",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    416,
+    46,
+    136,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text3",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    416,
+    46,
+    136,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text4",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    563,
+    56,
+    142,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text4",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    563,
+    56,
+    142,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text5",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    416,
+    119,
+    373,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text5",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    416,
+    119,
+    373,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text6",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    856,
+    58,
+    87,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text6",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    856,
+    58,
+    87,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text7",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    856,
+    107,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text7",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    856,
+    107,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text8",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    975,
+    58,
+    115,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text8",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    975,
+    58,
+    115,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text9",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    975,
+    107,
+    115,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text9",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    975,
+    107,
+    115,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon11",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    1789,
+    46,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon11",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.51,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1789,
+    46,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text12",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1842,
+    47,
+    297,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text12",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1842,
+    47,
+    297,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text14",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2464,
+    58,
+    327,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text14",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2464,
+    58,
+    327,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text15",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2668,
+    107,
+    123,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text15",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2668,
+    107,
+    123,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text18",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2904,
+    76,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text18",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2904,
+    76,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text20",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2978,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text20",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2978,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text22",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3053,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text22",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3053,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text24",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3127,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text24",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3127,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text26",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3219,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text26",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3219,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text28",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3311,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text28",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3311,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text30",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.4,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2485,
+    211,
+    145,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text30",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2485,
+    211,
+    145,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text31",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2641,
+    211,
+    18,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text31",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2641,
+    211,
+    18,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text33",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.4,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2774,
+    211,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text33",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2774,
+    211,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text34",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2872,
+    211,
+    24,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text34",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2872,
+    211,
+    24,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text36",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3011,
+    211,
+    58,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text36",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3011,
+    211,
+    58,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text37",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3079,
+    211,
+    35,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text37",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3079,
+    211,
+    35,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text39",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3229,
+    211,
+    72,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text39",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3229,
+    211,
+    72,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text40",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3312,
+    211,
+    45,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text40",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3312,
+    211,
+    45,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon43",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    238,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon43",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    238,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text44",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    239,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text44",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    239,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text45",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    239,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text45",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    239,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon47",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    313,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon47",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    313,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text48",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    314,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text48",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    314,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text49",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    314,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text49",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    314,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon51",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    401,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon51",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.47,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    401,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text52",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    402,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text52",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    402,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text53",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    402,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text53",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    402,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon55",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    475,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon55",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    475,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text56",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    476,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text56",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    476,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text57",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    476,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text57",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    476,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon59",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    550,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon59",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    550,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text60",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    551,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text60",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    551,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text61",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    551,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text61",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    551,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon63",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    633,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon63",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    633,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text64",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    634,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text64",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    634,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text65",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    634,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text65",
+   "check": "contraste",
+   "status": "ok",
+   "value": 10.79,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    634,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon67",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    726,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon67",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    726,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text68",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    727,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text68",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    727,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text69",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    727,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text69",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    727,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon71",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 22.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    801,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon71",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    801,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text72",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.4,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    802,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text72",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    802,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text73",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    802,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text73",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    802,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon75",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    875,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon75",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    875,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text76",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    876,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text76",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    876,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text77",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    876,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text77",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    876,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon79",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    963,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon79",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    963,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text80",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    964,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text80",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    964,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text81",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    964,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text81",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    964,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon83",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    1038,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon83",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    1038,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text84",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    1039,
+    200,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text84",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    1039,
+    200,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon86",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 23.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    1113,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon86",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    1113,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text87",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    1114,
+    200,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text87",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    1114,
+    200,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text89",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    397,
+    231,
+    868,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text89",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    397,
+    231,
+    868,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text91",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1300,
+    239,
+    89,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text91",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1300,
+    239,
+    89,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon93",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 31.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    491,
+    339,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon93",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.84,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    491,
+    339,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text94",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    405,
+    397,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text94",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    405,
+    397,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon96",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 36.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    743,
+    326,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon96",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    743,
+    326,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text97",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    657,
+    385,
+    225,
+    70
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text97",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    657,
+    385,
+    225,
+    70
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon99",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 31.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    995,
+    344,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon99",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    995,
+    344,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text100",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    909,
+    403,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text100",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    909,
+    403,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon102",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 30.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    1247,
+    344,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon102",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1247,
+    344,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text103",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1161,
+    403,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text103",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1161,
+    403,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon105",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 31.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    491,
+    533,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon105",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    491,
+    533,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text106",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    405,
+    592,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text106",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    405,
+    592,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon108",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 33.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    743,
+    533,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon108",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    743,
+    533,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text109",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    657,
+    592,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text109",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    657,
+    592,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon111",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 33.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    995,
+    533,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon111",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    995,
+    533,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text112",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    909,
+    592,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text112",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    909,
+    592,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon114",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 32.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    1247,
+    533,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon114",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1247,
+    533,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text115",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1161,
+    592,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text115",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1161,
+    592,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon117",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 34.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    491,
+    723,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon117",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    491,
+    723,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text118",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    405,
+    781,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text118",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    405,
+    781,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon120",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 31.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    743,
+    723,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "icon120",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    743,
+    723,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text121",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    657,
+    781,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text121",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    657,
+    781,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text122",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    397,
+    877,
+    1011,
+    76
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text122",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    397,
+    877,
+    1011,
+    76
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text124",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1337,
+    1308,
+    823,
+    76
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text124",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1337,
+    1308,
+    823,
+    76
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text126",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3316,
+    1349,
+    71,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-clara.png",
+   "scene": "bright",
+   "id": "text126",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3316,
+    1349,
+    71,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text1",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 37.6,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    61,
+    49,
+    288,
+    66
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text1",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    49,
+    288,
+    66
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text2",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.9,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    61,
+    115,
+    288,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text2",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.68,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    115,
+    288,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text3",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    416,
+    46,
+    136,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text3",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    416,
+    46,
+    136,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text4",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    563,
+    56,
+    142,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text4",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    563,
+    56,
+    142,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text5",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    416,
+    119,
+    373,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text5",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    416,
+    119,
+    373,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text6",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    856,
+    58,
+    87,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text6",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    856,
+    58,
+    87,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text7",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    856,
+    107,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text7",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    856,
+    107,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text8",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    975,
+    58,
+    115,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text8",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    975,
+    58,
+    115,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text9",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    975,
+    107,
+    115,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text9",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    975,
+    107,
+    115,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon11",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    1789,
+    46,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon11",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.51,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1789,
+    46,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text12",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1842,
+    47,
+    297,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text12",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1842,
+    47,
+    297,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text14",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2464,
+    58,
+    327,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text14",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2464,
+    58,
+    327,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text15",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2668,
+    107,
+    123,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text15",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2668,
+    107,
+    123,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text18",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2904,
+    76,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text18",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2904,
+    76,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text20",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2978,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text20",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2978,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text22",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3053,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text22",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3053,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text24",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3127,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text24",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3127,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text26",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3219,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text26",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3219,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text28",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3311,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text28",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3311,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text30",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.4,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2485,
+    211,
+    145,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text30",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2485,
+    211,
+    145,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text31",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2641,
+    211,
+    18,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text31",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2641,
+    211,
+    18,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text33",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.4,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2774,
+    211,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text33",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2774,
+    211,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text34",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2872,
+    211,
+    24,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text34",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2872,
+    211,
+    24,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text36",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3011,
+    211,
+    58,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text36",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3011,
+    211,
+    58,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text37",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3079,
+    211,
+    35,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text37",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3079,
+    211,
+    35,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text39",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3229,
+    211,
+    72,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text39",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3229,
+    211,
+    72,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text40",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3312,
+    211,
+    45,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text40",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3312,
+    211,
+    45,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon43",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    233,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon43",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    233,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text44",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    234,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text44",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    234,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text45",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    234,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text45",
+   "check": "contraste",
+   "status": "ok",
+   "value": 10.79,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    234,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon47",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    313,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon47",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    313,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text48",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    314,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text48",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    314,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text49",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    314,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text49",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    314,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon51",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    401,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon51",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.47,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    401,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text52",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    402,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text52",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    402,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text53",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    402,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text53",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    402,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon55",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    475,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon55",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    475,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text56",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    476,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text56",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    476,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text57",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    476,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text57",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    476,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon59",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    550,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon59",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    550,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text60",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    551,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text60",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    551,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text61",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    551,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text61",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    551,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon63",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    638,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon63",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.72,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    638,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text64",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    639,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text64",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    639,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text65",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    639,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text65",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    639,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon67",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    726,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon67",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    726,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text68",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    727,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text68",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    727,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text69",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    727,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text69",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    727,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon71",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 22.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    801,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon71",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    801,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text72",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.4,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    802,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text72",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    802,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text73",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    802,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text73",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    802,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon75",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    875,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon75",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    875,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text76",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    876,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text76",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    876,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text77",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    876,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text77",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    876,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon79",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    963,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon79",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    963,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text80",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    964,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text80",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    964,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text81",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    964,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text81",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    964,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon83",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    1038,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon83",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    1038,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text84",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    1039,
+    200,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text84",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    1039,
+    200,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon86",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 23.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    1113,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "icon86",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    1113,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text87",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    1114,
+    200,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text87",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    1114,
+    200,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text89",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3316,
+    1349,
+    71,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-escura.png",
+   "scene": "dark",
+   "id": "text89",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3316,
+    1349,
+    71,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text1",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 37.6,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    61,
+    49,
+    288,
+    66
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text1",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    49,
+    288,
+    66
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text2",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.9,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    61,
+    115,
+    288,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text2",
+   "check": "contraste",
+   "status": "ok",
+   "value": 5.68,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    115,
+    288,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text3",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    416,
+    46,
+    136,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text3",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    416,
+    46,
+    136,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text4",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    563,
+    56,
+    142,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text4",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    563,
+    56,
+    142,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text5",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    416,
+    119,
+    373,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text5",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    416,
+    119,
+    373,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text6",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    856,
+    58,
+    87,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text6",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    856,
+    58,
+    87,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text7",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    856,
+    107,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text7",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    856,
+    107,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text8",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    975,
+    58,
+    115,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text8",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    975,
+    58,
+    115,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text9",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    975,
+    107,
+    115,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text9",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    975,
+    107,
+    115,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon11",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    1789,
+    46,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon11",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.51,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1789,
+    46,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text12",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1842,
+    47,
+    297,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text12",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1842,
+    47,
+    297,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text14",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2464,
+    58,
+    327,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text14",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2464,
+    58,
+    327,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text15",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2668,
+    107,
+    123,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text15",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.15,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2668,
+    107,
+    123,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text18",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2904,
+    76,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text18",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2904,
+    76,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text20",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2978,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text20",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2978,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text22",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3053,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text22",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3053,
+    82,
+    33,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text24",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3127,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text24",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3127,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text26",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3219,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text26",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3219,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text28",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3311,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text28",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3311,
+    82,
+    52,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text30",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.4,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2485,
+    211,
+    145,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text30",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2485,
+    211,
+    145,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text31",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2641,
+    211,
+    18,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text31",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2641,
+    211,
+    18,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text33",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.4,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2774,
+    206,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text33",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2774,
+    206,
+    87,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text34",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2872,
+    206,
+    24,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text34",
+   "check": "contraste",
+   "status": "ok",
+   "value": 10.79,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2872,
+    206,
+    24,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text36",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3011,
+    211,
+    58,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text36",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3011,
+    211,
+    58,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text37",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3079,
+    211,
+    35,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text37",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3079,
+    211,
+    35,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text39",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3229,
+    211,
+    72,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text39",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3229,
+    211,
+    72,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text40",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3312,
+    211,
+    45,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text40",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3312,
+    211,
+    45,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon43",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    238,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon43",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    238,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text44",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    239,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text44",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    239,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text45",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    239,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text45",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    239,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon47",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    313,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon47",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    313,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text48",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    314,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text48",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    314,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text49",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    314,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text49",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    314,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon51",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    395,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon51",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.59,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    395,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text52",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    396,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text52",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    396,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text53",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    396,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text53",
+   "check": "contraste",
+   "status": "ok",
+   "value": 10.79,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    396,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon55",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    475,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon55",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    475,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text56",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    476,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text56",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    476,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text57",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    476,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text57",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    476,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon59",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    550,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon59",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    550,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text60",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 21.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    551,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text60",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    551,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text61",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    551,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text61",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    551,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon63",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    638,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon63",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.72,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    638,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text64",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    639,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text64",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    639,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text65",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    639,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text65",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    639,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon67",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    726,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon67",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    726,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text68",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    727,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text68",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    727,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text69",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    727,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text69",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    727,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon71",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 22.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    801,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon71",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    801,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text72",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.4,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    802,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text72",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    802,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text73",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    802,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text73",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    802,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon75",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    875,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon75",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    875,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text76",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    876,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text76",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    876,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text77",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    876,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text77",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    876,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon79",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.8,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    963,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon79",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    963,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text80",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    964,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text80",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    964,
+    181,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text81",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    306,
+    964,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text81",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    306,
+    964,
+    19,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon83",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 24.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    1038,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon83",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    1038,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text84",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    1039,
+    200,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text84",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    1039,
+    200,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon86",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 23.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    61,
+    1113,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon86",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    61,
+    1113,
+    40,
+    40
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text87",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    115,
+    1114,
+    200,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text87",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    115,
+    1114,
+    200,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text89",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    397,
+    231,
+    868,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text89",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    397,
+    231,
+    868,
+    49
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text91",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1300,
+    239,
+    89,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text91",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1300,
+    239,
+    89,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon93",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 33.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    491,
+    323,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon93",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.85,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    491,
+    323,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text94",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    405,
+    382,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text94",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    405,
+    382,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text95",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    405,
+    417,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text95",
+   "check": "contraste",
+   "status": "ok",
+   "value": 10.79,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    405,
+    417,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon97",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 33.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    743,
+    311,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon97",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    743,
+    311,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text98",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    657,
+    370,
+    225,
+    70
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text98",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    657,
+    370,
+    225,
+    70
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text99",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    657,
+    440,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text99",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    657,
+    440,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon101",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 32.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    995,
+    329,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon101",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    995,
+    329,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text102",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    909,
+    387,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text102",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    909,
+    387,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text103",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    909,
+    422,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text103",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    909,
+    422,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon105",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 34.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    1247,
+    329,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon105",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1247,
+    329,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text106",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1161,
+    387,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text106",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1161,
+    387,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text107",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1161,
+    422,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text107",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1161,
+    422,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon109",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 36.0,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    491,
+    521,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon109",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    491,
+    521,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text110",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    405,
+    579,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text110",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    405,
+    579,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text111",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    405,
+    614,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text111",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    405,
+    614,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon113",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 32.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    743,
+    521,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon113",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    743,
+    521,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text114",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.4,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    657,
+    579,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text114",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    657,
+    579,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text115",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    657,
+    614,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text115",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    657,
+    614,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon117",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 32.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    995,
+    521,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon117",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    995,
+    521,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text118",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    909,
+    579,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text118",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    909,
+    579,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text119",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    909,
+    614,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text119",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    909,
+    614,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon121",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 32.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    1247,
+    521,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon121",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.78,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1247,
+    521,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text122",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1161,
+    579,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text122",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1161,
+    579,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text123",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 25.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1161,
+    614,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text123",
+   "check": "contraste",
+   "status": "ok",
+   "value": 6.98,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1161,
+    614,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon125",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 26.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    491,
+    727,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon125",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.95,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    491,
+    727,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text126",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    405,
+    786,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text126",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    405,
+    786,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon128",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 34.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura do ícone",
+   "box": [
+    743,
+    727,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "icon128",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 3.0:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    743,
+    727,
+    53,
+    53
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text129",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    657,
+    786,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text129",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    657,
+    786,
+    225,
+    35
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text131",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    1321,
+    1345,
+    854,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text131",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    1321,
+    1345,
+    854,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text133",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2827,
+    1099,
+    279,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text133",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2827,
+    1099,
+    279,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text137",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.2,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3279,
+    1101,
+    89,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text137",
+   "check": "contraste",
+   "status": "ok",
+   "value": 14.97,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3279,
+    1101,
+    89,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text138",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 19.5,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    2827,
+    1155,
+    560,
+    114
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text138",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    2827,
+    1155,
+    560,
+    114
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text140",
+   "check": "tamanho",
+   "status": "ok",
+   "value": 20.1,
+   "limit": ">= 18 (em 1080p)",
+   "why": "altura da linha",
+   "box": [
+    3297,
+    1349,
+    90,
+    38
+   ],
+   "optional": false
+  },
+  {
+   "photo": "hud-cheia.png",
+   "scene": "busy",
+   "id": "text140",
+   "check": "contraste",
+   "status": "ok",
+   "value": 13.19,
+   "limit": ">= 4.5:1",
+   "why": "contra o pior pedaço do fundo",
+   "box": [
+    3297,
+    1349,
+    90,
+    38
+   ],
+   "optional": false
+  }
+ ]
+}

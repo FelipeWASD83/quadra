@@ -6,7 +6,7 @@
 #                   (sem isso, arquivo que não mudou não recompila e o warning dele não aparece)
 #   -AtualizarBase  grava o número atual de warnings como a nova base
 param(
-	[string]$Engine = "C:\Program Files\Epic Games\UE_5.8",
+	[string]$Engine = "J:\Backup-PC\UE_5.8",
 	[switch]$Limpo,
 	[switch]$AtualizarBase
 )

@@ -60,10 +60,19 @@ configurações, sair). Para o editor, abra `Quadra.uproject` e aperte Play.
 | F9 | foto em path tracing (Ultra): pausa, junta a luz por uns segundos e grava a cidade sem a interface em `Saved/Fotos` |
 | ' (ou ~) | console |
 
-Tudo que tem tecla tem botão na tela, com a tecla escrita num selo ao lado:
-Orçamento e Mapas embaixo do caixa; Info (F3), Foto (F9), Gráficos (F10) e
-Menu (Esc) embaixo da data; a legenda do mapa troca de mapa e fecha pelos
-botões dela. Nas velocidades altas a cidade grande pode não caber no quadro:
+Tudo que tem tecla tem botão na tela, com a tecla escrita ao lado: as
+ferramentas numa bandeja à esquerda; Orçamento, Mapas, Foto (F9) e Menu (Esc)
+embaixo da data. O F3 (números da simulação) e o F10 (gráficos) ficam só na
+tecla; os gráficos também estão no Menu, Configurações, Vídeo.
+
+**Controle:** o direcional anda pelos botões, A confirma, B volta. Sobre a
+cidade os analógicos mexem a câmera, e o selo de cada botão troca sozinho para
+o do controle. No teclado, Tab leva o foco para a interface e as setas andam
+por ela.
+
+Em Configurações, Jogo dá para mudar o tamanho da interface, a informação na
+tela (completa, mínima, nenhuma) e a cor dos mapas (azul e laranja, para quem
+não separa verde de vermelho). Nas velocidades altas a cidade grande pode não caber no quadro:
 a simulação usa até 6 ms por quadro (`orcamento_ms_por_quadro` no
 `Data/geral.json`) e, passando disso, o tempo do jogo anda mais devagar que o
 pedido em vez de derrubar o fps; o botão mostra a velocidade de verdade
@@ -73,9 +82,9 @@ Atalho no Menu Iniciar: "Quadra" (abre pelo `jogar.bat`). O Quadra fica fora
 da regra do botão de atualizar enquanto rodar pelo editor, sem build
 empacotado (`CLAUDE.md`).
 
-A arte do menu principal é uma foto da própria cidade em path tracing, tirada
-pelo jogo escondido: `Ferramentas\gerar_arte_menu.ps1` (o `preparar.ps1` já
-roda; precisa de placa com ray tracing, e sem ela o fundo do menu fica liso).
+O menu principal é uma maquete feita no Blender por código
+(`Ferramentas\render_menu_models.py`): cada opção é um quarteirão. O
+`preparar.ps1` já roda quando falta imagem; sem o Blender o fundo fica liso.
 
 Teclas, volume e velocidade da câmera se trocam pelo menu (Esc, Configurações)
 e ficam em `Saved/QuadraConfiguracoes.json`; o padrão de quem abre pela
@@ -105,10 +114,10 @@ veículo, os pedestres e o desenho do clima. Mudou um JSON? No console,
 
 ## Gráficos
 
-F10 (ou o botão ao lado da data, ou a aba Gráficos das configurações) abre o
+F10 (ou a aba Vídeo das configurações) abre o
 painel: modo de tela, resolução da tela, qualidade, desfoque de movimento,
 suavização (TSR ou NVIDIA DLSS), escala de renderização, geração de quadros,
-Reflex, reflexos com ray tracing (Ultra), VSync e limite de fps. A escolha fica em `Saved/QuadraGraficos.json`; o padrão de
+Reflex, luz indireta, reflexos com ray tracing (Ultra), VSync e limite de fps. A escolha fica em `Saved/QuadraGraficos.json`; o padrão de
 quem abre pela primeira vez está em `Data/graficos.json`.
 
 **Ultra** (rotulado assim de propósito: fica fora da meta de 60 fps) liga os

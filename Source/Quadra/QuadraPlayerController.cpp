@@ -1,5 +1,8 @@
 #include "QuadraPlayerController.h"
+#include "QuadraHUD.h"
+#include "QuadraNavigator.h"
 #include "QuadraPhotoMode.h"
+#include "SQuadraHud.h"
 #include "QuadraCameraPawn.h"
 #include "QuadraCitySubsystem.h"
 #include "QuadraRoadRenderer.h"
@@ -153,6 +156,10 @@ void AQuadraPlayerController::RebuildKeyMappings()
 		{
 			Mapping->MapKey(Actions[i], Key);
 		}
+		if (const FKey Pad = QuadraPadKey(static_cast<EQuadraAction>(i)); Pad.IsValid())
+		{
+			Mapping->MapKey(Actions[i], Pad);
+		}
 	}
 	if (UEnhancedInputLocalPlayerSubsystem* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
 	{
@@ -252,7 +259,11 @@ void AQuadraPlayerController::UpdateCamera(float DeltaTime)
 	float MouseX = 0.f, MouseY = 0.f;
 	const bool bHasMouse = GetMousePosition(MouseX, MouseY);
 	const FViewport* Viewport = GetLocalPlayer() && GetLocalPlayer()->ViewportClient ? GetLocalPlayer()->ViewportClient->Viewport : nullptr;
-	if (bHasMouse && bEdgeScrollAllowed && Config.bEdgeScroll && Viewport && Viewport->HasFocus())
+	if (IsUsingPad())
+	{
+		UpdatePadCamera(*CamPawn, Config, Direction, DeltaTime);
+	}
+	if (bHasMouse && !IsUsingPad() && bEdgeScrollAllowed && Config.bEdgeScroll && Viewport && Viewport->HasFocus())
 	{
 		int32 Width = 0, Height = 0;
 		GetViewportSize(Width, Height);
@@ -287,6 +298,32 @@ void AQuadraPlayerController::UpdateCamera(float DeltaTime)
 	LastMouse = FVector2D(MouseX, MouseY);
 }
 
+bool AQuadraPlayerController::IsUsingPad() const
+{
+	const TSharedPtr<FQuadraNavigator> N = Navigator.Pin();
+	return N.IsValid() && N->IsUsingPad();
+}
+
+void AQuadraPlayerController::UpdatePadCamera(AQuadraCameraPawn& CamPawn, const FQuadraCameraConfig& Config, FVector2D& Direction, float DeltaTime)
+{
+	constexpr double DeadZone = 0.2;
+	constexpr double ZoomStepsPerSecond = 9.0;
+	auto Axis = [this](const FKey& Key)
+	{
+		const double Value = GetInputAnalogKeyState(Key);
+		return FMath::Abs(Value) < DeadZone ? 0.0 : FMath::Sign(Value) * (FMath::Abs(Value) - DeadZone) / (1.0 - DeadZone);
+	};
+	Direction += FVector2D(Axis(EKeys::Gamepad_LeftY), Axis(EKeys::Gamepad_LeftX));
+	CamPawn.Rotate(Axis(EKeys::Gamepad_RightX) * Config.RotateDegPerSecond * DeltaTime);
+	CamPawn.Tilt(Axis(EKeys::Gamepad_RightY) * Config.PitchDegPerSecond * DeltaTime);
+	PadZoom += (Axis(EKeys::Gamepad_RightTriggerAxis) - Axis(EKeys::Gamepad_LeftTriggerAxis)) * ZoomStepsPerSecond * DeltaTime;
+	if (const int32 Steps = FMath::TruncToInt32(PadZoom); Steps != 0)
+	{
+		CamPawn.Zoom(Steps);
+		PadZoom -= Steps;
+	}
+}
+
 void AQuadraPlayerController::UpdateCursor()
 {
 	Cursor = FQuadraCursor();
@@ -300,7 +337,12 @@ void AQuadraPlayerController::UpdateCursor()
 			Cursor.WorldM = TestCursorM.GetValue();
 			bHit = true;
 		}
-		else if (DeprojectMousePositionToWorld(Origin, Direction))
+		else if (IsUsingPad() ? [&]()
+			{
+				int32 Width = 0, Height = 0;
+				GetViewportSize(Width, Height);
+				return DeprojectScreenPositionToWorld(Width * 0.5f, Height * 0.5f, Origin, Direction);
+			}() : DeprojectMousePositionToWorld(Origin, Direction))
 		{
 			// Raio contra o relevo da simulação, em conta, sem colisão física.
 			FVector Hit;
@@ -361,6 +403,10 @@ void AQuadraPlayerController::UpdateTool()
 	if (ZoneRenderer)
 	{
 		ZoneRenderer->SetShowUnzoned(ActiveTool == EQuadraTool::Zone || ActiveTool == EQuadraTool::Service);
+	}
+	if (Visuals)
+	{
+		Visuals->SetBuildView(ActiveTool != EQuadraTool::Select);
 	}
 }
 
@@ -600,9 +646,9 @@ void AQuadraPlayerController::OnMenu()
 		SetActiveTool(EQuadraTool::Select);
 		return;
 	}
-	if (CitySubsystem->IsGraphicsPanelVisible())
+	const AQuadraHUD* HudActor = Cast<AQuadraHUD>(GetHUD());
+	if (const TSharedPtr<SQuadraHud> HudWidget = HudActor ? HudActor->GetHudWidget() : nullptr; HudWidget.IsValid() && HudWidget->CloseTop())
 	{
-		CitySubsystem->SetGraphicsPanelVisible(false);
 		return;
 	}
 	CitySubsystem->OpenMenu(EQuadraMenu::Pause);

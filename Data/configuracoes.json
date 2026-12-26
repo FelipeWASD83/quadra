@@ -9,7 +9,13 @@
 	"camera": {
 		"pan": 1.0,
 		"rotacao": 1.0,
-		"zoom": 1.0
+		"zoom": 1.0,
+		"inverter_inclinacao": false
+	},
+	"tela": {
+		"tamanho": 1.0,
+		"hud": "completa",
+		"daltonico": false
 	},
 	"salvamento": {
 		"minutos": 10,

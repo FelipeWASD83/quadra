@@ -67,6 +67,25 @@ void FQuadraBuildingShapeSpec::Define()
 		}
 	});
 
+	It(TEXT("o prédio de cada semente continua o mesmo de uma versão para a outra"), [this]()
+	{
+		// Without the yard, the shapes are the ones of 12.15. A new draw in the building changes the cities already saved.
+		uint32 All = 0;
+		for (const FSample& Sample : Samples())
+		{
+			for (uint32 Seed = 0; Seed < 20; ++Seed)
+			{
+				FShapeInput In = Input(Sample, Seed * 104729u + 7u);
+				In.bYard = false;
+				TArray<FShapePiece> Pieces;
+				FBuildingGrammar::Generate(In, Pieces);
+				All = All * 16777619u ^ FBuildingGrammar::Hash(Pieces);
+			}
+		}
+		constexpr uint32 Since1215 = 1441477856u;
+		TestTrue(FString::Printf(TEXT("hash de todos os estilos: %u, esperado %u"), All, Since1215), All == Since1215);
+	});
+
 	It(TEXT("as peças ficam no terreno do prédio e o corpo não passa da altura do tipo"), [this]()
 	{
 		// O beiral e o letreiro podem passar um pouco; chaminé, antena e torre da mina sobem além da altura.
@@ -88,6 +107,8 @@ void FQuadraBuildingShapeSpec::Define()
 						if (FMath::Abs(C.X) > Sample.W * 0.5 + Slack || FMath::Abs(C.Y) > Sample.D * 0.5 + Slack)
 						{
 							++Outside;
+							AddInfo(FString::Printf(TEXT("%s seed %u: kind %d, color %d, size %s at %s, yaw %.0f"), Sample.Style, Seed, static_cast<int32>(P.Kind), static_cast<int32>(P.Color),
+								*P.Size.ToString(), *P.Center.ToString(), P.Rotation.Yaw));
 							break;
 						}
 					}

@@ -61,6 +61,9 @@ public:
 	/** Foto em path tracing (F9 ou o botão do HUD). */
 	void TakeUltraPhoto();
 	const FQuadraCursor& GetCursor() const { return Cursor; }
+	/** The last thing touched was the controller: the tool works at the middle of the screen. */
+	bool IsUsingPad() const;
+	void SetNavigator(const TSharedPtr<class FQuadraNavigator>& InNavigator) { Navigator = InNavigator; }
 
 	/** Testes automáticos desligam a rolagem pela borda (o mouse invisível fica num canto). */
 	void SetEdgeScrollAllowed(bool bAllowed) { bEdgeScrollAllowed = bAllowed; }
@@ -77,6 +80,8 @@ private:
 	bool IsDown(EQuadraAction Action) const;
 	void UpdateCamera(float DeltaTime);
 	void UpdateCursor();
+	/** Left stick moves, right stick turns and tilts, triggers zoom. */
+	void UpdatePadCamera(AQuadraCameraPawn& CamPawn, const FQuadraCameraConfig& Config, FVector2D& Direction, float DeltaTime);
 
 	UQuadraCitySubsystem* City() const;
 	AQuadraCameraPawn* CameraPawn() const;
@@ -135,6 +140,9 @@ private:
 	bool bWasMenuOpen = false;
 	/** Índice do último item escolhido em cada categoria (pelo id da categoria). */
 	TMap<FString, int32> LastMenuItem;
+	TWeakPtr<class FQuadraNavigator> Navigator;
+	/** Part of a zoom step left over by the triggers. */
+	double PadZoom = 0.0;
 	int32 BarRequestSerial = 0;
 	int32 BarRequestCategory = INDEX_NONE;
 };
