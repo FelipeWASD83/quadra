@@ -121,7 +121,9 @@ FSlateFontInfo FQuadraUi::Mono(int32 Size) const
 
 FText FQuadraUi::KeyHint(EQuadraAction InAction) const
 {
-	if (!City.IsValid() || !City->IsReady())
+	// The build bar has more buttons than key slots: QuadraBarAction gives Count for the extra ones,
+	// which must not index the key list.
+	if (!City.IsValid() || !City->IsReady() || InAction == EQuadraAction::Count)
 	{
 		return FText::GetEmpty();
 	}

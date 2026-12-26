@@ -23,3 +23,6 @@ Plugins/_nvidia/
 
 # Cache do Python (criar_conteudo.py importa o gerar_sons.py)
 __pycache__/
+
+# Packaged game (package.ps1)
+/Build/

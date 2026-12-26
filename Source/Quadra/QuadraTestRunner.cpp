@@ -4013,7 +4013,8 @@ void AQuadraTestRunner::TickRobotFps(float DeltaSeconds)
 void AQuadraTestRunner::Photo(const FString& Name) const
 {
 	const FString Path = FPaths::Combine(OutputDirectory(), Name + TEXT(".png"));
-	FScreenshotRequest::RequestScreenshot(Path, true, false);
+	// -NoHud leaves the Slate interface out of the shot (clean photos for cover art).
+	FScreenshotRequest::RequestScreenshot(Path, !FParse::Param(FCommandLine::Get(), TEXT("NoHud")), false);
 	UE_LOG(LogCity, Display, TEXT("QUADRA: foto %s"), *Path);
 }
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 12.15.1 (26/12/2026)
+
+**Mudou**
+- O jogo ganhou `.exe` próprio: abre sem o editor da Unreal. As cidades salvas e os ajustes foram levados para ele.
+
+**Corrigido**
+- Os dois últimos botões da barra de construção não têm tecla, e o selo deles lia memória fora da lista: no jogo empacotado isso fechava o jogo assim que a tela aparecia.
+
 ## 12.15.0 (01/11/2026)
 
 **Mudou**

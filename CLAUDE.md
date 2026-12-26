@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 12.15.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 12.15.1. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -60,8 +60,13 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 ## Como roda
 
 - `preparar.ps1`: compila e gera materiais e mapa. Rodar depois de clonar.
-- `jogar.bat`: abre pelo `UnrealEditor.exe -game -fullscreen`. **Sem `.exe`
-  empacotado** (Smart App Control). Para o editor: abrir `Quadra.uproject`.
+- `jogar.bat`: abre o `.exe` empacotado (`Build\Windows\Quadra.exe`, fora do git). Para o editor: abrir `Quadra.uproject`.
+- `Ferramentas\package.ps1`: empacota em `Build\Windows` (Shipping), com a Unreal 5.8 do SSD
+  (`J:\Backup-PC\UE_5.8`, a 5.8 saiu do C: em 13/12/2026), e copia `Data\` e o `QuadraDados.csv` para junto.
+  Depois de mudar o jogo, empacotar de novo, senão o atalho abre a versão velha. Medido em 26/12/2026 na RTX 5070, escondido, 3440 x 1440, cena `fps`:
+  160 fps de média (7 mil prédios, 1800 veículos). O jogo
+  empacotado guarda saves e ajustes em `%LOCALAPPDATA%\Quadra\Saved`, não em `quadra\Saved`.
+  `-NoHud` deixa a interface fora das fotos dos roteiros.
 - `Ferramentas\compilar.ps1 [-Limpo]`: compila, conta warnings contra
   `warnings-base.txt` e contorna o SAC.
 - `Ferramentas\testar.ps1 [-Filtro Quadra.Sim]`: testes sem tela.
@@ -73,9 +78,8 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 
 - **Fora da regra do atualizador** (decisão dele em 30/10/2026, M12): a pasta
   pede o botão de procurar atualização pelas releases do GitHub em todo app,
-  mas o Quadra roda pelo editor da Unreal (`jogar.bat`), sem build empacotado,
-  e uma release seria um pacote de vários GB que nem existe. **A exceção acaba
-  quando existir build empacotado: aí o assunto volta para ele decidir**, sem
+  porque o Quadra rodava pelo editor da Unreal, sem build empacotado. **O build
+  empacotado existe desde 26/12/2026, então a exceção acabou e o assunto voltou para ele decidir**: não
   criar atualizador por conta própria. O atalho no Menu Iniciar ele tem
   (`_organizacao\atalhos\atalhos.json`, id `quadra`, aponta para o
   `jogar.bat`, ícone da marca dos quatro quarteirões).

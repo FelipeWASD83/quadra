@@ -256,7 +256,7 @@ UStaticMesh* FQuadraMeshBuilder::BuildLods(UObject* Outer, FName Name, const TAr
 	UStaticMesh* Static = NewObject<UStaticMesh>(Outer, Name, RF_Transient);
 	for (int32 Slot = 0; Slot < SlotCount; ++Slot)
 	{
-		Static->GetStaticMaterials().Add(FStaticMaterial(nullptr, MeshSlotName(Slot), MeshSlotName(Slot)));
+		Static->GetStaticMaterials().Add(FStaticMaterial(nullptr, MeshSlotName(Slot)));
 	}
 	UStaticMesh::FBuildMeshDescriptionsParams Params;
 	Params.bMarkPackageDirty = false;
