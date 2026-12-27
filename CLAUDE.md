@@ -64,7 +64,7 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
 - `Ferramentas\package.ps1`: empacota em `Build\Windows` (Shipping), com a Unreal 5.8 do SSD
   (`J:\Backup-PC\UE_5.8`, a 5.8 saiu do C: em 13/12/2026), e copia `Data\` e o `QuadraDados.csv` para junto.
   Depois de mudar o jogo, empacotar de novo, senão o atalho abre a versão velha. Medido em 26/12/2026 na RTX 5070, escondido, 3440 x 1440, cena `fps`:
-  94 fps de média e 27 ms no pior 1% (13.0.0, 7 mil prédios, 1800 veículos; era 160 fps na 12.15.1, sem os gráficos novos). O jogo
+  94 a 98 fps de média e 18 ms no pior 1% (13.0.1; era 27 ms na 13.0.0; 7 mil prédios, 1800 veículos; era 160 fps na 12.15.1, sem os gráficos novos). O jogo
   empacotado guarda saves e ajustes em `%LOCALAPPDATA%\Quadra\Saved`, não em `quadra\Saved`.
   `-NoHud` deixa a interface fora das fotos dos roteiros.
 - `Ferramentas\compilar.ps1 [-Limpo]`: compila, conta warnings contra
@@ -443,6 +443,7 @@ dia num núcleo só. Nada foi cortado da qualidade, e o hash do estado depois de
 |---|---|---|
 | `fpsrobo` (35 mil moradores): média, pior 1% | 68 fps, 138 ms | 84 a 88 fps, 33 a 35 ms |
 | `fps`: média, pior 1% | 78 fps, 51 ms | 84 a 87 fps, 26 a 29 ms |
+| `fps` no `.exe`: média, pior 1% | 94 fps, 27 ms | 94 a 98 fps, 18 ms |
 | virada do dia, só a simulação (`QuadraDiag.Dia`): mediana, pior | 126, 161 ms | 21, 26 ms |
 | passo dos serviços: mediana, pior | 99, 159 ms | 9, 23 ms |
 
