@@ -1,5 +1,13 @@
 # Changelog
 
+## 13.0.1 (26/12/2026)
+
+**Mudou**
+- A virada do dia não trava mais a cidade grande: a conta dos serviços e das escolas agora usa vários núcleos do processador e dá o mesmo resultado. Construir numa cidade grande também responde mais rápido, porque refaz a mesma conta.
+
+**Corrigido**
+- O jogo podia fechar sozinho, de vez em quando, com a luz indireta completa ligada.
+
 ## 13.0.0 (26/12/2026)
 
 **Novo**

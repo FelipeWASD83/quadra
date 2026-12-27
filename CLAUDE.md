@@ -5,7 +5,7 @@ Nada de nome, asset, UI ou marca de outro jogo do gênero.
 
 ## Estado
 
-Versão 13.0.0. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
+Versão 13.0.1. Antigos M0 a M7 feitos (base, estradas, zoneamento, economia,
 serviços, trânsito, progressão e mapas; save completo, menus, configurações e
 sons). Em 29/10/2026 ele aprovou o plano novo do M6 ao M12 (localização e
 interface, terreno, fronteiras e recursos, política, transporte externo,
@@ -146,7 +146,9 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   e embaralha a medição. Conferir com `nvidia-smi` antes.
 - **Unity build junta arquivos:** constante em `namespace {}` com o mesmo nome
   em dois `.cpp` do mesmo módulo quebra a compilação quando um arquivo novo
-  muda o agrupamento. Constante comum mora num header (`QuadraBasicShapeSizeUU`
+  muda o agrupamento, e arquivo ainda não commitado compila sozinho e esconde o
+  choque (foi o que deixou a 13.0.0 publicada sem compilar): conferir com
+  `compilar.ps1 -Limpo` depois do commit. Constante comum mora num header (`QuadraBasicShapeSizeUU`
   no `QuadraConfig.h`).
 - **Roteiro que põe prédio público em grade montada rua a rua:** a rua feita
   depois das transversais fica sem frente no meio do quarteirão (achado do M5,
@@ -398,6 +400,12 @@ Marcos e tarefas em `docs/ROADMAP.md`; arquitetura e porquês em
   (`ShapeOf`). Só a cidade recém-carregada é desenhada inteira de uma vez.
 - **Sem luz em volume transparente** (13.0, `DefaultEngine.ini`): a única transparência é a
   chuva, que não recebe luz. Material translúcido que receba luz pede as duas chaves de volta.
+- **Conta de serviço e de matrícula em threads** (13.0.1, `Services.cpp`, `Education.cpp`): cada serviço ou escola só
+  lê o que é comum e escreve no registro dele; o que mexe na cidade é aplicado depois, em ordem. O estado tem que sair
+  idêntico: a sonda `QuadraDiag.Dia` (sobre o save do robô) mostra o tempo de cada passo do dia e o hash no fim, para
+  comparar antes e depois de mexer. As distâncias de cada prédio ficam guardadas pela rede (`NetworkHash`).
+- **`r.RayTracing.UseReferenceBasedResidency=0` não se tira** (13.0.1): a Unreal 5.8 mexe nessa tabela em duas threads
+  sem trava e o jogo caía com a luz indireta completa (o porquê está no `DefaultEngine.ini`).
 - **O que cerca o prédio é o `Dress`** (13.0, `BuildingShape.cpp`), com sorteio
   próprio: peça nova do quintal entra nele, nunca nos estilos, senão os prédios de
   todos os saves mudam de cara.
@@ -425,7 +433,22 @@ aberto com 9 a 20% da placa. Cenas `fps` (7 mil prédios, 1.800 veículos, chuva
 - Não rendeu fps: peça miúda fora do ray tracing (só aliviou o jogo, de 11,1 para 9,4 ms) e
   `r.Lumen.ScreenProbeGather.IntegrateDownsampleFactor 2` (0,1 ms, não ficou).
 - Nada foi cortado da qualidade. Quem quiser mais fps troca a Luz indireta para Simples (deu 101 fps antes dos quintais; hoje deve dar um pouco menos).
-- O pior quadro da `fpsrobo` (138 ms) é o passo do dia da simulação, que já era assim (111 ms).
+
+### 13.0.1: a virada do dia (26/12/2026)
+
+Mesma placa e resolução, pelo editor, PC livre, duas rodadas. Gargalo do engasgo: a conta dos serviços, feita duas vezes por
+dia num núcleo só. Nada foi cortado da qualidade, e o hash do estado depois de 90 dias é o mesmo (`1034099209`).
+
+| | 13.0.0 | 13.0.1 |
+|---|---|---|
+| `fpsrobo` (35 mil moradores): média, pior 1% | 68 fps, 138 ms | 84 a 88 fps, 33 a 35 ms |
+| `fps`: média, pior 1% | 78 fps, 51 ms | 84 a 87 fps, 26 a 29 ms |
+| virada do dia, só a simulação (`QuadraDiag.Dia`): mediana, pior | 126, 161 ms | 21, 26 ms |
+| passo dos serviços: mediana, pior | 99, 159 ms | 9, 23 ms |
+
+- Rendeu: guardar as distâncias de cada prédio pela rede, um serviço por thread, ordenar as ofertas em pedaços e a matrícula com uma escola por thread.
+- `r.RayTracing.UseReferenceBasedResidency=0` não custou fps (83 e 87 com ela, 80 e 89 sem).
+- O que sobra na virada: serviços de novo (8 ms), escolas (7 ms), economia (3,5 ms).
 
 ## Código
 

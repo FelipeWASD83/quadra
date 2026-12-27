@@ -4,6 +4,7 @@
 #include "Economy.h"
 #include "RoadGraph.h"
 #include "RoadReach.h"
+#include "Async/ParallelFor.h"
 #include "Services.h"
 #include "ZoneGrid.h"
 
@@ -360,49 +361,94 @@ void FEducationSystem::Enroll(FBuildingSet& Buildings, const FZoneGrid& Zones, c
 	{
 		return;
 	}
-	// Distância pela rede de cada escola a cada prédio com aluno e a cada célula de zona (o mapa).
+	// Distância pela rede de cada escola a cada prédio com aluno e a cada célula de zona (o mapa). The walk is never shorter
+	// than the straight line, so who is outside the circle is skipped first; each school is measured on its own, and the
+	// offers are sorted below, so the order of the threads does not matter.
 	const int32 NodeSlots = RoadReach::NodeSlots(Roads);
-	TArray<double> NodeDistance;
+	struct FStudentPlace
+	{
+		int32 Building;
+		TStaticArray<double, SchoolStageCount> Wants;
+		RoadReach::FAccess Access;
+	};
+	TArray<FStudentPlace> Places;
+	Places.Reserve(Wanting.Num());
+	for (const TPair<int32, TStaticArray<double, SchoolStageCount>>& Pair : Wanting)
+	{
+		const FBuilding& B = Buildings.Get(Pair.Key);
+		const FRoadEdgeId Edge = FCityServices::AccessEdgeOf(B, Zones);
+		if (Edge.IsSet())
+		{
+			Places.Add({ Pair.Key, Pair.Value, RoadReach::AccessOf(Roads, Edge, B.Center) });
+		}
+	}
+	TArray<TPair<int32, RoadReach::FAccess>> Lots;
+	Lots.Reserve(CellSlots);
+	Zones.ForEachCell([&](int32 Cell, const FZoneCell& Lot)
+	{
+		if (Roads.IsAlive(Lot.Edge))
+		{
+			Lots.Add({ Cell, RoadReach::AccessOf(Roads, Lot.Edge, Lot.Center) });
+		}
+	});
+	struct FSchoolReach
+	{
+		TArray<TPair<double, int32>> Students;
+		TArray<int32> Lots;
+	};
+	TArray<FSchoolReach> Reached;
+	Reached.SetNum(Schools.Num());
+	ParallelFor(Schools.Num(), [&](int32 i)
+	{
+		const FSchool& School = Schools[i];
+		const double CircleSq = FMath::Square(School.RadiusM + 1.0);
+		TArray<double> NodeDistance;
+		RoadReach::NodeDistances(Roads, School.Edge, School.Center, NodeSlots, NodeDistance, School.RadiusM);
+		auto DistanceIn = [&](const RoadReach::FAccess& To)
+		{
+			return FVector2D::DistSquared(To.Center, School.Center) > CircleSq ? TNumericLimits<double>::Max()
+				: RoadReach::DistanceTo(NodeDistance, School.Edge, School.Center, To);
+		};
+		for (int32 p = 0; p < Places.Num(); ++p)
+		{
+			const double D = DistanceIn(Places[p].Access);
+			if (D <= School.RadiusM)
+			{
+				Reached[i].Students.Add({ D, p });
+			}
+		}
+		for (const TPair<int32, RoadReach::FAccess>& Lot : Lots)
+		{
+			if (DistanceIn(Lot.Value) <= School.RadiusM)
+			{
+				Reached[i].Lots.Add(Lot.Key);
+			}
+		}
+	}, EParallelForFlags::Unbalanced);
 	TArray<TArray<FSeatOffer>> Offers;
 	Offers.SetNum(SchoolStageCount);
 	for (int32 i = 0; i < Schools.Num(); ++i)
 	{
-		const FSchool& School = Schools[i];
-		RoadReach::NodeDistances(Roads, School.Edge, School.Center, NodeSlots, NodeDistance, School.RadiusM);
-		for (const TPair<int32, TStaticArray<double, SchoolStageCount>>& Pair : Wanting)
-		{
-			const FBuilding& B = Buildings.Get(Pair.Key);
-			const FRoadEdgeId Edge = FCityServices::AccessEdgeOf(B, Zones);
-			if (!Edge.IsSet())
-			{
-				continue;
-			}
-			const double D = RoadReach::DistanceTo(Roads, NodeDistance, School.Edge, School.Center, Edge, B.Center);
-			if (D > School.RadiusM)
-			{
-				continue;
-			}
-			for (int32 s = 1; s <= SchoolStageCount; ++s)
-			{
-				if (Teaches(School.Level, s) && Pair.Value[s - 1] > 0.0)
-				{
-					Offers[s - 1].Add({ D, Pair.Key, i });
-				}
-			}
-		}
 		uint8 Bits = 0;
 		for (int32 s = 1; s <= SchoolStageCount; ++s)
 		{
-			Bits |= Teaches(School.Level, s) ? static_cast<uint8>(1u << (s - 1)) : 0;
-		}
-		Zones.ForEachCell([&](int32 Cell, const FZoneCell& Lot)
-		{
-			if (LotSchools.IsValidIndex(Cell) && (LotSchools[Cell] & Bits) != Bits && Roads.IsAlive(Lot.Edge)
-				&& RoadReach::DistanceTo(Roads, NodeDistance, School.Edge, School.Center, Lot.Edge, Lot.Center) <= School.RadiusM)
+			if (!Teaches(Schools[i].Level, s))
 			{
-				LotSchools[Cell] |= Bits;
+				continue;
 			}
-		});
+			Bits |= static_cast<uint8>(1u << (s - 1));
+			for (const TPair<double, int32>& Student : Reached[i].Students)
+			{
+				if (Places[Student.Value].Wants[s - 1] > 0.0)
+				{
+					Offers[s - 1].Add({ Student.Key, Places[Student.Value].Building, i });
+				}
+			}
+		}
+		for (const int32 Cell : Reached[i].Lots)
+		{
+			LotSchools[Cell] |= Bits;
+		}
 	}
 	// Pós primeiro (só a universidade ensina, e a vaga dela também serve o superior); depois o superior, o médio e o fundamental.
 	// Escola pública primeiro; a privada fica com quem sobrou e pode pagar (classe da casa).

@@ -69,8 +69,8 @@ public:
 	/** O lixo do último dia (M15). */
 	const FGarbageDay& GetGarbage() const { return Garbage; }
 	/**
-	 * Quanto o último Update levou por parte (ms de parede, fora do estado): montar, utilidades, alcance, fechar e,
-	 * dentro do alcance, as distâncias pela rede e a divisão da capacidade.
+	 * Quanto o último Update levou por parte (ms de parede, fora do estado): montar, distâncias pela rede, atendimento
+	 * (todos os serviços ao mesmo tempo), fechar e, dentro do atendimento, a utilidade e o serviço de alcance mais demorados.
 	 */
 	const double* GetUpdateMs() const { return UpdateMs; }
 	/** quadra.Alcance: quantos prédios um prédio público alcança pela rede e quantos atende, do último cálculo. */
@@ -115,6 +115,19 @@ private:
 	uint32 LotSignature = 0;
 	bool bLotCacheValid = false;
 	TMap<int32, TPair<int32, int32>> Reach;
+	/**
+	 * Distances from each provider to every node, kept while the network, the place and the reach stay the same. Never
+	 * written after it is shared: a copy of the city can keep pointing to the old one.
+	 */
+	struct FNodeDistances
+	{
+		FRoadEdgeId Edge;
+		FVector2D Center = FVector2D::ZeroVector;
+		double MaxDistance = 0.0;
+		TArray<double> Distance;
+	};
+	TMap<int32, TSharedPtr<const FNodeDistances>> DistanceCache;
+	uint64 DistanceNetwork = 0;
 	FGarbageDay Garbage;
 	double UpdateMs[6] = {};
 	const class FCondominiums* Condos = nullptr;

@@ -39,8 +39,8 @@ namespace
 	constexpr float SizeStep = 0.1f;
 	constexpr float SettingsValueWidth = 300.f;
 	/** Name on the left up to the edge, and text that wraps at the width it gets. */
-	constexpr float Fill = 0.f;
-	constexpr float Wrap = -1.f;
+	constexpr float MenuFill = 0.f;
+	constexpr float MenuWrap = -1.f;
 
 	/** The menu picture (Ferramentas/render_menu_models.py). On a narrower screen it is cut mostly on the right. */
 	const FVector2D ArtSize(3440.0, 1440.0);
@@ -627,7 +627,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeSettings()
 		[
 			SNew(SWidgetSwitcher)
 			.WidgetIndex_Lambda([this]() { return static_cast<int32>(GetTab()); })
-			+ SWidgetSwitcher::Slot()[List(City.IsValid() && City->IsReady() ? U.GraphicsRows(Fill, SettingsValueWidth) : SNullWidget::NullWidget)]
+			+ SWidgetSwitcher::Slot()[List(City.IsValid() && City->IsReady() ? U.GraphicsRows(MenuFill, SettingsValueWidth) : SNullWidget::NullWidget)]
 			+ SWidgetSwitcher::Slot()[List(MakeAudioTab())]
 			+ SWidgetSwitcher::Slot()[List(MakeLanguageTab())]
 			+ SWidgetSwitcher::Slot()[List(MakeCameraTab())]
@@ -647,13 +647,13 @@ TSharedRef<SWidget> SQuadraMenus::MakeAudioTab()
 			U.StepperRow(FQuadraUserSettings::VolumeName(static_cast<EQuadraVolume>(i)),
 				[this, i]() { return City.IsValid() ? QuadraFormat::Percent(City->GetUserSettings().Volume[i]) : FText::GetEmpty(); },
 				[this, i](int32 Delta) { ChangeSettings([i, Delta](FQuadraUserSettings& S) { S.Volume[i] = FMath::Clamp(FMath::RoundToFloat((S.Volume[i] + Delta * VolumeStep) / VolumeStep) * VolumeStep, 0.f, 1.f); }); },
-				nullptr, Fill, 140.f)
+				nullptr, MenuFill, 140.f)
 		];
 	}
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S4, 0.f, 0.f)
 	[
 		U.TextBlock(LOCTEXT("AjudaVolumeGrupos", "Cada grupo é multiplicado pelo volume geral. Interface: cliques e recusas. Efeitos: construir, demolir e marcos."),
-			U.FontSize, false, FSlateColor(U.Dim), Wrap)
+			U.FontSize, false, FSlateColor(U.Dim), MenuWrap)
 	];
 	return Rows;
 }
@@ -687,7 +687,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeLanguageTab()
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S4, 0.f, 0.f)
 	[
 		U.TextBlock(LOCTEXT("AjudaIdioma", "A tradução para outros idiomas foi feita sem revisão de quem fala a língua; pode ter erro de tom."),
-			U.FontSize, false, FSlateColor(U.Dim), Wrap)
+			U.FontSize, false, FSlateColor(U.Dim), MenuWrap)
 	];
 	return Rows;
 }
@@ -716,19 +716,19 @@ TSharedRef<SWidget> SQuadraMenus::MakeCameraTab()
 					return City.IsValid() ? FText::Format(LOCTEXT("Multiplicador", "{0}x"), FText::AsNumber(City->GetUserSettings().*Field.Member, &Options)) : FText::GetEmpty();
 				},
 				[this, Field](int32 Delta) { ChangeSettings([Field, Delta](FQuadraUserSettings& S) { S.*Field.Member = FMath::Clamp(S.*Field.Member + Delta * CameraStep, CameraMin, CameraMax); }); },
-				nullptr, Fill, 140.f)
+				nullptr, MenuFill, 140.f)
 		];
 	}
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S2, 0.f, 0.f)
 	[
 		U.StepperRow(LOCTEXT("CameraInverter", "Inverter a inclinação"),
 			[this]() { return City.IsValid() && City->GetUserSettings().bInvertTilt ? LOCTEXT("SimMaiusculo", "Sim") : LOCTEXT("NaoMaiusculo", "Não"); },
-			[this](int32 Delta) { ChangeSettings([Delta](FQuadraUserSettings& S) { S.bInvertTilt = Delta > 0; }); }, nullptr, Fill, 140.f)
+			[this](int32 Delta) { ChangeSettings([Delta](FQuadraUserSettings& S) { S.bInvertTilt = Delta > 0; }); }, nullptr, MenuFill, 140.f)
 	];
 	Rows->AddSlot().AutoHeight().Padding(0.f, FQuadraUi::S4, 0.f, 0.f)
 	[
 		U.TextBlock(LOCTEXT("AjudaCamera", "1x é a velocidade padrão. Para inclinar a câmera, segure o botão do meio e arraste para cima ou para baixo, ou use Page Up e Page Down."),
-			U.FontSize, false, FSlateColor(U.Dim), Wrap)
+			U.FontSize, false, FSlateColor(U.Dim), MenuWrap)
 	];
 	return Rows;
 }
@@ -738,7 +738,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeGameTab()
 	const FQuadraUi& U = *Ui;
 	auto Row = [&U](const FText& Name, TFunction<FText()> Value, TFunction<void(int32)> Change)
 	{
-		return SNew(SBox).Padding(0.f, FQuadraUi::S1)[U.StepperRow(Name, MoveTemp(Value), MoveTemp(Change), nullptr, Fill, SettingsValueWidth)];
+		return SNew(SBox).Padding(0.f, FQuadraUi::S1)[U.StepperRow(Name, MoveTemp(Value), MoveTemp(Change), nullptr, MenuFill, SettingsValueWidth)];
 	};
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()
@@ -785,7 +785,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeGameTab()
 					return Minutes > 0 ? FText::Format(LOCTEXT("ACadaMinutos", "a cada {0} min"), Minutes) : LOCTEXT("Desligado", "desligado");
 				},
 				[this](int32 Delta) { ChangeSettings([Delta](FQuadraUserSettings& S) { S.AutosaveMinutes = FMath::Clamp(S.AutosaveMinutes + Delta * 5, 0, 60); }); },
-				nullptr, Fill, SettingsValueWidth)
+				nullptr, MenuFill, SettingsValueWidth)
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S4, 0.f, 0.f)
 		[
@@ -795,7 +795,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeGameTab()
 					return FText::Format(LOCTEXT("AjudaSalvamento", "Enquanto o tempo anda, a cidade é salva sozinha em {0} saves que se revezam ({1} a {2}), sempre no mais velho. Pausado ou com um menu aberto, não salva."),
 						Slots, FText::AsCultureInvariant(FQuadraUserSettings::AutosaveSlot(1)), FText::AsCultureInvariant(FQuadraUserSettings::AutosaveSlot(Slots)));
 				}),
-				U.FontSize, false, FSlateColor(U.Dim), Wrap)
+				U.FontSize, false, FSlateColor(U.Dim), MenuWrap)
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, FQuadraUi::S5, 0.f, 0.f)
 		[
@@ -829,7 +829,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeKeysTab()
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 			[
-				U.TextBlock(QuadraActionName(Action), U.FontSize, false, FSlateColor(U.Text), Wrap)
+				U.TextBlock(QuadraActionName(Action), U.FontSize, false, FSlateColor(U.Text), MenuWrap)
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FQuadraUi::S2, 0.f)
 			[
@@ -1269,7 +1269,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeNewWorldLayout()
 	auto Base = [this]() -> const FCityData* { return City.IsValid() && City->IsReady() ? &City->GetSim().GetBaseData() : nullptr; };
 	auto Row = [&U](const FText& Label, TFunction<FText()> Value, TFunction<void(int32)> Change)
 	{
-		return SNew(SBox).Padding(0.f, 2.f)[U.StepperRow(Label, MoveTemp(Value), MoveTemp(Change), nullptr, Fill, WorldValueWidth)];
+		return SNew(SBox).Padding(0.f, 2.f)[U.StepperRow(Label, MoveTemp(Value), MoveTemp(Change), nullptr, MenuFill, WorldValueWidth)];
 	};
 	TSharedRef<SVerticalBox> Options = SNew(SVerticalBox);
 
@@ -1516,7 +1516,7 @@ TSharedRef<SWidget> SQuadraMenus::MakeNewWorldLayout()
 				const int32 Plot = O->StartPlot >= 0 && O->StartPlot < Side * Side ? O->StartPlot : (Side / 2) * Side + Side / 2;
 				return FText::Format(LOCTEXT("TerrenoInicial", "Terreno inicial: coluna {0}, linha {1}. Clique em outro terreno para começar nele."),
 					Plot % Side + 1, Side - Plot / Side);
-			}), U.FontSize, false, FSlateColor(U.Dim), Wrap)
+			}), U.FontSize, false, FSlateColor(U.Dim), MenuWrap)
 		];
 
 	// Com partida em andamento, começar joga a atual fora: pede o segundo clique.

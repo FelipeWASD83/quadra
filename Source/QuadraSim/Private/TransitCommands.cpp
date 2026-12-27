@@ -6,7 +6,7 @@
 
 namespace
 {
-	FCommandResult Disabled()
+	FCommandResult TransitDisabled()
 	{
 		return FCommandResult::Fail(LOCTEXT("SemOnibus", "esta partida não tem ônibus"));
 	}
@@ -50,7 +50,7 @@ FCommandResult FCmdPlaceBusStop::Validate(const FCitySimulation& Sim) const
 {
 	if (!FTransitSystem::IsEnabled(Sim.GetData()))
 	{
-		return Disabled();
+		return TransitDisabled();
 	}
 	FRoadEdgeId Edge;
 	double Along = 0.0;
@@ -109,7 +109,7 @@ FCommandResult FCmdCreateBusLine::Validate(const FCitySimulation& Sim) const
 	const FCityData& Data = Sim.GetData();
 	if (!FTransitSystem::IsEnabled(Data))
 	{
-		return Disabled();
+		return TransitDisabled();
 	}
 	const FBusConfig& B = Data.Traffic.Bus;
 	const FTransitSystem& Transit = Sim.GetTransit();

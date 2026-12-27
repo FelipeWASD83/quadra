@@ -5,7 +5,7 @@
 
 namespace
 {
-	FCommandResult Disabled()
+	FCommandResult EducationDisabled()
 	{
 		return FCommandResult::Fail(LOCTEXT("SemEducacao", "esta partida não tem idade nem educação"));
 	}
@@ -25,7 +25,7 @@ FCommandResult FCmdSetCohort::Validate(const FCitySimulation& Sim) const
 {
 	if (!FEducationSystem::IsEnabled(Sim.GetData()))
 	{
-		return Disabled();
+		return EducationDisabled();
 	}
 	const FBuildingSet& Buildings = Sim.GetBuildings();
 	if (!Buildings.IsAlive(Building) || Buildings.Get(Building).IsPublic() || Sim.GetData().Buildings.Types[Buildings.Get(Building).Type].Households <= 0)
@@ -48,7 +48,7 @@ FCommandResult FCmdOpenPrivateSchool::Validate(const FCitySimulation& Sim) const
 {
 	if (!FEducationSystem::IsEnabled(Sim.GetData()))
 	{
-		return Disabled();
+		return EducationDisabled();
 	}
 	if (Stage < 1 || Stage > SchoolStageCount)
 	{
@@ -99,7 +99,7 @@ FCommandResult FCmdAdvanceSchoolYears::Validate(const FCitySimulation& Sim) cons
 {
 	if (!FEducationSystem::IsEnabled(Sim.GetData()))
 	{
-		return Disabled();
+		return EducationDisabled();
 	}
 	if (Years < 1 || Years > 100)
 	{
